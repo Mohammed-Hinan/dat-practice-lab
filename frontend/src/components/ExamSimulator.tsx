@@ -213,10 +213,6 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
     }));
   };
 
-  // Find featured curated official papers
-  const official5hrPaper = papers.find((p) => p.id === 'cat-5hr-official-exam-001');
-  const official3hrPaper = papers.find((p) => p.id === 'cat-3hr-official-exam-002');
-
   // ============================================================================
   // Active Mock Paper Runner View
   // ============================================================================
@@ -584,124 +580,6 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
           with subquestion checklists, diverse creative domains, and comprehensive evaluation rubrics.
         </p>
       </header>
-
-      {/* ==================================================================== */}
-      {/* Featured Authentic Mock Papers (Instant Launch)                      */}
-      {/* ==================================================================== */}
-      <section className="space-y-3">
-        <div className="flex items-center justify-between">
-          <h2 className="text-xs font-bold uppercase tracking-widest text-[#78716C] flex items-center gap-1.5">
-            <Award className="w-4 h-4 text-amber-600" />
-            Official Format Curated Mock Papers (Instant Launch)
-          </h2>
-          <span className="text-xs text-[#78716C]">Pre-loaded with official rubrics • No LLM generation wait</span>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          {/* Card 1: 5-Hour Full CAT Mock Exam */}
-          <div className="bg-gradient-to-br from-white to-[#FAF9F6] border-2 border-[#1E3A5F]/30 hover:border-[#1E3A5F] rounded-xl p-5 shadow-xs transition-all space-y-4 flex flex-col justify-between">
-            <div className="space-y-2.5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-amber-100 text-amber-900 border border-amber-200">
-                  <Sparkles className="w-3 h-3 text-amber-700" />
-                  Official NID / CEED Format
-                </span>
-                <span className="font-mono-exam text-xs font-bold text-[#1E3A5F] px-2 py-0.5 rounded bg-[#1E3A5F]/10">
-                  5 Hours • 300 Min • 100 Marks
-                </span>
-              </div>
-
-              <h3 className="font-serif-editorial text-xl font-bold text-[#18181B]">
-                Official NID / CEED Creative Ability Test (CAT) — 5-Hour Full Drawing Examination
-              </h3>
-
-              <p className="text-xs text-[#57534E] leading-relaxed">
-                The complete 8-question drawing examination covering:
-                <strong className="text-[#18181B]"> (1)</strong> Spatial Interior & Product Redesign (Elderly/Child),
-                <strong className="text-[#18181B]"> (2)</strong> 3-Step Process (Mango Pickle / Shell Jewellery),
-                <strong className="text-[#18181B]"> (3)</strong> Cognitive Route Map (Home to TCS iON Centre),
-                <strong className="text-[#18181B]"> (4)</strong> Dynamic Sports Figures (Cricket Playground),
-                <strong className="text-[#18181B]"> (5)</strong> Balcony High-Angle Perspective,
-                <strong className="text-[#18181B]"> (6)</strong> 16 Colored Cubes Modular Sculpture,
-                <strong className="text-[#18181B]"> (7)</strong> Public Social Scenario (Smoking Observation), and
-                <strong className="text-[#18181B]"> (8)</strong> Anti-Bullying Campaign Poster with Design Rationale.
-              </p>
-            </div>
-
-            <div className="pt-2 flex items-center justify-between gap-3 border-t border-[#E4E1DA]">
-              <div className="flex items-center gap-2 text-xs text-[#78716C]">
-                <Layers className="w-3.5 h-3.5" />
-                <span>8 Full Questions</span>
-                <span>•</span>
-                <span>100 Marks</span>
-              </div>
-
-              {official5hrPaper ? (
-                <button
-                  type="button"
-                  onClick={() => openPaper(official5hrPaper)}
-                  className="inline-flex items-center gap-2 text-xs font-bold px-4 py-2 rounded-lg bg-[#1E3A5F] text-white hover:bg-[#162C49] transition-colors cursor-pointer shadow-xs"
-                >
-                  <Play className="w-3.5 h-3.5" />
-                  Launch 5-Hour CAT Exam
-                </button>
-              ) : (
-                <span className="text-xs text-[#78716C]">Loading...</span>
-              )}
-            </div>
-          </div>
-
-          {/* Card 2: 3-Hour NID M.Des Paper */}
-          <div className="bg-gradient-to-br from-white to-[#FAF9F6] border border-[#E4E1DA] hover:border-[#1E3A5F]/60 rounded-xl p-5 shadow-xs transition-all space-y-4 flex flex-col justify-between">
-            <div className="space-y-2.5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-stone-100 text-stone-800 border border-stone-200">
-                  <BookOpen className="w-3 h-3 text-stone-600" />
-                  Standard M.Des DAT Format
-                </span>
-                <span className="font-mono-exam text-xs font-bold text-[#1E3A5F] px-2 py-0.5 rounded bg-[#1E3A5F]/10">
-                  3 Hours • 180 Min • 100 Marks
-                </span>
-              </div>
-
-              <h3 className="font-serif-editorial text-xl font-bold text-[#18181B]">
-                NID M.Des Design Aptitude Test (DAT) — 3-Hour Common Creative Paper
-              </h3>
-
-              <p className="text-xs text-[#57534E] leading-relaxed">
-                A focused 5-question comprehensive simulation testing:
-                <strong className="text-[#18181B]"> (1)</strong> Street Vendor Produce Thela Redesign,
-                <strong className="text-[#18181B]"> (2)</strong> 4-Frame Wordless Twist Storyboard (Monsoon Railway Station),
-                <strong className="text-[#18181B]"> (3)</strong> First-Person Electric City Bus Interior Perspective,
-                <strong className="text-[#18181B]"> (4)</strong> Dual-Metaphor Domestic Water Conservation Poster, and
-                <strong className="text-[#18181B]"> (5)</strong> Tactile Upcycling Invention from Discarded Coconut Shells.
-              </p>
-            </div>
-
-            <div className="pt-2 flex items-center justify-between gap-3 border-t border-[#E4E1DA]">
-              <div className="flex items-center gap-2 text-xs text-[#78716C]">
-                <Layers className="w-3.5 h-3.5" />
-                <span>5 Full Questions</span>
-                <span>•</span>
-                <span>100 Marks</span>
-              </div>
-
-              {official3hrPaper ? (
-                <button
-                  type="button"
-                  onClick={() => openPaper(official3hrPaper)}
-                  className="inline-flex items-center gap-2 text-xs font-bold px-4 py-2 rounded-lg bg-[#18181B] text-white hover:bg-stone-800 transition-colors cursor-pointer shadow-xs"
-                >
-                  <Play className="w-3.5 h-3.5" />
-                  Launch 3-Hour NID Paper
-                </button>
-              ) : (
-                <span className="text-xs text-[#78716C]">Loading...</span>
-              )}
-            </div>
-          </div>
-        </div>
-      </section>
 
       {/* ==================================================================== */}
       {/* Paper Configurator & Saved Papers Grid                               */}
