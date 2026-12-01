@@ -590,114 +590,34 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
           onSubmit={handleGeneratePaper}
           className="xl:col-span-6 bg-white border border-[#E4E1DA] rounded-xl p-6 space-y-5 shadow-xs"
         >
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 className="font-serif-editorial text-xl font-medium text-[#18181B]">
-                Custom Exam Generator
-              </h2>
-              <p className="text-xs text-[#78716C]">Generate new mock papers with targeted timing & balance</p>
-            </div>
-            <div className="flex flex-wrap gap-1.5">
-              <button
-                type="button"
-                onClick={() => applyPreset(8, 300)}
-                className={`text-[11px] px-2.5 py-1 rounded border font-semibold cursor-pointer transition-colors ${
-                  numQuestions === 8 && totalTime === 300
-                    ? 'bg-[#1E3A5F] text-white border-[#1E3A5F]'
-                    : 'border-[#D8D4CB] hover:bg-[#FAF9F6] text-[#44403C]'
-                }`}
-              >
-                5h CAT (8Q • 300m)
-              </button>
-              <button
-                type="button"
-                onClick={() => applyPreset(5, 180)}
-                className={`text-[11px] px-2.5 py-1 rounded border font-semibold cursor-pointer transition-colors ${
-                  numQuestions === 5 && totalTime === 180
-                    ? 'bg-[#1E3A5F] text-white border-[#1E3A5F]'
-                    : 'border-[#D8D4CB] hover:bg-[#FAF9F6] text-[#44403C]'
-                }`}
-              >
-                3h NID (5Q • 180m)
-              </button>
-              <button
-                type="button"
-                onClick={() => applyPreset(4, 120)}
-                className={`text-[11px] px-2.5 py-1 rounded border font-semibold cursor-pointer transition-colors ${
-                  numQuestions === 4 && totalTime === 120
-                    ? 'bg-[#1E3A5F] text-white border-[#1E3A5F]'
-                    : 'border-[#D8D4CB] hover:bg-[#FAF9F6] text-[#44403C]'
-                }`}
-              >
-                2h Sprint (4Q • 120m)
-              </button>
-              <button
-                type="button"
-                onClick={() => applyPreset(3, 60)}
-                className={`text-[11px] px-2.5 py-1 rounded border font-semibold cursor-pointer transition-colors ${
-                  numQuestions === 3 && totalTime === 60
-                    ? 'bg-[#1E3A5F] text-white border-[#1E3A5F]'
-                    : 'border-[#D8D4CB] hover:bg-[#FAF9F6] text-[#44403C]'
-                }`}
-              >
-                1h Quick Drill (3Q • 60m)
-              </button>
-            </div>
-          </div>
-
           <div>
-            <label className="block text-xs font-medium text-[#44403C] mb-1">
-              Custom Paper Title (optional)
-            </label>
-            <input
-              type="text"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g., Sunday 5-Hour Full CAT Drawing Mock #2"
-              className="w-full text-sm px-3.5 py-2 rounded-lg border border-[#D8D4CB] bg-white focus:outline-none focus:ring-1 focus:ring-[#1E3A5F]"
-            />
+            <h2 className="font-serif-editorial text-xl font-medium text-[#18181B]">
+              Custom Exam Generator
+            </h2>
+            <p className="text-xs text-[#78716C] mt-0.5">
+              Configure generation strategy and historical grounding for a full-length 5-hour CAT mock paper.
+            </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div>
-              <label className="block text-xs font-medium text-[#44403C] mb-1">Questions (1–12)</label>
-              <input
-                type="number"
-                min={1}
-                max={12}
-                value={numQuestions}
-                onChange={(e) => {
-                  const n = Math.max(1, Math.min(12, Number(e.target.value) || 1));
-                  setNumQuestions(n);
-                  setTotalTime(n * 35);
-                }}
-                className="w-full font-mono-exam text-sm px-3 py-2 rounded-lg border border-[#D8D4CB]"
-              />
+          {/* View-only Exam Format Parameters */}
+          <div className="grid grid-cols-3 gap-3">
+            <div className="rounded-lg border border-[#E4E1DA] bg-[#FAF9F6] px-3 py-2.5">
+              <div className="text-[11px] font-medium text-[#78716C]">Questions</div>
+              <div className="font-mono-exam text-sm font-semibold text-[#18181B] mt-0.5">
+                {numQuestions}
+              </div>
             </div>
-            <div>
-              <label className="block text-xs font-medium text-[#44403C] mb-1">Total Time (min)</label>
-              <input
-                type="number"
-                min={15}
-                max={360}
-                step={5}
-                value={totalTime}
-                onChange={(e) => setTotalTime(Math.max(15, Math.min(360, Number(e.target.value) || 30)))}
-                className="w-full font-mono-exam text-sm px-3 py-2 rounded-lg border border-[#D8D4CB]"
-              />
+            <div className="rounded-lg border border-[#E4E1DA] bg-[#FAF9F6] px-3 py-2.5">
+              <div className="text-[11px] font-medium text-[#78716C]">Total Time</div>
+              <div className="font-mono-exam text-sm font-semibold text-[#18181B] mt-0.5">
+                {totalTime} min
+              </div>
             </div>
-            <div>
-              <label className="block text-xs font-medium text-[#44403C] mb-1">Difficulty</label>
-              <select
-                value={difficulty}
-                onChange={(e) => setDifficulty(e.target.value as 'Easy' | 'Medium' | 'Hard' | 'Mixed')}
-                className="w-full text-sm px-3 py-2 rounded-lg border border-[#D8D4CB] bg-white"
-              >
-                <option value="Mixed">Mixed (Exam-like)</option>
-                <option value="Easy">Easy</option>
-                <option value="Medium">Medium</option>
-                <option value="Hard">Hard</option>
-              </select>
+            <div className="rounded-lg border border-[#E4E1DA] bg-[#FAF9F6] px-3 py-2.5">
+              <div className="text-[11px] font-medium text-[#78716C]">Difficulty</div>
+              <div className="text-sm font-semibold text-[#18181B] mt-0.5">
+                Mixed (Exam-like)
+              </div>
             </div>
           </div>
 
@@ -733,86 +653,10 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
           {paperStrategy === 'authentic_cat_paper' && (
             <div className="rounded-lg bg-[#1E3A5F]/5 border border-[#1E3A5F]/20 px-3.5 py-2.5 text-xs text-[#1E3A5F] leading-relaxed">
               <strong>Authentic Paper Blueprint Active:</strong> The LLM will generate a brand-new, original mock paper
-              modeled directly on real{' '}
-              {numQuestions > 5
-                ? '5-hour 8-question CAT papers (Interior Ergonomics, 3-Step Process, Route Map, Dynamic Sports Figures, High-Angle Perspective, 3D Modular Cubes, Social Observation, and Campaign Poster).'
-                : '3-hour 5-question NID papers (Product Redesign, 4-Frame Wordless Storyboard, First-Person Perspective, Dual-Metaphor Poster, and Material Upcycling).'}
+              modeled directly on real 5-hour 8-question CAT papers across diverse design, observation, perspective,
+              storyboarding, 3D form, and communication challenges.
             </div>
           )}
-
-          <div className="space-y-2">
-            <label className="block text-xs font-medium text-[#44403C]">Category Distribution</label>
-            <div className="grid grid-cols-3 gap-2">
-              {[
-                { id: 'balanced', label: 'Balanced (All 8)' },
-                { id: 'profile_weighted', label: 'Profile Weighted' },
-                { id: 'custom', label: 'Custom Pick' },
-              ].map((opt) => (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() => setCategoryDistribution(opt.id as 'balanced' | 'profile_weighted' | 'custom')}
-                  className={`py-2 px-3 rounded-lg border text-xs font-medium cursor-pointer transition-colors ${
-                    categoryDistribution === opt.id
-                      ? 'bg-[#1E3A5F] text-white border-[#1E3A5F]'
-                      : 'bg-white text-[#44403C] border-[#D8D4CB] hover:bg-stone-50'
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
-            {categoryDistribution === 'custom' && (
-              <div className="flex flex-wrap gap-1.5 pt-1">
-                {taxonomy.categories.map((c) => {
-                  const active = customCategories.includes(c);
-                  return (
-                    <button
-                      key={c}
-                      type="button"
-                      onClick={() => toggleCustomCat(c)}
-                      className={`text-xs px-2.5 py-1 rounded border cursor-pointer transition-colors ${
-                        active
-                          ? 'bg-[#1E3A5F]/10 border-[#1E3A5F] text-[#1E3A5F] font-semibold'
-                          : 'bg-white border-[#D8D4CB] text-[#57534E] hover:bg-stone-50'
-                      }`}
-                    >
-                      {c}
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-
-          <div className="space-y-1.5">
-            <label className="block text-xs font-medium text-[#44403C]">
-              Programme Focus (optional)
-            </label>
-            <div className="max-h-28 overflow-y-auto p-2.5 rounded-lg border border-[#E4E1DA] bg-[#FAF9F6] flex flex-wrap gap-1.5">
-              {taxonomy.programme_tags.map((p) => {
-                const active = programmeFocus.includes(p);
-                return (
-                  <button
-                    key={p}
-                    type="button"
-                    onClick={() =>
-                      setProgrammeFocus((prev) =>
-                        prev.includes(p) ? prev.filter((x) => x !== p) : [...prev, p]
-                      )
-                    }
-                    className={`text-[11px] px-2 py-1 rounded border cursor-pointer transition-colors ${
-                      active
-                        ? 'bg-[#1E3A5F] text-white border-[#1E3A5F]'
-                        : 'bg-white text-[#44403C] border-[#D8D4CB] hover:bg-stone-50'
-                    }`}
-                  >
-                    {p}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
 
           {error && (
             <div className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-3 text-xs text-rose-900 flex items-start gap-2">
