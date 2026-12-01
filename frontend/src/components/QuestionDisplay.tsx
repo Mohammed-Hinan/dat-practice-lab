@@ -4,6 +4,8 @@ import {
   Bookmark,
   BookmarkCheck,
   Check,
+  ChevronDown,
+  ChevronRight,
   Clock,
   Copy,
   ExternalLink,
@@ -53,6 +55,7 @@ export const QuestionDisplay: React.FC<QuestionDisplayProps> = ({
   const [isSaved, setIsSaved] = useState(question.is_saved);
   const [savingBookmark, setSavingBookmark] = useState(false);
   const [rubricRevealed, setRubricRevealed] = useState(false);
+  const [visualRefOpen, setVisualRefOpen] = useState(false);
 
   // Reset per-question session state when question changes
   useEffect(() => {
@@ -61,6 +64,7 @@ export const QuestionDisplay: React.FC<QuestionDisplayProps> = ({
     setElapsedSeconds(0);
     setIsSaved(question.is_saved);
     setRubricRevealed(false);
+    setVisualRefOpen(false);
   }, [question.id]);
 
   useEffect(() => {
@@ -387,68 +391,78 @@ export const QuestionDisplay: React.FC<QuestionDisplayProps> = ({
           )}
         </section>
 
-        {/* Visual Reference (Draw Things) — Generated on Submit or on Command */}
+        {/* Visual Reference Solution (Google Gemini) — Collapsible */}
         <section className="border-t border-[#E4E1DA] pt-4 space-y-3 no-print">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-[11px] font-semibold uppercase tracking-widest text-[#78716C] flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => setVisualRefOpen((o) => !o)}
+            aria-expanded={visualRefOpen}
+            className="w-full flex items-center justify-between gap-2 text-left cursor-pointer group"
+          >
+            <span className="text-[11px] font-semibold uppercase tracking-widest text-[#78716C] group-hover:text-[#18181B] flex items-center gap-1.5 transition-colors">
               <ImageIcon className="w-3.5 h-3.5 text-[#1E3A5F]" />
               Visual Reference Solution (Google Gemini)
-            </h3>
+            </span>
+            <span className="inline-flex items-center gap-1 text-xs font-medium text-[#78716C] group-hover:text-[#18181B] transition-colors">
+              <span>{visualRefOpen ? 'Hide' : 'Expand'}</span>
+              {visualRefOpen ? (
+                <ChevronDown className="w-4 h-4" />
+              ) : (
+                <ChevronRight className="w-4 h-4" />
+              )}
+            </span>
+          </button>
 
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={handleCopyGeminiPrompt}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg border border-[#1E3A5F]/30 bg-[#F7F9FC] text-[#1E3A5F] hover:bg-[#EEF2F8] cursor-pointer shadow-xs transition-colors"
-                title="Copy formatted NID Master Prompt to paste into free Google Gemini (gemini.google.com)"
-              >
-                {copiedGeminiPrompt ? (
-                  <>
-                    <Check className="w-3.5 h-3.5 text-emerald-600" />
-                    <span className="text-emerald-700 font-semibold">✓ Copied for Google Gemini!</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy className="w-3.5 h-3.5 text-[#1E3A5F]" />
-                    <span>Copy Prompt for Google Gemini</span>
-                  </>
-                )}
-              </button>
+          {visualRefOpen && (
+            <div className="space-y-3 pt-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleCopyGeminiPrompt}
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg border border-[#1E3A5F]/30 bg-[#F7F9FC] text-[#1E3A5F] hover:bg-[#EEF2F8] cursor-pointer shadow-xs transition-colors"
+                  title="Copy formatted NID Master Prompt to paste into free Google Gemini (gemini.google.com)"
+                >
+                  {copiedGeminiPrompt ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 text-emerald-600" />
+                      <span className="text-emerald-700 font-semibold">✓ Copied for Google Gemini!</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-3.5 h-3.5 text-[#1E3A5F]" />
+                      <span>Copy Prompt for Google Gemini</span>
+                    </>
+                  )}
+                </button>
 
-              <a
-                href="https://gemini.google.com/app"
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1 text-[11px] font-medium text-[#1E3A5F] px-2.5 py-1.5 rounded-lg border border-[#D8D4CB] bg-white hover:bg-stone-50 cursor-pointer"
-                title="Open Google Gemini in a new browser tab"
-              >
-                Open Gemini
-                <ExternalLink className="w-3 h-3 text-[#78716C]" />
-              </a>
-
-
-            </div>
-          </div>
-
-          <div className="p-4 bg-[#FAF9F6] border border-[#E4E1DA] rounded-lg space-y-2 text-xs text-[#57534E]">
-            <p className="leading-relaxed">
-              <strong>Master Visual Prompt:</strong> Click <em>&ldquo;Copy Prompt for Google Gemini&rdquo;</em> and paste it into{' '}
-              <a href="https://gemini.google.com/app" target="_blank" rel="noreferrer" className="text-[#1E3A5F] font-semibold underline">
-                gemini.google.com
-              </a>{' '}
-              to generate an authentic design presentation sheet with 2-point perspective, exploded mechanism assembly, and annotations.
-            </p>
-            {question.visual_sketch_prompt && (
-              <div className="bg-white border border-[#E4E1DA] rounded p-2.5 font-mono-exam text-[11px] text-[#27272A] leading-normal">
-                {question.visual_sketch_prompt}
+                <a
+                  href="https://gemini.google.com/app"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 text-[11px] font-medium text-[#1E3A5F] px-2.5 py-1.5 rounded-lg border border-[#D8D4CB] bg-white hover:bg-stone-50 cursor-pointer"
+                  title="Open Google Gemini in a new browser tab"
+                >
+                  Open Gemini
+                  <ExternalLink className="w-3 h-3 text-[#78716C]" />
+                </a>
               </div>
-            )}
-          </div>
 
-
-
-
-
+              <div className="p-4 bg-[#FAF9F6] border border-[#E4E1DA] rounded-lg space-y-2 text-xs text-[#57534E]">
+                <p className="leading-relaxed">
+                  <strong>Master Visual Prompt:</strong> Click <em>&ldquo;Copy Prompt for Google Gemini&rdquo;</em> and paste it into{' '}
+                  <a href="https://gemini.google.com/app" target="_blank" rel="noreferrer" className="text-[#1E3A5F] font-semibold underline">
+                    gemini.google.com
+                  </a>{' '}
+                  to generate an authentic design presentation sheet with 2-point perspective, exploded mechanism assembly, and annotations.
+                </p>
+                {question.visual_sketch_prompt && (
+                  <div className="bg-white border border-[#E4E1DA] rounded p-2.5 font-mono-exam text-[11px] text-[#27272A] leading-normal">
+                    {question.visual_sketch_prompt}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
         </section>
 
 
