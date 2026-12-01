@@ -26,6 +26,8 @@ import {
 import { api, formatDuration } from '../api';
 import type { AppSettings, ExamPaperRecord, TaxonomyData } from '../types';
 import { QuestionDisplay } from './QuestionDisplay';
+import { FrostedDigitalClock } from './ui/frosted-digital-clock';
+import { useActiveTimer } from '../context/ActiveTimerContext';
 
 interface ExamSimulatorProps {
   taxonomy: TaxonomyData;
@@ -80,6 +82,7 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
   const [examFinished, setExamFinished] = useState(false);
   const [submittingExam, setSubmittingExam] = useState(false);
   const [checkedSubtasks, setCheckedSubtasks] = useState<Record<string, boolean>>({});
+  const { setActiveTimer } = useActiveTimer();
 
   const loadPapers = async () => {
     setLoadingPapers(true);
@@ -104,6 +107,29 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
     }, 1000);
     return () => window.clearInterval(id);
   }, [examRunning, activePaper]);
+
+  // Sync active exam timer to Side Menu Panel
+  useEffect(() => {
+    if (!activePaper) {
+      setActiveTimer(null);
+      return;
+    }
+    const totalAllocated = activePaper.total_time_minutes * 60;
+    const remaining = Math.max(0, totalAllocated - elapsedSeconds);
+    const isOvertime = elapsedSeconds > totalAllocated;
+    setActiveTimer({
+      label: `Q${activeQIndex + 1}/${activePaper.questions.length} • ${activePaper.total_time_minutes}M`,
+      remainingSeconds: isOvertime ? elapsedSeconds - totalAllocated : remaining,
+      totalSeconds: totalAllocated,
+      status: examFinished ? 'done' : examRunning ? 'running' : elapsedSeconds > 0 ? 'paused' : 'off',
+      isOvertime,
+      onToggle: examFinished ? undefined : handleStartOrPause,
+    });
+  }, [activePaper, activeQIndex, elapsedSeconds, examRunning, examFinished, setActiveTimer]);
+
+  useEffect(() => {
+    return () => setActiveTimer(null);
+  }, [setActiveTimer]);
 
   const applyPreset = (qCount: number, mins: number) => {
     setNumQuestions(qCount);
@@ -269,24 +295,24 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
-              {/* Countdown Clock Display */}
-              <div className="px-4 py-2.5 rounded-lg bg-[#FAF9F6] border border-[#E4E1DA] flex items-center gap-2.5 shadow-xs">
-                <Clock className={`w-5 h-5 ${isOvertime ? 'text-rose-600 animate-pulse' : 'text-[#1E3A5F]'}`} />
-                <div className="text-right">
-                  <div
-                    className={`font-mono-exam text-xl font-bold tabular-nums tracking-tight ${
-                      isOvertime ? 'text-rose-700' : 'text-[#18181B]'
-                    }`}
-                  >
-                    {isOvertime
-                      ? `+${formatDuration(elapsedSeconds - totalAllocated)}`
-                      : formatDuration(remaining)}
-                  </div>
-                  <div className="text-[10px] font-medium text-[#78716C] uppercase tracking-wider">
-                    {isOvertime ? 'Overtime' : `of ${activePaper.total_time_minutes}m limit`}
-                  </div>
-                </div>
-              </div>
+              {/* Frosted Digital Clock Countdown */}
+              <FrostedDigitalClock
+                width={215}
+                compact
+                backgroundColor="transparent"
+                frost={0.7}
+                showFrostControl={false}
+                showFocus={false}
+                shadow={false}
+                externalRemainingSeconds={isOvertime ? elapsedSeconds - totalAllocated : remaining}
+                externalTotalSeconds={totalAllocated}
+                externalFocusState={
+                  examFinished ? 'done' : examRunning ? 'running' : elapsedSeconds > 0 ? 'paused' : 'off'
+                }
+                externalLabel={`EXAM • ${activePaper.total_time_minutes}M`}
+                isOvertime={isOvertime}
+                onClockClick={examFinished ? undefined : handleStartOrPause}
+              />
 
               {!examFinished ? (
                 <>

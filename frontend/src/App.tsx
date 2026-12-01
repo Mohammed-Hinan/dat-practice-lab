@@ -14,6 +14,8 @@ import { LiveCommunityPresence } from './components/LiveCommunityPresence';
 import { QuestionBank } from './components/QuestionBank';
 import { QuestionGenerator } from './components/QuestionGenerator';
 import { VisualLibrary } from './components/VisualLibrary';
+import { FrostedDigitalClock } from './components/ui/frosted-digital-clock';
+import { ActiveTimerProvider, useActiveTimer } from './context/ActiveTimerContext';
 import type {
   AppSettings,
   GenerationMode,
@@ -39,6 +41,15 @@ const NAV_ITEMS: { id: NavSection; label: string; icon: React.ComponentType<{ cl
 ];
 
 export default function App() {
+  return (
+    <ActiveTimerProvider>
+      <AppShell />
+    </ActiveTimerProvider>
+  );
+}
+
+function AppShell() {
+  const { activeTimer } = useActiveTimer();
   const [section, setSection] = useState<NavSection>('generate');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -265,6 +276,31 @@ export default function App() {
           );
         })}
       </nav>
+
+      {/* Active Question / Exam Frosted Clock in Sidebar */}
+      {activeTimer && (
+        <div className="px-3 pb-3 pt-2.5 border-t border-[#E4E1DA]">
+          <div className="text-[10px] font-semibold uppercase tracking-widest text-[#78716C] mb-1.5 flex items-center justify-between gap-2">
+            <span>Active Timer</span>
+            <span className="truncate text-[#1E3A5F] font-mono-exam">{activeTimer.label}</span>
+          </div>
+          <FrostedDigitalClock
+            width={220}
+            compact
+            backgroundColor="transparent"
+            frost={0.65}
+            showFrostControl={false}
+            showFocus={false}
+            shadow={false}
+            externalRemainingSeconds={activeTimer.remainingSeconds}
+            externalTotalSeconds={activeTimer.totalSeconds}
+            externalFocusState={activeTimer.status}
+            externalLabel={activeTimer.label}
+            isOvertime={activeTimer.isOvertime}
+            onClockClick={activeTimer.onToggle}
+          />
+        </div>
+      )}
 
       {/* Cloud Engine Status Footer */}
       <div className="p-3 border-t border-[#E4E1DA]">

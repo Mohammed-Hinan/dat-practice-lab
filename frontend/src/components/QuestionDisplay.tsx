@@ -22,6 +22,8 @@ import {
 } from 'lucide-react';
 import { api, formatDuration } from '../api';
 import type { GeneratedQuestion } from '../types';
+import { FrostedDigitalClock } from './ui/frosted-digital-clock';
+import { useActiveTimer } from '../context/ActiveTimerContext';
 
 interface QuestionDisplayProps {
   question: GeneratedQuestion;
@@ -56,6 +58,7 @@ export const QuestionDisplay: React.FC<QuestionDisplayProps> = ({
   const [savingBookmark, setSavingBookmark] = useState(false);
   const [rubricRevealed, setRubricRevealed] = useState(false);
   const [visualRefOpen, setVisualRefOpen] = useState(false);
+  const { setActiveTimer } = useActiveTimer();
 
   // Reset per-question session state when question changes
   useEffect(() => {
@@ -79,6 +82,28 @@ export const QuestionDisplay: React.FC<QuestionDisplayProps> = ({
   const remainingSeconds = Math.max(0, allocatedSeconds - effectiveElapsed);
   const isOvertime = effectiveElapsed > allocatedSeconds;
   const progressPct = Math.min(100, (effectiveElapsed / Math.max(1, allocatedSeconds)) * 100);
+
+  // Sync active standalone question timer to Side Menu Panel
+  useEffect(() => {
+    if (examMode) return;
+    if (!practiceStarted) {
+      setActiveTimer(null);
+      return;
+    }
+    setActiveTimer({
+      label: `Q${questionNumber} • ${question.time_minutes}M`,
+      remainingSeconds: isOvertime ? effectiveElapsed - allocatedSeconds : remainingSeconds,
+      totalSeconds: allocatedSeconds,
+      status: timerRunning ? 'running' : 'paused',
+      isOvertime,
+      onToggle: () => setTimerRunning((r) => !r),
+    });
+  }, [examMode, practiceStarted, timerRunning, remainingSeconds, effectiveElapsed, allocatedSeconds, isOvertime, questionNumber, question.time_minutes, setActiveTimer]);
+
+  useEffect(() => {
+    if (examMode) return;
+    return () => setActiveTimer(null);
+  }, [examMode, setActiveTimer]);
 
   const canRevealRubric = !examMode || externalRubricUnlocked;
 
@@ -181,19 +206,31 @@ export const QuestionDisplay: React.FC<QuestionDisplayProps> = ({
       {!examMode && (
         <div className="border-b border-[#E4E1DA] bg-white px-6 py-3 flex flex-wrap items-center justify-between gap-4 no-print">
           <div className="flex items-center gap-4">
-            <div className="flex items-center gap-2">
-              <Clock className={`w-4 h-4 ${isOvertime ? 'text-rose-600' : 'text-[#1E3A5F]'}`} />
-              <span
-                className={`font-mono-exam text-lg font-semibold tabular-nums ${
-                  isOvertime ? 'text-rose-700' : 'text-[#18181B]'
-                }`}
-              >
-                {isOvertime ? `+${formatDuration(effectiveElapsed - allocatedSeconds)}` : formatDuration(remainingSeconds)}
-              </span>
-              <span className="text-xs text-[#78716C]">
-                {isOvertime ? 'over allocated time' : `remaining (elapsed ${formatDuration(effectiveElapsed)})`}
-              </span>
-            </div>
+            <FrostedDigitalClock
+              width={185}
+              compact
+              backgroundColor="transparent"
+              frost={0.7}
+              showFrostControl={false}
+              showFocus={false}
+              shadow={false}
+              externalRemainingSeconds={isOvertime ? effectiveElapsed - allocatedSeconds : remainingSeconds}
+              externalTotalSeconds={allocatedSeconds}
+              externalFocusState={
+                !practiceStarted ? 'off' : timerRunning ? 'running' : 'paused'
+              }
+              externalLabel={`Q${questionNumber} • ${question.time_minutes}M`}
+              isOvertime={isOvertime}
+              onClockClick={() => {
+                if (!practiceStarted) handleStartPractice();
+                else setTimerRunning((r) => !r);
+              }}
+            />
+            <span className="text-xs text-[#78716C]">
+              {isOvertime
+                ? `+${formatDuration(effectiveElapsed - allocatedSeconds)} over allocated time`
+                : `elapsed ${formatDuration(effectiveElapsed)}`}
+            </span>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">

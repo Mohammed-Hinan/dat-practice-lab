@@ -20,7 +20,8 @@ import {
   X,
   Zap,
 } from 'lucide-react';
-import { api, formatDuration } from '../api';
+import { api } from '../api';
+import { FrostedDigitalClock } from './ui/frosted-digital-clock';
 import type {
   CuratedSheet,
   DailyWorkoutItem,
@@ -968,16 +969,25 @@ export const VisualLibrary: React.FC<VisualLibraryProps> = ({ onNavigateToStudio
               </button>
             </div>
 
-            {/* Giant Timer Display */}
-            <div className="text-center py-4 bg-[#FAF9F5] border border-[#E4E1DA] rounded-2xl space-y-2">
-              <div className="text-xs text-stone-500 font-medium">Time Remaining</div>
-              <div
-                className={`text-6xl font-mono font-bold tracking-tight ${
-                  drillTimerSeconds <= 15 ? 'text-red-600 animate-pulse' : 'text-stone-900'
-                }`}
-              >
-                {formatDuration(drillTimerSeconds)}
-              </div>
+            {/* Frosted Digital Clock Display */}
+            <div className="text-center py-4 bg-[#FAF9F5] border border-[#E4E1DA] rounded-2xl space-y-3 flex flex-col items-center">
+              <FrostedDigitalClock
+                width={260}
+                compact
+                backgroundColor="transparent"
+                frost={0.7}
+                showFrostControl={false}
+                showFocus={false}
+                shadow={false}
+                externalRemainingSeconds={drillTimerSeconds}
+                externalTotalSeconds={120}
+                externalFocusState={
+                  drillTimerSeconds === 0 ? 'done' : drillTimerRunning ? 'running' : 'paused'
+                }
+                externalLabel="2M MEMORY DRILL"
+                isOvertime={drillTimerSeconds <= 15 && drillTimerSeconds > 0}
+                onClockClick={() => setDrillTimerRunning(!drillTimerRunning)}
+              />
               <div className="flex items-center justify-center gap-2 pt-2">
                 <button
                   onClick={() => setDrillTimerRunning(!drillTimerRunning)}
