@@ -391,66 +391,9 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
           </div>
         </div>
 
-        {/* Current Question Runner View with Checkable Deliverables */}
+        {/* Current Question Runner View */}
         {currentQ && (
           <div className="space-y-4 no-print">
-            {/* Interactive Drawing Deliverables Checklist Bar */}
-            <div className="bg-[#FAF9F6] border border-[#E4E1DA] rounded-xl p-4 shadow-xs space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-[#18181B] flex items-center gap-1.5">
-                  <CheckCircle2 className="w-4 h-4 text-[#1E3A5F]" />
-                  Paper Sketch Checklist • Question {activeQIndex + 1} Deliverables ({currentQ.total_marks} Marks)
-                </h3>
-                <span className="text-xs text-[#78716C]">
-                  Check off items as you finish sketching them on your A4 sheet
-                </span>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
-                {currentQ.subquestions.map((sq, sIdx) => {
-                  const checkKey = `${currentQ.id}_${sIdx}`;
-                  const isChecked = !!checkedSubtasks[checkKey];
-
-                  return (
-                    <button
-                      key={checkKey}
-                      type="button"
-                      onClick={() => toggleSubtaskCheck(checkKey)}
-                      className={`p-3 rounded-lg border text-left flex items-start gap-3 transition-colors cursor-pointer ${
-                        isChecked
-                          ? 'bg-emerald-50 border-emerald-300 text-emerald-950'
-                          : 'bg-white border-[#E4E1DA] text-[#27272A] hover:bg-stone-50'
-                      }`}
-                    >
-                      <input
-                        type="checkbox"
-                        checked={isChecked}
-                        onChange={() => {}} // handled by button click
-                        className="mt-0.5 rounded border-stone-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer"
-                      />
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center justify-between gap-1 mb-0.5">
-                          <span className="font-mono-exam text-xs font-bold uppercase tracking-wide">
-                            Part {sq.label}
-                          </span>
-                          <span className="font-mono-exam text-[11px] font-semibold text-[#57534E]">
-                            {sq.marks} marks
-                          </span>
-                        </div>
-                        <p
-                          className={`text-xs leading-relaxed line-clamp-3 ${
-                            isChecked ? 'line-through text-emerald-800/80' : 'text-[#44403C]'
-                          }`}
-                        >
-                          {sq.instruction}
-                        </p>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
             {/* Question Display Component */}
             <QuestionDisplay
               question={currentQ}
