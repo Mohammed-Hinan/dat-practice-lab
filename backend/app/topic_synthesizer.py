@@ -265,7 +265,9 @@ NID_BLUEPRINTS: Dict[str, List[Tuple[str, List[str], List[str]]]] = {
                 "a street performer or magician gathering a crowd of spectators on a city promenade",
                 "a commuter dropping an open crate of fruits at a busy metro exit during rush hour",
                 "an argument over an auto-rickshaw fare in front of a crowded railway station",
-                "passengers reacting to a stray street dog wandering into a modern air-conditioned metro station",
+                "a stray street dog wandering into a modern air-conditioned metro station",
+                "a wild peacock wandering into a courtyard while a shocked grandmother clutches her tiffin carrier and excited children try to make it fly",
+                "a bustling Indian wedding auditorium seen strictly from the 3-foot eye-level perspective of a 4-year-old child",
             ],
         ),
         (
@@ -364,6 +366,8 @@ NID_BLUEPRINTS: Dict[str, List[Tuple[str, List[str], List[str]]]] = {
                 "evacuation and relief route through flood-affected urban neighbourhood to relief camp",
                 "heritage walking trail through old walled city market to historic monument",
                 "daily pedestrian and bicycle commute from residential hostel to university campus",
+                "road signs and pictorial route wayfinding from Vellayil coastal harbour to historic Gujarati Street spice market",
+                "logo emblem and 3 matching wayfinding/behavioural signs inside a coastal neighbourhood public park",
             ],
         ),
         (
@@ -534,6 +538,8 @@ NID_BLUEPRINTS: Dict[str, List[Tuple[str, List[str], List[str]]]] = {
                 "a public park drinking fountain accessible to both wheelchair users and children",
                 "an ergonomic hand-washing station for rural government primary schools without running tap plumbing",
                 "a sturdy public luggage trolley adapted for uneven platform ramps and steep foot overbridges",
+                "a household bathroom stool, bathing seat, and rail system shared safely by elderly grandparents, toddlers, and infants",
+                "a multipurpose modular travel bag for a 24/7 frequent traveller that supports carrying essentials, quick access, and comfortable resting anywhere",
             ],
         ),
         (
@@ -656,6 +662,8 @@ NID_BLUEPRINTS: Dict[str, List[Tuple[str, List[str], List[str]]]] = {
                 "a fire starts in an outdoor roadside waste bin near a cluster of wooden vendor carts",
                 "an elderly man collapses on a morning jogging park path and fellow walkers respond",
                 "two auto-rickshaws get wedged at a narrow old-town blind turn, blocking an ambulance behind them",
+                "a person who does not know Google Pay or UPI tries to pay at a busy shop counter without cash change",
+                "an elderly first-time user navigates a bank ATM kiosk while a hurried queue waits behind them",
             ],
         ),
         (
@@ -673,6 +681,7 @@ NID_BLUEPRINTS: Dict[str, List[Tuple[str, List[str], List[str]]]] = {
                 "a roadside tea vendor receives an unexpected painted signboard from an art student customer",
                 "a young girl attempts to plant a mango sapling in a cracked urban pavement corner",
                 "an old bicycle that was neglected in a shed gets lovingly refurbished for a child's birthday",
+                "a 6-year-old child tries to carry a bulky cardboard carton of toys and put it up onto a high bedroom shelf",
             ],
         ),
     ],

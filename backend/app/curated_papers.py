@@ -20,6 +20,7 @@ from .schemas import (
 
 CAT_5HR_PAPER_ID = "cat-5hr-official-exam-001"
 CAT_3HR_PAPER_ID = "cat-3hr-official-exam-002"
+CAT_3HR_DIVERSE_PAPER_ID = "cat-3hr-diverse-exam-003"
 
 QUESTIONS_5HR_DATA = [
     {
@@ -843,9 +844,333 @@ QUESTIONS_3HR_DATA = [
     },
 ]
 
+QUESTIONS_3HR_DIVERSE_DATA = [
+    {
+        "id": "cat-3hr-div-q1-digital-payment-atm",
+        "question_order": 1,
+        "title": "Storyboard: First-Time User Navigating ATM or UPI / Google Pay Friction",
+        "category": "Storyboard",
+        "programme_tags": ["Communication Design", "Film and Video Communication"],
+        "archetypes": ["Storytelling and storyboard", "Human-centred design"],
+        "competencies": ["Sequential storytelling", "Service empathy", "Interaction clarity", "Human expression"],
+        "difficulty": "Medium",
+        "time_minutes": 30,
+        "total_marks": 15,
+        "scenario": (
+            "Choose ONE of the following everyday financial-interaction stories and tell it in a 4-frame visual storyboard:\n"
+            "• Option A (ATM Using): A first-time or elderly user standing inside a busy ATM vestibule trying to withdraw cash while a queue waits behind them.\n"
+            "• Option B (Google Pay / UPI Barrier): A person who does not know how to use Google Pay / UPI trying to complete a payment at a bustling shop counter when they have no exact cash change."
+        ),
+        "subquestions": [
+            SubQuestion(
+                label="a",
+                instruction="Draw 4 sequential rectangular panels with varied camera angles (Wide establishing -> Medium screen/counter interaction -> Close-up confusion & hand gesture -> Empathetic resolution or workaround).",
+                marks=12,
+            ),
+            SubQuestion(
+                label="b",
+                instruction="Write a 2-sentence explanation of the key usability friction and how the human or interface workaround resolves it.",
+                marks=3,
+            ),
+        ],
+        "constraints": [
+            "Keep dialogue minimal or completely wordless; let facial expressions, hand gestures, and screen/counter cues tell the story.",
+            "Maintain consistent character clothing, props, and spatial layout across all 4 panels.",
+        ],
+        "sketching_requirements": [
+            "4-panel 2x2 storyboard grid with clean white gutters.",
+            "Close-up hand/screen or QR-stand interaction frame showing clear scale.",
+        ],
+        "visual_sketch_prompt": (
+            "4-panel comic storyboard of an elderly Indian customer at a small tea shop counter confused by a QR code payment standee, "
+            "shopkeeper patiently demonstrating step by step, varied camera angles, clean black ink line art"
+        ),
+        "visual_negative_prompt": "photorealistic, blurry faces, unreadable gibberish text bubbles, 3d render",
+        "evaluation_rubric": [
+            RubricItem(criterion="Camera angle variety & sequential pacing", marks=6),
+            RubricItem(criterion="Emotional expression & human-interface clarity", marks=6),
+            RubricItem(criterion="Usability insight & resolution logic", marks=3),
+        ],
+        "practice_priority": 5,
+        "priority_reason": "Tests real-world Indian digital/service literacy friction through visual storytelling.",
+        "prediction_confidence": "High",
+        "historical_pattern_references": ["NID Digital Literacy Storyboard", "CEED Service Interaction"],
+        "suggested_time_split": [
+            TimeSplitItem(activity="Story beat planning & shot selection", minutes=5),
+            TimeSplitItem(activity="Frames 1 & 2 drafting", minutes=10),
+            TimeSplitItem(activity="Frames 3 & 4 drafting & ink tightening", minutes=11),
+            TimeSplitItem(activity="Written usability note", minutes=4),
+        ],
+    },
+    {
+        "id": "cat-3hr-div-q2-kid-toy-carton",
+        "question_order": 2,
+        "title": "Storyboard: Young Child Carrying Toy Carton to a High Shelf",
+        "category": "Storyboard",
+        "programme_tags": ["Animation Film Design", "Product Design"],
+        "archetypes": ["Storytelling and storyboard", "Drawing and observation"],
+        "competencies": ["Child anthropometry", "Weight & balance", "Sequential problem solving", "Gesture"],
+        "difficulty": "Medium",
+        "time_minutes": 25,
+        "total_marks": 12,
+        "scenario": (
+            "A 6-year-old child is trying to lift a large cardboard carton overflowing with toys and place it neatly onto a bedroom shelf "
+            "that sits well above their head height. Show the physical struggle, center-of-gravity shift, clever improvisation, and outcome."
+        ),
+        "subquestions": [
+            SubQuestion(
+                label="a",
+                instruction="Illustrate 4 sequential panels capturing: (1) Lifting the heavy carton, (2) Reaching up and struggling with height/balance, (3) Improvising a safe/clever way to get it up, and (4) Final outcome.",
+                marks=12,
+            ),
+        ],
+        "constraints": [
+            "Show accurate child proportions (~5.5–6 heads tall) relative to the carton and shelf height.",
+            "Convey the weight of the carton through bent knees, arched back, and gripping fingers.",
+        ],
+        "sketching_requirements": [
+            "4-frame sequence with clear weight transfer and dynamic lines of action.",
+            "Consistent bedroom props (stool, shelf, scattered toys) across panels.",
+        ],
+        "visual_sketch_prompt": (
+            "4-panel sequential storyboard of a 6-year-old child struggling to lift a heavy cardboard toy box onto a high wooden wall shelf, "
+            "using a sturdy low stool and sliding toys in, expressive child anatomy, clean ink sketch"
+        ),
+        "visual_negative_prompt": "adult proportions, photorealistic, floating objects, blurry lines",
+        "evaluation_rubric": [
+            RubricItem(criterion="Child proportions, weight & balance physics", marks=6),
+            RubricItem(criterion="Sequential storytelling & clever improvisation", marks=6),
+        ],
+        "practice_priority": 5,
+        "priority_reason": "Evaluates anthropometric awareness, physical weight depiction, and sequential wit.",
+        "prediction_confidence": "High",
+        "historical_pattern_references": ["NID Child Ergonomics Storyboard", "CEED Physical Scale Sequence"],
+        "suggested_time_split": [
+            TimeSplitItem(activity="Pose & height scale thumbnails", minutes=4),
+            TimeSplitItem(activity="4-frame pencil & ink execution", minutes=18),
+            TimeSplitItem(activity="Line weight & shadow polish", minutes=3),
+        ],
+    },
+    {
+        "id": "cat-3hr-div-q3-multiage-traveller-product",
+        "question_order": 3,
+        "title": "Product Design: Multi-Age Everyday Redesign OR 24/7 Traveller Multipurpose Bag",
+        "category": "Product sketch",
+        "programme_tags": ["Product Design", "Universal Design"],
+        "archetypes": ["Product innovation", "Human-centred design"],
+        "competencies": ["Universal design", "Ergonomics", "Modular mechanisms", "Exploded/callout sketching"],
+        "difficulty": "Hard",
+        "time_minutes": 35,
+        "total_marks": 20,
+        "scenario": (
+            "Answer ONE of the following product challenges:\n"
+            "• Option A (Multi-Age Redesign): Pick ONE everyday household or transit product used simultaneously or separately by elderly people, young kids, and infants (e.g., bathing stool/tub, dining seat, medicine/feeding bottle, or stair rail). Identify 4 usability failures and redesign it inclusively.\n"
+            "• Option B (24/7 Traveller Bag): Design a single multipurpose bag for a 24/7 frequent traveller who commutes across trains, buses, and waiting halls—allowing them to carry essentials, access items on the move, and comfortably rest/nap anywhere."
+        ),
+        "subquestions": [
+            SubQuestion(
+                label="a",
+                instruction="List 4 concrete ergonomic, safety, or portability pain points for your chosen user scenario.",
+                marks=5,
+            ),
+            SubQuestion(
+                label="b",
+                instruction="Draw a bold 3/4 hero perspective sketch of your redesigned product/bag with 2 circular detail zoom callouts (zipper/hinge/cushion/strap mechanism) and 1 small vignette showing it in actual human use.",
+                marks=15,
+            ),
+        ],
+        "constraints": [
+            "Show HOW mechanisms work (folds, straps, locks, padding, drainage) rather than closed smooth boxes.",
+            "Include neat English technical callouts and material notes.",
+        ],
+        "sketching_requirements": [
+            "Hero 3/4 isometric/perspective view with bold outer contour.",
+            "Detail zoom bubbles and a human-in-use posture vignette.",
+        ],
+        "visual_sketch_prompt": (
+            "industrial design sketch of a modular 24/7 traveller backpack that unfolds an integrated ergonomic neck-rest pillow and padded seat flap, "
+            "3/4 perspective view with circular mechanism zoom bubbles and small traveller resting vignette, clean ink line art"
+        ),
+        "visual_negative_prompt": "photorealistic, closed featureless box, gibberish paragraphs, blurry",
+        "evaluation_rubric": [
+            RubricItem(criterion="Pain point clarity & user empathy", marks=5),
+            RubricItem(criterion="Functional mechanism & material feasibility", marks=8),
+            RubricItem(criterion="3/4 perspective sketch quality, zoom callouts & human vignette", marks=7),
+        ],
+        "practice_priority": 5,
+        "priority_reason": "Core NID Product Design archetype combining universal ergonomics and clever mechanical transformation.",
+        "prediction_confidence": "High",
+        "historical_pattern_references": ["NID Multi-Age Product Redesign", "CEED Traveller Gear"],
+        "suggested_time_split": [
+            TimeSplitItem(activity="Pain points & 2 quick concept thumbnails", minutes=6),
+            TimeSplitItem(activity="Hero 3/4 perspective drawing", minutes=15),
+            TimeSplitItem(activity="Detail zoom callouts & material labels", minutes=9),
+            TimeSplitItem(activity="Human-in-use vignette", minutes=5),
+        ],
+    },
+    {
+        "id": "cat-3hr-div-q4-peacock-grandma-tiffin",
+        "question_order": 4,
+        "title": "Scene Drawing: Peacock Surprise, Shocked Grandma with Tiffin & Playful Kids",
+        "category": "Drawing",
+        "programme_tags": ["Animation Film Design", "Communication Design"],
+        "archetypes": ["Drawing and observation", "Storytelling and storyboard"],
+        "competencies": ["Multi-figure composition", "Facial expression", "Animal drawing", "Depth & staging"],
+        "difficulty": "Hard",
+        "time_minutes": 30,
+        "total_marks": 18,
+        "scenario": (
+            "Draw a lively observational scene set in a neighbourhood courtyard or verandah: a wild peacock has wandered into the background, "
+            "a grandmother holding a stainless-steel tiffin carrier catches sight of it and freezes in shock, while nearby children excitedly "
+            "wave their arms and try to make the bird take flight."
+        ),
+        "subquestions": [
+            SubQuestion(
+                label="a",
+                instruction="Compose the full scene with clear foreground-midground-background depth: Grandma in foreground/midground clutching her tiffin carrier with an expressive shocked face, energetic children gesturing in the midground, and the peacock in the background.",
+                marks=18,
+            ),
+        ],
+        "constraints": [
+            "Clearly differentiate age proportions (bent/elderly posture of grandma vs agile dynamic postures of children).",
+            "Use 3-tier line weight so the peacock in the background reads clearly without clashing with foreground figures.",
+        ],
+        "sketching_requirements": [
+            "Expressive facial reactions and body language.",
+            "Authentic everyday Indian courtyard props (tiffin carrier, tulsi pot, verandah steps, drying clothes).",
+        ],
+        "visual_sketch_prompt": (
+            "expressive Indian courtyard scene sketch: foreground shocked grandmother clutching stainless steel tiffin box looking back, "
+            "midground two excited children waving arms to shoo a peacock in the background garden, rich line weight depth, pencil sketch"
+        ),
+        "visual_negative_prompt": "photorealistic, stiff mannequins, modern studio, deformed hands",
+        "evaluation_rubric": [
+            RubricItem(criterion="Emotional expression, gesture & age proportions", marks=7),
+            RubricItem(criterion="Foreground-midground-background spatial staging", marks=6),
+            RubricItem(criterion="Environmental storytelling & line weight hierarchy", marks=5),
+        ],
+        "practice_priority": 5,
+        "priority_reason": "Classic NID multi-character narrative scene testing expression, props, animals, and depth.",
+        "prediction_confidence": "High",
+        "historical_pattern_references": ["NID Multi-Figure Courtyard Surprise", "CEED Observational Emotion"],
+        "suggested_time_split": [
+            TimeSplitItem(activity="Depth staging & gesture thumbnails", minutes=5),
+            TimeSplitItem(activity="Grandma, tiffin & children figure construction", minutes=14),
+            TimeSplitItem(activity="Background peacock, courtyard props & shading", minutes=11),
+        ],
+    },
+    {
+        "id": "cat-3hr-div-q5-wedding-kid-pov",
+        "question_order": 5,
+        "title": "Scene Drawing: Wedding Auditorium Seen Through a Young Child's Eyes",
+        "category": "Drawing",
+        "programme_tags": ["Animation Film Design", "Furniture and Interior Design"],
+        "archetypes": ["Drawing and observation", "Human-centred design"],
+        "competencies": ["Low-angle worm's-eye POV", "Scale exaggeration", "Perspective", "Crowd observation"],
+        "difficulty": "Hard",
+        "time_minutes": 30,
+        "total_marks": 18,
+        "scenario": (
+            "Depict the interior of a bustling Indian wedding auditorium (kalyana mandapam) strictly from the eye-level perspective of a "
+            "4-year-old child (~3 feet above the floor). Capture how towering adults, hanging chandeliers, floral stage garlands, and "
+            "cluttered tables appear from down below."
+        ),
+        "subquestions": [
+            SubQuestion(
+                label="a",
+                instruction="Construct a dramatic low-angle perspective looking slightly upward from ~3 feet off the floor, showing foreground knees/saree hems/toddlers/shoes, towering adult silhouettes, and the decorated wedding stage in the background.",
+                marks=18,
+            ),
+        ],
+        "constraints": [
+            "The horizon line MUST sit low (~20–25% from the bottom of the frame) so adult waistlines and tables tower above.",
+            "Include rich sensory wedding details (jasmine garlands, steel chairs, camera tripod, gift bags, food trays).",
+        ],
+        "sketching_requirements": [
+            "True low-angle 1-point or 2-point perspective convergence.",
+            "Strong foreground overlap (saree borders, trouser legs, chair legs) creating immersive child scale.",
+        ],
+        "visual_sketch_prompt": (
+            "dramatic low-angle 3-foot child eye-level POV inside crowded Indian wedding auditorium, towering silk saree pleats and adult legs in foreground, "
+            "ornate floral stage and chandeliers high above in background, steel banquet chairs, expressive pencil perspective sketch"
+        ),
+        "visual_negative_prompt": "high-angle bird's eye view, eye-level adult view, photorealistic, flat 2d",
+        "evaluation_rubric": [
+            RubricItem(criterion="Low horizon line & authentic 3-foot child perspective", marks=8),
+            RubricItem(criterion="Foreground overlap & towering human scale", marks=5),
+            RubricItem(criterion="Wedding auditorium atmosphere & cultural detail", marks=5),
+        ],
+        "practice_priority": 5,
+        "priority_reason": "High-frequency NID POV test combining low-angle perspective with Indian cultural observation.",
+        "prediction_confidence": "High",
+        "historical_pattern_references": ["NID Child POV Perspective", "CEED Crowd Scale Observation"],
+        "suggested_time_split": [
+            TimeSplitItem(activity="Low horizon line & perspective grid", minutes=5),
+            TimeSplitItem(activity="Foreground adult legs, saree folds & chairs", minutes=12),
+            TimeSplitItem(activity="Stage, garlands, lighting & tonal depth", minutes=13),
+        ],
+    },
+    {
+        "id": "cat-3hr-div-q6-park-logo-route-signs",
+        "question_order": 6,
+        "title": "Logos & Signs: Public Park Identity OR Vellayil to Gujarati Street Road Signs",
+        "category": "Logos, Symbols & Signs",
+        "programme_tags": ["Graphic Design", "Information Design"],
+        "archetypes": ["Visual communication", "Drawing and observation"],
+        "competencies": ["Iconography", "Wayfinding signage", "Cognitive mapping", "Binary contrast"],
+        "difficulty": "Medium",
+        "time_minutes": 30,
+        "total_marks": 17,
+        "scenario": (
+            "Complete ONE of the following visual communication challenges:\n"
+            "• Option A (Park Logo & Signage): Design a memorable minimal logo/emblem for a coastal neighbourhood public park, AND design 3 matching wayfinding/behavioural signs (e.g., Walking Trail, No Littering, Kids Play Zone) mounted inside the park.\n"
+            "• Option B (Route Signage — Vellayil to Gujarati Street): Design a clear roadside directional sign system and pictorial route map guiding visitors from Vellayil (coastal fishing harbour/beach road) to historic Gujarati Street (spice & heritage market), highlighting key turns and 4 cultural landmarks."
+        ),
+        "subquestions": [
+            SubQuestion(
+                label="a",
+                instruction="Execute clean, high-contrast 2D graphic symbols / directional signage boards with consistent stroke weight and unmistakable visual hierarchy.",
+                marks=12,
+            ),
+            SubQuestion(
+                label="b",
+                instruction="Show how the emblem or directional signage integrates into its real-world context (park entrance gate or street junction signpost) with brief 2-sentence design notes.",
+                marks=5,
+            ),
+        ],
+        "constraints": [
+            "Keep symbols crisp, geometric, and readable from 15 meters away without relying on long text.",
+            "Use pure black-and-white contrast or at most ONE flat accent tone.",
+        ],
+        "sketching_requirements": [
+            "Clean 2D vector-like geometric marks with uniform stroke weight.",
+            "Contextual signpost or route-board placement sketch.",
+        ],
+        "visual_sketch_prompt": (
+            "clean 2D graphic wayfinding signage sheet: coastal park geometric logo emblem and 3 matching minimalist pictograms, "
+            "plus directional street signpost pointing from Vellayil Beach to Gujarati Street spice market, crisp black ink on white paper"
+        ),
+        "visual_negative_prompt": "photorealistic 3d mockup, blurry gradients, messy handwriting, anime",
+        "evaluation_rubric": [
+            RubricItem(criterion="Visual clarity, minimalism & instant legibility", marks=7),
+            RubricItem(criterion="Cohesive visual language across logo/signs", marks=5),
+            RubricItem(criterion="Contextual placement & wayfinding logic", marks=5),
+        ],
+        "practice_priority": 5,
+        "priority_reason": "Tests graphic economy, wayfinding clarity, and localized cultural identity.",
+        "prediction_confidence": "High",
+        "historical_pattern_references": ["NID Public Park Signage", "CEED Local Route Wayfinding"],
+        "suggested_time_split": [
+            TimeSplitItem(activity="Symbol thumbnails & landmark planning", minutes=6),
+            TimeSplitItem(activity="Crisp final 2D logo / signage drafting", minutes=16),
+            TimeSplitItem(activity="Contextual signpost sketch & notes", minutes=8),
+        ],
+    },
+]
+
 
 def ensure_curated_papers(db: Database) -> None:
-    """Idempotently seeds both the 5-Hour CAT paper and the 3-Hour NID paper if missing."""
+    """Idempotently seeds the 5-Hour CAT paper, 3-Hour NID paper, and 3-Hour Diverse CAT paper if missing."""
     with db.connect() as conn:
         has_5hr = conn.execute("SELECT id FROM exam_papers WHERE id = ?", (CAT_5HR_PAPER_ID,)).fetchone()
         if not has_5hr:
@@ -933,6 +1258,62 @@ def ensure_curated_papers(db: Database) -> None:
                     practice_priority_score=5.0,
                     historical_evidence=q_data["historical_pattern_references"],
                     model_interpretation="Authentic 3-Hour NID M.Des DAT Common Paper testing core design competencies.",
+                    low_confidence_warning=None,
+                    raw_llm_response="",
+                    created_at=utc_now_iso(),
+                    title=q_data["title"],
+                    category=q_data["category"],
+                    programme_tags=q_data["programme_tags"],
+                    archetypes=q_data["archetypes"],
+                    competencies=q_data["competencies"],
+                    difficulty=q_data["difficulty"],
+                    time_minutes=q_data["time_minutes"],
+                    total_marks=q_data["total_marks"],
+                    scenario=q_data["scenario"],
+                    subquestions=q_data["subquestions"],
+                    constraints=q_data["constraints"],
+                    sketching_requirements=q_data["sketching_requirements"],
+                    visual_sketch_prompt=q_data["visual_sketch_prompt"],
+                    visual_negative_prompt=q_data["visual_negative_prompt"],
+                    evaluation_rubric=q_data["evaluation_rubric"],
+                    practice_priority=q_data["practice_priority"],
+                    priority_reason=q_data["priority_reason"],
+                    prediction_confidence=q_data["prediction_confidence"],
+                    historical_pattern_references=q_data["historical_pattern_references"],
+                    suggested_time_split=q_data["suggested_time_split"],
+                )
+                db.save_generated_question(stored_q)
+
+        has_3hr_diverse = conn.execute("SELECT id FROM exam_papers WHERE id = ?", (CAT_3HR_DIVERSE_PAPER_ID,)).fetchone()
+        if not has_3hr_diverse:
+            paper_3hr_div = ExamPaperRecord(
+                id=CAT_3HR_DIVERSE_PAPER_ID,
+                title="NID / CEED 3-Hour Diverse CAT Paper — Storyboard, Product, Scene & Signage",
+                num_questions=6,
+                total_time_minutes=180,
+                difficulty="Mixed",
+                paper_strategy="authentic_cat_paper",
+                historical_relevance="high",
+                programme_focus=["Product Design", "Communication Design", "Animation Film Design", "Universal Design"],
+                status="not_started",
+                elapsed_seconds=0,
+                created_at=utc_now_iso(),
+                questions=[],
+                warnings=[],
+            )
+            db.create_exam_paper(paper_3hr_div)
+            for q_data in QUESTIONS_3HR_DIVERSE_DATA:
+                stored_q = StoredGeneratedQuestion(
+                    id=q_data["id"],
+                    generation_mode="exam_simulator",
+                    exam_paper_id=CAT_3HR_DIVERSE_PAPER_ID,
+                    question_order=q_data["question_order"],
+                    is_saved=False,
+                    model_used="NID / CEED Curated Diverse CAT Repository",
+                    provider_used="curated_official_archive",
+                    practice_priority_score=5.0,
+                    historical_evidence=q_data["historical_pattern_references"],
+                    model_interpretation="3-Hour bounded diverse CAT paper spanning digital literacy storyboarding, multi-age/traveller product design, low-angle/courtyard scene drawing, and localized signage.",
                     low_confidence_warning=None,
                     raw_llm_response="",
                     created_at=utc_now_iso(),

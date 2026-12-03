@@ -905,13 +905,14 @@ class QuestionGenerator:
                 ("Composition", 45, ["Campaign + poster", "Forced-metaphor", "Multi-point public", "Visualise a stark"], 15),
             ]
             nid_3hr_slots = [
-                ("Problem identification", 35, None, 20),
-                ("Storyboard", 35, None, 20),
-                ("Drawing", 40, None, 20),
-                ("Composition", 35, None, 20),
-                ("Creativity", 35, None, 20),
+                ("Storyboard", 30, ["Quick-response", "Wordless everyday twist", "Circular craft"], 16),
+                ("Product sketch", 35, ["Inclusive everyday", "Compact transforming", "Ergonomic form"], 20),
+                ("Drawing", 30, ["Observational social scenario", "Expressions, gestures"], 18),
+                ("Drawing", 30, ["Dramatic perspective", "High-angle aerial", "Plan-to-3D spatial"], 18),
+                ("Logos, Symbols & Signs", 25, ["route cartography", "Behavioural & wayfinding", "Identity & visual"], 14),
+                ("Composition", 30, ["Forced-metaphor", "Campaign + poster", "Visualise a stark"], 14),
             ]
-            base_template = nid_3hr_slots if req.num_questions <= 5 else cat_5hr_slots
+            base_template = nid_3hr_slots if req.num_questions <= 6 else cat_5hr_slots
             chosen_slots = [base_template[i % len(base_template)] for i in range(req.num_questions)]
             slots = [(s[0], None) for s in chosen_slots]
             slot_blueprint_keywords = [s[2] for s in chosen_slots]

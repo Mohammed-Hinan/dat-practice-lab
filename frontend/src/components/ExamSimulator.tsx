@@ -42,8 +42,8 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
 }) => {
   // Paper configuration (defaults to authentic 5-hour CAT test preset)
   const [title, setTitle] = useState('');
-  const [numQuestions, setNumQuestions] = useState(8);
-  const [totalTime, setTotalTime] = useState(300);
+  const [numQuestions, setNumQuestions] = useState(6);
+  const [totalTime, setTotalTime] = useState(180);
   const [difficulty, setDifficulty] = useState<'Easy' | 'Medium' | 'Hard' | 'Mixed'>('Mixed');
   const [categoryDistribution, setCategoryDistribution] = useState<'balanced' | 'profile_weighted' | 'custom'>('balanced');
   const [customCategories, setCustomCategories] = useState<string[]>([
@@ -559,13 +559,45 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
           onSubmit={handleGeneratePaper}
           className="xl:col-span-6 bg-white border border-[#E4E1DA] rounded-xl p-6 space-y-5 shadow-xs"
         >
-          <div>
-            <h2 className="font-serif-editorial text-xl font-medium text-[#18181B]">
-              Custom Exam Generator
-            </h2>
-            <p className="text-xs text-[#78716C] mt-0.5">
-              Configure generation strategy and historical grounding for a full-length 5-hour CAT mock paper.
-            </p>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="font-serif-editorial text-xl font-medium text-[#18181B]">
+                Custom Exam Generator
+              </h2>
+              <p className="text-xs text-[#78716C] mt-0.5">
+                Configure strategy and historical grounding for a 3-hour or 5-hour CAT mock paper.
+              </p>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setNumQuestions(6);
+                  setTotalTime(180);
+                }}
+                className={`text-[11px] px-2.5 py-1 rounded border font-semibold cursor-pointer transition-colors ${
+                  numQuestions === 6 && totalTime === 180
+                    ? 'bg-[#1E3A5F] text-white border-[#1E3A5F]'
+                    : 'border-[#D8D4CB] hover:bg-[#FAF9F6] text-[#44403C]'
+                }`}
+              >
+                3h Diverse (6Q • 180m)
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setNumQuestions(8);
+                  setTotalTime(300);
+                }}
+                className={`text-[11px] px-2.5 py-1 rounded border font-semibold cursor-pointer transition-colors ${
+                  numQuestions === 8 && totalTime === 300
+                    ? 'bg-[#1E3A5F] text-white border-[#1E3A5F]'
+                    : 'border-[#D8D4CB] hover:bg-[#FAF9F6] text-[#44403C]'
+                }`}
+              >
+                5h Full (8Q • 300m)
+              </button>
+            </div>
           </div>
 
           {/* View-only Exam Format Parameters */}
@@ -684,6 +716,7 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
               {papers.map((paper) => {
                 const is5hr = paper.id === 'cat-5hr-official-exam-001';
                 const is3hr = paper.id === 'cat-3hr-official-exam-002';
+                const is3hrDiverse = paper.id === 'cat-3hr-diverse-exam-003';
 
                 return (
                   <div key={paper.id} className="py-3.5 flex items-start justify-between gap-4">
@@ -697,6 +730,11 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
                         {is3hr && (
                           <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-sky-100 text-sky-800 border border-sky-200 uppercase tracking-wider">
                             3-Hr NID
+                          </span>
+                        )}
+                        {is3hrDiverse && (
+                          <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-800 border border-emerald-200 uppercase tracking-wider">
+                            3-Hr Diverse CAT
                           </span>
                         )}
                         <button
@@ -741,7 +779,7 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
                       >
                         Open Paper
                       </button>
-                      {!is5hr && !is3hr && (
+                      {!is5hr && !is3hr && !is3hrDiverse && (
                         <button
                           type="button"
                           onClick={() => handleDeletePaper(paper.id)}
