@@ -735,6 +735,11 @@ def test_forecast_2027_patterns_anti_repetition_and_topper_prompts(tmp_path: Pat
                     "P3_OPEN_CULTURAL_MYSTERY",
                     "P4_OBJECT_EXTENSION_STORY",
                     "P5_BEHAVIOURAL_SEMIOTICS",
+                    "P6_VISUAL_HOW_TO_GUIDE",
+                    "P7_SINGLE_PROP_LATERAL_CRAFT",
+                    "P8_THREE_ELEMENT_STORY",
+                    "P9_FUTURE_VS_TIMELESS",
+                    "P10_OBSERVATIONAL_EMOTION_POV",
                 ):
                     if f"Pattern {candidate}" in user_msg:
                         pid = candidate
@@ -807,6 +812,71 @@ def test_forecast_2027_patterns_anti_repetition_and_topper_prompts(tmp_path: Pat
                         "custom_title_hint": "WARD EMPATHY",
                         "micro_details": ["Feather muting phone wave", "Crane stepping softly", "Open doorway clearance arc", "Cup inside recycling leaf", "Hourglass holding pulse"],
                     },
+                    "P6_VISUAL_HOW_TO_GUIDE": {
+                        "title": f"Five Step Visual Sapling Guide #{n}",
+                        "scenario": "Show an eight-year-old child how to plant a sapling in an earthen pot in five clear drawings without written help.",
+                        "subquestions": [
+                            {"label": "A", "instruction": "Draw five clear sequential frames showing every step from pebbles to watering.", "marks": 15, "deliverables": ["5-step visual guide"]},
+                            {"label": "B", "instruction": "Note what visual cues make the steps clear without text.", "marks": 5, "deliverables": ["Visual cue notes"]},
+                        ],
+                        "part_a_answer_concept": "Five frames showing drainage pebble, soil scoop, gentle root placement, soft press, and mug watering.",
+                        "part_b_answer_concept": "Uses hand scale and simple arrows so a child can follow directly.",
+                        "accent_color": "sage green",
+                        "custom_title_hint": "PLANT STEP GUIDE",
+                        "micro_details": ["Hand placing pebble", "Scoop soil", "Center sapling", "Press gently", "Pour cup water"],
+                    },
+                    "P7_SINGLE_PROP_LATERAL_CRAFT": {
+                        "title": f"Cotton Dupatta Teaching Values #{n}",
+                        "scenario": "You are teaching a Grade 2 class. Using only an ordinary cotton dupatta as a prop, illustrate activities teaching teamwork and patience.",
+                        "subquestions": [
+                            {"label": "A", "instruction": "Draw two classroom activities using only the dupatta for teamwork and patience.", "marks": 12, "deliverables": ["2 activity sketches"]},
+                            {"label": "B", "instruction": "Briefly explain how each activity teaches the value.", "marks": 8, "deliverables": ["Short rationale"]},
+                        ],
+                        "part_a_answer_concept": "Parachute ripple carry game for teamwork and slow knot-untangling relay for patience.",
+                        "part_b_answer_concept": "Turns a single everyday cloth into group coordination and calm focus.",
+                        "accent_color": "ochre yellow",
+                        "custom_title_hint": "ONE CLOTH PLAY",
+                        "micro_details": ["Kids holding cloth edges", "Balancing ball together", "Untangling soft knot", "Taking slow turns"],
+                    },
+                    "P8_THREE_ELEMENT_STORY": {
+                        "title": f"Whistle Candy Pigeon Story #{n}",
+                        "scenario": "Write a four-part story with a twist combining a brass whistle, a melting ice candy, and a pigeon nesting on a fan.",
+                        "subquestions": [
+                            {"label": "A", "instruction": "Write the four-part story connecting all three elements.", "marks": 8, "deliverables": ["4-part story"]},
+                            {"label": "B", "instruction": "Draw the most memorable moment in ink without dialogue.", "marks": 12, "deliverables": ["Key moment drawing"]},
+                        ],
+                        "part_a_answer_concept": "A sleepy guard blows the whistle, wakes a nested pigeon, and saves his grandson's snack.",
+                        "part_b_answer_concept": "Warm quiet humour without speech bubbles.",
+                        "accent_color": "monochrome graphite",
+                        "custom_title_hint": "QUIET NEST",
+                        "micro_details": ["Ceiling fan blades", "Tiny twigs nest", "Old brass whistle", "Melting stick"],
+                    },
+                    "P9_FUTURE_VS_TIMELESS": {
+                        "title": f"Indian Railway Platform 2047 Contrast #{n}",
+                        "scenario": "Imagine a neighbourhood Indian railway platform in the year 2047.",
+                        "subquestions": [
+                            {"label": "A", "instruction": "Draw and describe how everyday travel and energy have changed.", "marks": 10, "deliverables": ["Future scene sketch"]},
+                            {"label": "B", "instruction": "List five things from today that will still stay the same and explain why.", "marks": 10, "deliverables": ["5 timeless habits"]},
+                        ],
+                        "part_a_answer_concept": "Solar-canopy quiet electric coaches with live floor coach markers.",
+                        "part_b_answer_concept": "Sharing home snacks, waving goodbye at windows, hot chai stalls, waiting families, and porters helping elders stay timeless.",
+                        "accent_color": "sky blue",
+                        "custom_title_hint": "PLATFORM 2047",
+                        "micro_details": ["Solar platform canopy", "Family waving at window", "Hot tea stall", "Quiet train nose"],
+                    },
+                    "P10_OBSERVATIONAL_EMOTION_POV": {
+                        "title": f"Hostel Room Admit Card Panic #{n}",
+                        "scenario": "Five minutes before leaving for an exam, one student frantically hunts for an admit card while two roommates react.",
+                        "subquestions": [
+                            {"label": "A", "instruction": "Draw the cramped room scene showing expressions and body language clearly.", "marks": 14, "deliverables": ["Observational scene"]},
+                            {"label": "B", "instruction": "Label the three distinct emotional reactions shown.", "marks": 6, "deliverables": ["3 expression notes"]},
+                        ],
+                        "part_a_answer_concept": "Central student emptying backpack upside down while one roommate laughs holding the card and another checks under a pillow.",
+                        "part_b_answer_concept": "Captures panic, amusement, and helpful urgency in tight hostel quarters.",
+                        "accent_color": "monochrome graphite",
+                        "custom_title_hint": "FIVE MINUTES LEFT",
+                        "micro_details": ["Upside down backpack", "Bunk bed clutter", "Amused roommate face", "Paper pinned on shirt"],
+                    },
                 }[pid]
 
                 payload = {
@@ -837,12 +907,12 @@ def test_forecast_2027_patterns_anti_repetition_and_topper_prompts(tmp_path: Pat
         st["model"] = "mock-nid-model"
         assert client.put("/api/settings", json=st).status_code == 200
 
-        # 1. Verify patterns endpoint returns all 5 2026 benchmarks and 5 2027 patterns
+        # 1. Verify patterns endpoint returns all 5 2026 benchmarks and 10 diverse NID styles
         pat_res = client.get("/api/forecast-2027/patterns")
         assert pat_res.status_code == 200
         pat_data = pat_res.json()
         assert len(pat_data["benchmark_2026"]) == 5
-        assert len(pat_data["patterns"]) == 5
+        assert len(pat_data["patterns"]) == 10
 
         # 2. Generate 1 question with P1 — mock returns 2026 Q1 clone on attempt 1, must auto-reject & retry!
         gen1 = client.post(
@@ -859,7 +929,7 @@ def test_forecast_2027_patterns_anti_repetition_and_topper_prompts(tmp_path: Pat
         assert len(q1["forecast_meta"]["answer_prompts"]) == 2  # Part A + Part B topper prompts!
         assert "HOME UTENSILS" in q1["forecast_meta"]["answer_prompts"][0]["sheet_archetype"] or "2026 Q1A Grammar" in q1["forecast_meta"]["answer_prompts"][0]["sheet_archetype"]
 
-        # 3. Generate a full 5-question 2027 mock paper covering all 5 distinct patterns
+        # 3. Generate a full 5-question 2027 mock paper covering 5 distinct styles across diversity buckets
         gen5 = client.post(
             "/api/forecast-2027/generate",
             json={"pattern_id": None, "count": 5, "difficulty": "Mixed", "time_minutes": 30},
@@ -868,17 +938,8 @@ def test_forecast_2027_patterns_anti_repetition_and_topper_prompts(tmp_path: Pat
         g5_data = gen5.json()
         assert len(g5_data["questions"]) == 5
         returned_patterns = {q["forecast_meta"]["pattern_id"] for q in g5_data["questions"]}
-        assert returned_patterns == {
-            "P1_MICRO_TO_MACRO",
-            "P2_CIVIC_CRISIS_INITIATIVES",
-            "P3_OPEN_CULTURAL_MYSTERY",
-            "P4_OBJECT_EXTENSION_STORY",
-            "P5_BEHAVIOURAL_SEMIOTICS",
-        }
-        # P4 has 2 answer sheet prompts (Part A + Part B); P2, P3, P5 have 1 full sheet prompt
-        p4_q = next(q for q in g5_data["questions"] if q["forecast_meta"]["pattern_id"] == "P4_OBJECT_EXTENSION_STORY")
-        assert len(p4_q["forecast_meta"]["answer_prompts"]) == 2
-        assert "2026 Q4B Grammar" in p4_q["forecast_meta"]["answer_prompts"][1]["sheet_archetype"]
+        assert len(returned_patterns) == 5
+        assert all(len(q["forecast_meta"]["answer_prompts"]) >= 1 for q in g5_data["questions"])
 
         # 4. Verify persistence in SQLite deck endpoint & delete
         deck_res = client.get("/api/forecast-2027/questions")

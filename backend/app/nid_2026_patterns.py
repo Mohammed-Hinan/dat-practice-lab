@@ -187,151 +187,271 @@ NID_2026_BENCHMARK_QUESTIONS: List[Dict[str, Any]] = [
 NID_2027_PATTERN_SPECS: Dict[str, Dict[str, Any]] = {
     "P1_MICRO_TO_MACRO": {
         "pattern_id": "P1_MICRO_TO_MACRO",
-        "label": "Personal Care -> Public Infrastructure (2-Part Escalation)",
+        "diversity_bucket": "empathy_civic",
+        "label": "Care Journey & Public Facilities (2-Part)",
         "category": "Problem identification",
-        "inspired_by_2026": "2026 Q1 (A & B): Grandmother 5-6 hr travel + NHAI senior amenities",
+        "inspired_by_2026": "2026 Q1 (Grandmother NHAI) & 2025 Women Public Transport Safety",
         "nid_vs_ceed_note": (
-            "Opens in an intimate human/family care scenario where you choose everyday comfort items, "
-            "then scales up to real Indian civic guidelines or public infrastructure."
+            "Connects personal care or everyday commuter experience to real Indian public facilities."
         ),
         "structure_guide": (
-            "2-Part question (A and B) in very simple, everyday English:\n"
-            "- Scenario: 1-2 short, plain sentences placing the student in a normal family or helping situation.\n"
-            "- Subquestion A: Ask to list down daily-use items they will carry or keep for the person's convenience, and draw any one item listed.\n"
-            "- Subquestion B: Connect to a real Indian public body (Indian Railways, Metro Rail, Municipal Corporation, NHAI, City Heat-Action Plan, Airport Authority, Government Hospital, or State Bus Stand) — ask what facilities should be provided for that group, list five, and draw any one of them."
+            "Choose ONE of these two formats naturally (vary across generations):\n"
+            "Format A (Care Trip -> Public Body): 1-2 short plain sentences placing the student with a family member/friend -> "
+            "Subquestion A: list daily items carried for convenience and draw any one; "
+            "Subquestion B: ask what 5 facilities a real Indian public body (Indian Railways, Metro Rail, City Heat Plan, Airport, Hospital, Bus Stand) should provide, and draw one.\n"
+            "Format B (Lived Difficulty -> Ideas): Subquestion A: from real-life observation, list 5 specific difficulties faced by a specific everyday group in public spaces; "
+            "Subquestion B: illustrate 1-2 practical ideas that would improve their daily experience."
         ),
         "fresh_2027_seeds": [
-            "going with a deaf cousin on an overnight train journey across India -> Indian Railways station & coach facilities",
-            "taking an elderly visually-impaired aunt to a busy government hospital for a checkup -> hospital accessibility facilities",
-            "guiding a grandparent visiting from a village through a big city metro station -> Metro Rail commuter facilities",
-            "staying with an expectant sister during a two-day cyclone warning and shelter stay -> municipal shelter family facilities",
-            "visiting a large old heritage fort or monument with a friend who uses a wheelchair -> heritage site access facilities",
-            "waiting four hours at a bus stand with a restless four-year-old sibling in summer -> state bus stand family facilities",
-            "going with a parent who had knee surgery on a local train for weekly clinic visits -> local train travel facilities",
-            "travelling with a diabetic grandfather for an early-morning temple visit -> temple or pilgrimage queue facilities",
-            "helping an elderly clay-lamp seller at a weekend street market during rain -> municipal market vendor shelter facilities",
-            "moving an elderly neighbour with joint pain into a temporary flood relief camp -> civic relief camp senior facilities",
-            "spending a very hot May afternoon with your father while he drives a city cab shift -> city Heat-Action Plan facilities for outdoor workers at busy junctions",
-            "waiting five hours at an airport with a baby niece during a flight delay -> airport family & baby-care facilities",
+            "going with a deaf cousin on an overnight sleeper train -> Indian Railways accessibility facilities",
+            "taking a visually-impaired aunt to a busy government hospital -> hospital access facilities",
+            "guiding a grandparent from a village through a big city metro station -> Metro Rail commuter facilities",
+            "staying with an expectant sister in a cyclone warning shelter -> municipal relief shelter facilities",
+            "visiting an old heritage monument with a friend in a wheelchair -> heritage site access facilities",
+            "waiting four hours at a state bus stand with a small child in summer -> bus stand family facilities",
+            "spending a hot May afternoon with a father driving a city cab -> city Heat-Action Plan worker facilities",
+            "five everyday difficulties elderly shoppers face in crowded weekly street markets -> practical street improvements",
+            "five difficulties late-shift nurses and women commuters face waiting for night buses -> safer transit ideas",
+            "five difficulties school children with heavy bags face crossing busy suburban railway footbridges -> safe crossing ideas",
         ],
     },
     "P2_CIVIC_CRISIS_INITIATIVES": {
         "pattern_id": "P2_CIVIC_CRISIS_INITIATIVES",
-        "label": "Sudden Civic Moment -> Four Practical Initiatives",
+        "diversity_bucket": "empathy_civic",
+        "label": "Sudden Moment Initiatives / Everyday Friction Audit",
         "category": "Design aptitude",
-        "inspired_by_2026": "2026 Q2: Old man dizzy in public garden -> 4 initiatives & descriptions",
+        "inspired_by_2026": "2026 Q2 (Garden Collapse Initiatives) & 2019 Hot Mug Problems",
         "nid_vs_ceed_note": (
-            "Drops the student right into a sudden everyday Indian incident—testing "
-            "quick empathy, practical thinking, and clear 4-panel storytelling."
+            "Tests presence of mind in an unscripted everyday moment OR sharp observation of hidden daily troubles."
         ),
         "structure_guide": (
-            "Short, direct situational prompt (2-3 simple sentences) + 2 clean subquestions:\n"
-            "- Scenario: Put 'you' right in the middle of an unexpected everyday incident (NO dizzy old man in garden!). Use plain words.\n"
-            "- Subquestion A: Illustrate four initiatives that helped you handle this situation effectively.\n"
-            "- Subquestion B: Give a short title to each initiative and describe what you did."
+            "Choose ONE of these two formats naturally:\n"
+            "Format A (Sudden Moment): 2 short plain sentences putting 'you' in an unexpected everyday incident (NO dizzy old man in garden!) -> "
+            "Subquestion A: illustrate 4 quick initiatives that helped handle the situation; Subquestion B: give a title and short description for each.\n"
+            "Format B (Everyday Struggle Observation): Ask the student to picture someone doing a familiar daily action -> "
+            "Subquestion A: sketch 5 distinct small problems they run into while doing it and describe each briefly; Subquestion B: sketch one clever low-cost fix."
         ),
         "fresh_2027_seeds": [
-            "a five-year-old child gets separated from parents at a crowded evening festival fair",
-            "sudden heavy rain floods a city road underpass, trapping an elderly scooter rider and school children",
-            "a stray puppy gets tangled in leftover kite string near a busy road crossing",
-            "electricity suddenly goes out in a dark apartment building staircase while elderly residents are walking down",
-            "a vegetable seller's wooden pushcart wheel breaks on a sloping street during busy traffic",
-            "an elderly passenger drops their open bag of daily medicines at the bottom of a busy metro escalator",
-            "a food delivery rider faints from summer heat right outside your apartment gate at 2 PM",
-            "a smell of cooking gas comes from a locked ground-floor neighbour's house where an old couple stays",
-            "a blind commuter's folding walking stick falls into the gap at a crowded train platform before the train leaves",
-            "a disturbed beehive causes school children to panic outside a school gate at closing time",
-            "a burst street water pipe starts flooding a small ground-floor neighbourhood library full of books",
-            "a nervous student from another city feels faint in a crowded exam centre corridor before entry",
+            "a five-year-old child gets separated from parents at a crowded evening festival fair (4 initiatives)",
+            "sudden heavy rain floods a road underpass trapping a scooter rider and school kids (4 initiatives)",
+            "a stray puppy gets tangled in leftover kite string near a busy road crossing (4 initiatives)",
+            "a food delivery rider faints from summer heat outside your gate at 2 PM (4 initiatives)",
+            "a blind commuter's folding cane falls into the gap on a crowded train platform (4 initiatives)",
+            "a burst street water pipe starts flooding a small ground-floor neighbourhood library (4 initiatives)",
+            "picture someone carrying three hot tea glasses and snacks through a crowded train coach -> 5 problems + 1 fix",
+            "picture an elderly person trying to cut vegetables or open sealed medicine strips with wet hands -> 5 problems + 1 fix",
+            "picture someone bathing a restless toddler or washing heavy blankets in a tiny bathroom -> 5 problems + 1 fix",
+            "picture a street ironing vendor working through afternoon heat and tangled cords -> 5 problems + 1 fix",
         ],
     },
     "P3_OPEN_CULTURAL_MYSTERY": {
         "pattern_id": "P3_OPEN_CULTURAL_MYSTERY",
-        "label": "Unspoken Local Character Activity (Cultural Observation A/B/C)",
+        "diversity_bucket": "observation_drawing",
+        "label": "Unspoken Local Character Mystery (A / B / C)",
         "category": "Drawing",
-        "inspired_by_2026": "2026 Q3: Chandru doing something interesting in the local market -> A/B/C",
+        "inspired_by_2026": "2026 Q3 (Chandru in Local Market A/B/C)",
         "nid_vs_ceed_note": (
-            "Presents a simple open-ended local Indian vignette without naming the activity—forcing the "
-            "candidate to draw from real life observation and answer A) What, B) Why important, C) What's special."
+            "Leaves an intriguing mystery without naming the activity—forcing cultural recall, scene drawing, and meaning-making."
         ),
         "structure_guide": (
-            "Open mystery prompt in plain everyday English + 3 crisp questions (A, B, C):\n"
-            "- Scenario: Name an ordinary Indian person (NEVER Chandru!) doing something interesting that doesn't happen very often in a specific local place (NOT 'the local market'!). Do NOT name what the activity is.\n"
+            "Open mystery prompt in plain English + 3 short subquestions (A, B, C):\n"
+            "- Scenario: Name an ordinary Indian person (NEVER Chandru!) doing something interesting that doesn't happen often in a specific Indian place (NOT 'local market'!). Do NOT name the activity.\n"
             "- Subquestion A: Draw the scene and write what [Name] is doing.\n"
             "- Subquestion B: Why is it important to do this?\n"
             "- Subquestion C: What is so special about this activity?"
         ),
         "fresh_2027_seeds": [
-            "Meenakshi on riverside temple steps early morning before a festival (e.g., painting kolam, floating clay lamps, weaving flower garlands)",
-            "Raghav on a flat house terrace on a windy afternoon just before the monsoon rains arrive",
-            "Savitri outside a quiet old-city workshop on a sunny winter morning",
-            "Irfan near an old railway crossing gate during quiet evening hours",
+            "Meenakshi on riverside temple steps early morning before a festival",
+            "Raghav on a flat house terrace on a breezy afternoon right before monsoon rains",
+            "Savitri outside a quiet old-city courtyard workshop on a winter morning",
+            "Irfan near an old railway level-crossing gate during quiet evening hours",
             "Babu sitting under a village banyan tree once every two weeks",
-            "Kaveri along a coastal fishing harbour wall just after sunrise",
-            "Harpreet in a busy community kitchen verandah mid-morning",
-            "Devika in a sunny courtyard during hot summer mornings",
-            "Shankar in an old carpentry lane behind wooden houses",
-            "Prakash near a village bus stand during harvest week",
+            "Kaveri along a rocky coastal fishing harbour wall just after sunrise",
+            "Harpreet inside a busy community kitchen verandah mid-morning",
             "Lakshmi beside an old stone stepwell on a quiet Sunday morning",
-            "Farida under an old verandah arch during a quiet afternoon",
+            "Shankar in a narrow carpentry alley behind old wooden houses",
+            "Farida under an old verandah arch during a quiet afternoon lull",
         ],
     },
     "P4_OBJECT_EXTENSION_STORY": {
         "pattern_id": "P4_OBJECT_EXTENSION_STORY",
-        "label": "Everyday Object Philosophy -> Real Scale (A) + Visual Extension (B)",
+        "diversity_bucket": "object_craft",
+        "label": "Personal Object Scale (A) + Life Connection / Form Study (B)",
         "category": "Product sketch",
-        "inspired_by_2026": "2026 Q4 (A & B): Extension of ourselves -> real-proportion study + personal visual collage",
+        "inspired_by_2026": "2026 Q4 (Extension of You) & 2023-24 Proportion/Inspiration Studies",
         "nid_vs_ceed_note": (
-            "Starts from a gentle, relatable thought about daily objects rather than naming a product. "
-            "Part A checks real size and how it works; Part B checks personal storytelling."
+            "Tests honest real-world proportion, functional understanding, and personal meaning or form inspiration without rigid engineering jargon."
         ),
         "structure_guide": (
-            "2-Part connected prompt (A and B) in warm, plain English where the student picks ONE real object:\n"
-            "- Scenario: 2 short, simple sentences about how people connect with ordinary daily objects (NEVER use 'extension of ourselves' or 'consumer driven world'!).\n"
-            "- Subquestion A: Pick one such everyday object you use, draw it in correct size and proportion, show how it works, and write why you chose it.\n"
-            "- Subquestion B: Visually illustrate and show how this object connects with you, your habits, or your daily life."
+            "Choose ONE of these formats naturally:\n"
+            "Format A (Personal Object A+B): 2 plain sentences reflecting on everyday objects -> Subquestion A: pick ONE personal object from your routine, draw it in true size and proportion, show how it works, and why you chose it; Subquestion B: visually illustrate how it connects with your daily life or habits.\n"
+            "Format B (Nature/Craft Form + Everyday Product): Ask to choose an everyday household or travel item and redesign it inspired by one traditional Indian craft or natural form -> Subquestion A: draw the inspired form in true proportion with functional details; Subquestion B: show it in everyday use."
         ),
         "fresh_2027_seeds": [
-            "everyday things we keep repairing instead of throwing away, carrying small marks of how long we have used them",
-            "small ordinary objects we reach for first thing every morning before speaking to anyone",
-            "simple everyday things tucked inside a daily bag or pocket that quietly help us out in small moments",
-            "old household tools or objects passed down in a family that still feel better to hold than new ones",
-            "simple analog tools for measuring, cutting, or marking that we still trust more than phone apps",
-            "well-worn personal items we wear or hold that slowly shape themselves to our hands or posture over months",
-            "everyday boxes, bottles, or bags meant to carry things safely through noisy daily travel",
-            "ordinary things at home that make a familiar sound—like keys, bells, or latches—telling us we are safe or home",
-            "small kitchen or desk tools that do one tiny job we barely notice until they go missing",
-            "humble writing, stitching, or drawing tools that turn thoughts in our head into marks on paper or cloth",
+            "everyday objects we keep repairing instead of throwing away (student chooses object: scale + personal story)",
+            "small ordinary things tucked inside a daily bag or pocket that quietly help us out (student chooses object)",
+            "old family tools or kitchen items passed down that still feel better than new ones (student chooses object)",
+            "simple analog tools for measuring, cutting, or marking that we still trust over apps (student chooses object)",
+            "familiar objects near home doors—keys, bells, latches—that tell us we are home (student chooses object)",
+            "humble tailoring, gardening, or repair hand tools that turn quiet effort into useful craft (student chooses object)",
+            "a compact lunch box or water carrier inspired by traditional earthen pottery or folded banana leaves",
+            "an easy-to-hold desk organizer or study lamp inspired by woven cane baskets or origami folds",
         ],
     },
     "P5_BEHAVIOURAL_SEMIOTICS": {
         "pattern_id": "P5_BEHAVIOURAL_SEMIOTICS",
-        "label": "Shared-Space Friction -> 5 Behavioural Signages",
+        "diversity_bucket": "visual_comm",
+        "label": "Behavioural Signages / Visual Fact Graphics / Book Covers",
         "category": "Logos, Symbols & Signs",
-        "inspired_by_2026": "2026 Q5: Narrow street conflict -> 5 named behavioural signages to alter user behaviour",
+        "inspired_by_2026": "2026 Q5 (5 Behavioural Signages) & 2025 Graphic Fact / 2022 Book Cover",
         "nid_vs_ceed_note": (
-            "Asks for visual signs that encourage better human attitude and empathy (like Patience, Respect, Care) "
-            "rather than plain directional arrows."
+            "Tests instant visual communication across language barriers—through behaviour-nudging signs, bold shape metaphors, or graphic covers."
         ),
         "structure_guide": (
-            "Simple 2-sentence everyday conflict + 2 crisp tasks:\n"
-            "- Scenario: 2 short plain sentences describing a busy shared place where people's habits clash and cause confusion or trouble (NEVER narrow streets with pedestrians and cyclists!).\n"
-            "- Subquestion A: Design five behavioural signages to improve how people behave in this space.\n"
-            "- Subquestion B: Give a clear title to each of the 5 signs showing the behaviour you want to change, and describe each one briefly."
+            "Choose ONE of these 3 distinct visual-communication formats (NEVER repeat the same format twice in a row!):\n"
+            "Format A (5 Behavioural Signages): 2 plain sentences about a shared space clash (NEVER pedestrians/cyclists!) -> A: design 5 behavioural signs to improve how people behave; B: name the attitude/behaviour each sign changes and describe it.\n"
+            "Format B (Visual Fact Without Words): State one striking, real everyday contrast/fact in India (e.g., screen time vs outdoor play, overflowing dustbins vs repair culture, empty water pots vs leaking taps) -> Subquestion A: communicate this fact using ONLY simple shapes, diagrams, or graphics so anyone gets it at a glance; Subquestion B: write 2 sentences explaining your visual metaphor.\n"
+            "Format C (Book Cover or Civic Emblem): Ask to design a full book cover (front, spine, back) OR a wordless emblem + 2 everyday applications for a local community initiative."
         ),
         "fresh_2027_seeds": [
-            "a crowded metro train door and lift where people rushing in block passengers trying to get out",
-            "a busy government hospital waiting hall where loud phone calls, crowding, and litter upset patients",
-            "a shared apartment staircase and terrace where neighbours argue over noise, wet clothes, and shoes left outside",
-            "a morning public park walkway shared by slow elderly walkers, fast runners, and dog walkers",
-            "a busy college canteen counter where line-cutting, food waste, and unreturned plates frustrate everyone",
-            "a crowded weekend city beach where plastic wrappers, loud music, and careless play spoil the shore",
-            "a quiet public library room where noisy phone audio, bag-reserved seats, and torn pages disturb readers",
-            "a rainy bus stop where wet umbrellas poke others, riders splash puddles, and everyone crowds under one small roof",
-            "a busy small-shop UPI payment counter where impatient buyers honk or push while older people take time paying",
-            "a crowded overnight sleeper train coach where bright phone screens, loud videos, and bags block family rest",
-            "a crowded school gate at closing time where honking scooters and double-parked cars put small kids at risk",
-            "a shared neighbourhood water tap area during summer water hours where queues get noisy and water spills",
+            "a crowded metro train door where rushing boarders block people getting off (5 behavioural signs)",
+            "a busy government hospital waiting hall where loud phone calls and litter upset patients (5 behavioural signs)",
+            "a morning park walkway shared by slow elders, fast runners, and pet walkers (5 behavioural signs)",
+            "a college canteen counter where line-cutting and food waste frustrate staff (5 behavioural signs)",
+            "more homes own multiple glowing screens than bookshelves or indoor plants -> show this fact with simple shapes at a glance",
+            "tons of repairable old appliances sit forgotten in drawers while streets fill with e-waste -> simple graphic metaphor",
+            "millions of litres of clean drinking water used to wash vehicles while dry villages wait for tankers -> instant graphic contrast",
+            "design a front, back, and spine book cover for 'Letters From a Small Railway Station' or 'The Repairman's Notebook'",
+            "design a clean black-and-white emblem and 2 real uses for a neighbourhood seed-sharing and rooftop garden club",
+        ],
+    },
+    "P6_VISUAL_HOW_TO_GUIDE": {
+        "pattern_id": "P6_VISUAL_HOW_TO_GUIDE",
+        "diversity_bucket": "story_process",
+        "label": "Wordless Step-by-Step Visual Guide (4–6 Frames)",
+        "category": "Storyboard",
+        "inspired_by_2026": "2025 Paper Plane for 7-Year-Old & 2022 First-Time Online Guide",
+        "nid_vs_ceed_note": (
+            "Asks you to teach a practical physical or digital process purely through clear visual steps for a child, elder, or first-time user."
+        ),
+        "structure_guide": (
+            "Direct, warm visual-instruction prompt:\n"
+            "- Scenario: 1-2 short plain sentences naming who needs to learn an everyday task without reading long text.\n"
+            "- Subquestion A: In 5 simple, engaging drawings, show step by step how to do it so they can follow completely on their own.\n"
+            "- Subquestion B: Briefly note what visual cues (hands, arrows, size comparisons) make the steps unmistakable."
+        ),
+        "fresh_2027_seeds": [
+            "show an eight-year-old child how to plant a sapling in an old earthen pot in five simple drawings without written help",
+            "show a grandmother who has never used a smartphone how to send a voice note and photo to her grandchild in five clear steps",
+            "show a first-time train traveller how to read a platform coach-position board and find their berth in five clear frames",
+            "show a seven-year-old how to fold a simple newspaper cap or paper boat in five easy-to-follow visual steps",
+            "show a small shopkeeper how to separate wet kitchen waste from dry paper/plastic at closing time in five wordless illustrations",
+            "show a child how to tie a loose saree/cloth sling or simple reef knot safely to carry books in five visual steps",
+            "show a first-time user at a public drinking-water ATM or bus ticket machine how to collect water/ticket in five simple frames",
+            "show a teenager cooking a simple safe evening snack (like roasted poha or lemon water) step by step without using gas",
+        ],
+    },
+    "P7_SINGLE_PROP_LATERAL_CRAFT": {
+        "pattern_id": "P7_SINGLE_PROP_LATERAL_CRAFT",
+        "diversity_bucket": "object_craft",
+        "label": "Single-Prop Value Teaching / Material Craft / Wonder Material",
+        "category": "Creativity",
+        "inspired_by_2026": "2025 Saree as Grade-1 Prop, 2024 Terracotta/Bamboo, 2025 Wonder Material",
+        "nid_vs_ceed_note": (
+            "Classic NID lateral thinking: either teach abstract human values using ONE humble prop, craft something from 2 local materials, or invent from material properties."
+        ),
+        "structure_guide": (
+            "Choose ONE of these 3 classic NID creativity formats:\n"
+            "Format A (Single-Prop Teaching): You are teaching young kids/students. Using ONLY [one ordinary object] as a prop, illustrate activities that teach any two of these values: teamwork, courage, patience, honesty, kindness -> describe each activity simply.\n"
+            "Format B (2 Local Materials + 6 Making Steps): From terracotta, bamboo, jute, cotton cloth, or tin, pick any two and design a useful everyday object -> A: draw it; B: show/explain how you would make it in 6 simple steps.\n"
+            "Format C (Wonder Material): Imagine a material that has 3 unusual properties (e.g., bends like rubber, cools on contact, dissolves safely in soil) -> design a useful product making full use of those properties."
+        ),
+        "fresh_2027_seeds": [
+            "teaching a Grade 2 class using ONLY an ordinary cotton dupatta as a prop to teach two values from: teamwork, patience, courage, sharing",
+            "teaching outdoor summer camp kids using ONLY a stainless-steel tiffin box and rope to teach trust or problem-solving",
+            "using ONLY a single sheet of daily newspaper in a workshop to teach two ideas from: balance, reuse, listening, unity",
+            "choose any two from bamboo, terracotta clay, coir rope, and scrap wood -> design a useful balcony item and explain how to make it in 6 steps",
+            "choose any two from handmade paper, brass wire, and old cotton sari cloth -> design a handy everyday item and explain 6 making steps",
+            "imagine a natural material made from rice husk that is light as cork, waterproof, and smells faintly of warm straw -> design a product using these traits",
+            "imagine a fabric woven from banana stem fiber that turns stiff when cold and soft when warm -> design a helpful product using both states",
+            "a teacher for blind children wants to help them feel 4 seasons (summer breeze, monsoon rain, autumn dry leaves, winter fog) using textured objects",
+        ],
+    },
+    "P8_THREE_ELEMENT_STORY": {
+        "pattern_id": "P8_THREE_ELEMENT_STORY",
+        "diversity_bucket": "story_process",
+        "label": "3-Element Story Twist / Moving Social Storyboard",
+        "category": "Storyboard",
+        "inspired_by_2026": "2025 Astronauts+Drop+Swing Story, 2018 5-Object Story, 2025 Social Storyboard",
+        "nid_vs_ceed_note": (
+            "Combines unrelated everyday elements into a surprising narrative arc, or builds an emotional wordless storyboard."
+        ),
+        "structure_guide": (
+            "Choose ONE of these 2 narrative formats:\n"
+            "Format A (3 Unexpected Elements -> 4-Part Story + Draw Moment): Give 3 surprising elements -> Subquestion A: write a short story in 4 beats (setup, first twist, second twist, ending) connecting all 3; Subquestion B: draw the most memorable scene in pencil/ink with NO dialogue.\n"
+            "Format B (Wordless Social Storyboard): Ask for a 4 to 6 frame wordless storyboard around a poignant everyday Indian encounter so the viewer feels an emotional shift."
+        ),
+        "fresh_2027_seeds": [
+            "three elements: a retired postman's brass whistle, a half-melted ice-candy stick, and a pigeon nesting on a ceiling fan",
+            "three elements: a cracked pocket mirror, a paper boat in a rain gutter, and a night watchman's lantern",
+            "three elements: an empty clay piggy bank, a stray railway station ticket, and a grandmother's missing spectacles",
+            "three elements: a kite stuck on a neem tree, a tailor's measuring tape, and an unexpected power cut",
+            "wordless 5-frame storyboard showing how an overlooked neighbourhood stray dog helps a hurried delivery worker and a lonely child connect",
+            "wordless 5-frame storyboard highlighting the silent daily dignity and morning work of an early-hour street sweeper before the city wakes",
+            "wordless 4-frame story set inside a crowded rainy local train where one small misplaced object turns strangers into friends",
+            "wordless 5-frame storyboard about a boy afraid of water discovering joy during the first monsoon puddles",
+        ],
+    },
+    "P9_FUTURE_VS_TIMELESS": {
+        "pattern_id": "P9_FUTURE_VS_TIMELESS",
+        "diversity_bucket": "future_systems",
+        "label": "Future India (2045) vs What Stays Timeless (2-Part)",
+        "category": "Design aptitude",
+        "inspired_by_2026": "2025 Vegetable Market in 2047 & 2022 Designer in 2035",
+        "nid_vs_ceed_note": (
+            "Asks students to imagine realistic future Indian daily life while critically noticing human habits and traditions that will NEVER disappear."
+        ),
+        "structure_guide": (
+            "2-Part grounded future reflection:\n"
+            "- Scenario: Ask the student to imagine a familiar Indian everyday place or day-in-the-life in the year 2045 or 2047.\n"
+            "- Subquestion A: Draw the scene and briefly describe how everyday tools, energy, or interactions have changed.\n"
+            "- Subquestion B: List 5 things about today's version of this place/activity that you believe will STILL stay the same, and explain why."
+        ),
+        "fresh_2027_seeds": [
+            "imagine a neighbourhood Indian railway station platform in the year 2047 -> what changes vs 5 things that will stay timeless",
+            "imagine a local primary school classroom in a small town in 2045 -> what changes vs 5 human habits that remain unchanged",
+            "imagine a busy Indian family kitchen during a festival morning in 2047 -> what changes vs 5 rituals that will stay the same",
+            "imagine a roadside tea and breakfast stall in 2045 -> what changes in sustainability/payment vs 5 social habits that remain",
+            "imagine a public neighbourhood library or community park in 2047 -> what changes vs 5 enduring human needs",
+            "you are a young designer in India in the year 2040 -> draw one ordinary morning in your studio/neighbourhood and describe what stayed simple",
+            "imagine an inter-city bus journey through rural highways in 2045 -> what changed vs 5 sights and experiences still familiar",
+            "imagine a local tailor and repair shop in an old Indian market lane in 2047 -> what evolved vs 5 timeless human touches",
+        ],
+    },
+    "P10_OBSERVATIONAL_EMOTION_POV": {
+        "pattern_id": "P10_OBSERVATIONAL_EMOTION_POV",
+        "diversity_bucket": "observation_drawing",
+        "label": "Human Expressions, Reaction Scene & Plan-to-3D",
+        "category": "Drawing",
+        "inspired_by_2026": "2024 Missing Shoe Roommate, 2017 Five Emotions, 2025 Neighbourhood Plan->3D",
+        "nid_vs_ceed_note": (
+            "Pure visual sensitivity: capturing raw human emotions, shared room comedy, hand gestures, or turning a flat plan into lived 3D space."
+        ),
+        "structure_guide": (
+            "Choose ONE of these 3 pure drawing/observation formats:\n"
+            "Format A (Two-Character Reaction Scene): Describe a funny or tense everyday domestic/street moment between 2-3 people -> draw the full scene showing body language, props, and both facial expressions clearly.\n"
+            "Format B (Five Expressions / Hand Gestures): Pick 5 specific emotions, reactions, or hand grips in an everyday Indian moment -> draw all 5 clearly and label what visual cue sets each apart.\n"
+            "Format C (Plan to 3D View): Subquestion A: draw a simple labelled top plan of a lively local corner showing where people move and stop; Subquestion B: turn one part of that plan into an eye-level 3D scene."
+        ),
+        "fresh_2027_seeds": [
+            "in a cramped hostel room five minutes before an exam, one student searches frantically for a missing admit card while two roommates react",
+            "at a noisy dining table, a toddler knocks over a steel tumbler of buttermilk while a grandparent laughs and a parent lunges to save the phone",
+            "at a crowded auto stand during sudden rain, a commuter with two bursting grocery bags bargains with an unbothered driver",
+            "draw 5 distinct facial expressions or hand postures of people waiting in a slow railway ticket queue in summer heat",
+            "draw 5 natural hand postures or gestures of a traditional street cook, tailor, or potter at work and label each cue",
+            "draw 5 expressive reactions of family members when the Wi-Fi and electricity suddenly go out during a cricket match finale",
+            "draw a labelled top plan of a busy corner tea stall with benches and tree shade, then turn one side into an eye-level 3D view",
+            "draw a labelled plan of a modest Indian home courtyard with drying clothes, tulsi pot, and bicycle, then sketch an eye-level 3D corner",
         ],
     },
 }

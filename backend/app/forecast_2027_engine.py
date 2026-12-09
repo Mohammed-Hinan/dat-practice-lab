@@ -49,8 +49,9 @@ LANGUAGE & SIMPLICITY RULE (SUPER IMPORTANT):
 
 CRITICAL VOICE DIFFERENCE (NID M.Des vs CEED):
 - NID M.Des questions are NOT narrow CEED specs or rigid checklists.
+- VARY YOUR OPENING & QUESTION STRUCTURE: Do NOT repeatedly start scenarios with "You are..." or "In a crowded...". Follow the distinct structure of the assigned NID style (care trip, problem observation, open mystery, object philosophy, visual fact graphic, step-by-step guide, single-prop teaching, 3-element story twist, 2045 future vs timeless, or expression/plan-to-3D).
 - Keep scenarios to 1-2 short plain sentences and instructions to 1-2 short direct sentences.
-- Leave real choice to the student: let them pick an everyday object from their own life (P1/P4), deduce what a local person is doing (P3), think of 4 practical actions on the spot (P2), or invent 5 behavioural signages with simple attitude titles (P5).
+- Leave real choice to the student whenever the style calls for it (pick their own object, invent 4-5 ways/signs, deduce an activity, craft a story).
 
 ESSENCE OF TOPPER ANSWERS (TAILOR-MADE, ZERO HARDBOUND CONTRADICTIONS):
 - Do NOT force rigid layout rules (no mandatory magenta block, diagonal split, or object-border if it doesn't naturally fit the question).
@@ -187,18 +188,36 @@ class Forecast2027Engine:
         if requested_pattern and requested_pattern in NID_2027_PATTERN_SPECS:
             return [requested_pattern] * count
 
-        # Prioritize least-recently-used patterns across persisted 2027 questions
-        existing_2027 = self.db.list_generated_questions(generation_mode="forecast_2027", limit=50)
+        # Prioritize least-recently-used styles AND spread across distinct skill buckets
+        existing_2027 = self.db.list_generated_questions(generation_mode="forecast_2027", limit=60)
         counts = {pid: 0 for pid in all_pids}
         for q in existing_2027:
             if q.forecast_meta and q.forecast_meta.pattern_id in counts:
                 counts[q.forecast_meta.pattern_id] += 1
 
-        if count >= len(all_pids):
-            return [all_pids[i % len(all_pids)] for i in range(count)]
-
         sorted_pids = sorted(all_pids, key=lambda pid: (counts[pid], random.random()))
-        return sorted_pids[:count]
+        selected: List[str] = []
+        used_buckets: set[str] = set()
+
+        # Pass 1: pick across distinct diversity buckets first so a 5-Q paper never repeats the same feel
+        for pid in sorted_pids:
+            bucket = str(NID_2027_PATTERN_SPECS[pid].get("diversity_bucket", pid))
+            if bucket not in used_buckets:
+                selected.append(pid)
+                used_buckets.add(bucket)
+                if len(selected) == count:
+                    return selected
+
+        # Pass 2: fill remaining slots with least-used unused styles
+        for pid in sorted_pids:
+            if pid not in selected:
+                selected.append(pid)
+                if len(selected) == count:
+                    return selected
+
+        while len(selected) < count:
+            selected.append(sorted_pids[len(selected) % len(sorted_pids)])
+        return selected[:count]
 
     def _build_user_prompt(
         self,
@@ -221,38 +240,58 @@ class Forecast2027Engine:
             else ""
         )
 
-        # Tailor-made multi-option topper answer cues per pattern (without hardbound contradictions)
+        # Tailor-made multi-option topper answer cues per style (without hardbound contradictions)
         answer_cue_by_pattern = {
             "P1_MICRO_TO_MACRO": (
-                "Generate 4 items in `answer_options`: 2 distinct options with `part_label`: \"Part A\" (Option 1 & Option 2, "
-                "each picking a different warm, relatable everyday item for the exact person in the scenario, listing 4-5 daily items in `written_points`) "
-                "AND 2 distinct options with `part_label`: \"Part B\" (Option 1 & Option 2, each picking a different public facility from the real guideline, "
-                "listing 5 civic facilities in `written_points` and illustrating how that exact person uses it). "
-                "CRITICAL: Keep Part A prompts strictly about the personal everyday item, and Part B prompts strictly about the public facility—and match the exact person's age/role!"
+                "If using Format A (Care Trip -> Public Body): generate 4 items in `answer_options` — 2 distinct options for `Part A` (Option 1 & Option 2, "
+                "each picking a warm everyday item for the exact person in the scenario, listing 4-5 items in `written_points`) AND 2 distinct options for `Part B` "
+                "(Option 1 & Option 2, picking a real public facility, listing 5 facilities in `written_points`). "
+                "If using Format B (Lived Difficulty -> Ideas): generate 2-4 options covering the 5 difficulties in `written_points` and illustrating clear practical improvements."
             ),
             "P2_CIVIC_CRISIS_INITIATIVES": (
-                "Generate 2 distinct creative options in `answer_options` with `part_label`: \"Full Sheet\" (Option 1 & Option 2 — e.g., two different sequences "
-                "or visual layouts to handle the situation effectively). For each option, put the 4 sequential initiative titles + 1-line descriptions in `written_points`, "
-                "and make `copyable_prompt` depict a crisp 2x2 hand-drawn sequence tailored naturally to THIS incident (use multi-inset or split views only where helpful)."
+                "Generate 2 distinct creative options in `answer_options` with `part_label`: \"Full Sheet\" (Option 1 & Option 2). "
+                "Put the 4 initiative titles+descriptions (or 5 everyday problems) in `written_points`, and make `copyable_prompt` depict the hand-drawn sequence or problem-and-fix sheet cleanly."
             ),
             "P3_OPEN_CULTURAL_MYSTERY": (
                 "Remember: in the `scenario`, NEVER name what the character is doing—keep it open! "
                 "Then generate 2 distinct creative interpretations in `answer_options` with `part_label`: \"Full Sheet\" (Option 1 & Option 2 — two different plausible "
-                "local Indian cultural/craft activities this person could be doing in that exact spot). Put exactly 3 clear answers matching A (What), B (Why important), and C (What's special) "
+                "local Indian cultural/craft activities this person could be doing there). Put exactly 3 clear answers matching A (What), B (Why important), and C (What's special) "
                 "in `written_points`, and make `copyable_prompt` a pure monochrome graphite/fineliner 3-tier observational scene with authentic local props."
             ),
             "P4_OBJECT_EXTENSION_STORY": (
-                "Remember: NEVER dictate a specific object inside `scenario` or `subquestions`—let the student choose any personal object! "
-                "Then generate 4 items in `answer_options`: 2 distinct options with `part_label`: \"Part A\" (Option 1 & Option 2 — two different humble personal objects "
-                "with real dimensions in cm/inches and functional/proportion views) AND 2 distinct matching options with `part_label`: \"Part B\" (Option 1 & Option 2 — "
-                "visually showing how each object connects to the user's daily life, habits, or memories). Keep Part A (proportion & function) distinct from Part B (personal connection)!"
+                "Remember: in Format A, NEVER dictate a specific object inside `scenario` or `subquestions`—let the student choose any personal object! "
+                "Generate 4 items in `answer_options`: 2 distinct options for `Part A` (Option 1 & Option 2 — real scale/proportion & mechanism) AND 2 matching options for `Part B` "
+                "(Option 1 & Option 2 — life connection or everyday usage). Keep Part A strictly separate from Part B."
             ),
             "P5_BEHAVIOURAL_SEMIOTICS": (
-                "Generate 2 distinct signage-system options in `answer_options` with `part_label`: \"Full Sheet\" (Option 1 & Option 2 — two distinct sets of 5 named "
-                "2D behavioural signages using poetic human attitude titles like PATIENCE, CONSIDERATION, MINDFULNESS, CARE, HARMONY and clever flat silhouettes—NOT physical furniture). "
-                "List all 5 sign titles + 1-line behaviour descriptions in `written_points`."
+                "Generate 2 distinct visual-communication options in `answer_options` with `part_label`: \"Full Sheet\" (Option 1 & Option 2). "
+                "For Behavioural Signs: list all 5 attitude titles + brief descriptions in `written_points`. For Visual Fact Graphics: explain the visual metaphor clearly in `written_points`. "
+                "For Book Cover / Emblem: list design rationale & application notes in `written_points`. Keep `copyable_prompt` crisp, bold, and graphic."
             ),
-        }[pattern_id]
+            "P6_VISUAL_HOW_TO_GUIDE": (
+                "Generate 2 distinct step-by-step visual guide options in `answer_options` with `part_label`: \"Full Sheet\" (Option 1 & Option 2 — e.g., two different visual storytelling layouts "
+                "or perspectives teaching the exact same task). Put the 5 clear steps in `written_points`, and make `copyable_prompt` show a 5-frame wordless hand-drawn guide easy for the learner to follow."
+            ),
+            "P7_SINGLE_PROP_LATERAL_CRAFT": (
+                "Generate 2 distinct creative concept options in `answer_options` with `part_label`: \"Full Sheet\" (Option 1 & Option 2 — two genuinely different inventions, teaching games, or material constructions). "
+                "Put the key values/steps/material traits cleanly in `written_points`, and make `copyable_prompt` depict clean hand-drawn sketches showing hands and process in action."
+            ),
+            "P8_THREE_ELEMENT_STORY": (
+                "Generate 2 distinct story/storyboard options in `answer_options` with `part_label`: \"Full Sheet\" (Option 1 & Option 2 — two completely different twists/story arcs using the prompt's elements). "
+                "Put the 4 story beats (or 4-5 storyboard beat summaries) in `written_points`, and make `copyable_prompt` depict the key wordless dramatic moment or clean storyboard grid."
+            ),
+            "P9_FUTURE_VS_TIMELESS": (
+                "Generate 4 items in `answer_options`: 2 options for `Part A` (Option 1 & Option 2 — two different grounded visions of the future Indian scene) AND 2 options for `Part B` "
+                "(listing 5 timeless things from today that remain unchanged in `written_points` and illustrating one vivid timeless human habit)."
+            ),
+            "P10_OBSERVATIONAL_EMOTION_POV": (
+                "Generate 2 distinct visual composition options in `answer_options` with `part_label`: \"Full Sheet\" (or `Part A` + `Part B` if Plan-to-3D!). "
+                "Put the 5 observed visual cues / expressions / spatial zones in `written_points`, and make `copyable_prompt` focus on expressive human postures, faces, or clean eye-level 3D depth."
+            ),
+        }.get(
+            pattern_id,
+            "Generate 2-4 tailor-made options in `answer_options` cleanly matching each part of the question.",
+        )
 
         return f"""Create ONE original probable 2027 NID M.Des DAT Prelims question following Pattern {pattern_id} ({spec['label']}).
 
@@ -452,11 +491,24 @@ EXACT REQUIRED JSON FORMAT (use these EXACT keys):
         raw_opts = parsed.get("answer_options")
         answer_prompts: List[AnswerSheetPromptItem] = []
         if isinstance(raw_opts, list) and len(raw_opts) > 0:
+            single_sheet_pids = {
+                "P2_CIVIC_CRISIS_INITIATIVES",
+                "P3_OPEN_CULTURAL_MYSTERY",
+                "P5_BEHAVIOURAL_SEMIOTICS",
+                "P6_VISUAL_HOW_TO_GUIDE",
+                "P7_SINGLE_PROP_LATERAL_CRAFT",
+                "P8_THREE_ELEMENT_STORY",
+            }
+            force_unified_sheet = pattern_id in single_sheet_pids and len(raw_opts) <= 2
             for idx, opt in enumerate(raw_opts[:4]):
                 if not isinstance(opt, dict):
                     continue
-                p_label = str(opt.get("part_label") or ("Part A" if idx < 2 and pattern_id in ("P1_MICRO_TO_MACRO", "P4_OBJECT_EXTENSION_STORY") else "Full Sheet")).strip()
-                o_label = str(opt.get("option_label") or f"Option {(idx % 2) + 1}").strip()
+                if force_unified_sheet:
+                    p_label = "Full Sheet"
+                    o_label = f"Option {idx + 1}"
+                else:
+                    p_label = str(opt.get("part_label") or ("Part A" if idx < 2 and pattern_id in ("P1_MICRO_TO_MACRO", "P4_OBJECT_EXTENSION_STORY", "P9_FUTURE_VS_TIMELESS") else "Full Sheet")).strip()
+                    o_label = str(opt.get("option_label") or f"Option {(idx % 2) + 1}").strip()
                 o_title = str(opt.get("option_title") or "").strip()
                 cprompt = str(opt.get("copyable_prompt") or "").strip()
                 if not cprompt:

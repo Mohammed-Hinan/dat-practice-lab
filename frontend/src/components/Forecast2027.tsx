@@ -136,14 +136,14 @@ export const Forecast2027: React.FC<Forecast2027Props> = ({
       <header className="flex flex-wrap items-end justify-between gap-4 border-b border-[#E4E1DA] pb-5">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#78716C]">
-            Calibrated on 2026 Q1–Q5 & AIR-2 Visual Answers
+            Calibrated on 2026 Q1–Q5 &amp; 235 Past NID M.Des Prompts
           </p>
           <h1 className="font-serif-editorial text-3xl font-medium text-[#18181B] mt-1">
             NID 2027 Forecast
           </h1>
           <p className="text-sm text-[#57534E] mt-1 max-w-2xl">
-            Generates fresh, open-ended NID M.Des DAT Prelims questions—avoiding CEED-style engineering checklists
-            and enforcing strict non-repetition—paired with AIR-2 inspired answer sheet prompts.
+            Generates a true variety mix across {meta?.patterns.length || 10} authentic NID M.Des question styles—in plain,
+            open-ended NID English without repetition—paired with tailor-made answer prompts.
           </p>
         </div>
 
@@ -212,7 +212,7 @@ export const Forecast2027: React.FC<Forecast2027Props> = ({
                   className="inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-2 rounded-lg border border-[#1E3A5F] text-[#1E3A5F] bg-[#F7F9FC] hover:bg-[#EEF2F8] disabled:opacity-60 cursor-pointer transition-colors"
                 >
                   <FileText className="w-3.5 h-3.5" />
-                  Generate Full 5-Q 2027 Mock Set (P1–P5)
+                  Generate Full 5-Q 2027 Mock Set (Varied Mix)
                 </button>
               </div>
 
@@ -233,7 +233,9 @@ export const Forecast2027: React.FC<Forecast2027Props> = ({
                   onChange={(e) => setSelectedPattern(e.target.value)}
                   className="w-full text-xs px-3 py-2 rounded-lg border border-[#D8D4CB] bg-white font-medium"
                 >
-                  <option value="auto">Auto-Rotate All 5 NID 2026 Patterns (Least Used First)</option>
+                  <option value="auto">
+                    Auto-Mix All {meta?.patterns.length || 10} NID Styles (Varied Exam Rotation)
+                  </option>
                   {meta?.patterns.map((p) => (
                     <option key={p.pattern_id} value={p.pattern_id}>
                       {p.label}
@@ -445,7 +447,7 @@ export const Forecast2027: React.FC<Forecast2027Props> = ({
               onChange={(e) => setDeckFilterPattern(e.target.value)}
               className="text-xs px-3 py-1.5 rounded-lg border border-[#D8D4CB] bg-white"
             >
-              <option value="">All 5 NID Patterns ({deck.length})</option>
+              <option value="">All {meta?.patterns.length || 10} NID Styles ({deck.length})</option>
               {meta?.patterns.map((p) => (
                 <option key={p.pattern_id} value={p.pattern_id}>
                   {p.label}
