@@ -77,12 +77,23 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
   // Active exam runner state
   const [activePaper, setActivePaper] = useState<ExamPaperRecord | null>(null);
   const [activeQIndex, setActiveQIndex] = useState(0);
-  const [examRunning, setExamRunning] = useState(false);
-  const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [examFinished, setExamFinished] = useState(false);
   const [submittingExam, setSubmittingExam] = useState(false);
   const [checkedSubtasks, setCheckedSubtasks] = useState<Record<string, boolean>>({});
-  const { setActiveTimer } = useActiveTimer();
+  const {
+    getTimer,
+    getElapsedSeconds,
+    toggleTimer,
+    pauseTimer,
+    finishTimer,
+    seedTimerIfAbsent,
+    updateTimerMeta,
+  } = useActiveTimer();
+
+  const examTimerKey = activePaper ? `exam:${activePaper.id}` : '';
+  const examEntry = examTimerKey ? getTimer(examTimerKey) : undefined;
+  const examRunning = examEntry?.status === 'running';
+  const elapsedSeconds = examTimerKey ? getElapsedSeconds(examTimerKey) : 0;
 
   const loadPapers = async () => {
     setLoadingPapers(true);
@@ -100,36 +111,14 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
     loadPapers();
   }, []);
 
+  // Keep active question label synchronized in background sidebar clock
   useEffect(() => {
-    if (!examRunning || !activePaper) return;
-    const id = window.setInterval(() => {
-      setElapsedSeconds((s) => s + 1);
-    }, 1000);
-    return () => window.clearInterval(id);
-  }, [examRunning, activePaper]);
-
-  // Sync active exam timer to Side Menu Panel
-  useEffect(() => {
-    if (!activePaper) {
-      setActiveTimer(null);
-      return;
-    }
-    const totalAllocated = activePaper.total_time_minutes * 60;
-    const remaining = Math.max(0, totalAllocated - elapsedSeconds);
-    const isOvertime = elapsedSeconds > totalAllocated;
-    setActiveTimer({
+    if (!activePaper || !examTimerKey) return;
+    updateTimerMeta(examTimerKey, {
       label: `Q${activeQIndex + 1}/${activePaper.questions.length} • ${activePaper.total_time_minutes}M`,
-      remainingSeconds: isOvertime ? elapsedSeconds - totalAllocated : remaining,
-      totalSeconds: totalAllocated,
-      status: examFinished ? 'done' : examRunning ? 'running' : elapsedSeconds > 0 ? 'paused' : 'off',
-      isOvertime,
-      onToggle: examFinished ? undefined : handleStartOrPause,
+      totalSeconds: activePaper.total_time_minutes * 60,
     });
-  }, [activePaper, activeQIndex, elapsedSeconds, examRunning, examFinished, setActiveTimer]);
-
-  useEffect(() => {
-    return () => setActiveTimer(null);
-  }, [setActiveTimer]);
+  }, [activePaper, activeQIndex, examTimerKey, updateTimerMeta]);
 
   const applyPreset = (qCount: number, mins: number) => {
     setNumQuestions(qCount);
@@ -171,20 +160,31 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
   const openPaper = (paper: ExamPaperRecord) => {
     setActivePaper(paper);
     setActiveQIndex(0);
-    setElapsedSeconds(paper.elapsed_seconds || 0);
-    setExamRunning(false);
     setExamFinished(paper.status === 'completed');
     setCheckedSubtasks({});
+    seedTimerIfAbsent(`exam:${paper.id}`, {
+      label: `Q1/${paper.questions.length} • ${paper.total_time_minutes}M`,
+      totalSeconds: paper.total_time_minutes * 60,
+      initialElapsedSeconds: paper.elapsed_seconds || 0,
+      status: paper.status === 'completed' ? 'done' : paper.elapsed_seconds > 0 ? 'paused' : 'off',
+      tabSection: 'simulator',
+    });
   };
 
   const handleStartOrPause = async () => {
     if (!activePaper) return;
-    const nextRunning = !examRunning;
-    setExamRunning(nextRunning);
+    const key = `exam:${activePaper.id}`;
+    const currentElapsed = getElapsedSeconds(key);
+    toggleTimer(key, {
+      label: `Q${activeQIndex + 1}/${activePaper.questions.length} • ${activePaper.total_time_minutes}M`,
+      totalSeconds: activePaper.total_time_minutes * 60,
+      initialElapsedSeconds: activePaper.elapsed_seconds || 0,
+      tabSection: 'simulator',
+    });
     try {
       const updated = await api.updateExamPaperState(activePaper.id, {
         status: 'in_progress',
-        elapsed_seconds: elapsedSeconds,
+        elapsed_seconds: currentElapsed,
       });
       setActivePaper(updated);
     } catch {
@@ -194,17 +194,19 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
 
   const handleFinishExam = async () => {
     if (!activePaper) return;
-    setExamRunning(false);
+    const key = `exam:${activePaper.id}`;
+    const finalElapsed = getElapsedSeconds(key);
+    finishTimer(key);
     setSubmittingExam(true);
     try {
       const updated = await api.updateExamPaperState(activePaper.id, {
         status: 'completed',
-        elapsed_seconds: elapsedSeconds,
+        elapsed_seconds: finalElapsed,
       });
       setActivePaper(updated);
       setExamFinished(true);
       // Record attempts for all questions in this paper
-      const perQuestionSeconds = Math.round(elapsedSeconds / Math.max(1, activePaper.questions.length));
+      const perQuestionSeconds = Math.round(finalElapsed / Math.max(1, activePaper.questions.length));
       for (const q of activePaper.questions) {
         await api.createAttempt({
           question_id: q.id,
@@ -256,7 +258,12 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
           <button
             type="button"
             onClick={() => {
-              setExamRunning(false);
+              if (activePaper) {
+                const key = `exam:${activePaper.id}`;
+                const cur = getElapsedSeconds(key);
+                pauseTimer(key);
+                api.updateExamPaperState(activePaper.id, { elapsed_seconds: cur }).catch(() => {});
+              }
               setActivePaper(null);
             }}
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1E3A5F] hover:underline cursor-pointer"

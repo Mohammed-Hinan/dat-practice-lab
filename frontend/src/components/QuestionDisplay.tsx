@@ -51,67 +51,57 @@ export const QuestionDisplay: React.FC<QuestionDisplayProps> = ({
   externalElapsedSeconds,
 }) => {
   const allocatedSeconds = question.time_minutes * 60;
-  const [practiceStarted, setPracticeStarted] = useState(false);
-  const [timerRunning, setTimerRunning] = useState(false);
-  const [elapsedSeconds, setElapsedSeconds] = useState(0);
+  const timerKey = `q:${question.id}`;
+  const timerTab = question.generation_mode === 'forecast_2027' ? 'forecast_2027' : 'generate';
   const [isSaved, setIsSaved] = useState(question.is_saved);
   const [savingBookmark, setSavingBookmark] = useState(false);
   const [rubricRevealed, setRubricRevealed] = useState(false);
   const [visualRefOpen, setVisualRefOpen] = useState(false);
-  const { setActiveTimer } = useActiveTimer();
+  const {
+    getTimer,
+    getElapsedSeconds,
+    startOrResumeTimer,
+    toggleTimer,
+    resetTimer,
+    updateTimerMeta,
+  } = useActiveTimer();
 
-  // Reset per-question session state when question changes
+  const timerEntry = !examMode ? getTimer(timerKey) : undefined;
+  const practiceStarted = Boolean(timerEntry && timerEntry.status !== 'off');
+  const timerRunning = timerEntry?.status === 'running';
+  const elapsedSeconds = !examMode ? getElapsedSeconds(timerKey) : 0;
+
+  // Reset non-timer per-question UI state when question changes
   useEffect(() => {
-    setPracticeStarted(false);
-    setTimerRunning(false);
-    setElapsedSeconds(0);
     setIsSaved(question.is_saved);
     setRubricRevealed(false);
     setVisualRefOpen(false);
     setSelectedOptByPart({});
     setCopiedKey(null);
-  }, [question.id]);
+  }, [question.id, question.is_saved]);
 
+  // Keep label/duration metadata fresh if questionNumber or allocation changes
   useEffect(() => {
-    if (!timerRunning || examMode) return;
-    const interval = window.setInterval(() => {
-      setElapsedSeconds((prev) => prev + 1);
-    }, 1000);
-    return () => window.clearInterval(interval);
-  }, [timerRunning, examMode]);
+    if (examMode || !practiceStarted) return;
+    updateTimerMeta(timerKey, {
+      label: `Q${questionNumber} • ${question.time_minutes}M`,
+      totalSeconds: allocatedSeconds,
+    });
+  }, [examMode, practiceStarted, timerKey, questionNumber, question.time_minutes, allocatedSeconds, updateTimerMeta]);
 
   const effectiveElapsed = examMode && externalElapsedSeconds !== undefined ? externalElapsedSeconds : elapsedSeconds;
   const remainingSeconds = Math.max(0, allocatedSeconds - effectiveElapsed);
   const isOvertime = effectiveElapsed > allocatedSeconds;
   const progressPct = Math.min(100, (effectiveElapsed / Math.max(1, allocatedSeconds)) * 100);
 
-  // Sync active standalone question timer to Side Menu Panel
-  useEffect(() => {
-    if (examMode) return;
-    if (!practiceStarted) {
-      setActiveTimer(null);
-      return;
-    }
-    setActiveTimer({
-      label: `Q${questionNumber} • ${question.time_minutes}M`,
-      remainingSeconds: isOvertime ? effectiveElapsed - allocatedSeconds : remainingSeconds,
-      totalSeconds: allocatedSeconds,
-      status: timerRunning ? 'running' : 'paused',
-      isOvertime,
-      onToggle: () => setTimerRunning((r) => !r),
-    });
-  }, [examMode, practiceStarted, timerRunning, remainingSeconds, effectiveElapsed, allocatedSeconds, isOvertime, questionNumber, question.time_minutes, setActiveTimer]);
-
-  useEffect(() => {
-    if (examMode) return;
-    return () => setActiveTimer(null);
-  }, [examMode, setActiveTimer]);
-
   const canRevealRubric = !examMode || externalRubricUnlocked;
 
   const handleStartPractice = () => {
-    setPracticeStarted(true);
-    setTimerRunning(true);
+    startOrResumeTimer(timerKey, {
+      label: `Q${questionNumber} • ${question.time_minutes}M`,
+      totalSeconds: allocatedSeconds,
+      tabSection: timerTab,
+    });
   };
 
   const handleToggleBookmark = async () => {
@@ -232,8 +222,15 @@ export const QuestionDisplay: React.FC<QuestionDisplayProps> = ({
               externalLabel={`Q${questionNumber} • ${question.time_minutes}M`}
               isOvertime={isOvertime}
               onClockClick={() => {
-                if (!practiceStarted) handleStartPractice();
-                else setTimerRunning((r) => !r);
+                if (!practiceStarted) {
+                  handleStartPractice();
+                } else {
+                  toggleTimer(timerKey, {
+                    label: `Q${questionNumber} • ${question.time_minutes}M`,
+                    totalSeconds: allocatedSeconds,
+                    tabSection: timerTab,
+                  });
+                }
               }}
             />
             <span className="text-xs text-[#78716C]">
@@ -257,7 +254,13 @@ export const QuestionDisplay: React.FC<QuestionDisplayProps> = ({
               <>
                 <button
                   type="button"
-                  onClick={() => setTimerRunning((r) => !r)}
+                  onClick={() =>
+                    toggleTimer(timerKey, {
+                      label: `Q${questionNumber} • ${question.time_minutes}M`,
+                      totalSeconds: allocatedSeconds,
+                      tabSection: timerTab,
+                    })
+                  }
                   className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg border border-[#D8D4CB] bg-white text-[#18181B] hover:bg-stone-50 cursor-pointer"
                 >
                   {timerRunning ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
@@ -265,10 +268,7 @@ export const QuestionDisplay: React.FC<QuestionDisplayProps> = ({
                 </button>
                 <button
                   type="button"
-                  onClick={() => {
-                    setTimerRunning(false);
-                    setElapsedSeconds(0);
-                  }}
+                  onClick={() => resetTimer(timerKey, allocatedSeconds)}
                   className="inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1.5 rounded-lg border border-[#E4E1DA] text-[#57534E] hover:bg-stone-50 cursor-pointer"
                   title="Reset timer"
                 >

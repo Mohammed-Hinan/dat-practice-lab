@@ -54,6 +54,7 @@ export default function App() {
 function AppShell() {
   const { activeTimer } = useActiveTimer();
   const [section, setSection] = useState<NavSection>('generate');
+  const [visitedSections, setVisitedSections] = useState<Set<NavSection>>(() => new Set(['generate']));
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const [taxonomy, setTaxonomy] = useState<TaxonomyData | null>(null);
@@ -135,6 +136,12 @@ function AppShell() {
     if (preset) {
       setGenPreset(preset);
     }
+    setVisitedSections((prev) => {
+      if (prev.has(target)) return prev;
+      const next = new Set(prev);
+      next.add(target);
+      return next;
+    });
     setSection(target);
     setMobileMenuOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -285,7 +292,18 @@ function AppShell() {
         <div className="px-3 pb-3 pt-2.5 border-t border-[#E4E1DA]">
           <div className="text-[10px] font-semibold uppercase tracking-widest text-[#78716C] mb-1.5 flex items-center justify-between gap-2">
             <span>Active Timer</span>
-            <span className="truncate text-[#1E3A5F] font-mono-exam">{activeTimer.label}</span>
+            <div className="flex items-center gap-1.5 min-w-0">
+              <span className="truncate text-[#1E3A5F] font-mono-exam">{activeTimer.label}</span>
+              {activeTimer.tabSection && activeTimer.tabSection !== section && (
+                <button
+                  type="button"
+                  onClick={() => handleNavigate(activeTimer.tabSection!)}
+                  className="text-[10px] font-semibold text-[#1E3A5F] underline shrink-0 cursor-pointer"
+                >
+                  Open
+                </button>
+              )}
+            </div>
           </div>
           <FrostedDigitalClock
             width={220}
@@ -372,39 +390,51 @@ function AppShell() {
         </div>
       )}
 
-      {/* Main Content Canvas */}
+      {/* Main Content Canvas (visited tabs stay mounted so active sets & timers keep running) */}
       <main className="flex-1 min-w-0 pt-16 lg:pt-0 pb-24">
         <div className="max-w-6xl mx-auto px-4 sm:px-8 py-6 sm:py-8">
-          {section === 'generate' && (
-            <QuestionGenerator
-              taxonomy={taxonomy}
-              settings={settings}
-              llmConnected={Boolean(llmStatus?.connected)}
-              initialPreset={genPreset}
-            />
+          {visitedSections.has('generate') && (
+            <div className={section === 'generate' ? 'block' : 'hidden'}>
+              <QuestionGenerator
+                taxonomy={taxonomy}
+                settings={settings}
+                llmConnected={Boolean(llmStatus?.connected)}
+                initialPreset={genPreset}
+              />
+            </div>
           )}
-          {section === 'forecast_2027' && (
-            <Forecast2027
-              settings={settings}
-              llmConnected={Boolean(llmStatus?.connected)}
-            />
+          {visitedSections.has('forecast_2027') && (
+            <div className={section === 'forecast_2027' ? 'block' : 'hidden'}>
+              <Forecast2027
+                settings={settings}
+                llmConnected={Boolean(llmStatus?.connected)}
+              />
+            </div>
           )}
-          {section === 'visual_library' && isLocalEnv && (
-            <VisualLibrary
-              onNavigateToStudio={(sec, preset) => {
-                if (preset) setGenPreset(preset);
-                setSection(sec);
-              }}
-            />
+          {visitedSections.has('visual_library') && isLocalEnv && (
+            <div className={section === 'visual_library' ? 'block' : 'hidden'}>
+              <VisualLibrary
+                onNavigateToStudio={(sec, preset) => {
+                  if (preset) setGenPreset(preset);
+                  handleNavigate(sec);
+                }}
+              />
+            </div>
           )}
-          {section === 'simulator' && (
-            <ExamSimulator
-              taxonomy={taxonomy}
-              settings={settings}
-              llmConnected={Boolean(llmStatus?.connected)}
-            />
+          {visitedSections.has('simulator') && (
+            <div className={section === 'simulator' ? 'block' : 'hidden'}>
+              <ExamSimulator
+                taxonomy={taxonomy}
+                settings={settings}
+                llmConnected={Boolean(llmStatus?.connected)}
+              />
+            </div>
           )}
-          {section === 'bank' && <QuestionBank taxonomy={taxonomy} />}
+          {visitedSections.has('bank') && (
+            <div className={section === 'bank' ? 'block' : 'hidden'}>
+              <QuestionBank taxonomy={taxonomy} />
+            </div>
+          )}
         </div>
       </main>
 
