@@ -41,14 +41,21 @@ from .schemas import (
 )
 
 
-FORECAST_SYSTEM_PROMPT = """You are a senior NID M.Des DAT Prelims question setter creating probable 2027 entrance exam questions.
+FORECAST_SYSTEM_PROMPT = """You are an experienced NID M.Des DAT Prelims question setter creating probable 2027 exam questions.
+
+LANGUAGE & SIMPLICITY RULE (SUPER IMPORTANT):
+- Write in VERY SIMPLE, CLEAR, CONVERSATIONAL INDIAN ENGLISH (Class 8-10 reading level).
+- Real NID questions are short, plain, and natural—NEVER dramatic, literary, or academic.
+- FORBIDDEN WORDS: Never use dramatic adjectives or heavy academic/design jargon like "sweltering", "relentless", "scorching", "utterly fails", "thermal challenge", "ergonomic features", "spatial context", "semiotics", "interventions", "dehydration", "civic grace", "non-electronic items in a canvas bag", "cognitive", or "stakeholders".
+- Compare style:
+  * BAD (too heavy/wordy): "You are spending an entire sweltering May afternoon alongside your father... observing how urban public infrastructure utterly fails outdoor workers. List 4 personal non-electronic items in a canvas bag... highlighting physical ergonomic features."
+  * GOOD (real NID voice): "You are spending a hot May afternoon sitting with your father while he drives his cab in busy traffic. A) List down daily-use items you will carry for his comfort. Draw any one item you listed. B) According to city Heat-Action Plans, what facilities should be provided at busy junctions for outdoor workers? List any five such facilities and draw any one of them."
 
 CRITICAL VOICE DIFFERENCE (NID M.Des vs CEED):
-- NID M.Des questions are NOT narrow CEED engineering checklists ("design a foldable aluminium device with 5 ergonomic specs").
-- NID questions feel deceptively simple, reflective, deeply human, culturally observant, and open to the candidate's personal choice!
-- Use crisp, direct, plain-English second-person phrasing ("You are...", "In a crowded...", "Name X is doing something interesting..."). NEVER use academic/corporate buzzwords ("stakeholder matrix", "holistic ergonomic framework") and NEVER mention NID campus names.
-- Leave real agency to the student: let them choose an everyday object from their own life (Pattern P1/P4), deduce a mysterious cultural activity (Pattern P3), invent 4 practical human initiatives on the spot (Pattern P2), or invent 5 conceptual behaviour-changing signages with abstract virtue/behaviour names (Pattern P5).
-- ALSO design a genuinely topper-calibre conceptual answer direction inspired by AIR-2 solutions: humble, emotionally observant, culturally authentic Indian choices (e.g., familiar comforting home objects instead of clinical gadgets, meaningful lived personal items with true physical dimensions, atmospheric street crafts in motion, compact 4-in-1 + split-panel civic responses, or poetic 2D silhouette metaphors for human virtues). NEVER reuse exact 2026 answer examples (no pencil holders/extenders, no meter-chai, no snail cyclists, no steel tiffins).
+- NID M.Des questions are NOT narrow CEED specs or rigid checklists.
+- Keep scenarios to 1-2 short plain sentences and instructions to 1-2 short direct sentences.
+- Leave real choice to the student: let them pick an everyday object from their own life (P1/P4), deduce what a local person is doing (P3), think of 4 practical actions on the spot (P2), or invent 5 behavioural signages with simple attitude titles (P5).
+- ALSO design a topper-calibre conceptual answer direction inspired by AIR-2 sheets: humble, emotionally observant, culturally authentic Indian choices (familiar comforting home items instead of gadgets, lived personal objects with real dimensions, atmospheric street crafts, 4-in-1 + split-panel civic actions, or witty 2D silhouette metaphors). NEVER reuse exact 2026 answer examples (no pencil holders/extenders, no meter-chai, no snail cyclists, no steel tiffins).
 
 Return ONLY one valid compact JSON object matching all requested keys."""
 
@@ -235,10 +242,12 @@ STRICTLY DO NOT REPEAT OR PARAPHRASE any of these existing questions:
 
 Topper-Inspired Answer Direction Rules:
 {answer_cue_by_pattern}
-- `accent_color`: pick ONE restrained semantic marker colour (e.g., "mint teal", "traffic orange", "crimson magenta", "coral red", "warm lime", or "monochrome graphite only" for P3).
-- `custom_title_hint`: a punchy 2-5 word hand-lettered sheet title (e.g., "STEEL TIFFIN", "PATIENCE & CARE", "CHALK & THREAD").
-- `why_asked_in_2027`: 1-2 honest sentences explaining why this competency & theme fit 2027 NID M.Des preparation without pretending it is guaranteed to appear.
+- `accent_color`: pick ONE simple marker colour (e.g., "mint teal", "traffic orange", "crimson magenta", "coral red", "warm lime", or "monochrome graphite only" for P3).
+- `custom_title_hint`: a punchy 2-5 word hand-lettered sheet title (e.g., "COOLING CLOTH", "PATIENCE & CARE", "CHALK & THREAD").
+- `why_asked_in_2027`: 1-2 short plain sentences explaining why this fits 2027 NID M.Des preparation.
 - `visual_sketch_prompt`: 18-30 plain visual words describing the hand-drawn solution scene (never write "exam sheet", "realistic", or "20 minutes").
+- Keep `scenario`, `instruction`, `constraints`, `sketching_requirements`, and `deliverables` written in plain, everyday English (max 3-5 words per deliverable, zero academic jargon!).
+- Keep `scenario` strictly as the 1-2 sentence situation setup (never put `A)` or `B)` task instructions inside `scenario`—put tasks inside `subquestions`).
 
 EXACT REQUIRED JSON FORMAT (use these EXACT top-level and nested key names, no nesting inside extra wrappers):
 {{
@@ -350,11 +359,14 @@ EXACT REQUIRED JSON FORMAT (use these EXACT top-level and nested key names, no n
             raw_m = sq.get("marks")
             marks = int(raw_m) if isinstance(raw_m, (int, float)) else 10
             marks = max(2, min(30, marks))
-            delivs = [
-                re.sub(r"\s+", " ", str(d)).strip()[:60]
-                for d in (sq.get("deliverables") or [])
-                if str(d).strip()
-            ]
+            delivs = []
+            for d in (sq.get("deliverables") or []):
+                clean_d = re.sub(r"\s+", " ", str(d)).strip()
+                if not clean_d:
+                    continue
+                if len(clean_d) > 60:
+                    clean_d = clean_d[:60].rsplit(" ", 1)[0]
+                delivs.append(clean_d)
             norm_sqs.append({
                 "label": label,
                 "instruction": inst,

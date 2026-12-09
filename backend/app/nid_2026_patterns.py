@@ -195,30 +195,24 @@ NID_2027_PATTERN_SPECS: Dict[str, Dict[str, Any]] = {
             "then scales up to real Indian civic guidelines or public infrastructure."
         ),
         "structure_guide": (
-            "2-Part question (A and B) sharing ONE concrete human journey or care situation:\n"
-            "- Scenario: 2 sentences placing the student in a real Indian family/caregiving/helping situation.\n"
-            "- Subquestion A: Ask to list everyday personal/familiar items carried or arranged for comfort/dignity "
-            "and draw ONE chosen item showing why it brings comfort.\n"
-            "- Subquestion B: Connect the exact same scenario to a real Indian civic body/guideline (Indian Railways, "
-            "Metro Rail, Municipal Parks, Sugamya Bharat, Disaster Relief Shelters, Government Hospitals, Airport "
-            "Authority, State Bus Terminals, or Smart Cities Mission) — ask to list 5 public amenities/provisions "
-            "for that user group and illustrate ONE across user + spatial context."
+            "2-Part question (A and B) in very simple, everyday English:\n"
+            "- Scenario: 1-2 short, plain sentences placing the student in a normal family or helping situation.\n"
+            "- Subquestion A: Ask to list down daily-use items they will carry or keep for the person's convenience, and draw any one item listed.\n"
+            "- Subquestion B: Connect to a real Indian public body (Indian Railways, Metro Rail, Municipal Corporation, NHAI, City Heat-Action Plan, Airport Authority, Government Hospital, or State Bus Stand) — ask what facilities should be provided for that group, list five, and draw any one of them."
         ),
         "fresh_2027_seeds": [
-            "accompanying a young deaf cousin on a 14-hour overnight sleeper train across India -> Indian Railways station & coach accessibility amenities",
-            "visiting an elderly visually-impaired aunt for a 3-day checkup at a crowded government hospital -> Sugamya Bharat / hospital wayfinding & waiting amenities",
-            "escorting a first-time rural visitor from a village to a major city metro interchange during evening rush -> Metro Rail inclusive commuter amenities",
-            "staying with a pregnant sister in a coastal town during a 2-day cyclone alert and evacuation -> Municipal cyclone shelter family-care amenities",
-            "taking a wheelchair-using school friend on an all-day visit to an open-air heritage monument complex -> ASI / heritage site universal access amenities",
-            "waiting 4 hours with a restless 4-year-old sibling at an inter-state bus terminus during peak summer -> State Transport bus-stand child & family amenities",
-            "helping a recovering post-surgery parent commute to weekly physiotherapy by suburban local train -> Urban suburban rail medical & seating amenities",
-            "travelling with a diabetic grandfather for an early-morning spiritual pilgrimage / temple queue -> Temple trust / municipal pilgrimage queue amenities",
-            "accompanying an elderly potter artisan selling clay lamps at a weekend urban haat during monsoon -> Municipal street-market vendor shelter & drainage amenities",
-            "moving an ageing neighbour with severe arthritis into a temporary community flood-relief camp -> NDMA / civic relief camp senior & mobility amenities",
-            "guiding a colour-blind classmate navigating a multi-building university campus on admission day -> Higher-education campus inclusive signage & sensory amenities",
-            "spending an entire hot May afternoon outdoors with a father who drives an app-based delivery/cab shift -> Municipal city heat-action shelter & hydration station amenities",
-            "travelling with an infant niece through a regional domestic airport during a 5-hour flight delay -> Airport Authority infant-care & sensory quiet-zone amenities",
-            "supporting an elderly folk musician traveling to perform at a district cultural festival -> Public auditorium & transit green-room accessibility amenities",
+            "going with a deaf cousin on an overnight train journey across India -> Indian Railways station & coach facilities",
+            "taking an elderly visually-impaired aunt to a busy government hospital for a checkup -> hospital accessibility facilities",
+            "guiding a grandparent visiting from a village through a big city metro station -> Metro Rail commuter facilities",
+            "staying with an expectant sister during a two-day cyclone warning and shelter stay -> municipal shelter family facilities",
+            "visiting a large old heritage fort or monument with a friend who uses a wheelchair -> heritage site access facilities",
+            "waiting four hours at a bus stand with a restless four-year-old sibling in summer -> state bus stand family facilities",
+            "going with a parent who had knee surgery on a local train for weekly clinic visits -> local train travel facilities",
+            "travelling with a diabetic grandfather for an early-morning temple visit -> temple or pilgrimage queue facilities",
+            "helping an elderly clay-lamp seller at a weekend street market during rain -> municipal market vendor shelter facilities",
+            "moving an elderly neighbour with joint pain into a temporary flood relief camp -> civic relief camp senior facilities",
+            "spending a very hot May afternoon with your father while he drives a city cab shift -> city Heat-Action Plan facilities for outdoor workers at busy junctions",
+            "waiting five hours at an airport with a baby niece during a flight delay -> airport family & baby-care facilities",
         ],
     },
     "P2_CIVIC_CRISIS_INITIATIVES": {
@@ -227,31 +221,28 @@ NID_2027_PATTERN_SPECS: Dict[str, Dict[str, Any]] = {
         "category": "Design aptitude",
         "inspired_by_2026": "2026 Q2: Old man dizzy in public garden -> 4 initiatives & descriptions",
         "nid_vs_ceed_note": (
-            "Places the student right inside a sudden, unscripted everyday Indian incident—testing "
-            "quick situational empathy, non-obvious practical action, and visual compression in 4 frames."
+            "Drops the student right into a sudden everyday Indian incident—testing "
+            "quick empathy, practical thinking, and clear 4-panel storytelling."
         ),
         "structure_guide": (
-            "Single continuous situational prompt with 1 core 4-part illustration/explanation task (split cleanly into "
-            "Subquestion A: 4 visual initiatives in a 2x2 sequence, Subquestion B: short title + practical rationale for each):\n"
-            "- Scenario: 2-3 vivid sentences putting 'you' directly on the spot when something unexpected happens in an "
-            "Indian everyday public setting (NO dizzy old man in garden!).\n"
-            "- Focus on 4 concrete, sequential, human-scale initiatives you actually take on the spot with what is around you."
+            "Short, direct situational prompt (2-3 simple sentences) + 2 clean subquestions:\n"
+            "- Scenario: Put 'you' right in the middle of an unexpected everyday incident (NO dizzy old man in garden!). Use plain words.\n"
+            "- Subquestion A: Illustrate four initiatives that helped you handle this situation effectively.\n"
+            "- Subquestion B: Give a short title to each initiative and describe what you did."
         ),
         "fresh_2027_seeds": [
-            "a 5-year-old child gets separated from parents inside a deafeningly crowded evening Diwali / local fairground",
-            "a sudden monsoon cloudburst floods a neighbourhood underpass trapping an elderly scooterist and school kids",
-            "a stray street puppy gets tightly entangled in discarded glass-coated kite manjha near a busy crosswalk",
-            "an electric power blackout hits an evening municipal tuition hall just as elderly residents are climbing down narrow stairs",
-            "a street fruit-vendor's overloaded wooden pushcart wheel snaps in half on a sloping market lane during peak traffic",
-            "an elderly passenger drops their entire open pouch of loose daily medicines and prescription slips onto a crowded metro escalator landing",
-            "a delivery rider suffers sudden heatstroke and disorientation outside your apartment gate at 2 PM in 45°C summer heat",
-            "a loud minor kitchen gas smell / smoke alarm starts ringing from a locked neighbouring ground-floor flat where an elderly couple lives",
-            "a blind commuter's folding white cane slips down into the gap between a train coach and a crowded suburban platform edge (before the train departs)",
-            "a sudden beehive disturbance scatters panicked children outside a primary school gate at afternoon dispersal time",
-            "a burst municipal water main starts flooding a basement community library full of textbooks and old newspapers",
-            "an anxious out-of-state student faints or suffers a panic attack in a noisy college examination corridor 15 minutes before entry",
-            "a monkey snatches a commuter's spectacles and medication pouch on a busy pedestrian footbridge",
-            "a roadside potter's stacked clay pots start sliding off a parked tempo during sudden heavy gusty winds",
+            "a five-year-old child gets separated from parents at a crowded evening festival fair",
+            "sudden heavy rain floods a city road underpass, trapping an elderly scooter rider and school children",
+            "a stray puppy gets tangled in leftover kite string near a busy road crossing",
+            "electricity suddenly goes out in a dark apartment building staircase while elderly residents are walking down",
+            "a vegetable seller's wooden pushcart wheel breaks on a sloping street during busy traffic",
+            "an elderly passenger drops their open bag of daily medicines at the bottom of a busy metro escalator",
+            "a food delivery rider faints from summer heat right outside your apartment gate at 2 PM",
+            "a smell of cooking gas comes from a locked ground-floor neighbour's house where an old couple stays",
+            "a blind commuter's folding walking stick falls into the gap at a crowded train platform before the train leaves",
+            "a disturbed beehive causes school children to panic outside a school gate at closing time",
+            "a burst street water pipe starts flooding a small ground-floor neighbourhood library full of books",
+            "a nervous student from another city feels faint in a crowded exam centre corridor before entry",
         ],
     },
     "P3_OPEN_CULTURAL_MYSTERY": {
@@ -260,32 +251,29 @@ NID_2027_PATTERN_SPECS: Dict[str, Dict[str, Any]] = {
         "category": "Drawing",
         "inspired_by_2026": "2026 Q3: Chandru doing something interesting in the local market -> A/B/C",
         "nid_vs_ceed_note": (
-            "Presents an evocative, open-ended local Indian vignette without naming the activity—forcing the "
-            "candidate to draw from real cultural observation and articulate A) What, B) Why important, C) What's special."
+            "Presents a simple open-ended local Indian vignette without naming the activity—forcing the "
+            "candidate to draw from real life observation and answer A) What, B) Why important, C) What's special."
         ),
         "structure_guide": (
-            "Open mystery observational prompt + 3 crisp analytical subquestions (A, B, C):\n"
-            "- Scenario: Name a grounded ordinary Indian character (NEVER Chandru!) doing something intriguing that "
-            "doesn't happen every day in a specific Indian micro-setting (NOT 'the local market'!). Do NOT reveal what the activity is.\n"
-            "- Subquestion A: Illustrate the full observational scene showing what [Name] is doing & state what they are doing.\n"
-            "- Subquestion B: Explain why it is important to do this.\n"
-            "- Subquestion C: Explain what makes this activity culturally, craft-wise, or socially special."
+            "Open mystery prompt in plain everyday English + 3 crisp questions (A, B, C):\n"
+            "- Scenario: Name an ordinary Indian person (NEVER Chandru!) doing something interesting that doesn't happen very often in a specific local place (NOT 'the local market'!). Do NOT name what the activity is.\n"
+            "- Subquestion A: Draw the scene and write what [Name] is doing.\n"
+            "- Subquestion B: Why is it important to do this?\n"
+            "- Subquestion C: What is so special about this activity?"
         ),
         "fresh_2027_seeds": [
-            "Meenakshi at an early-morning riverside temple steps before dawn on a festival eve (e.g., hand-painting kolam/rangoli, floating clay lamps, weaving flower torans, cleaning brass bells with tamarind)",
-            "Raghav on a flat residential rooftop terrace on a breezy late afternoon just before the monsoon arrives (e.g., drying papads/spices under cloth, repairing kite reels, waterproofing lime-surkhi cracks, checking rainwater drain nets)",
-            "Savitri outside a narrow old-city courtyard workshop in winter sunlight (e.g., carding cotton for hand-stitched rajai quilts, spinning charkha yarn, boiling natural madder/indigo dye vats, hand-beating silver vark)",
-            "Irfan near an old railway level-crossing gate during quiet twilight hours (e.g., hand-lighting signal oil lanterns, tightening wooden sleeper wedges, chalk-marking wagon routes, roasting spiced peanuts in hot sand)",
-            "Babu beside a village banyan tree crossroads once every fortnight (e.g., mobile scissor/knife sharpening wheel emitting sparks, repairing broken brass umbrellas, hand-painting tin trunks, traditional ear-cleaning/lac bangle fitting)",
-            "Kaveri along a rocky coastal harbour wall at low tide just after sunrise (e.g., hand-mending torn fishing nets with wooden shuttle, drying salted fish on bamboo racks, painting eye motifs on wooden boat bows)",
-            "Harpreet at a quiet gurudwara / community langar verandah mid-morning (e.g., churning giant wooden mathani butter vessels, rolling rotis in rhythmic assembly, polishing copper deg vessels with ash)",
-            "Devika inside a small neighbourhood verandah during hot May mornings (e.g., stitching old worn cotton sarees into layered kantha/godadi quilts, weaving khus grass cooling mats, curing clay surahis)",
-            "Shankar in a sunlit timber alley behind old wooden houses (e.g., steam-bending bamboo strips over embers, carving wooden block-print stamps, hand-planing teak window jalis)",
-            "Ananya on a quiet university hostel quadrangle after midnight (e.g., chalk-mapping shadow dials, binding handmade zines with thread, tuning clay ghatam percussion pots)",
-            "Prakash near a rural bus-stand Banyan shade on harvest week (e.g., weaving bamboo winnowing trays/soops, repairing bullock cart wooden spokes, writing custom wedding wall-calligraphy)",
-            "Lakshmi beside a stepped stone well (baori) on a quiet Sunday morning (e.g., desilting mossed steps with neighbours, measuring seasonal water depth marks, weaving palm-leaf baskets)",
-            "Gopal in an old stationery-and-bookbinding lane before the new school term begins (e.g., hand-sewing ledger spines with awl and linen thread, marbling endpapers on water tray)",
-            "Farida under an old verandah arch during the afternoon lull (e.g., resetting brass lock springs by hand, hand-darning delicate Pashmina tears, stringing jasmine veni garlands)",
+            "Meenakshi on riverside temple steps early morning before a festival (e.g., painting kolam, floating clay lamps, weaving flower garlands)",
+            "Raghav on a flat house terrace on a windy afternoon just before the monsoon rains arrive",
+            "Savitri outside a quiet old-city workshop on a sunny winter morning",
+            "Irfan near an old railway crossing gate during quiet evening hours",
+            "Babu sitting under a village banyan tree once every two weeks",
+            "Kaveri along a coastal fishing harbour wall just after sunrise",
+            "Harpreet in a busy community kitchen verandah mid-morning",
+            "Devika in a sunny courtyard during hot summer mornings",
+            "Shankar in an old carpentry lane behind wooden houses",
+            "Prakash near a village bus stand during harvest week",
+            "Lakshmi beside an old stone stepwell on a quiet Sunday morning",
+            "Farida under an old verandah arch during a quiet afternoon",
         ],
     },
     "P4_OBJECT_EXTENSION_STORY": {
@@ -294,30 +282,26 @@ NID_2027_PATTERN_SPECS: Dict[str, Dict[str, Any]] = {
         "category": "Product sketch",
         "inspired_by_2026": "2026 Q4 (A & B): Extension of ourselves -> real-proportion study + personal visual collage",
         "nid_vs_ceed_note": (
-            "Starts from a reflective truth about daily life and objects rather than naming a product. "
-            "Part A tests real-world proportion, scale, and functional literacy; Part B tests metaphorical self-storytelling."
+            "Starts from a gentle, relatable thought about daily objects rather than naming a product. "
+            "Part A checks real size and how it works; Part B checks personal storytelling."
         ),
         "structure_guide": (
-            "2-Part connected prompt (A and B) where the student chooses ONE real object from their own life:\n"
-            "- Scenario: 2-3 thoughtful, plain-English sentences reflecting on a subtle human-object relationship "
-            "(NEVER use the phrase 'extension of ourselves' or 'consumer driven world'!).\n"
-            "- Subquestion A: Choose ONE such everyday object/tool from your own routine, draw it in accurate size "
-            "and real-world proportion (with true dimensions & functional views), highlight how it works, and write why you chose it.\n"
-            "- Subquestion B: Visually illustrate and show how this object reflects your habits, memory, patience, or daily rhythm—connecting its functionality to who you are."
+            "2-Part connected prompt (A and B) in warm, plain English where the student picks ONE real object:\n"
+            "- Scenario: 2 short, simple sentences about how people connect with ordinary daily objects (NEVER use 'extension of ourselves' or 'consumer driven world'!).\n"
+            "- Subquestion A: Pick one such everyday object you use, draw it in correct size and proportion, show how it works, and write why you chose it.\n"
+            "- Subquestion B: Visually illustrate and show how this object connects with you, your habits, or your daily life."
         ),
         "fresh_2027_seeds": [
-            "objects we instinctively keep repairing or adapting instead of throwing away—carrying visible scars of how long they have served us",
-            "small quiet tools we touch first thing every morning before speaking to anyone else, anchoring the rhythm of our day",
-            "unassuming objects tucked inside a daily pocket, pouch, or backpack that quietly save us in awkward everyday moments",
-            "hand-me-down household implements passed across generations in a family that somehow fit better than brand-new replacements",
-            "humble analog measuring, marking, or fastening instruments whose simple physical mechanism we still trust more than digital apps",
-            "worn-in personal wearables or protective gear that slowly mold themselves to our body's unique posture, grip, or stride over months",
-            "ordinary containers or vessels designed to hold things together—quietly protecting fragile items through chaotic daily commutes",
-            "everyday sound-making or tactile objects (bells, keys, switches, latches) whose click or chime signals safety, transition, or home",
-            "humble kitchen or desk tools that perform one tiny, overlooked action—yet without them a whole daily ritual stalls",
-            "inexpensive everyday stationary, stitching, or craft tools that help translate invisible thoughts in our head into physical marks",
-            "shared family objects kept near the entrance of a home that bridge outside chaos and indoor calm",
-            "small makeshift juggad / improvised attachments people add to ordinary tools to make them uniquely theirs",
+            "everyday things we keep repairing instead of throwing away, carrying small marks of how long we have used them",
+            "small ordinary objects we reach for first thing every morning before speaking to anyone",
+            "simple everyday things tucked inside a daily bag or pocket that quietly help us out in small moments",
+            "old household tools or objects passed down in a family that still feel better to hold than new ones",
+            "simple analog tools for measuring, cutting, or marking that we still trust more than phone apps",
+            "well-worn personal items we wear or hold that slowly shape themselves to our hands or posture over months",
+            "everyday boxes, bottles, or bags meant to carry things safely through noisy daily travel",
+            "ordinary things at home that make a familiar sound—like keys, bells, or latches—telling us we are safe or home",
+            "small kitchen or desk tools that do one tiny job we barely notice until they go missing",
+            "humble writing, stitching, or drawing tools that turn thoughts in our head into marks on paper or cloth",
         ],
     },
     "P5_BEHAVIOURAL_SEMIOTICS": {
@@ -326,31 +310,28 @@ NID_2027_PATTERN_SPECS: Dict[str, Dict[str, Any]] = {
         "category": "Logos, Symbols & Signs",
         "inspired_by_2026": "2026 Q5: Narrow street conflict -> 5 named behavioural signages to alter user behaviour",
         "nid_vs_ceed_note": (
-            "Asks for visual signs that change human attitude and empathy (named virtues/behaviours like "
-            "Patience, Restraint, Consideration) rather than literal directional or prohibition icons."
+            "Asks for visual signs that encourage better human attitude and empathy (like Patience, Respect, Care) "
+            "rather than plain directional arrows."
         ),
         "structure_guide": (
-            "Single focused prompt + 2 structured deliverables (A: 5 behavioural signs, B: title + description of behaviour altered):\n"
-            "- Scenario: 2 sentences describing an everyday shared Indian space where competing habits create "
-            "stress, selfishness, rush, or noise (NEVER narrow streets with pedestrians and cyclists!).\n"
-            "- Task: Design 5 behavioural signages aimed at altering user behaviour in that space. Give a distinct "
-            "behavioural title to each of the 5 signages showing the behaviour you are altering, and briefly describe each."
+            "Simple 2-sentence everyday conflict + 2 crisp tasks:\n"
+            "- Scenario: 2 short plain sentences describing a busy shared place where people's habits clash and cause confusion or trouble (NEVER narrow streets with pedestrians and cyclists!).\n"
+            "- Subquestion A: Design five behavioural signages to improve how people behave in this space.\n"
+            "- Subquestion B: Give a clear title to each of the 5 signs showing the behaviour you want to change, and describe each one briefly."
         ),
         "fresh_2027_seeds": [
-            "a crowded urban metro/train doorway and elevator lobby where rushing boarders block exiting passengers and elderly riders",
-            "a busy government hospital outpatient corridor where loud phone calls, crowd pushing, and littering heighten patient anxiety",
-            "a shared multi-storey apartment staircase, lift, and wet-clothes terrace where neighbours clash over noise, footwear, and blocked landings",
-            "a serene municipal public park / lakefront walkway shared at dawn by meditative elders, fast joggers, headphone-wearing youth, and dog walkers",
-            "an overcrowded college canteen / hostel mess counter where queue-jumping, food wastage, and unreturned trays frustrate staff and students",
-            "a coastal public beach / riverside ghat during weekend evenings where plastic snack waste, loud speakers, and careless wading endanger wildlife and cleanliness",
-            "a busy public library / community study room where chair-hogging, speakerphone audio, and torn reference pages disturb focused learners",
-            "a bustling neighbourhood rainwater-logged bus stop where wet umbrellas poke bystanders, puddles get splashed by impatient riders, and benches stay wet",
-            "a crowded digital-payment counter at a small street shop where impatient customers honk, crowd personal PIN privacy, and rush elderly first-time UPI users",
-            "a shared local train / AC sleeper compartment at night where bright phone screens, loudspeaker reels, and scattered luggage disrupt resting families",
-            "a narrow heritage museum / craft exhibition gallery where flash photography, touching fragile surfaces, and selfie bottlenecks block viewing flow",
-            "a chaotic urban school-gate pick-up zone where idling honking vehicles, double-parked scooters, and rushed parents endanger small children crossing",
-            "a shared community rooftop / courtyard water-tap and washing zone in a high-density neighbourhood during summer water rationing",
-            "a bustling co-working makerspace / shared studio workshop where borrowed tools disappear, dust isn't swept, and unsafe machines are left plugged in",
+            "a crowded metro train door and lift where people rushing in block passengers trying to get out",
+            "a busy government hospital waiting hall where loud phone calls, crowding, and litter upset patients",
+            "a shared apartment staircase and terrace where neighbours argue over noise, wet clothes, and shoes left outside",
+            "a morning public park walkway shared by slow elderly walkers, fast runners, and dog walkers",
+            "a busy college canteen counter where line-cutting, food waste, and unreturned plates frustrate everyone",
+            "a crowded weekend city beach where plastic wrappers, loud music, and careless play spoil the shore",
+            "a quiet public library room where noisy phone audio, bag-reserved seats, and torn pages disturb readers",
+            "a rainy bus stop where wet umbrellas poke others, riders splash puddles, and everyone crowds under one small roof",
+            "a busy small-shop UPI payment counter where impatient buyers honk or push while older people take time paying",
+            "a crowded overnight sleeper train coach where bright phone screens, loud videos, and bags block family rest",
+            "a crowded school gate at closing time where honking scooters and double-parked cars put small kids at risk",
+            "a shared neighbourhood water tap area during summer water hours where queues get noisy and water spills",
         ],
     },
 }
