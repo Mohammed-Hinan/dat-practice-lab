@@ -465,6 +465,8 @@ def select_fresh_seed_for_pattern(
         scored.append((round(max_ov + focus_bonus, 4), idx, seed))
 
     scored.sort(key=lambda x: (x[0], x[1]))
+    if focus_tokens and scored and scored[0][0] < 0:
+        return scored[0][2]
     # Pick randomly among the top 3 lowest-overlap seeds so repeated clicks still vary unpredictably
     top_pool = [s[2] for s in scored[:3]] if len(scored) >= 3 else [s[2] for s in scored]
     import random

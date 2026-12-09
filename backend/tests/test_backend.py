@@ -891,3 +891,113 @@ def test_forecast_2027_patterns_anti_repetition_and_topper_prompts(tmp_path: Pat
     finally:
         srv.shutdown()
 
+
+def test_forecast_2027_multi_option_part_a_b_prompts(tmp_path: Path) -> None:
+    """Verifies tailor-made multi-option Part A / Part B answer_options with written_points."""
+
+    class MultiOptionHandler(BaseHTTPRequestHandler):
+        def log_message(self, format, *args):
+            return
+
+        def do_GET(self):
+            body = json.dumps({"data": [{"id": "mock-nid-multi"}]}).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(body)
+
+        def do_POST(self):
+            length = int(self.headers.get("Content-Length", "0"))
+            _ = self.rfile.read(length)
+            payload = {
+                "title": "Cyclone Shelter Support With Expectant Sister",
+                "scenario": "You are staying with your expectant sister inside a local community shelter during a two-day cyclone alert.",
+                "subquestions": [
+                    {"label": "A", "instruction": "List daily items you will carry for her comfort and draw any one item.", "marks": 10, "deliverables": ["List of daily items", "Sketch of one item"]},
+                    {"label": "B", "instruction": "List five shelter facilities for expectant mothers and families and draw one.", "marks": 10, "deliverables": ["List of five facilities", "Sketch of one facility"]},
+                ],
+                "constraints": ["Keep drawings simple and in plain English."],
+                "sketching_requirements": ["Show user comfort clearly."],
+                "why_asked_in_2027": "Tests empathetic care and real disaster shelter awareness.",
+                "answer_options": [
+                    {
+                        "part_label": "Part A",
+                        "option_label": "Option 1",
+                        "option_title": "Foldable Cotton Backrest Cushion",
+                        "sheet_archetype": "Part A Comfort Item Sheet",
+                        "layout_grammar": "Main 3/4 view with young pregnant woman resting comfortably on cot.",
+                        "accent_palette": "Graphite pencil & ink + 1 soft sage green marker accent",
+                        "answer_direction": "Soft foldable cotton cushion supporting lower back in crowded shelter.",
+                        "written_points": ["Foldable cotton cushion", "Wide steel water bottle", "Light cotton shawl", "Small dry snack box"],
+                        "copyable_prompt": "Off-white sketchbook sheet showing a young pregnant woman resting against a foldable cotton cushion, graphite pencil and ink, sage green marker highlight, hand-drawn sketchbook illustration, no photorealism, no 3D render.",
+                    },
+                    {
+                        "part_label": "Part A",
+                        "option_label": "Option 2",
+                        "option_title": "Insulated Steel Flask & Cloth Wrap",
+                        "sheet_archetype": "Part A Everyday Utility Sheet",
+                        "layout_grammar": "Clean object view with easy-grip handle and pouring vignette.",
+                        "accent_palette": "Graphite pencil & ink + 1 warm ochre marker accent",
+                        "answer_direction": "Keeps boiled drinking water warm and safe during storm.",
+                        "written_points": ["Insulated steel flask", "Cotton bedsheet", "Hand fan", "Torch light"],
+                        "copyable_prompt": "Off-white sketchbook sheet of a stainless steel flask with cloth wrap and young expectant mother holding cup, hand-drawn sketchbook illustration, no photorealism, no 3D render.",
+                    },
+                    {
+                        "part_label": "Part B",
+                        "option_label": "Option 1",
+                        "option_title": "Private Curtained Maternity Corner",
+                        "sheet_archetype": "Part B Shelter Facility Sheet",
+                        "layout_grammar": "Simple room layout showing curtained cot, low step stool, and nurse sign.",
+                        "accent_palette": "Graphite pencil & ink + 1 soft teal marker accent",
+                        "answer_direction": "Provides privacy, rest, and easy washroom access inside crowded hall.",
+                        "written_points": ["Curtained rest corner", "Clean private toilet", "Clean drinking water tap", "First-aid desk", "Low non-slip ramp"],
+                        "copyable_prompt": "Off-white sketchbook sheet of a clean curtained rest corner inside a community shelter with a young pregnant woman seated comfortably, hand-drawn sketchbook illustration, no photorealism, no 3D render.",
+                    },
+                    {
+                        "part_label": "Part B",
+                        "option_label": "Option 2",
+                        "option_title": "Non-Slip Ramp & Washroom Grab Bar",
+                        "sheet_archetype": "Part B Accessible Path Sheet",
+                        "layout_grammar": "Clear path from cot area up gentle ramp to clean shelter washroom.",
+                        "accent_palette": "Graphite pencil & ink + 1 soft yellow marker accent",
+                        "answer_direction": "Prevents slips on wet floors during heavy rain.",
+                        "written_points": ["Non-slip ramp", "Wall grab bars", "Emergency solar lamp", "Clean medical corner", "Warm food counter"],
+                        "copyable_prompt": "Off-white sketchbook sheet showing a young pregnant woman walking safely along a dry sheltered ramp with handrail toward a shelter washroom, hand-drawn sketchbook illustration, no photorealism, no 3D render.",
+                    },
+                ],
+                "visual_sketch_prompt": "young expectant mother resting comfortably with cotton backrest cushion in shelter",
+            }
+            reply = json.dumps({"choices": [{"message": {"content": json.dumps(payload)}}]}).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(reply)
+
+    srv, port = _start_local_mock_server(MultiOptionHandler)
+    try:
+        db = Database(tmp_path / "multi_opt.db")
+        client = TestClient(create_app(db_instance=db))
+        st = client.get("/api/settings").json()
+        st["provider"] = "lmstudio"
+        st["lmstudio_base_url"] = f"http://127.0.0.1:{port}/v1"
+        st["model"] = "mock-nid-multi"
+        assert client.put("/api/settings", json=st).status_code == 200
+
+        res = client.post(
+            "/api/forecast-2027/generate",
+            json={"pattern_id": "P1_MICRO_TO_MACRO", "count": 1, "difficulty": "Medium", "time_minutes": 30},
+        )
+        assert res.status_code == 200
+        q = res.json()["questions"][0]
+        prompts = q["forecast_meta"]["answer_prompts"]
+        assert len(prompts) == 4
+        assert [p["part_label"] for p in prompts] == ["Part A", "Part A", "Part B", "Part B"]
+        assert prompts[0]["option_label"] == "Option 1"
+        assert prompts[1]["option_label"] == "Option 2"
+        assert len(prompts[0]["written_points"]) == 4
+        assert len(prompts[2]["written_points"]) == 5
+        assert "pregnant" in prompts[0]["copyable_prompt"].lower()
+        assert "elderly" not in prompts[0]["copyable_prompt"].lower()
+    finally:
+        srv.shutdown()
+

@@ -44,10 +44,13 @@ export interface TimeSplitItem {
 
 export interface AnswerSheetPromptItem {
   part_label: string;
+  option_label?: string;
+  option_title?: string;
   sheet_archetype: string;
   layout_grammar: string;
   accent_palette: string;
   answer_direction: string;
+  written_points?: string[];
   copyable_prompt: string;
 }
 

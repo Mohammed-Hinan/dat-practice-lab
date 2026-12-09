@@ -121,10 +121,13 @@ class GeneratedQuestionPayload(BaseModel):
 
 class AnswerSheetPromptItem(BaseModel):
     part_label: str
-    sheet_archetype: str
-    layout_grammar: str
-    accent_palette: str
-    answer_direction: str
+    option_label: str = "Option 1"
+    option_title: str = ""
+    sheet_archetype: str = ""
+    layout_grammar: str = ""
+    accent_palette: str = ""
+    answer_direction: str = ""
+    written_points: List[str] = Field(default_factory=list)
     copyable_prompt: str
 
 

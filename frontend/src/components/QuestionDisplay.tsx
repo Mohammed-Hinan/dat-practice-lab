@@ -68,6 +68,8 @@ export const QuestionDisplay: React.FC<QuestionDisplayProps> = ({
     setIsSaved(question.is_saved);
     setRubricRevealed(false);
     setVisualRefOpen(false);
+    setSelectedOptByPart({});
+    setCopiedKey(null);
   }, [question.id]);
 
   useEffect(() => {
@@ -126,12 +128,13 @@ export const QuestionDisplay: React.FC<QuestionDisplayProps> = ({
   };
 
   const [copiedGeminiPrompt, setCopiedGeminiPrompt] = useState(false);
-  const [copiedPartIdx, setCopiedPartIdx] = useState<number | null>(null);
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [selectedOptByPart, setSelectedOptByPart] = useState<Record<string, number>>({});
 
-  const handleCopyCustomPrompt = (text: string, partIdx: number) => {
+  const handleCopyCustomPrompt = (text: string, key: string) => {
     navigator.clipboard.writeText(text);
-    setCopiedPartIdx(partIdx);
-    setTimeout(() => setCopiedPartIdx((prev) => (prev === partIdx ? null : prev)), 3500);
+    setCopiedKey(key);
+    setTimeout(() => setCopiedKey((prev) => (prev === key ? null : prev)), 3500);
   };
 
   const handleCopyGeminiPrompt = () => {
@@ -482,11 +485,10 @@ export const QuestionDisplay: React.FC<QuestionDisplayProps> = ({
 
           {visualRefOpen && (
             question.forecast_meta?.answer_prompts?.length ? (
-              <div className="space-y-4 pt-1">
+              <div className="space-y-5 pt-1">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#57534E] bg-[#FAF9F6] border border-[#E4E1DA] rounded-lg px-3.5 py-2.5">
                   <span>
-                    Prompts below fuse a concrete topper-style solution with the exact composition,
-                    scale/inset tricks, and restrained colour grammar from the 2026 AIR-2 answer sheets.
+                    Tailor-made topper-inspired answer approaches and sheet prompts for each part of this question.
                   </span>
                   <a
                     href="https://gemini.google.com/app"
@@ -499,58 +501,134 @@ export const QuestionDisplay: React.FC<QuestionDisplayProps> = ({
                   </a>
                 </div>
 
-                {question.forecast_meta.answer_prompts.map((ap, apIdx) => (
-                  <div
-                    key={`${ap.part_label}-${apIdx}`}
-                    className="border border-[#E4E1DA] rounded-lg bg-[#FAF9F6] p-4 space-y-3"
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div>
-                        <div className="text-xs font-semibold text-[#18181B]">{ap.part_label}</div>
-                        <div className="text-[11px] text-[#1E3A5F] font-medium">{ap.sheet_archetype}</div>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => handleCopyCustomPrompt(ap.copyable_prompt, apIdx)}
-                        className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg border border-[#1E3A5F]/30 bg-white text-[#1E3A5F] hover:bg-[#EEF2F8] cursor-pointer transition-colors"
+                {(() => {
+                  const grouped: { partLabel: string; options: typeof question.forecast_meta.answer_prompts }[] = [];
+                  const seenParts: Record<string, number> = {};
+                  for (const item of question.forecast_meta.answer_prompts) {
+                    const pKey = item.part_label || 'Answer Sheet';
+                    if (seenParts[pKey] === undefined) {
+                      seenParts[pKey] = grouped.length;
+                      grouped.push({ partLabel: pKey, options: [item] });
+                    } else {
+                      grouped[seenParts[pKey]].options.push(item);
+                    }
+                  }
+
+                  return grouped.map((grp) => {
+                    const selIdx = selectedOptByPart[grp.partLabel] ?? 0;
+                    const activeOpt = grp.options[selIdx] || grp.options[0];
+                    const copyId = `${grp.partLabel}-${selIdx}`;
+                    const isCopied = copiedKey === copyId;
+
+                    return (
+                      <div
+                        key={grp.partLabel}
+                        className="border border-[#E4E1DA] rounded-lg bg-[#FAF9F6] p-4 space-y-3"
                       >
-                        {copiedPartIdx === apIdx ? (
-                          <>
-                            <Check className="w-3.5 h-3.5 text-emerald-600" />
-                            <span className="text-emerald-700">Copied {ap.part_label}!</span>
-                          </>
-                        ) : (
-                          <>
-                            <Copy className="w-3.5 h-3.5 text-[#1E3A5F]" />
-                            <span>Copy Answer Sheet Prompt</span>
-                          </>
+                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E4E1DA] pb-2.5">
+                          <div className="space-y-1">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="font-mono-exam text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-[#1E3A5F] text-white">
+                                {grp.partLabel}
+                              </span>
+                              {activeOpt.option_title && (
+                                <span className="text-xs font-semibold text-[#18181B]">
+                                  {activeOpt.option_title}
+                                </span>
+                              )}
+                            </div>
+                            <div className="text-[11px] text-[#57534E]">
+                              {activeOpt.sheet_archetype}
+                            </div>
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() => handleCopyCustomPrompt(activeOpt.copyable_prompt, copyId)}
+                            className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg border border-[#1E3A5F]/30 bg-white text-[#1E3A5F] hover:bg-[#EEF2F8] cursor-pointer transition-colors"
+                          >
+                            {isCopied ? (
+                              <>
+                                <Check className="w-3.5 h-3.5 text-emerald-600" />
+                                <span className="text-emerald-700">
+                                  Copied {grp.partLabel} {activeOpt.option_label || ''}!
+                                </span>
+                              </>
+                            ) : (
+                              <>
+                                <Copy className="w-3.5 h-3.5 text-[#1E3A5F]" />
+                                <span>Copy {grp.partLabel} Prompt</span>
+                              </>
+                            )}
+                          </button>
+                        </div>
+
+                        {grp.options.length > 1 && (
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="text-[11px] font-medium text-[#78716C] mr-1">
+                              Prompt Options:
+                            </span>
+                            {grp.options.map((opt, oIdx) => {
+                              const active = oIdx === selIdx;
+                              return (
+                                <button
+                                  key={`${grp.partLabel}-opt-${oIdx}`}
+                                  type="button"
+                                  onClick={() =>
+                                    setSelectedOptByPart((prev) => ({ ...prev, [grp.partLabel]: oIdx }))
+                                  }
+                                  className={`text-xs px-2.5 py-1 rounded-md border transition-colors cursor-pointer ${
+                                    active
+                                      ? 'bg-[#18181B] text-white border-[#18181B] font-medium'
+                                      : 'bg-white text-[#44403C] border-[#D8D4CB] hover:bg-stone-50'
+                                  }`}
+                                >
+                                  {opt.option_label || `Option ${oIdx + 1}`}
+                                  {opt.option_title ? `: ${opt.option_title}` : ''}
+                                </button>
+                              );
+                            })}
+                          </div>
                         )}
-                      </button>
-                    </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs">
-                      <div className="bg-white border border-[#E4E1DA] rounded p-2.5 space-y-1">
-                        <div className="text-[10px] font-semibold uppercase tracking-wider text-[#78716C]">
-                          Sheet Layout & Composition Grammar
-                        </div>
-                        <p className="text-[#27272A] leading-snug">{ap.layout_grammar}</p>
-                        <p className="text-[11px] text-[#57534E] pt-0.5">
-                          <strong>Medium:</strong> {ap.accent_palette}
-                        </p>
-                      </div>
-                      <div className="bg-white border border-[#E4E1DA] rounded p-2.5 space-y-1">
-                        <div className="text-[10px] font-semibold uppercase tracking-wider text-[#78716C]">
-                          Recommended Conceptual Direction
-                        </div>
-                        <p className="text-[#27272A] leading-snug">{ap.answer_direction}</p>
-                      </div>
-                    </div>
+                        {activeOpt.written_points && activeOpt.written_points.length > 0 && (
+                          <div className="bg-white border border-[#E4E1DA] rounded p-3 space-y-1.5">
+                            <div className="text-[10px] font-semibold uppercase tracking-wider text-[#78716C]">
+                              Key Written Points / List for {grp.partLabel}
+                            </div>
+                            <ul className="list-disc pl-4 space-y-0.5 text-xs text-[#27272A]">
+                              {activeOpt.written_points.map((pt, pi) => (
+                                <li key={pi}>{pt}</li>
+                              ))}
+                            </ul>
+                          </div>
+                        )}
 
-                    <pre className="bg-white border border-[#E4E1DA] rounded p-3 font-mono-exam text-[11px] text-[#27272A] leading-relaxed whitespace-pre-wrap">
-                      {ap.copyable_prompt}
-                    </pre>
-                  </div>
-                ))}
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs">
+                          <div className="bg-white border border-[#E4E1DA] rounded p-2.5 space-y-1">
+                            <div className="text-[10px] font-semibold uppercase tracking-wider text-[#78716C]">
+                              Sketchbook Layout & Craft
+                            </div>
+                            <p className="text-[#27272A] leading-snug">{activeOpt.layout_grammar}</p>
+                            <p className="text-[11px] text-[#57534E] pt-0.5">
+                              <strong>Medium:</strong> {activeOpt.accent_palette}
+                            </p>
+                          </div>
+                          <div className="bg-white border border-[#E4E1DA] rounded p-2.5 space-y-1">
+                            <div className="text-[10px] font-semibold uppercase tracking-wider text-[#78716C]">
+                              Answer Approach
+                            </div>
+                            <p className="text-[#27272A] leading-snug">{activeOpt.answer_direction}</p>
+                          </div>
+                        </div>
+
+                        <pre className="bg-white border border-[#E4E1DA] rounded p-3 font-mono-exam text-[11px] text-[#27272A] leading-relaxed whitespace-pre-wrap">
+                          {activeOpt.copyable_prompt}
+                        </pre>
+                      </div>
+                    );
+                  });
+                })()}
               </div>
             ) : (
               <div className="space-y-3 pt-1">

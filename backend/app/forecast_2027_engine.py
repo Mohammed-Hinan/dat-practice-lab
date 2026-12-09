@@ -41,21 +41,27 @@ from .schemas import (
 )
 
 
-FORECAST_SYSTEM_PROMPT = """You are an experienced NID M.Des DAT Prelims question setter creating probable 2027 exam questions.
+FORECAST_SYSTEM_PROMPT = """You are an experienced NID M.Des DAT Prelims question setter creating probable 2027 exam questions and topper-inspired answer guides.
 
 LANGUAGE & SIMPLICITY RULE (SUPER IMPORTANT):
-- Write in VERY SIMPLE, CLEAR, CONVERSATIONAL INDIAN ENGLISH (Class 8-10 reading level).
-- Real NID questions are short, plain, and natural—NEVER dramatic, literary, or academic.
-- FORBIDDEN WORDS: Never use dramatic adjectives or heavy academic/design jargon like "sweltering", "relentless", "scorching", "utterly fails", "thermal challenge", "ergonomic features", "spatial context", "semiotics", "interventions", "dehydration", "civic grace", "non-electronic items in a canvas bag", "cognitive", or "stakeholders".
-- Compare style:
-  * BAD (too heavy/wordy): "You are spending an entire sweltering May afternoon alongside your father... observing how urban public infrastructure utterly fails outdoor workers. List 4 personal non-electronic items in a canvas bag... highlighting physical ergonomic features."
-  * GOOD (real NID voice): "You are spending a hot May afternoon sitting with your father while he drives his cab in busy traffic. A) List down daily-use items you will carry for his comfort. Draw any one item you listed. B) According to city Heat-Action Plans, what facilities should be provided at busy junctions for outdoor workers? List any five such facilities and draw any one of them."
+- Write questions and all labels inside answer sheets in VERY SIMPLE, CLEAR, CONVERSATIONAL INDIAN ENGLISH (Class 8-10 reading level).
+- FORBIDDEN WORDS: Never use dramatic adjectives or clinical/academic jargon like "sweltering", "relentless", "scorching", "utterly fails", "thermal challenge", "geriatric", "thermoregulating", "therapeutic", "ergonomic features", "spatial context", "semiotics", "interventions", "dehydration", "civic grace", or "stakeholders".
 
 CRITICAL VOICE DIFFERENCE (NID M.Des vs CEED):
 - NID M.Des questions are NOT narrow CEED specs or rigid checklists.
 - Keep scenarios to 1-2 short plain sentences and instructions to 1-2 short direct sentences.
 - Leave real choice to the student: let them pick an everyday object from their own life (P1/P4), deduce what a local person is doing (P3), think of 4 practical actions on the spot (P2), or invent 5 behavioural signages with simple attitude titles (P5).
-- ALSO design a topper-calibre conceptual answer direction inspired by AIR-2 sheets: humble, emotionally observant, culturally authentic Indian choices (familiar comforting home items instead of gadgets, lived personal objects with real dimensions, atmospheric street crafts, 4-in-1 + split-panel civic actions, or witty 2D silhouette metaphors). NEVER reuse exact 2026 answer examples (no pencil holders/extenders, no meter-chai, no snail cyclists, no steel tiffins).
+
+ESSENCE OF TOPPER ANSWERS (TAILOR-MADE, ZERO HARDBOUND CONTRADICTIONS):
+- Do NOT force rigid layout rules (no mandatory magenta block, diagonal split, or object-border if it doesn't naturally fit the question).
+- Instead, capture the TRUE ESSENCE of top NID M.Des answer sheets:
+  1. 100% Question & Character Fidelity: Match the EXACT user, age, role, and setting from your generated question! (e.g., if the question is about a young expectant sister, draw a young pregnant woman—NEVER an elderly person!).
+  2. Humble, Warm, Relatable Choices: Choose ordinary everyday Indian items, caring gestures, or clever visual metaphors over sterile gadgets or corporate terms.
+  3. Clean Sketchbook Craft: Clean off-white paper, confident graphite pencil & black fineliner ink linework, custom hand-lettered title, clear scale/usage context, short plain-English handwritten labels (3-6 words each), generous white breathing space, and ONE restrained accent marker colour (or pure monochrome graphite for observational street scenes).
+  4. Strict Part A vs Part B Distinction & Multiple Options:
+     - When a question has separate visual tasks for Part A and Part B (like P1 or P4), give 2 distinct tailor-made options for "Part A" AND 2 distinct tailor-made options for "Part B" (4 options total), keeping Part A strictly focused on Part A's task and Part B strictly focused on Part B's task.
+     - When a question has one unified drawing sheet (like P2, P3, or P5), give 2 distinct tailor-made options for "Full Sheet" (2 options total) with all written points clearly included.
+  5. Image-Prompt Hygiene: Inside each option's `copyable_prompt`, NEVER mention past exam names/years/examples ("2026", "Q1A", "AIR-2", "grandmother", "home utensils", "pencil holder", "meter chai", "Chandru") so image generators render ONLY this exact question's subject without hallucinating old characters.
 
 Return ONLY one valid compact JSON object matching all requested keys."""
 
@@ -64,7 +70,7 @@ FORECAST_2027_JSON_SCHEMA: Dict[str, Any] = {
     "type": "object",
     "properties": {
         "title": {"type": "string", "minLength": 6, "maxLength": 110},
-        "scenario": {"type": "string", "minLength": 35, "maxLength": 550},
+        "scenario": {"type": "string", "minLength": 25, "maxLength": 550},
         "subquestions": {
             "type": "array",
             "minItems": 1,
@@ -99,17 +105,43 @@ FORECAST_2027_JSON_SCHEMA: Dict[str, Any] = {
             "items": {"type": "string", "minLength": 8, "maxLength": 140},
         },
         "why_asked_in_2027": {"type": "string", "minLength": 20, "maxLength": 340},
-        "part_a_answer_concept": {"type": "string", "minLength": 20, "maxLength": 340},
-        "part_b_answer_concept": {"type": "string", "minLength": 10, "maxLength": 340},
-        "accent_color": {"type": "string", "minLength": 3, "maxLength": 35},
-        "custom_title_hint": {"type": "string", "minLength": 2, "maxLength": 45},
-        "micro_details": {
+        "answer_options": {
             "type": "array",
             "minItems": 2,
-            "maxItems": 5,
-            "items": {"type": "string", "minLength": 4, "maxLength": 90},
+            "maxItems": 4,
+            "items": {
+                "type": "object",
+                "properties": {
+                    "part_label": {"type": "string", "minLength": 4, "maxLength": 40},
+                    "option_label": {"type": "string", "minLength": 4, "maxLength": 24},
+                    "option_title": {"type": "string", "minLength": 4, "maxLength": 80},
+                    "sheet_archetype": {"type": "string", "minLength": 4, "maxLength": 90},
+                    "layout_grammar": {"type": "string", "minLength": 12, "maxLength": 240},
+                    "accent_palette": {"type": "string", "minLength": 8, "maxLength": 110},
+                    "answer_direction": {"type": "string", "minLength": 15, "maxLength": 320},
+                    "written_points": {
+                        "type": "array",
+                        "minItems": 1,
+                        "maxItems": 6,
+                        "items": {"type": "string", "minLength": 3, "maxLength": 120},
+                    },
+                    "copyable_prompt": {"type": "string", "minLength": 60, "maxLength": 1400},
+                },
+                "required": [
+                    "part_label",
+                    "option_label",
+                    "option_title",
+                    "sheet_archetype",
+                    "layout_grammar",
+                    "accent_palette",
+                    "answer_direction",
+                    "written_points",
+                    "copyable_prompt",
+                ],
+                "additionalProperties": False,
+            },
         },
-        "visual_sketch_prompt": {"type": "string", "minLength": 25, "maxLength": 260},
+        "visual_sketch_prompt": {"type": "string", "minLength": 20, "maxLength": 260},
     },
     "required": [
         "title",
@@ -118,11 +150,7 @@ FORECAST_2027_JSON_SCHEMA: Dict[str, Any] = {
         "constraints",
         "sketching_requirements",
         "why_asked_in_2027",
-        "part_a_answer_concept",
-        "part_b_answer_concept",
-        "accent_color",
-        "custom_title_hint",
-        "micro_details",
+        "answer_options",
         "visual_sketch_prompt",
     ],
     "additionalProperties": False,
@@ -193,83 +221,89 @@ class Forecast2027Engine:
             else ""
         )
 
-        # Concrete pattern-specific answer-blueprint cues
+        # Tailor-made multi-option topper answer cues per pattern (without hardbound contradictions)
         answer_cue_by_pattern = {
             "P1_MICRO_TO_MACRO": (
-                "For `part_a_answer_concept`, pick ONE deeply relatable, emotionally comforting everyday Indian item (not a generic medical gadget) "
-                "and state why it brings comfort. For `part_b_answer_concept`, name ONE specific civic/infrastructure amenity from the real guideline "
-                "and describe how it works across macro entrance -> approach -> close-up use. Give 3 warm `micro_details` for Part A vignettes."
+                "Generate 4 items in `answer_options`: 2 distinct options with `part_label`: \"Part A\" (Option 1 & Option 2, "
+                "each picking a different warm, relatable everyday item for the exact person in the scenario, listing 4-5 daily items in `written_points`) "
+                "AND 2 distinct options with `part_label`: \"Part B\" (Option 1 & Option 2, each picking a different public facility from the real guideline, "
+                "listing 5 civic facilities in `written_points` and illustrating how that exact person uses it). "
+                "CRITICAL: Keep Part A prompts strictly about the personal everyday item, and Part B prompts strictly about the public facility—and match the exact person's age/role!"
             ),
             "P2_CIVIC_CRISIS_INITIATIVES": (
-                "For `part_a_answer_concept`, list 4 concrete, logical, sequential human initiatives (each with a crisp 2-4 word ALL-CAPS title) "
-                "using realistic immediate actions. For `part_b_answer_concept`, summarize how those 4 initiatives resolve the crisis safely. "
-                "In `micro_details`, specify 4 visual panel actions (Panel 1 multi-inset checks, Panel 2 diagonal split action, Panel 3 phone/guiding transition, Panel 4 empathetic recovery)."
+                "Generate 2 distinct creative options in `answer_options` with `part_label`: \"Full Sheet\" (Option 1 & Option 2 — e.g., two different sequences "
+                "or visual layouts to handle the situation effectively). For each option, put the 4 sequential initiative titles + 1-line descriptions in `written_points`, "
+                "and make `copyable_prompt` depict a crisp 2x2 hand-drawn sequence tailored naturally to THIS incident (use multi-inset or split views only where helpful)."
             ),
             "P3_OPEN_CULTURAL_MYSTERY": (
-                "Remember: in the `scenario`, NEVER name what the character is actually doing—keep it intriguing and open-ended! "
-                "Then in `part_a_answer_concept`, reveal a richly observant, authentic Indian craft/cultural activity that fits the setting. "
-                "In `part_b_answer_concept`, explain why it matters & what makes it culturally/sensorially special. "
-                "In `micro_details`, list 4 foreground/midground/background visual storytelling props (e.g., child/bystander, street animal, tools, hanging tags)."
+                "Remember: in the `scenario`, NEVER name what the character is doing—keep it open! "
+                "Then generate 2 distinct creative interpretations in `answer_options` with `part_label`: \"Full Sheet\" (Option 1 & Option 2 — two different plausible "
+                "local Indian cultural/craft activities this person could be doing in that exact spot). Put exactly 3 clear answers matching A (What), B (Why important), and C (What's special) "
+                "in `written_points`, and make `copyable_prompt` a pure monochrome graphite/fineliner 3-tier observational scene with authentic local props."
             ),
             "P4_OBJECT_EXTENSION_STORY": (
-                "Remember: NEVER dictate which object the student must draw in the `scenario` or `subquestions`—let the student choose any personal object! "
-                "Then in `part_a_answer_concept`, propose a FRESH humble real-world object choice (NEVER a pencil holder/extender!) with approximate true size (in inches/cm) & functional mechanism. "
-                "In `part_b_answer_concept`, propose the poetic/personal visual-metaphor connection tying its physical function to a memory/habit. "
-                "In `micro_details`, list 4 callout vignettes (hand grip, active usage tip, orthographic view, mechanism zoom)."
+                "Remember: NEVER dictate a specific object inside `scenario` or `subquestions`—let the student choose any personal object! "
+                "Then generate 4 items in `answer_options`: 2 distinct options with `part_label`: \"Part A\" (Option 1 & Option 2 — two different humble personal objects "
+                "with real dimensions in cm/inches and functional/proportion views) AND 2 distinct matching options with `part_label`: \"Part B\" (Option 1 & Option 2 — "
+                "visually showing how each object connects to the user's daily life, habits, or memories). Keep Part A (proportion & function) distinct from Part B (personal connection)!"
             ),
             "P5_BEHAVIOURAL_SEMIOTICS": (
-                "For `part_a_answer_concept`, invent 5 distinct 2D VISUAL SIGNAGES (NOT physical gadgets, furniture, or floor tiles!) with abstract human attitude/virtue titles "
-                "(like CONSIDERATION, MINDFULNESS, RESTRAINT, SOLIDARITY, EMPATHY—never dry words like 'No Parking') each paired with a clever flat silhouette visual metaphor. "
-                "For `part_b_answer_concept`, explain the shared-space human tension these 5 signs gently shift. "
-                "In `micro_details`, list the 5 flat 2D sign metaphor silhouettes."
+                "Generate 2 distinct signage-system options in `answer_options` with `part_label`: \"Full Sheet\" (Option 1 & Option 2 — two distinct sets of 5 named "
+                "2D behavioural signages using poetic human attitude titles like PATIENCE, CONSIDERATION, MINDFULNESS, CARE, HARMONY and clever flat silhouettes—NOT physical furniture). "
+                "List all 5 sign titles + 1-line behaviour descriptions in `written_points`."
             ),
         }[pattern_id]
 
         return f"""Create ONE original probable 2027 NID M.Des DAT Prelims question following Pattern {pattern_id} ({spec['label']}).
 
-2026 Pattern Inspiration: {spec['inspired_by_2026']}
+2026 Pattern Reference (for question-asking style ONLY—never copy its characters/objects): {spec['inspired_by_2026']}
 Why NID differs from CEED here: {spec['nid_vs_ceed_note']}
 
 Required Question Structure:
 {spec['structure_guide']}
 
-Fresh 2027 Scenario Seed (invent an original question grounded in this domain, completely distinct from 2026 Q1-Q5):
+Fresh 2027 Scenario Seed:
 {seed_angle}{focus_line}
 
 Difficulty: {difficulty} | Time: {time_minutes} minutes | Total Marks: 20 (split marks cleanly across subquestions to sum to 20).
 STRICTLY DO NOT REPEAT OR PARAPHRASE any of these existing questions:
 {avoid_str}{retry_line}
 
-Topper-Inspired Answer Direction Rules:
+Tailor-Made Multi-Option Answer Prompt Rules:
 {answer_cue_by_pattern}
-- `accent_color`: pick ONE simple marker colour (e.g., "mint teal", "traffic orange", "crimson magenta", "coral red", "warm lime", or "monochrome graphite only" for P3).
-- `custom_title_hint`: a punchy 2-5 word hand-lettered sheet title (e.g., "COOLING CLOTH", "PATIENCE & CARE", "CHALK & THREAD").
-- `why_asked_in_2027`: 1-2 short plain sentences explaining why this fits 2027 NID M.Des preparation.
-- `visual_sketch_prompt`: 18-30 plain visual words describing the hand-drawn solution scene (never write "exam sheet", "realistic", or "20 minutes").
-- Keep `scenario`, `instruction`, `constraints`, `sketching_requirements`, and `deliverables` written in plain, everyday English (max 3-5 words per deliverable, zero academic jargon!).
-- Keep `scenario` strictly as the 1-2 sentence situation setup (never put `A)` or `B)` task instructions inside `scenario`—put tasks inside `subquestions`).
+- Every `copyable_prompt` MUST be 100% tailored to THIS question, depict the EXACT people/age/role in `scenario`, use plain everyday English handwritten callouts (no clinical/academic words), off-white sketchbook paper, hand-drawn graphite/fineliner ink linework (explicitly end with "hand-drawn sketchbook illustration, no photorealism, no 3D render" and never use the word "realistic"), custom hand-lettered title, and at most ONE restrained accent colour.
+- NEVER mention past exam words ("2026", "Q1A", "AIR-2", "grandmother", "home utensils", "pencil holder", "meter chai", "Chandru") inside `copyable_prompt`.
+- Keep `scenario`, `instruction`, `constraints`, `sketching_requirements`, and `deliverables` in very simple everyday English (max 3-5 words per deliverable). Never put `A)` or `B)` inside `scenario`.
 
-EXACT REQUIRED JSON FORMAT (use these EXACT top-level and nested key names, no nesting inside extra wrappers):
+EXACT REQUIRED JSON FORMAT (use these EXACT keys):
 {{
   "title": "Crisp 4-8 word exam title",
-  "scenario": "Vivid 2-3 sentence NID-style everyday human scenario",
+  "scenario": "1-2 short plain sentences setting the situation",
   "subquestions": [
     {{
       "label": "A",
-      "instruction": "Exact subquestion task in plain English",
+      "instruction": "Exact subquestion task in simple English",
       "marks": 10,
       "deliverables": ["Short deliverable 1", "Short deliverable 2"]
     }}
   ],
-  "constraints": ["Complete grammatical constraint sentence 1."],
-  "sketching_requirements": ["Concrete drawing expectation 1."],
-  "why_asked_in_2027": "1-2 sentences explaining 2027 relevance.",
-  "part_a_answer_concept": "Topper-calibre concrete answer choice & reasoning for Part A or full question.",
-  "part_b_answer_concept": "Topper-calibre Part B connection/rationale (or overall summary if single part).",
-  "accent_color": "mint teal",
-  "custom_title_hint": "BOLD SHEET TITLE",
-  "micro_details": ["Visual detail 1", "Visual detail 2", "Visual detail 3"],
-  "visual_sketch_prompt": "18-30 plain visual words of the hand-drawn sheet"
+  "constraints": ["Simple practical constraint sentence."],
+  "sketching_requirements": ["Simple drawing note sentence."],
+  "why_asked_in_2027": "1-2 short plain sentences explaining 2027 relevance.",
+  "answer_options": [
+    {{
+      "part_label": "Part A",
+      "option_label": "Option 1",
+      "option_title": "3-6 word concept title",
+      "sheet_archetype": "Concise sheet approach fitting this exact task",
+      "layout_grammar": "Short natural description of how this sheet is composed",
+      "accent_palette": "Graphite pencil & fineliner + 1 warm sage green marker accent",
+      "answer_direction": "1-2 plain sentences explaining this topper-style answer choice",
+      "written_points": ["Point 1", "Point 2", "Point 3", "Point 4"],
+      "copyable_prompt": "Detailed 90-140 word Gemini sketchbook prompt strictly matching the exact people, setting, and task of this option..."
+    }}
+  ],
+  "visual_sketch_prompt": "18-28 plain visual words describing the main drawn solution"
 }}"""
 
     async def _generate_one_slot(
@@ -308,7 +342,7 @@ EXACT REQUIRED JSON FORMAT (use these EXACT top-level and nested key names, no n
                 system_prompt=FORECAST_SYSTEM_PROMPT,
                 user_prompt=user_prompt,
                 json_schema=FORECAST_2027_JSON_SCHEMA,
-                max_tokens=2400,
+                max_tokens=3600,
             )
 
             cand_title = str(parsed.get("title") or "").strip()
@@ -413,18 +447,47 @@ EXACT REQUIRED JSON FORMAT (use these EXACT top-level and nested key names, no n
         full_blob = f"{title_clean} {scenario_clean} " + " ".join(s["instruction"] for s in norm_sqs)
         inferred = classify_question_text(full_blob, explicit_category=category)
 
-        # Build topper-inspired answer sheet prompts
-        answer_prompts_raw = assemble_topper_answer_prompts(
-            pattern_id=pattern_id,
-            title=title_clean,
-            scenario=scenario_clean,
-            part_a_concept=str(parsed.get("part_a_answer_concept") or ""),
-            part_b_concept=str(parsed.get("part_b_answer_concept") or ""),
-            accent_color=str(parsed.get("accent_color") or "mint teal"),
-            custom_title_hint=str(parsed.get("custom_title_hint") or title_clean.upper()),
-            micro_details=[str(m) for m in (parsed.get("micro_details") or []) if str(m).strip()],
-        )
-        answer_prompts = [AnswerSheetPromptItem(**ap) for ap in answer_prompts_raw]
+        # Parse tailor-made answer_options directly from LLM (zero hardbound contradictions),
+        # with clean multi-option fallback for legacy mock payloads.
+        raw_opts = parsed.get("answer_options")
+        answer_prompts: List[AnswerSheetPromptItem] = []
+        if isinstance(raw_opts, list) and len(raw_opts) > 0:
+            for idx, opt in enumerate(raw_opts[:4]):
+                if not isinstance(opt, dict):
+                    continue
+                p_label = str(opt.get("part_label") or ("Part A" if idx < 2 and pattern_id in ("P1_MICRO_TO_MACRO", "P4_OBJECT_EXTENSION_STORY") else "Full Sheet")).strip()
+                o_label = str(opt.get("option_label") or f"Option {(idx % 2) + 1}").strip()
+                o_title = str(opt.get("option_title") or "").strip()
+                cprompt = str(opt.get("copyable_prompt") or "").strip()
+                if not cprompt:
+                    continue
+                wpoints = [str(w).strip() for w in (opt.get("written_points") or []) if str(w).strip()]
+                answer_prompts.append(
+                    AnswerSheetPromptItem(
+                        part_label=p_label,
+                        option_label=o_label,
+                        option_title=o_title,
+                        sheet_archetype=str(opt.get("sheet_archetype") or "Tailor-Made Sketchbook Sheet").strip(),
+                        layout_grammar=str(opt.get("layout_grammar") or "Clear hand-drawn layout matching the question prompt.").strip(),
+                        accent_palette=str(opt.get("accent_palette") or "Graphite & fineliner ink + 1 restrained marker accent").strip(),
+                        answer_direction=str(opt.get("answer_direction") or "").strip(),
+                        written_points=wpoints,
+                        copyable_prompt=cprompt,
+                    )
+                )
+
+        if not answer_prompts:
+            answer_prompts_raw = assemble_topper_answer_prompts(
+                pattern_id=pattern_id,
+                title=title_clean,
+                scenario=scenario_clean,
+                part_a_concept=str(parsed.get("part_a_answer_concept") or ""),
+                part_b_concept=str(parsed.get("part_b_answer_concept") or ""),
+                accent_color=str(parsed.get("accent_color") or "mint teal"),
+                custom_title_hint=str(parsed.get("custom_title_hint") or title_clean.upper()),
+                micro_details=[str(m) for m in (parsed.get("micro_details") or []) if str(m).strip()],
+            )
+            answer_prompts = [AnswerSheetPromptItem(**ap) for ap in answer_prompts_raw]
 
         novelty_score = round(max(0.0, (1.0 - max_sim) * 100.0), 1)
         forecast_meta = ForecastMetadata(
