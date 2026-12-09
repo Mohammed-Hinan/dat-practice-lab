@@ -8,6 +8,9 @@ import type {
   DrawThingsStatus,
   ExamPaperCreateRequest,
   ExamPaperRecord,
+  Forecast2027GenerateRequest,
+  Forecast2027GenerateResponse,
+  Forecast2027PatternsResponse,
   GeneratedQuestion,
   GenerateQuestionsRequest,
   GenerateQuestionsResponse,
@@ -151,6 +154,18 @@ export const api = {
     }),
   deleteGeneratedQuestion: (id: string) =>
     request<{ deleted: boolean }>(`/questions/${id}`, { method: 'DELETE' }),
+
+  getForecast2027Patterns: () => request<Forecast2027PatternsResponse>('/forecast-2027/patterns'),
+  listForecast2027Questions: (limit = 100) =>
+    request<GeneratedQuestion[]>(`/forecast-2027/questions?limit=${limit}`),
+  generateForecast2027Questions: (payload: Forecast2027GenerateRequest, signal?: AbortSignal) =>
+    request<Forecast2027GenerateResponse>('/forecast-2027/generate', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+      signal,
+    }),
+  deleteForecast2027Question: (id: string) =>
+    request<{ deleted: boolean }>(`/forecast-2027/questions/${id}`, { method: 'DELETE' }),
 
   generateExamPaper: (payload: ExamPaperCreateRequest) =>
     request<ExamPaperRecord>('/exams/generate', {

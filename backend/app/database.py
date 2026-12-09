@@ -157,6 +157,7 @@ class Database:
                     historical_evidence TEXT NOT NULL DEFAULT '[]',
                     model_interpretation TEXT NOT NULL DEFAULT '',
                     low_confidence_warning TEXT,
+                    forecast_meta TEXT NOT NULL DEFAULT '',
                     raw_llm_response TEXT NOT NULL DEFAULT '',
                     created_at TEXT NOT NULL,
                     FOREIGN KEY (exam_paper_id) REFERENCES exam_papers(id) ON DELETE SET NULL
@@ -229,6 +230,10 @@ class Database:
             if "visual_negative_prompt" not in cols:
                 conn.execute(
                     "ALTER TABLE generated_questions ADD COLUMN visual_negative_prompt TEXT NOT NULL DEFAULT ''"
+                )
+            if "forecast_meta" not in cols:
+                conn.execute(
+                    "ALTER TABLE generated_questions ADD COLUMN forecast_meta TEXT NOT NULL DEFAULT ''"
                 )
 
     # ------------------------------------------------------------------
@@ -460,6 +465,11 @@ class Database:
             historical_evidence=json.loads(row["historical_evidence"] or "[]"),
             model_interpretation=row["model_interpretation"] or "",
             low_confidence_warning=row["low_confidence_warning"],
+            forecast_meta=(
+                json.loads(row["forecast_meta"])
+                if "forecast_meta" in row.keys() and row["forecast_meta"]
+                else None
+            ),
             raw_llm_response=row["raw_llm_response"],
             created_at=row["created_at"],
         )
@@ -477,8 +487,8 @@ class Database:
                     generation_mode, exam_paper_id, question_order, is_saved,
                     model_used, provider_used, practice_priority_score,
                     historical_evidence, model_interpretation, low_confidence_warning,
-                    raw_llm_response, created_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    forecast_meta, raw_llm_response, created_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     q.id,
@@ -512,6 +522,7 @@ class Database:
                     json.dumps(q.historical_evidence),
                     q.model_interpretation,
                     q.low_confidence_warning,
+                    q.forecast_meta.model_dump_json() if q.forecast_meta else "",
                     q.raw_llm_response,
                     q.created_at,
                 ),
@@ -522,6 +533,7 @@ class Database:
         self,
         saved_only: bool = False,
         category: Optional[str] = None,
+        generation_mode: Optional[str] = None,
         limit: int = 100,
     ) -> List[StoredGeneratedQuestion]:
         clauses: List[str] = []
@@ -531,6 +543,9 @@ class Database:
         if category:
             clauses.append("category = ?")
             params.append(category)
+        if generation_mode:
+            clauses.append("generation_mode = ?")
+            params.append(generation_mode)
         where = f"WHERE {' AND '.join(clauses)}" if clauses else ""
         params.append(limit)
         with self.connect() as conn:

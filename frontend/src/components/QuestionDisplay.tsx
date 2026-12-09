@@ -126,6 +126,13 @@ export const QuestionDisplay: React.FC<QuestionDisplayProps> = ({
   };
 
   const [copiedGeminiPrompt, setCopiedGeminiPrompt] = useState(false);
+  const [copiedPartIdx, setCopiedPartIdx] = useState<number | null>(null);
+
+  const handleCopyCustomPrompt = (text: string, partIdx: number) => {
+    navigator.clipboard.writeText(text);
+    setCopiedPartIdx(partIdx);
+    setTimeout(() => setCopiedPartIdx((prev) => (prev === partIdx ? null : prev)), 3500);
+  };
 
   const handleCopyGeminiPrompt = () => {
     const lines = [
@@ -296,6 +303,27 @@ export const QuestionDisplay: React.FC<QuestionDisplayProps> = ({
 
       {/* Main Examination Prompt Body */}
       <div className="px-6 sm:px-8 py-6 space-y-6">
+        {question.forecast_meta && (
+          <section className="rounded-lg border border-[#1E3A5F]/20 bg-[#F7F9FC] p-4 space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-[11px] font-semibold uppercase tracking-widest text-[#1E3A5F]">
+                {question.forecast_meta.pattern_label}
+              </span>
+              <span className="font-mono-exam text-[11px] px-2 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-800">
+                Novelty {question.forecast_meta.novelty_score.toFixed(0)}% • Checked vs {question.forecast_meta.similarity_checked_against} prompts
+              </span>
+            </div>
+            <p className="text-xs text-[#44403C] leading-relaxed">
+              <strong>2026 Pattern Anchor:</strong> {question.forecast_meta.inspired_by_2026}
+            </p>
+            {question.forecast_meta.why_asked_in_2027 && (
+              <p className="text-xs text-[#57534E] leading-relaxed">
+                <strong>2027 Relevance:</strong> {question.forecast_meta.why_asked_in_2027}
+              </p>
+            )}
+          </section>
+        )}
+
         {/* Scenario */}
         <section className="space-y-2">
           <h3 className="text-[11px] font-semibold uppercase tracking-widest text-[#78716C]">
@@ -438,7 +466,9 @@ export const QuestionDisplay: React.FC<QuestionDisplayProps> = ({
           >
             <span className="text-[11px] font-semibold uppercase tracking-widest text-[#78716C] group-hover:text-[#18181B] flex items-center gap-1.5 transition-colors">
               <ImageIcon className="w-3.5 h-3.5 text-[#1E3A5F]" />
-              Visual Reference Solution (Google Gemini)
+              {question.forecast_meta?.answer_prompts?.length
+                ? 'Topper-Inspired Answer Guide & Sheet Prompts (AIR-2 Style)'
+                : 'Visual Reference Solution (Google Gemini)'}
             </span>
             <span className="inline-flex items-center gap-1 text-xs font-medium text-[#78716C] group-hover:text-[#18181B] transition-colors">
               <span>{visualRefOpen ? 'Hide' : 'Expand'}</span>
@@ -451,54 +481,127 @@ export const QuestionDisplay: React.FC<QuestionDisplayProps> = ({
           </button>
 
           {visualRefOpen && (
-            <div className="space-y-3 pt-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={handleCopyGeminiPrompt}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg border border-[#1E3A5F]/30 bg-[#F7F9FC] text-[#1E3A5F] hover:bg-[#EEF2F8] cursor-pointer shadow-xs transition-colors"
-                  title="Copy formatted NID Master Prompt to paste into free Google Gemini (gemini.google.com)"
-                >
-                  {copiedGeminiPrompt ? (
-                    <>
-                      <Check className="w-3.5 h-3.5 text-emerald-600" />
-                      <span className="text-emerald-700 font-semibold">✓ Copied for Google Gemini!</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="w-3.5 h-3.5 text-[#1E3A5F]" />
-                      <span>Copy Prompt for Google Gemini</span>
-                    </>
-                  )}
-                </button>
+            question.forecast_meta?.answer_prompts?.length ? (
+              <div className="space-y-4 pt-1">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#57534E] bg-[#FAF9F6] border border-[#E4E1DA] rounded-lg px-3.5 py-2.5">
+                  <span>
+                    Prompts below fuse a concrete topper-style solution with the exact composition,
+                    scale/inset tricks, and restrained colour grammar from the 2026 AIR-2 answer sheets.
+                  </span>
+                  <a
+                    href="https://gemini.google.com/app"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 text-[11px] font-medium text-[#1E3A5F] px-2.5 py-1 rounded-lg border border-[#D8D4CB] bg-white hover:bg-stone-50 shrink-0"
+                  >
+                    Open Gemini
+                    <ExternalLink className="w-3 h-3 text-[#78716C]" />
+                  </a>
+                </div>
 
-                <a
-                  href="https://gemini.google.com/app"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1 text-[11px] font-medium text-[#1E3A5F] px-2.5 py-1.5 rounded-lg border border-[#D8D4CB] bg-white hover:bg-stone-50 cursor-pointer"
-                  title="Open Google Gemini in a new browser tab"
-                >
-                  Open Gemini
-                  <ExternalLink className="w-3 h-3 text-[#78716C]" />
-                </a>
-              </div>
+                {question.forecast_meta.answer_prompts.map((ap, apIdx) => (
+                  <div
+                    key={`${ap.part_label}-${apIdx}`}
+                    className="border border-[#E4E1DA] rounded-lg bg-[#FAF9F6] p-4 space-y-3"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <div className="text-xs font-semibold text-[#18181B]">{ap.part_label}</div>
+                        <div className="text-[11px] text-[#1E3A5F] font-medium">{ap.sheet_archetype}</div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleCopyCustomPrompt(ap.copyable_prompt, apIdx)}
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg border border-[#1E3A5F]/30 bg-white text-[#1E3A5F] hover:bg-[#EEF2F8] cursor-pointer transition-colors"
+                      >
+                        {copiedPartIdx === apIdx ? (
+                          <>
+                            <Check className="w-3.5 h-3.5 text-emerald-600" />
+                            <span className="text-emerald-700">Copied {ap.part_label}!</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="w-3.5 h-3.5 text-[#1E3A5F]" />
+                            <span>Copy Answer Sheet Prompt</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
 
-              <div className="p-4 bg-[#FAF9F6] border border-[#E4E1DA] rounded-lg space-y-2 text-xs text-[#57534E]">
-                <p className="leading-relaxed">
-                  <strong>Master Visual Prompt:</strong> Click <em>&ldquo;Copy Prompt for Google Gemini&rdquo;</em> and paste it into{' '}
-                  <a href="https://gemini.google.com/app" target="_blank" rel="noreferrer" className="text-[#1E3A5F] font-semibold underline">
-                    gemini.google.com
-                  </a>{' '}
-                  to generate an authentic design presentation sheet with 2-point perspective, exploded mechanism assembly, and annotations.
-                </p>
-                {question.visual_sketch_prompt && (
-                  <div className="bg-white border border-[#E4E1DA] rounded p-2.5 font-mono-exam text-[11px] text-[#27272A] leading-normal">
-                    {question.visual_sketch_prompt}
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs">
+                      <div className="bg-white border border-[#E4E1DA] rounded p-2.5 space-y-1">
+                        <div className="text-[10px] font-semibold uppercase tracking-wider text-[#78716C]">
+                          Sheet Layout & Composition Grammar
+                        </div>
+                        <p className="text-[#27272A] leading-snug">{ap.layout_grammar}</p>
+                        <p className="text-[11px] text-[#57534E] pt-0.5">
+                          <strong>Medium:</strong> {ap.accent_palette}
+                        </p>
+                      </div>
+                      <div className="bg-white border border-[#E4E1DA] rounded p-2.5 space-y-1">
+                        <div className="text-[10px] font-semibold uppercase tracking-wider text-[#78716C]">
+                          Recommended Conceptual Direction
+                        </div>
+                        <p className="text-[#27272A] leading-snug">{ap.answer_direction}</p>
+                      </div>
+                    </div>
+
+                    <pre className="bg-white border border-[#E4E1DA] rounded p-3 font-mono-exam text-[11px] text-[#27272A] leading-relaxed whitespace-pre-wrap">
+                      {ap.copyable_prompt}
+                    </pre>
                   </div>
-                )}
+                ))}
               </div>
-            </div>
+            ) : (
+              <div className="space-y-3 pt-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={handleCopyGeminiPrompt}
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg border border-[#1E3A5F]/30 bg-[#F7F9FC] text-[#1E3A5F] hover:bg-[#EEF2F8] cursor-pointer shadow-xs transition-colors"
+                    title="Copy formatted NID Master Prompt to paste into free Google Gemini (gemini.google.com)"
+                  >
+                    {copiedGeminiPrompt ? (
+                      <>
+                        <Check className="w-3.5 h-3.5 text-emerald-600" />
+                        <span className="text-emerald-700 font-semibold">✓ Copied for Google Gemini!</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3.5 h-3.5 text-[#1E3A5F]" />
+                        <span>Copy Prompt for Google Gemini</span>
+                      </>
+                    )}
+                  </button>
+
+                  <a
+                    href="https://gemini.google.com/app"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 text-[11px] font-medium text-[#1E3A5F] px-2.5 py-1.5 rounded-lg border border-[#D8D4CB] bg-white hover:bg-stone-50 cursor-pointer"
+                    title="Open Google Gemini in a new browser tab"
+                  >
+                    Open Gemini
+                    <ExternalLink className="w-3 h-3 text-[#78716C]" />
+                  </a>
+                </div>
+
+                <div className="p-4 bg-[#FAF9F6] border border-[#E4E1DA] rounded-lg space-y-2 text-xs text-[#57534E]">
+                  <p className="leading-relaxed">
+                    <strong>Master Visual Prompt:</strong> Click <em>&ldquo;Copy Prompt for Google Gemini&rdquo;</em> and paste it into{' '}
+                    <a href="https://gemini.google.com/app" target="_blank" rel="noreferrer" className="text-[#1E3A5F] font-semibold underline">
+                      gemini.google.com
+                    </a>{' '}
+                    to generate an authentic design presentation sheet with 2-point perspective, exploded mechanism assembly, and annotations.
+                  </p>
+                  {question.visual_sketch_prompt && (
+                    <div className="bg-white border border-[#E4E1DA] rounded p-2.5 font-mono-exam text-[11px] text-[#27272A] leading-normal">
+                      {question.visual_sketch_prompt}
+                    </div>
+                  )}
+                </div>
+              </div>
+            )
           )}
         </section>
 

@@ -1,7 +1,7 @@
 export type DifficultyLevel = 'Easy' | 'Medium' | 'Hard' | 'Random';
 export type ConfidenceLevel = 'Low' | 'Medium' | 'High';
 export type ProviderType = 'gemini' | 'groq' | 'ollama' | 'lmstudio' | 'custom_openai';
-export type GenerationMode = 'category' | 'balanced_random' | 'likely_exam' | 'exam_simulator';
+export type GenerationMode = 'category' | 'balanced_random' | 'likely_exam' | 'exam_simulator' | 'forecast_2027';
 export type RandomStrategy = 'completely_balanced' | 'weighted';
 export type AttemptStatus = 'completed' | 'skipped' | 'in_progress';
 export type SelfDifficulty = 'Easy' | 'Medium' | 'Hard' | 'Very Hard';
@@ -16,6 +16,7 @@ export interface PresenceData {
 
 export type NavSection =
   | 'generate'
+  | 'forecast_2027'
   | 'visual_library'
   | 'simulator'
   | 'bank'
@@ -39,6 +40,26 @@ export interface RubricItem {
 export interface TimeSplitItem {
   activity: string;
   minutes: number;
+}
+
+export interface AnswerSheetPromptItem {
+  part_label: string;
+  sheet_archetype: string;
+  layout_grammar: string;
+  accent_palette: string;
+  answer_direction: string;
+  copyable_prompt: string;
+}
+
+export interface ForecastMetadata {
+  pattern_id: string;
+  pattern_label: string;
+  inspired_by_2026: string;
+  why_asked_in_2027: string;
+  nid_vs_ceed_note: string;
+  novelty_score: number;
+  similarity_checked_against: number;
+  answer_prompts: AnswerSheetPromptItem[];
 }
 
 export interface GeneratedQuestion {
@@ -73,8 +94,47 @@ export interface GeneratedQuestion {
   historical_evidence: string[];
   model_interpretation: string;
   low_confidence_warning?: string | null;
+  forecast_meta?: ForecastMetadata | null;
   raw_llm_response: string;
   created_at: string;
+}
+
+export interface Benchmark2026Item {
+  q_num: string;
+  pattern_id: string;
+  title: string;
+  exact_prompt: string;
+  why_nid_not_ceed: string;
+  answer_concept: string;
+  answer_visual_grammar: string;
+}
+
+export interface Forecast2027PatternSummary {
+  pattern_id: string;
+  label: string;
+  category: string;
+  inspired_by_2026: string;
+  nid_vs_ceed_note: string;
+  seed_count: number;
+}
+
+export interface Forecast2027PatternsResponse {
+  benchmark_2026: Benchmark2026Item[];
+  patterns: Forecast2027PatternSummary[];
+}
+
+export interface Forecast2027GenerateRequest {
+  pattern_id?: string | null;
+  count: number;
+  difficulty: 'Easy' | 'Medium' | 'Hard' | 'Mixed' | 'Random';
+  time_minutes: number;
+  custom_focus?: string | null;
+}
+
+export interface Forecast2027GenerateResponse {
+  questions: GeneratedQuestion[];
+  rejected_duplicates_count: number;
+  warnings: string[];
 }
 
 export interface PreparationProfile {

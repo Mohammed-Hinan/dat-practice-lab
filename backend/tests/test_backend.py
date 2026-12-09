@@ -682,3 +682,212 @@ def test_visual_library_endpoints(tmp_path: Path) -> None:
         assert "category_id" in w
         assert "curated_sheets" in w
 
+
+def test_forecast_2027_patterns_anti_repetition_and_topper_prompts(tmp_path: Path) -> None:
+    """Verifies 2027 Forecast generation, anti-duplication retry against 2026 Q1-Q5 & history, and AIR-2 answer prompts."""
+    call_counter = {"n": 0}
+
+    class MockForecastOpenAIHandler(BaseHTTPRequestHandler):
+        def log_message(self, format, *args):
+            return
+
+        def do_GET(self):
+            if self.path.endswith("/models"):
+                body = json.dumps({"data": [{"id": "mock-nid-model"}]}).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(body)
+
+        def do_POST(self):
+            length = int(self.headers.get("Content-Length", "0"))
+            raw_req = self.rfile.read(length).decode("utf-8")
+            req_json = json.loads(raw_req)
+            user_msg = req_json["messages"][-1]["content"]
+            call_counter["n"] += 1
+            n = call_counter["n"]
+
+            # On call 1, deliberately return a clone of 2026 Q1 to verify anti-repetition rejects it!
+            if n == 1:
+                payload = {
+                    "title": "Grandmother Highway Travel & NHAI Utensils",
+                    "scenario": "You are traveling with your 80 yrs old grandmother on a five to six hours highway journey with home utensils.",
+                    "subquestions": [
+                        {"label": "A", "instruction": "List daily items and draw a steel tiffin.", "marks": 10, "deliverables": ["Item list", "Sketch"]},
+                        {"label": "B", "instruction": "List five NHAI senior amenities and draw supporting handles in washrooms.", "marks": 10, "deliverables": ["5 amenities", "Washroom sketch"]},
+                    ],
+                    "constraints": ["Draw clearly."],
+                    "sketching_requirements": ["Include human context."],
+                    "why_asked_in_2027": "Tests care journey.",
+                    "part_a_answer_concept": "Steel home utensils.",
+                    "part_b_answer_concept": "Washroom grab handles.",
+                    "accent_color": "crimson magenta",
+                    "custom_title_hint": "HOME UTENSILS",
+                    "micro_details": ["Tiffin carrier", "Steel tumbler", "Highway ramp"],
+                    "visual_sketch_prompt": "grandmother holding steel tiffin carrier inside bus",
+                }
+            else:
+                # Return distinct fresh non-overlapping 2027 questions by requested pattern
+                pid = "P1_MICRO_TO_MACRO"
+                for candidate in (
+                    "P1_MICRO_TO_MACRO",
+                    "P2_CIVIC_CRISIS_INITIATIVES",
+                    "P3_OPEN_CULTURAL_MYSTERY",
+                    "P4_OBJECT_EXTENSION_STORY",
+                    "P5_BEHAVIOURAL_SEMIOTICS",
+                ):
+                    if f"Pattern {candidate}" in user_msg:
+                        pid = candidate
+                        break
+
+                samples = {
+                    "P1_MICRO_TO_MACRO": {
+                        "title": f"Overnight Sleeper Journey With Deaf Cousin #{n}",
+                        "scenario": "You are accompanying your twelve-year-old deaf cousin on a fourteen-hour overnight sleeper train across central India.",
+                        "subquestions": [
+                            {"label": "A", "instruction": "List everyday personal items you carry for their comfort and confidence, and draw one object.", "marks": 10, "deliverables": ["Comfort items list", "Hero sketch"]},
+                            {"label": "B", "instruction": "According to Indian Railways accessibility norms, list five station and coach amenities for deaf passengers and illustrate one.", "marks": 10, "deliverables": ["5 railway amenities", "Multi-scale sketch"]},
+                        ],
+                        "part_a_answer_concept": "A small illuminated vibrating pocket alarm card and magnetic visual route notepad kept beside the pillow.",
+                        "part_b_answer_concept": "Visual LED platform coach-indicator boards paired with tactile announcement display strips inside sleeper coaches.",
+                        "accent_color": "cobalt blue",
+                        "custom_title_hint": "QUIET SIGNAL",
+                        "micro_details": ["Upper berth reading glow", "Wrist vibration tap", "Station coach indicator", "Ticket check visual cue"],
+                    },
+                    "P2_CIVIC_CRISIS_INITIATIVES": {
+                        "title": f"Monsoon Underpass Waterlogging Rescue #{n}",
+                        "scenario": "During a sudden evening cloudburst, rainwater rapidly rises inside a neighbourhood railway underpass where an elderly scooterist and two schoolchildren are stranded.",
+                        "subquestions": [
+                            {"label": "A", "instruction": "Illustrate four immediate initiatives you took on the spot to handle this situation safely.", "marks": 12, "deliverables": ["4-panel initiative sequence"]},
+                            {"label": "B", "instruction": "Title and concisely describe each initiative and why it helped.", "marks": 8, "deliverables": ["4 initiative descriptions"]},
+                        ],
+                        "part_a_answer_concept": "1. SPOT HAZARD CHECK, 2. HUMAN CHAIN RESCUE, 3. TRAFFIC ALERT BARRIER, 4. DRY SHELTER & WARMTH.",
+                        "part_b_answer_concept": "Prevents electrocution/drain traps, moves vulnerable commuters to raised sidewalk, warns oncoming vehicles, and warms drenched children.",
+                        "accent_color": "coral red",
+                        "custom_title_hint": "UNDERPASS CARE",
+                        "micro_details": ["Check submerged drain eddies", "Extend bamboo pole chain", "Flash phone hazard to oncoming autos", "Wrap schoolbags and dry shawl"],
+                    },
+                    "P3_OPEN_CULTURAL_MYSTERY": {
+                        "title": f"Raghav on the Pre-Monsoon Rooftop #{n}",
+                        "scenario": "Raghav is doing something careful and rhythmic on a breezy apartment terrace just before the first June rains arrive. This activity happens only once a year in neighbourhoods.",
+                        "subquestions": [
+                            {"label": "A", "instruction": "Illustrate the full rooftop scene and explain what Raghav is doing.", "marks": 10, "deliverables": ["Monochrome observational scene"]},
+                            {"label": "B", "instruction": "Why is it important to carry out this activity?", "marks": 5, "deliverables": ["Functional rationale"]},
+                            {"label": "C", "instruction": "What makes this seasonal ritual culturally and sensorially special?", "marks": 5, "deliverables": ["Cultural reflection"]},
+                        ],
+                        "part_a_answer_concept": "Cleaning rooftop rainwater parapet spouts and sealing hairline parapet cracks with traditional lime-jaggery paste while neighbours pull dried spices indoors.",
+                        "part_b_answer_concept": "Prevents monsoon dampness in aging concrete roofs while bringing neighbours onto shared terraces in seasonal anticipation.",
+                        "accent_color": "monochrome graphite only",
+                        "custom_title_hint": "ROOFTOP PREP",
+                        "micro_details": ["Child holding clay pots", "Stray crow perched on water tank", "Lime trowel & terracotta bowl", "Dark monsoon clouds on horizon"],
+                    },
+                    "P4_OBJECT_EXTENSION_STORY": {
+                        "title": f"Everyday Tool We Refuse To Discard #{n}",
+                        "scenario": "Long after newer versions hit store shelves, certain simple everyday tools stay with us for years because our hands know their exact weight, click, and quiet reliability.",
+                        "subquestions": [
+                            {"label": "A", "instruction": "Choose one such personal object from your routine, draw it in accurate size and proportion, highlight its mechanism, and write why you chose it.", "marks": 10, "deliverables": ["True-scale product sheet"]},
+                            {"label": "B", "instruction": "Visually illustrate how this object reflects your personal rhythm, habits, and connection to your craft.", "marks": 10, "deliverables": ["Visual-metaphor collage"]},
+                        ],
+                        "part_a_answer_concept": "A 5.5-inch folding brass tailor's seam ripper and thread clipper kept from a grandfather's sewing drawer.",
+                        "part_b_answer_concept": "Just as a seam ripper patiently undoes tangled stitches without tearing good fabric, undoing mistakes gently allows better work.",
+                        "accent_color": "mint teal",
+                        "custom_title_hint": "BRASS CLIPPER",
+                        "micro_details": ["5.5 inch span arrows", "Thumb-pinch grip", "Spring pivot zoom", "Orthographic closed blade"],
+                    },
+                    "P5_BEHAVIOURAL_SEMIOTICS": {
+                        "title": f"Hospital Waiting Corridor Shared Calm #{n}",
+                        "scenario": "Outside a busy public hospital outpatient ward, loud speakerphone calls, anxious doorway crowding, and carelessly dropped cups make waiting exhausting for recovering patients.",
+                        "subquestions": [
+                            {"label": "A", "instruction": "Design five behavioural signages aimed at altering user behaviour inside this corridor.", "marks": 12, "deliverables": ["5 metaphorical signs"]},
+                            {"label": "B", "instruction": "Give an evocative behavioural title to each signage and describe the attitude shift.", "marks": 8, "deliverables": ["5 titles & descriptions"]},
+                        ],
+                        "part_a_answer_concept": "HUSH (whispering feather over phone speaker), ROOM TO BREATHE (spaced footprints circling a resting lung/leaf), GENTLE STEP (tiptoeing crane), CLEAN HANDS CARE, SHARED PATIENCE (hourglass cradling heartbeat).",
+                        "part_b_answer_concept": "Replaces sterile 'SILENCE' commands with calm empathetic symbols lowering sensory anxiety in medical halls.",
+                        "accent_color": "traffic orange",
+                        "custom_title_hint": "WARD EMPATHY",
+                        "micro_details": ["Feather muting phone wave", "Crane stepping softly", "Open doorway clearance arc", "Cup inside recycling leaf", "Hourglass holding pulse"],
+                    },
+                }[pid]
+
+                payload = {
+                    **samples,
+                    "constraints": ["Keep proportions realistic and captions concise."],
+                    "sketching_requirements": ["Use crisp line weight hierarchy."],
+                    "why_asked_in_2027": f"Directly tests NID {pid} human-centred observation without CEED checklist rigidity.",
+                    "visual_sketch_prompt": f"hand-drawn NID sketchbook composition for {samples['title']}",
+                }
+
+            reply = json.dumps({
+                "choices": [{"message": {"content": json.dumps(payload)}}]
+            }).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(reply)
+
+    srv, port = _start_local_mock_server(MockForecastOpenAIHandler)
+    try:
+        db = Database(tmp_path / "forecast.db")
+        app = create_app(db_instance=db)
+        client = TestClient(app)
+
+        st = client.get("/api/settings").json()
+        st["provider"] = "lmstudio"
+        st["lmstudio_base_url"] = f"http://127.0.0.1:{port}/v1"
+        st["model"] = "mock-nid-model"
+        assert client.put("/api/settings", json=st).status_code == 200
+
+        # 1. Verify patterns endpoint returns all 5 2026 benchmarks and 5 2027 patterns
+        pat_res = client.get("/api/forecast-2027/patterns")
+        assert pat_res.status_code == 200
+        pat_data = pat_res.json()
+        assert len(pat_data["benchmark_2026"]) == 5
+        assert len(pat_data["patterns"]) == 5
+
+        # 2. Generate 1 question with P1 — mock returns 2026 Q1 clone on attempt 1, must auto-reject & retry!
+        gen1 = client.post(
+            "/api/forecast-2027/generate",
+            json={"pattern_id": "P1_MICRO_TO_MACRO", "count": 1, "difficulty": "Medium", "time_minutes": 30},
+        )
+        assert gen1.status_code == 200
+        g1_data = gen1.json()
+        assert g1_data["rejected_duplicates_count"] >= 1
+        assert len(g1_data["questions"]) == 1
+        q1 = g1_data["questions"][0]
+        assert "Grandmother" not in q1["title"]
+        assert q1["forecast_meta"]["pattern_id"] == "P1_MICRO_TO_MACRO"
+        assert len(q1["forecast_meta"]["answer_prompts"]) == 2  # Part A + Part B topper prompts!
+        assert "HOME UTENSILS" in q1["forecast_meta"]["answer_prompts"][0]["sheet_archetype"] or "2026 Q1A Grammar" in q1["forecast_meta"]["answer_prompts"][0]["sheet_archetype"]
+
+        # 3. Generate a full 5-question 2027 mock paper covering all 5 distinct patterns
+        gen5 = client.post(
+            "/api/forecast-2027/generate",
+            json={"pattern_id": None, "count": 5, "difficulty": "Mixed", "time_minutes": 30},
+        )
+        assert gen5.status_code == 200
+        g5_data = gen5.json()
+        assert len(g5_data["questions"]) == 5
+        returned_patterns = {q["forecast_meta"]["pattern_id"] for q in g5_data["questions"]}
+        assert returned_patterns == {
+            "P1_MICRO_TO_MACRO",
+            "P2_CIVIC_CRISIS_INITIATIVES",
+            "P3_OPEN_CULTURAL_MYSTERY",
+            "P4_OBJECT_EXTENSION_STORY",
+            "P5_BEHAVIOURAL_SEMIOTICS",
+        }
+        # P4 has 2 answer sheet prompts (Part A + Part B); P2, P3, P5 have 1 full sheet prompt
+        p4_q = next(q for q in g5_data["questions"] if q["forecast_meta"]["pattern_id"] == "P4_OBJECT_EXTENSION_STORY")
+        assert len(p4_q["forecast_meta"]["answer_prompts"]) == 2
+        assert "2026 Q4B Grammar" in p4_q["forecast_meta"]["answer_prompts"][1]["sheet_archetype"]
+
+        # 4. Verify persistence in SQLite deck endpoint & delete
+        deck_res = client.get("/api/forecast-2027/questions")
+        assert deck_res.status_code == 200
+        assert len(deck_res.json()) == 6
+
+        del_res = client.delete(f"/api/forecast-2027/questions/{q1['id']}")
+        assert del_res.status_code == 200
+        assert len(client.get("/api/forecast-2027/questions").json()) == 5
+    finally:
+        srv.shutdown()
+

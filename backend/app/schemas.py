@@ -11,7 +11,7 @@ from .taxonomy import ARCHETYPE_NAMES, CATEGORIES, PREPARATION_PROFILES, PROGRAM
 DifficultyLevel = Literal["Easy", "Medium", "Hard", "Random"]
 ConfidenceLevel = Literal["Low", "Medium", "High"]
 ProviderType = Literal["gemini", "groq", "ollama", "lmstudio", "custom_openai"]
-GenerationMode = Literal["category", "balanced_random", "likely_exam", "exam_simulator"]
+GenerationMode = Literal["category", "balanced_random", "likely_exam", "exam_simulator", "forecast_2027"]
 RandomStrategy = Literal["completely_balanced", "weighted"]
 AttemptStatus = Literal["completed", "skipped", "in_progress"]
 SelfDifficulty = Literal["Easy", "Medium", "Hard", "Very Hard"]
@@ -119,6 +119,26 @@ class GeneratedQuestionPayload(BaseModel):
         return self
 
 
+class AnswerSheetPromptItem(BaseModel):
+    part_label: str
+    sheet_archetype: str
+    layout_grammar: str
+    accent_palette: str
+    answer_direction: str
+    copyable_prompt: str
+
+
+class ForecastMetadata(BaseModel):
+    pattern_id: str
+    pattern_label: str
+    inspired_by_2026: str
+    why_asked_in_2027: str
+    nid_vs_ceed_note: str
+    novelty_score: float = 100.0
+    similarity_checked_against: int = 0
+    answer_prompts: List[AnswerSheetPromptItem] = Field(default_factory=list)
+
+
 class StoredGeneratedQuestion(GeneratedQuestionPayload):
     id: str
     generation_mode: GenerationMode
@@ -131,6 +151,7 @@ class StoredGeneratedQuestion(GeneratedQuestionPayload):
     historical_evidence: List[str] = Field(default_factory=list)
     model_interpretation: str = ""
     low_confidence_warning: Optional[str] = None
+    forecast_meta: Optional[ForecastMetadata] = None
     raw_llm_response: str = ""
     created_at: str
 
@@ -363,6 +384,20 @@ class GenerateQuestionsResponse(BaseModel):
     questions: List[StoredGeneratedQuestion]
     warnings: List[str] = Field(default_factory=list)
     distribution_summary: Dict[str, int] = Field(default_factory=dict)
+
+
+class Forecast2027GenerateRequest(BaseModel):
+    pattern_id: Optional[str] = None
+    count: int = Field(default=1, ge=1, le=5)
+    difficulty: Literal["Easy", "Medium", "Hard", "Mixed", "Random"] = "Medium"
+    time_minutes: int = Field(default=30, ge=15, le=60)
+    custom_focus: Optional[str] = Field(default=None, max_length=160)
+
+
+class Forecast2027GenerateResponse(BaseModel):
+    questions: List[StoredGeneratedQuestion]
+    rejected_duplicates_count: int = 0
+    warnings: List[str] = Field(default_factory=list)
 
 
 class ExamPaperCreateRequest(BaseModel):

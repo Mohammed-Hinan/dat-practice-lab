@@ -553,3 +553,99 @@ class LLMService:
         if not isinstance(parsed, dict):
             raise ValueError("Expected JSON object.")
         return parsed
+
+    async def generate_custom_json(
+        self,
+        settings: AppSettings,
+        system_prompt: str,
+        user_prompt: str,
+        json_schema: Dict[str, object],
+        max_tokens: int = 2400,
+    ) -> Tuple[Dict[str, object], str, str]:
+        """Generate a validated JSON dict with retry, JSON auto-repair, and Gemini fallback."""
+        prov, url, api_key = self.resolve_endpoint(settings)
+        client = self._build_provider(prov, url, api_key=api_key, timeout_seconds=settings.timeout_seconds)
+
+        model = settings.model.strip()
+        if not model:
+            if prov == "gemini":
+                model = settings.gemini_text_model or "gemini-3.5-flash-lite"
+            elif prov == "groq":
+                model = settings.groq_model or "llama-3.3-70b-versatile"
+            else:
+                models, _ = await client.list_models()
+                if not models:
+                    raise LLMProviderError(
+                        f"Connected to {prov} at {client.base_url}, but no models are installed/loaded."
+                    )
+                model = models[0]
+
+        messages: List[Dict[str, str]] = [
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": user_prompt},
+        ]
+        attempts = 1 + max(0, settings.max_retries)
+        effective_max_tokens = max(settings.max_tokens, max_tokens) if prov in ("gemini", "groq") else max(settings.max_tokens, 1600)
+        last_error: Optional[str] = None
+
+        for attempt in range(attempts):
+            try:
+                raw = await client.chat(
+                    model=model,
+                    messages=messages,
+                    temperature=settings.temperature if attempt == 0 else max(0.35, settings.temperature - 0.15 * attempt),
+                    max_tokens=effective_max_tokens,
+                    top_p=settings.top_p,
+                    json_mode=settings.enforce_json_mode,
+                    json_schema=json_schema if settings.enforce_json_mode else None,
+                )
+            except LLMProviderError as e:
+                if prov == "gemini" and ("503" in str(e) or "429" in str(e)):
+                    fallback_models = ["gemini-flash-lite-latest", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]
+                    got_it = False
+                    for fb in fallback_models:
+                        if fb != model:
+                            try:
+                                raw = await client.chat(
+                                    model=fb,
+                                    messages=messages,
+                                    temperature=settings.temperature if attempt == 0 else max(0.35, settings.temperature - 0.15 * attempt),
+                                    max_tokens=effective_max_tokens,
+                                    top_p=settings.top_p,
+                                    json_mode=settings.enforce_json_mode,
+                                    json_schema=json_schema if settings.enforce_json_mode else None,
+                                )
+                                model = fb
+                                got_it = True
+                                break
+                            except Exception:
+                                continue
+                    if not got_it:
+                        raise e
+                else:
+                    raise e
+
+            extracted = extract_json_object(raw)
+            try:
+                try:
+                    parsed = json.loads(extracted)
+                except Exception:
+                    repaired = repair_json_object(extracted)
+                    parsed = json.loads(repaired)
+                if not isinstance(parsed, dict):
+                    raise ValueError("Top-level JSON value must be an object.")
+                return parsed, raw, model
+            except (json.JSONDecodeError, ValueError) as exc:
+                last_error = str(exc)
+                if attempt < attempts - 1:
+                    messages.append({"role": "assistant", "content": raw[:2000]})
+                    messages.append(
+                        {
+                            "role": "user",
+                            "content": f"JSON error: {last_error}. Return ONLY one valid JSON object matching the required keys.",
+                        }
+                    )
+
+        raise LLMProviderError(
+            f"Model '{model}' produced invalid JSON after {attempts} attempt(s). Last error: {last_error}"
+        )

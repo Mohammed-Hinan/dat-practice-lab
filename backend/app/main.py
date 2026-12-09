@@ -22,6 +22,8 @@ from .question_bank import (
     parse_csv_import,
     parse_json_import,
 )
+from .forecast_2027_engine import Forecast2027Engine
+from .nid_2026_patterns import NID_2026_BENCHMARK_QUESTIONS, NID_2027_PATTERN_SPECS
 from .question_generator import QuestionGenerator
 from .schemas import (
     AnalyticsOverviewResponse,
@@ -37,6 +39,8 @@ from .schemas import (
     DrawThingsStatus,
     ExamPaperCreateRequest,
     ExamPaperRecord,
+    Forecast2027GenerateRequest,
+    Forecast2027GenerateResponse,
     GenerateQuestionsRequest,
     GenerateQuestionsResponse,
     HistoricalQuestionCreate,
@@ -90,11 +94,13 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
     llm_service = LLMService()
     drawthings_service = DrawThingsService()
     generator = QuestionGenerator(db=db, llm_service=llm_service)
+    forecast_2027 = Forecast2027Engine(db=db, llm_service=llm_service)
 
     app.state.db = db
     app.state.llm_service = llm_service
     app.state.drawthings_service = drawthings_service
     app.state.generator = generator
+    app.state.forecast_2027 = forecast_2027
 
     # ------------------------------------------------------------------
     # Health & Taxonomy
@@ -377,6 +383,53 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
         ok = db.delete_generated_question(question_id)
         if not ok:
             raise HTTPException(status_code=404, detail="Generated question not found.")
+        return {"deleted": True}
+
+    # ------------------------------------------------------------------
+    # NID M.Des 2027 Forecast (Grounded on 2026 Q1-Q5 + AIR-2 Answers)
+    # ------------------------------------------------------------------
+
+    @app.get("/api/forecast-2027/patterns")
+    def get_forecast_2027_patterns() -> Dict[str, Any]:
+        patterns_summary = [
+            {
+                "pattern_id": pid,
+                "label": spec["label"],
+                "category": spec["category"],
+                "inspired_by_2026": spec["inspired_by_2026"],
+                "nid_vs_ceed_note": spec["nid_vs_ceed_note"],
+                "seed_count": len(spec["fresh_2027_seeds"]),
+            }
+            for pid, spec in NID_2027_PATTERN_SPECS.items()
+        ]
+        return {
+            "benchmark_2026": NID_2026_BENCHMARK_QUESTIONS,
+            "patterns": patterns_summary,
+        }
+
+    @app.get("/api/forecast-2027/questions", response_model=List[StoredGeneratedQuestion])
+    def list_forecast_2027_questions(
+        limit: int = Query(default=100, ge=1, le=500),
+    ) -> List[StoredGeneratedQuestion]:
+        return db.list_generated_questions(generation_mode="forecast_2027", limit=limit)
+
+    @app.post("/api/forecast-2027/generate", response_model=Forecast2027GenerateResponse)
+    async def generate_forecast_2027_questions(
+        req: Forecast2027GenerateRequest,
+    ) -> Forecast2027GenerateResponse:
+        try:
+            return await forecast_2027.generate(req)
+        except LLMProviderError as exc:
+            import traceback
+            print(f"FORECAST 2027 ERROR: {exc}", flush=True)
+            traceback.print_exc()
+            raise HTTPException(status_code=503, detail=str(exc)) from exc
+
+    @app.delete("/api/forecast-2027/questions/{question_id}")
+    def delete_forecast_2027_question(question_id: str) -> Dict[str, bool]:
+        ok = db.delete_generated_question(question_id)
+        if not ok:
+            raise HTTPException(status_code=404, detail="Forecast question not found.")
         return {"deleted": True}
 
     # ------------------------------------------------------------------

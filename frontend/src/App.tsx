@@ -6,10 +6,12 @@ import {
   Compass,
   Menu,
   Sparkles,
+  Target,
   X,
 } from 'lucide-react';
 import { api, API_BASE } from './api';
 import { ExamSimulator } from './components/ExamSimulator';
+import { Forecast2027 } from './components/Forecast2027';
 import { LiveCommunityPresence } from './components/LiveCommunityPresence';
 import { QuestionBank } from './components/QuestionBank';
 import { QuestionGenerator } from './components/QuestionGenerator';
@@ -35,6 +37,7 @@ const isLocalEnv =
 
 const NAV_ITEMS: { id: NavSection; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { id: 'generate', label: 'Practice Studio', icon: Sparkles },
+  { id: 'forecast_2027', label: 'NID 2027 Forecast', icon: Target },
   ...(isLocalEnv ? [{ id: 'visual_library' as NavSection, label: 'Visual Library', icon: BookOpen }] : []),
   { id: 'simulator', label: 'Exam Simulator', icon: ClipboardList },
   { id: 'bank', label: 'Question Bank', icon: Archive },
@@ -378,6 +381,12 @@ function AppShell() {
               settings={settings}
               llmConnected={Boolean(llmStatus?.connected)}
               initialPreset={genPreset}
+            />
+          )}
+          {section === 'forecast_2027' && (
+            <Forecast2027
+              settings={settings}
+              llmConnected={Boolean(llmStatus?.connected)}
             />
           )}
           {section === 'visual_library' && isLocalEnv && (
