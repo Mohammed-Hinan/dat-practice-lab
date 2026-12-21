@@ -50,16 +50,29 @@ function normalizeAnswer(qType: string, raw: string): string {
 
 function isAnswerCorrect(q: PartAQuestion, userAns: string): boolean {
   const u = normalizeAnswer(q.question_type, userAns);
-  const c = normalizeAnswer(q.question_type, q.correct_answer);
   if (!u) return false;
+  const rawCorrect = (q.correct_answer || '').trim();
+
   if (q.question_type === 'NAT') {
     const un = parseFloat(u);
-    const cn = parseFloat(c);
-    if (Number.isFinite(un) && Number.isFinite(cn)) {
+    if (!Number.isFinite(un)) return false;
+    const rangeMatch = rawCorrect.match(/^\s*([\-0-9.]+)\s+to\s+([\-0-9.]+)\s*$/i);
+    if (rangeMatch) {
+      const lo = parseFloat(rangeMatch[1]);
+      const hi = parseFloat(rangeMatch[2]);
+      return un >= lo - 0.001 && un <= hi + 0.001;
+    }
+    const cn = parseFloat(rawCorrect);
+    if (Number.isFinite(cn)) {
       return Math.abs(un - cn) < 0.01;
     }
+    return u === normalizeAnswer('NAT', rawCorrect);
   }
-  return u === c;
+
+  // Handle alternative official keys like "A or B", "A, B, D (or B, D)"
+  const cleaned = rawCorrect.replace(/[()]/g, '');
+  const variants = cleaned.split(/\s+or\s+/i).map((v) => normalizeAnswer(q.question_type, v));
+  return variants.includes(u);
 }
 
 export const PartAStudio: React.FC = () => {
@@ -890,7 +903,12 @@ export const PartAStudio: React.FC = () => {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                   {q.options.map((opt, oIdx) => {
                     const letter = String.fromCharCode(65 + oIdx);
-                    const isOfficial = q.correct_answer.split(',').includes(letter);
+                    const officialLetters = q.correct_answer
+                      .replace(/[()]/g, '')
+                      .split(/\s*(?:,|or)\s*/i)
+                      .map((x) => x.trim().toUpperCase())
+                      .filter(Boolean);
+                    const isOfficial = officialLetters.includes(letter);
                     const isUser = userAns.split(',').includes(letter);
                     return (
                       <div
@@ -1210,7 +1228,12 @@ export const PartAStudio: React.FC = () => {
                                 .map((x) => x.trim())
                                 .includes(letter)
                             : userAns === letter;
-                        const isOfficial = q.correct_answer.split(',').includes(letter);
+                        const officialLetters = q.correct_answer
+                      .replace(/[()]/g, '')
+                      .split(/\s*(?:,|or)\s*/i)
+                      .map((x) => x.trim().toUpperCase())
+                      .filter(Boolean);
+                    const isOfficial = officialLetters.includes(letter);
 
                         return (
                           <button

@@ -51,19 +51,24 @@ def extract_json_arrays_from_transcript(conv_id: str) -> List[Dict[str, Any]]:
 def main() -> None:
     all_qs: List[Dict[str, Any]] = []
 
-    # 1. NIFT Quant & Analytical (saved directly to scratch)
+    # 1. NIFT Quant & Analytical + CEED 2018/2019/2025/2026 (saved directly to scratch)
     nift_qa_path = BRAIN_DIR / "4bc35c22-e6b4-4875-921d-bb5b1c9e3d89" / "scratch" / "nift_gat_verified_questions.json"
     if nift_qa_path.exists():
         d = json.loads(nift_qa_path.read_text(encoding="utf-8"))
         print(f"Loaded NIFT Quant/Analytical: {len(d)}")
         all_qs.extend(d)
 
+    ceed_extra_path = BRAIN_DIR / "4e50d001-ac44-45cf-ac52-423ef823fb7a" / "scratch" / "ceed_text_questions.json"
+    if ceed_extra_path.exists():
+        d2 = json.loads(ceed_extra_path.read_text(encoding="utf-8"))
+        print(f"Loaded CEED 2018/2019/2025/2026: {len(d2)}")
+        all_qs.extend(d2)
+
     # 2. Extract from subagent transcripts
     for cid, label in [
         ("975d2b70-4fc2-4f52-921b-c6000f1a0247", "CEED 2023-2024"),
         ("e2dc9f5b-7228-4ed5-97b0-8764f5d7a5f8", "CEED 2020-2022"),
         ("375b692c-4ae0-4ee5-a8ea-74feb9629796", "NIFT Verbal/GK"),
-        ("4e50d001-ac44-45cf-ac52-423ef823fb7a", "CEED 2025-2026 / 2018-2019"),
     ]:
         extracted = extract_json_arrays_from_transcript(cid)
         print(f"Extracted {label}: {len(extracted)}")

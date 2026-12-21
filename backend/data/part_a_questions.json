@@ -702,6 +702,568 @@
     "explanation": "Step 1: Vishal starts facing East and walks 8 km. Step 2: Turning left from East puts him facing North, and he walks 5 km. Step 3: Turning 270° anticlockwise from North is equivalent to turning 90° clockwise, which leaves him facing East."
   },
   {
+    "id": "ceed-2026-001",
+    "exam": "CEED",
+    "year": 2026,
+    "section": "Science & Mechanics",
+    "question_type": "NAT",
+    "question_text": "Shown below is an ice-cream cone completely filled with ice-cream. Assume the top portion (visible portion of ice-cream) is a perfect hemisphere. What is the total mass of the ice-cream in grams? The density of ice-cream = 0.9 grams/cubic centimeter. Consider the value of π = 3.14. [Diagram dimensions: top circular diameter = 6 cm, hemisphere height = 3 cm, cone height = 9 cm]",
+    "options": [],
+    "correct_answer": "126 to 128",
+    "marks": 4,
+    "negative_marks": 0,
+    "explanation": "With diameter 6 cm, the radius is 3 cm; the hemisphere volume is (2/3) × 3.14 × 3³ = 56.52 cm³ and the cone volume is (1/3) × 3.14 × 3² × 9 = 84.78 cm³, giving 141.30 cm³ total. Multiplying by the density 0.9 g/cm³ yields 127.17 g, within the official range 126 to 128."
+  },
+  {
+    "id": "ceed-2026-002",
+    "exam": "CEED",
+    "year": 2026,
+    "section": "Environment & Society",
+    "question_type": "MCQ",
+    "question_text": "A seat is to be designed for a public bus for adult Indian population. While designing, which option needs to be considered so that MOST of the relevant category population can sit on it comfortably? [Diagram labels: Sitting Height = floor to top of seat surface; Hip Breadth = width across hips when seated]",
+    "options": [
+      "Seat height is 95th percentile of sitting height and seat breadth is 5th percentile of hip breadth of adult population.",
+      "Seat height is 50th percentile of sitting height and seat breadth is 95th percentile of hip breadth of adult population.",
+      "Seat height is 5th percentile of sitting height and seat breadth is 5th percentile of hip breadth of adult population.",
+      "Seat height is 50th percentile of sitting height and seat breadth is 5th percentile of hip breadth of adult population."
+    ],
+    "correct_answer": "B",
+    "marks": 3,
+    "negative_marks": 0.5,
+    "explanation": "To accommodate most adult passengers comfortably, seat breadth must be wide enough for larger users (95th percentile of hip breadth rather than 5th percentile, which would exclude 95% of adults). Option B is the only choice using the 95th percentile for hip breadth, paired with the 50th percentile for sitting height."
+  },
+  {
+    "id": "ceed-2026-003",
+    "exam": "CEED",
+    "year": 2026,
+    "section": "Visualization & Spatial",
+    "question_type": "MCQ",
+    "question_text": "Perspective view of two identical hollow cylinders is shown below. Assume the outer diameter and length of each cylinder are equal. The two cylinders intersect each other at 90 degrees to form a union, such that their centroids (centre of axis) coincide. How many visible surfaces will the resultant union have?",
+    "options": [
+      "24",
+      "32",
+      "28",
+      "20"
+    ],
+    "correct_answer": "A",
+    "marks": 3,
+    "negative_marks": 0.5,
+    "explanation": "The union keeps 4 flat annular end faces (two per cylinder). Because outer diameter equals length, the perpendicular cylinders touch tangentially at the midplane, splitting the outer curved walls into 8 patches, the outer ends of the inner bores into 8 patches, and the central bore intersection into 4 patches, totaling 24."
+  },
+  {
+    "id": "ceed-2025-001",
+    "exam": "CEED",
+    "year": 2025,
+    "section": "Analytical & Logical",
+    "question_type": "NAT",
+    "question_text": "A monospaced font is a font in which all characters are exactly of same width. A document uses a monospaced font for typesetting where each character is exactly 0.6 cm wide. A text line in this document contains only 10 words, where each word contains 6 characters. What is the length of the line in cm?",
+    "options": [],
+    "correct_answer": "41.4",
+    "marks": 4,
+    "negative_marks": 0,
+    "explanation": "Ten 6-character words contain 10 × 6 = 60 characters, plus 9 single-character spaces separating them, making 69 characters in total. Multiplying by 0.6 cm per character gives 69 × 0.6 = 41.4 cm."
+  },
+  {
+    "id": "ceed-2025-002",
+    "exam": "CEED",
+    "year": 2025,
+    "section": "Visualization & Spatial",
+    "question_type": "MSQ",
+    "question_text": "Shown below are perspective views of a hexagonal prism, a cube and a cylinder, all having height 10 cm. If the objects are cut by straight planes to generate various cross sections, which of the statements is/are TRUE? [Diagram dimensions: P is a regular hexagonal prism of base side 10 cm and height 10 cm; Q is a cube of side 10 cm; R is a cylinder of base diameter 10 cm and height 10 cm]",
+    "options": [
+      "R can reveal curvilinear cross section; P and R can reveal a square cross section",
+      "P, Q and R can reveal rectangular cross sections; P and Q can reveal isosceles triangle",
+      "P and Q can reveal regular hexagonal cross sections; R can reveal a square",
+      "P and Q can reveal triangular cross sections; R can reveal a triangular cross section"
+    ],
+    "correct_answer": "A, B, C",
+    "marks": 4,
+    "negative_marks": 0,
+    "explanation": "R (cylinder) yields curvilinear cuts and a 10 × 10 cm axial square, while P (hexagonal prism) also yields a 10 × 10 cm square along a vertical face-parallel cut (A). All three yield rectangles and P and Q can form isosceles triangles at a corner (B); P and Q can both form regular hexagons (C), whereas a cylinder cannot produce a straight-sided triangular cross section (D is false)."
+  },
+  {
+    "id": "ceed-2025-003",
+    "exam": "CEED",
+    "year": 2025,
+    "section": "Analytical & Logical",
+    "question_type": "MCQ",
+    "question_text": "Which option will replace the question mark?\nNOTEBOOK\nBECOMING\n?\nLEVERAGE\nRESEARCH\nAERATING",
+    "options": [
+      "MODELING",
+      "RECOVERY",
+      "ABSOLUTE",
+      "SENTENCE"
+    ],
+    "correct_answer": "A",
+    "marks": 3,
+    "negative_marks": 0.5,
+    "explanation": "The 5th letter of each 8-letter word is the 1st letter of the next word: NOTE(B)OOK → BECOMING, BECO(M)ING → MODELING, MODE(L)ING → LEVERAGE, LEVE(R)AGE → RESEARCH, and RESE(A)RCH → AERATING. Only MODELING begins with M and has L as its 5th letter."
+  },
+  {
+    "id": "ceed-2025-004",
+    "exam": "CEED",
+    "year": 2025,
+    "section": "Analytical & Logical",
+    "question_type": "MCQ",
+    "question_text": "Shown on the left is a set of equations. Which option belongs to the same set?\n△ × △ = □\n□ + △ = ☒\n△ × ⊗ = ☒\n☒ + ⊗ = 25",
+    "options": [
+      "△ × ⊗ = 12",
+      "☒ + △ = 20",
+      "⊗ × ⊗ = 25",
+      "□ + ⊗ = 28"
+    ],
+    "correct_answer": "C",
+    "marks": 3,
+    "negative_marks": 0.5,
+    "explanation": "Letting △ = t gives □ = t², ☒ = t² + t = t(t + 1), and ⊗ = ☒ / t = t + 1. Then ☒ + ⊗ = t(t + 1) + (t + 1) = (t + 1)² = 25, so ⊗ = t + 1 = 5 (with △ = 4, □ = 16, ☒ = 20), making ⊗ × ⊗ = 5 × 5 = 25 true."
+  },
+  {
+    "id": "ceed-2019-001",
+    "exam": "CEED",
+    "year": 2019,
+    "section": "Analytical & Logical",
+    "question_type": "NAT",
+    "question_text": "Find the number which will replace the question mark.\n[3-column × 8-row table]\n2 | 4 | 5\n1 | 3 | 3\n5 | 4 | 8\n1 | 1 | 1\n3 | 4 | 6\n2 | 3 | 4\n5 | 3 | 7\n4 | 4 | ?",
+    "options": [],
+    "correct_answer": "7",
+    "marks": 4,
+    "negative_marks": 0,
+    "explanation": "In every row, the third entry equals the sum of the first two entries minus 1 (e.g., 2 + 4 − 1 = 5 and 5 + 3 − 1 = 7). Thus, the final row gives 4 + 4 − 1 = 7."
+  },
+  {
+    "id": "ceed-2019-002",
+    "exam": "CEED",
+    "year": 2019,
+    "section": "Science & Mechanics",
+    "question_type": "NAT",
+    "question_text": "How much distance (in cm) will the bicycle shown below travel, if the pedal makes 1.5 revolutions? (Assume π = 22/7). [Diagram dimensions: front wheel diameter = 30 cm, pedal chainring diameter = 10 cm, rear sprocket diameter = 5 cm, rear wheel diameter = 35 cm]",
+    "options": [],
+    "correct_answer": "329.7 to 330.3",
+    "marks": 4,
+    "negative_marks": 0,
+    "explanation": "A 10 cm pedal chainring driving a 5 cm rear sprocket turns the rear wheel 1.5 × (10 / 5) = 3 revolutions. With a 35 cm rear wheel diameter, its circumference is (22/7) × 35 = 110 cm, so the bicycle travels 3 × 110 = 330 cm."
+  },
+  {
+    "id": "ceed-2019-003",
+    "exam": "CEED",
+    "year": 2019,
+    "section": "Visualization & Spatial",
+    "question_type": "NAT",
+    "question_text": "A solid is shown in the figure below. The vertices ABCDEFGH form a 4 cm × 2 cm × 2 cm cuboid. The segments AI and DI are both of length 5 cm, and points ICGFB are coplanar. What is the height (in cm) of point I from the base rectangle EFGH? [Diagram dimensions: AB = CD = EF = GH = 4 cm, AD = BC = EH = FG = 2 cm, AE = BF = CG = DH = 2 cm; top face is ABCD above base EFGH]",
+    "options": [],
+    "correct_answer": "4.80 to 4.84",
+    "marks": 4,
+    "negative_marks": 0,
+    "explanation": "Since I lies in plane BCGF (4 cm from edge AD) and AI = DI = 5 cm with AD = 2 cm, I sits on the midplane 1 cm from planes ABFE and DCGH. Its vertical rise above top face ABCD is √(5² − 4² − 1²) = √8 ≈ 2.828 cm, giving a height of 2 + 2.828 = 4.83 cm above base EFGH."
+  },
+  {
+    "id": "ceed-2019-004",
+    "exam": "CEED",
+    "year": 2019,
+    "section": "Visualization & Spatial",
+    "question_type": "NAT",
+    "question_text": "The figure shows the front view of a convex lens, which originally had only one edge. Five holes of different shapes, namely triangle, square, pentagon, hexagon and circle, were drilled through it at points P, Q, R, S and T in such a way that the holes were parallel to each other, perpendicular to the edge and all the holes were still within the lens edge. What is the total number of edges in the lens after the holes were drilled?",
+    "options": [],
+    "correct_answer": "57",
+    "marks": 4,
+    "negative_marks": 0,
+    "explanation": "The lens keeps its 1 outer perimeter edge, and the circular hole adds 2 circular edges (front and back). Each n-sided polygonal hole contributes 3n edges (n on each face plus n longitudinal bore edges), so the triangle, square, pentagon, and hexagon add 3(3 + 4 + 5 + 6) = 54 edges, totaling 1 + 2 + 54 = 57."
+  },
+  {
+    "id": "ceed-2019-005",
+    "exam": "CEED",
+    "year": 2019,
+    "section": "Analytical & Logical",
+    "question_type": "NAT",
+    "question_text": "In terms of calories, 20 jamuns and 3 bananas combined are equivalent to one mango and one papaya combined, and 2 mangoes and 5 bananas combined are equivalent to 4 papayas and 80 jamuns combined. Then 8 papayas and 2 mangoes are equivalent to how many bananas?",
+    "options": [],
+    "correct_answer": "17",
+    "marks": 4,
+    "negative_marks": 0,
+    "explanation": "Multiplying 20J + 3B = M + P by 4 gives 80J = 4M + 4P − 12B. Substituting into 2M + 5B = 4P + 80J yields 2M + 5B = 4M + 8P − 12B, which simplifies to 2M + 8P = 17B."
+  },
+  {
+    "id": "ceed-2019-006",
+    "exam": "CEED",
+    "year": 2019,
+    "section": "Science & Mechanics",
+    "question_type": "MSQ",
+    "question_text": "Monitors with different resolutions can be attached to a computer. The computer can also render a video at various resolutions. Assuming that the videos are played at 1:1 resolution, which of the following options is/are TRUE?",
+    "options": [
+      "Given a video, a monitor with a higher resolution will display it in a smaller size than a monitor with lower resolution.",
+      "Given a video, a monitor with a higher resolution will display it in a bigger size than a monitor with lower resolution.",
+      "Given a monitor, a video with higher resolution will be visible in a smaller size than a video with a lower resolution.",
+      "Given a monitor, a video with higher resolution will be visible in a bigger size than a video with a lower resolution."
+    ],
+    "correct_answer": "A, D",
+    "marks": 4,
+    "negative_marks": 0,
+    "explanation": "With 1:1 pixel mapping, each video pixel maps to one display pixel. A higher-resolution monitor displays a given video across a smaller fraction of its screen (smaller size, A), while on a given monitor, a higher-resolution video uses more pixels and appears larger (D)."
+  },
+  {
+    "id": "ceed-2019-007",
+    "exam": "CEED",
+    "year": 2019,
+    "section": "Science & Mechanics",
+    "question_type": "MCQ",
+    "question_text": "In a camera, the opening through which light enters the camera is called aperture. The distance between the closest and the farthest part of a view captured on a photograph, which is in focus, is called depth of field. Given that all other settings remain the same, which of the following is TRUE?",
+    "options": [
+      "The larger the aperture, the larger the depth of field",
+      "The smaller the aperture, the larger the depth of field",
+      "The depth of field is not affected by the aperture size",
+      "Larger the aperture, the larger the image captured"
+    ],
+    "correct_answer": "B",
+    "marks": 3,
+    "negative_marks": 0.5,
+    "explanation": "A smaller aperture (higher f-stop) restricts light rays to a narrower cone, shrinking the circle of confusion for subjects in front of and behind the focal plane. This keeps a deeper range of the scene in focus, producing a larger depth of field."
+  },
+  {
+    "id": "ceed-2019-008",
+    "exam": "CEED",
+    "year": 2019,
+    "section": "Language & Creativity",
+    "question_type": "MCQ",
+    "question_text": "Fill in the blanks to keep the sentence grammatically correct as well as meaningful.\n........... the facts, she proceeded with her decision, finally ending up with a ............. situation.",
+    "options": [
+      "Nevertheless, happy",
+      "Apparently, initially",
+      "However, noteworthy",
+      "Notwithstanding, sad"
+    ],
+    "correct_answer": "D",
+    "marks": 3,
+    "negative_marks": 0.5,
+    "explanation": "'Notwithstanding' acts as a preposition meaning 'in spite of' before the noun phrase 'the facts', whereas 'nevertheless' and 'however' are conjunctive adverbs that do not fit grammatically there. Pairing it with 'sad' forms a logical contrast."
+  },
+  {
+    "id": "ceed-2019-009",
+    "exam": "CEED",
+    "year": 2019,
+    "section": "Environment & Society",
+    "question_type": "MCQ",
+    "question_text": "Imagine a possibility of an emergency evacuation scenario in a domestic household in India. The height at which the inside latch of the exit-door should be installed is to be finalised. It is required to disallow opening of the door accidentally by children. Which option will determine the height at which the latch should be fixed? Assume the height of the tallest child is lower than that of the shortest adult.",
+    "options": [
+      "The height of the tallest adult in the family.",
+      "The height of the shortest adult in the family.",
+      "The average height of the child in the family.",
+      "The average height of the tallest adult male and tallest adult female."
+    ],
+    "correct_answer": "B",
+    "marks": 3,
+    "negative_marks": 0.5,
+    "explanation": "During an emergency, every adult must be able to reach the inside latch while children remain unable to open it accidentally. Using the height of the shortest adult as the design constraint ensures accessibility for all adults above the tallest child's reach."
+  },
+  {
+    "id": "ceed-2018-001",
+    "exam": "CEED",
+    "year": 2018,
+    "section": "Design & Art History",
+    "question_type": "NAT",
+    "question_text": "Hue is the value of the equivalent pure (saturated) colour in any given colour. It is represented as a colour wheel going through the colour spectrum, from primary colours Red through Green, Blue and back to Red. If the hue values in degrees range from 0 to 360, what is the hue value of the colour Yellow?",
+    "options": [],
+    "correct_answer": "60",
+    "marks": 4,
+    "negative_marks": 0,
+    "explanation": "On the 0°–360° RGB/HSV colour wheel, Red is located at 0° (and 360°), Green at 120°, and Blue at 240°. Pure Yellow lies halfway between Red (0°) and Green (120°) at 60°."
+  },
+  {
+    "id": "ceed-2018-002",
+    "exam": "CEED",
+    "year": 2018,
+    "section": "Language & Creativity",
+    "question_type": "NAT",
+    "question_text": "In the image below, three-letter words appear horizontally in a line, together, and in the normal reading order. The word SET has been highlighted for you in the first line. Including SET, how many 3-letter English words are there?\n[Letter grid]\nTZLSETIIZIHUBHRVNWSBSBANSVHUZDGXB\nBPTKHPJLMHSQHIDGXFAKLZNJMEMVVCOE\nNNFOXPOCUCOMNUHTMWPPDDNHPNZM\nLAZRVZCUNUDQABVBABMRWCWBXXONN\nDIPTRFOQWXOECIPPVZESYKSHBGGHRTYG",
+    "options": [],
+    "correct_answer": "6",
+    "marks": 4,
+    "negative_marks": 0,
+    "explanation": "Scanning horizontally in normal reading order reveals six 3-letter English words across the five lines: SET, HUB, and BAN in line 1; HID in line 2; FOX in line 3; and DIP in line 5."
+  },
+  {
+    "id": "ceed-2018-003",
+    "exam": "CEED",
+    "year": 2018,
+    "section": "Analytical & Logical",
+    "question_type": "NAT",
+    "question_text": "In a secret code, if 3 becomes 1312, 4 becomes 1716, 5 becomes 2120, 6 becomes 2524, 7 becomes 2928 and 8 becomes 3332 then what would 9 become?",
+    "options": [],
+    "correct_answer": "3736",
+    "marks": 4,
+    "negative_marks": 0,
+    "explanation": "Each input n is encoded by concatenating (4n + 1) followed by 4n (for example, 3 → 13 and 12 → 1312; 8 → 33 and 32 → 3332). For n = 9, 4(9) + 1 = 37 and 4(9) = 36, producing 3736."
+  },
+  {
+    "id": "ceed-2018-004",
+    "exam": "CEED",
+    "year": 2018,
+    "section": "Language & Creativity",
+    "question_type": "MSQ",
+    "question_text": "Consider the following text by Jonardon Ganeri:\n“The right way to formulate epistemic pluralism has actually already been provided for us from within the pluralist cosmopolis of Sanskrit. The remarkable Jaina philosophers make a distinction of fundamental epistemological significance when they say that as well as and in addition to epistemic principles (pramana), there are also nayas, epistemic standpoints or stances, and that both are essential constituents in an epistemic culture. A naya is not a proposition but a practical attitude, a strategy or policy that guides enquiry: it is an approach to the problem of producing knowledge, not a proposition about the sources of justification. One such policy might be to attend only to what is immediately present in experience, another might be to enumerate everything one encounters without making any categorical distinctions, another to attend to stasis rather than flux, or to causal interconnections rather than to essential attributes. The philosopher Anjan Chakravartty at the University of Notre Dame in Indiana stresses that ‘One does not believe a stance in the way that one believes a fact. Rather, one commits to a stance, or adopts it.’ ”\nBased on the above text, which of the following statements is/are TRUE?",
+    "options": [
+      "Statement 1: The author recommends that a rigorous validation process should be followed in order to establish our practical strategy or policy about certain matters of knowledge.",
+      "Statement 2: In a long complicated manner, the author conflates epistemic principles with positions and argues that they are essentially the same.",
+      "Statement 3: The passage basically asserts that knowledge can consist of multiple perspectives and does not entail a single dogmatic view.",
+      "Statement 4: The author suggests that knowledge consists of certain fundamental tenets along with some functional approaches."
+    ],
+    "correct_answer": "C, D",
+    "marks": 4,
+    "negative_marks": 0,
+    "explanation": "The text explicitly distinguishes epistemic principles (pramana) from practical standpoints (nayas), showing that knowledge production embraces multiple non-dogmatic perspectives (C) and combines fundamental principles with functional inquiry strategies (D). Statements 1 and 2 contradict the text."
+  },
+  {
+    "id": "ceed-2018-005",
+    "exam": "CEED",
+    "year": 2018,
+    "section": "Language & Creativity",
+    "question_type": "MSQ",
+    "question_text": "Consider the following text by Katherine Hayles :\n“Nicolas S. Tzannes pointed out that whereas Shannon and Weiner define information in terms of what it is, MacKay defines it in terms of what it does. The formulation emphasizes the reification that information undergoes in the Shannon-Wiener theory. Stripped of context, it becomes a mathematical quantity weightless as sunshine, moving in a rarefied realm of pure probability, not tied down to bodies or material instantiations. When information is made representational, as in MacKay’s model, it is conceptualized as an action rather than a thing. Verb-like, it becomes a process that someone enacts, and thus it necessarily implied context and embodiment. The price it pays for embodiment is difficulty of quantification and loss of universality.”\nBased on the above text, which of the following statements is/are TRUE?",
+    "options": [
+      "Statement 1: According to Shannon-Wiener theory, information is embodied.",
+      "Statement 2: When information is representational, it is about what it ‘does’.",
+      "Statement 3: When information is defined in terms of what it ‘is’, it becomes mathematical.",
+      "Statement 4: According to Nicolas S. Tzannes, Mackay models information as verb-like."
+    ],
+    "correct_answer": "B, C, D",
+    "marks": 4,
+    "negative_marks": 0,
+    "explanation": "Hayles states that Shannon-Wiener theory defines information by what it 'is'—stripping context into an unembodied mathematical quantity (C is true, A is false). By contrast, MacKay's representational model treats information as an action—what it 'does' and 'verb-like' (B and D are true)."
+  },
+  {
+    "id": "ceed-2018-006",
+    "exam": "CEED",
+    "year": 2018,
+    "section": "Language & Creativity",
+    "question_type": "MSQ",
+    "question_text": "Goethe said, “Doubt grows with knowledge”. From this perspective which of the following statements is/are TRUE?",
+    "options": [
+      "The less one knows, the more sure one is.",
+      "Knowing is the cause of doubtfulness.",
+      "The more one knows, the more sure one is.",
+      "Knowing means having more doubts."
+    ],
+    "correct_answer": "A, B, D (or B, D)",
+    "marks": 4,
+    "negative_marks": 0,
+    "explanation": "Goethe's quote asserts that increasing knowledge brings more doubt rather than certainty, meaning knowing causes doubtfulness (B), entails having more doubts (D), and implies that knowing less leaves one more sure (A). The official final key accepted both 'A, B, D' and 'B, D'."
+  },
+  {
+    "id": "ceed-2018-007",
+    "exam": "CEED",
+    "year": 2018,
+    "section": "Science & Mechanics",
+    "question_type": "MSQ",
+    "question_text": "Frequent use of the mouse and the keyboard can lead to physiological problems. Shaktimaan has been working on his college project report for several hours a day for many days using poorly designed furniture. Which of the following problems could he face?",
+    "options": [
+      "Osteoporosis",
+      "Carpel tunnel syndrome",
+      "Repetitive stress injury",
+      "Athlete’s foot"
+    ],
+    "correct_answer": "B, C",
+    "marks": 4,
+    "negative_marks": 0,
+    "explanation": "Extended mouse and keyboard use with poor ergonomic posture strains the wrist and forearm tissues, causing carpal tunnel syndrome (B) and repetitive stress injury (C). Osteoporosis and athlete's foot are unrelated to computer ergonomics."
+  },
+  {
+    "id": "ceed-2018-008",
+    "exam": "CEED",
+    "year": 2018,
+    "section": "Analytical & Logical",
+    "question_type": "MSQ",
+    "question_text": "Given below are three statements, based on which some conclusions have been drawn. If the statements are TRUE, which of the conclusions can be said to be TRUE?\nStatement 1: Visuals can either be abstract or non-abstract.\nStatement 2: All logos are abstract visuals.\nStatement 3: All photographs are non-abstract visuals.",
+    "options": [
+      "A logo cannot be a photograph.",
+      "A photograph cannot be a logo.",
+      "An abstract photograph can be a logo.",
+      "A non-abstract logo can be a photograph."
+    ],
+    "correct_answer": "A, B",
+    "marks": 4,
+    "negative_marks": 0,
+    "explanation": "Since visuals are divided into abstract and non-abstract, all logos lie in the abstract set and all photographs lie in the non-abstract set. Because the two sets do not overlap, a logo cannot be a photograph (A) and a photograph cannot be a logo (B)."
+  },
+  {
+    "id": "ceed-2018-009",
+    "exam": "CEED",
+    "year": 2018,
+    "section": "Science & Mechanics",
+    "question_type": "MSQ",
+    "question_text": "It is recommended to keep an automobile’s petrol tank full or nearly full at all times. Which of the options could be the reason(s) for this recommendation?",
+    "options": [
+      "A full tank prevents moisture from condensing in the petrol tank.",
+      "In an empty petrol tank, dirt or rust may get trapped easily, which can block the fuel filter.",
+      "Keeping the tank full would leave less air in the tank, thus reducing the evaporation rate of the petrol.",
+      "The weight of a full petrol tank is less than 3% of the weight of the automobile, and hence the loss of fuel efficiency due to this extra weight is negligible."
+    ],
+    "correct_answer": "A, B, C (or A, B, C, D)",
+    "marks": 4,
+    "negative_marks": 0,
+    "explanation": "Keeping the tank full leaves less air space inside, reducing moisture condensation (A), rust/sediment buildup that can clog the fuel filter (B), and petrol evaporation (C). The official final key also accepted D, noting that the added fuel mass minimally affects fuel efficiency."
+  },
+  {
+    "id": "ceed-2018-010",
+    "exam": "CEED",
+    "year": 2018,
+    "section": "Science & Mechanics",
+    "question_type": "MSQ",
+    "question_text": "The rear view mirror in an automobile often has a warning that reads, “OBJECTS IN THE MIRROR ARE CLOSER THAN THEY APPEAR”. Which of the options is/are the correct implication(s) of this warning?",
+    "options": [
+      "The mirror is magnifying objects to make them appear larger.",
+      "The mirror is showing objects smaller than their actual size.",
+      "The mirror is showing objects in the same size as they appear.",
+      "The mirror is showing a wider view of the area."
+    ],
+    "correct_answer": "B, D",
+    "marks": 4,
+    "negative_marks": 0,
+    "explanation": "Such automotive mirrors are convex, which capture a wider field of view (D) while forming smaller (diminished) virtual images (B). Because objects appear smaller than normal, drivers tend to judge them as farther away than they actually are."
+  },
+  {
+    "id": "ceed-2018-011",
+    "exam": "CEED",
+    "year": 2018,
+    "section": "Environment & Society",
+    "question_type": "MCQ",
+    "question_text": "Four pairs of cities are listed below. Which option arranges the pairs in an ascending order of the aerial distances between them?\nK. Ahmedabad – Guwahati\nL. Kolkata – Bengaluru\nM. Lucknow – Bhopal\nN. Delhi – Thiruvananthapuram",
+    "options": [
+      "M-L-K-N",
+      "K-L-M-N",
+      "L-M-N-K",
+      "M-L-N-K"
+    ],
+    "correct_answer": "A",
+    "marks": 3,
+    "negative_marks": 0.5,
+    "explanation": "Approximate straight-line aerial distances are Lucknow–Bhopal (~475 km), Kolkata–Bengaluru (~1,560 km), Ahmedabad–Guwahati (~1,960 km), and Delhi–Thiruvananthapuram (~2,240 km). Arranging these in ascending order gives M-L-K-N."
+  },
+  {
+    "id": "ceed-2018-012",
+    "exam": "CEED",
+    "year": 2018,
+    "section": "Design & Art History",
+    "question_type": "MCQ",
+    "question_text": "Which option organises the art movements in the correct chronological order (oldest to newest)?",
+    "options": [
+      "Art Deco, Arts and Crafts, Renaissance, Baroque",
+      "Renaissance, Art Deco, Arts and Crafts, Baroque",
+      "Renaissance, Baroque, Arts and Crafts, Art Deco",
+      "Baroque, Renaissance, Art Deco, Arts and Crafts"
+    ],
+    "correct_answer": "C",
+    "marks": 3,
+    "negative_marks": 0.5,
+    "explanation": "The Renaissance (14th–16th century) preceded the Baroque era (17th–early 18th century), followed by the Arts and Crafts movement (late 19th century) and Art Deco (1920s–1930s)."
+  },
+  {
+    "id": "ceed-2018-013",
+    "exam": "CEED",
+    "year": 2018,
+    "section": "Science & Mechanics",
+    "question_type": "MCQ",
+    "question_text": "Which phenomenon listed in the options below is responsible for the twinkling of stars?",
+    "options": [
+      "Atmospheric reflection",
+      "Atmospheric refraction",
+      "Dispersion",
+      "Total internal reflection"
+    ],
+    "correct_answer": "B",
+    "marks": 3,
+    "negative_marks": 0.5,
+    "explanation": "Starlight undergoes continuous atmospheric refraction as it passes through turbulent air layers of varying temperature and density. These shifting deflections cause rapid fluctuations in apparent brightness, producing the twinkling effect."
+  },
+  {
+    "id": "ceed-2018-014",
+    "exam": "CEED",
+    "year": 2018,
+    "section": "Design & Art History",
+    "question_type": "MCQ",
+    "question_text": "Given below are two lists. One has names of personalities and the other has their well-known creations. Which of the options matches the personalities and their creations correctly?\nPERSONALITIES | CREATIONS\nP. Elon Musk | 1. Cyclone Vacuum Cleaner\nQ. Alexander Dumas | 2. Tesla Technologies\nR. Dean Kamen | 3. The Three Musketeers\nS. James Dyson | 4. Segway",
+    "options": [
+      "P3, Q2, R4, S1",
+      "P2, Q3, R4, S1",
+      "P2, Q3, R1, S4",
+      "P4, Q3, R1, S2"
+    ],
+    "correct_answer": "B",
+    "marks": 3,
+    "negative_marks": 0.5,
+    "explanation": "Elon Musk is known for Tesla Technologies (P-2), Alexander Dumas wrote The Three Musketeers (Q-3), Dean Kamen invented the Segway (R-4), and James Dyson created the Cyclone Vacuum Cleaner (S-1)."
+  },
+  {
+    "id": "ceed-2018-015",
+    "exam": "CEED",
+    "year": 2018,
+    "section": "Environment & Society",
+    "question_type": "MCQ",
+    "question_text": "A kitchen platform is to be constructed in an Indian home. Which of the options should be used to determine the height of the platform?",
+    "options": [
+      "The height of tallest 5% adult Indian male population",
+      "The height of tallest 5% adult Indian female population",
+      "The height of tallest 50% adult Indian female population",
+      "The average height of adult Indian male and female population"
+    ],
+    "correct_answer": "D",
+    "marks": 3,
+    "negative_marks": 0.5,
+    "explanation": "A domestic kitchen platform is used by both men and women rather than extreme height percentiles. Using the average height of the adult Indian male and female population provides the most balanced ergonomic compromise for household users."
+  },
+  {
+    "id": "ceed-2018-016",
+    "exam": "CEED",
+    "year": 2018,
+    "section": "Environment & Society",
+    "question_type": "MCQ",
+    "question_text": "Government of India has mandated a safety feature called “Automotive Headlights On” (AHO) in 2-wheelers. According to this, the vehicle headlight needs to remain perpetually in the ON mode when the vehicle is running and cannot be turned off even during the day. Which option best explains the reason for this mandate?",
+    "options": [
+      "People do not turn their headlights ON while driving at night.",
+      "With the headlights ON, the pedestrians and oncoming vehicle drivers can notice the vehicle more easily.",
+      "With the headlights ON, the vehicle rider can see the pedestrians much more clearly.",
+      "It is a fancy feature that will enhance the aesthetics of the vehicle."
+    ],
+    "correct_answer": "A or B",
+    "marks": 3,
+    "negative_marks": 0.5,
+    "explanation": "AHO improves daytime and low-light conspicuity so pedestrians and oncoming drivers spot two-wheelers more easily (B), and prevents unlit riding if riders forget to turn headlights on at night (A). The official final answer key accepted both A and B."
+  },
+  {
+    "id": "ceed-2018-017",
+    "exam": "CEED",
+    "year": 2018,
+    "section": "Design & Art History",
+    "question_type": "MCQ",
+    "question_text": "What do the terms Kanji, Hiragana, Katakana and Jiaguwen refer to?",
+    "options": [
+      "Theatre forms",
+      "Painting styles",
+      "Writing systems",
+      "Weapons and martial arts"
+    ],
+    "correct_answer": "C",
+    "marks": 3,
+    "negative_marks": 0.5,
+    "explanation": "Kanji, Hiragana, and Katakana are the three scripts of the Japanese writing system, while Jiaguwen (Oracle Bone Script) is the earliest attested ancient Chinese writing system."
+  },
+  {
+    "id": "ceed-2018-018",
+    "exam": "CEED",
+    "year": 2018,
+    "section": "Science & Mechanics",
+    "question_type": "MCQ",
+    "question_text": "If you were to shoot for slow motion, at what frame rate would you shoot?",
+    "options": [
+      "8 frames per second",
+      "16 frames per second",
+      "24 frames per second",
+      "64 frames per second"
+    ],
+    "correct_answer": "D",
+    "marks": 3,
+    "negative_marks": 0.5,
+    "explanation": "Slow motion is achieved by recording at a frame rate higher than the standard playback rate (such as 24 fps). Shooting at 64 frames per second spreads each second of real-time action over more frames during normal playback."
+  },
+  {
     "id": "ceed-2024-001",
     "exam": "CEED",
     "year": 2024,
