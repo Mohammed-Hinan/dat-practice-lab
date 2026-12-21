@@ -21,6 +21,8 @@ from .schemas import (
 CAT_5HR_PAPER_ID = "cat-5hr-official-exam-001"
 CAT_3HR_PAPER_ID = "cat-3hr-official-exam-002"
 CAT_3HR_DIVERSE_PAPER_ID = "cat-3hr-diverse-exam-003"
+CAT_1HR_MINI_1_ID = "cat-1hr-mini-mock-001"
+CAT_1HR_MINI_2_ID = "cat-1hr-mini-mock-002"
 
 QUESTIONS_5HR_DATA = [
     {
@@ -1228,6 +1230,86 @@ def ensure_curated_papers(db: Database) -> None:
                 )
                 db.save_generated_question(stored_q)
 
+        # Seed 2 instant 1-Hour (60m, 3Q) CAT Mini-Mocks for approachable daily mock sessions
+        mini_specs = [
+            (
+                CAT_1HR_MINI_1_ID,
+                "1-Hr CAT Mini-Mock — Storyboard, Product & Scene (60m)",
+                ["Product Design", "Communication Design", "Animation Film Design"],
+                "1-Hour focused CAT mini-mock combining Storyboard, Product Redesign, and Perspective Scene Drawing.",
+                [QUESTIONS_3HR_DIVERSE_DATA[0], QUESTIONS_3HR_DIVERSE_DATA[2], QUESTIONS_3HR_DIVERSE_DATA[3]],
+                "1hr-m1",
+            ),
+            (
+                CAT_1HR_MINI_2_ID,
+                "1-Hr CAT Mini-Mock — Spatial Interior, Process & Poster (60m)",
+                ["Product Design", "Communication Design", "Furniture and Interior Design"],
+                "1-Hour focused CAT mini-mock combining Spatial Interior, 3-Step Process, and Campaign Poster.",
+                [QUESTIONS_5HR_DATA[0], QUESTIONS_5HR_DATA[1], QUESTIONS_5HR_DATA[7]],
+                "1hr-m2",
+            ),
+        ]
+        for paper_id, paper_title, focus_tags, interp, source_qs, id_prefix in mini_specs:
+            exists = conn.execute("SELECT id FROM exam_papers WHERE id = ?", (paper_id,)).fetchone()
+            if not exists:
+                mini_paper = ExamPaperRecord(
+                    id=paper_id,
+                    title=paper_title,
+                    num_questions=len(source_qs),
+                    total_time_minutes=60,
+                    difficulty="Mixed",
+                    paper_strategy="authentic_cat_paper",
+                    historical_relevance="high",
+                    programme_focus=focus_tags,
+                    status="not_started",
+                    elapsed_seconds=0,
+                    created_at=utc_now_iso(),
+                    questions=[],
+                    warnings=[],
+                )
+                db.create_exam_paper(mini_paper)
+                for idx, q_data in enumerate(source_qs, start=1):
+                    stored_q = StoredGeneratedQuestion(
+                        id=f"{id_prefix}-q{idx}",
+                        generation_mode="exam_simulator",
+                        exam_paper_id=paper_id,
+                        question_order=idx,
+                        is_saved=False,
+                        model_used="NID / CEED 1-Hr Mini-Mock",
+                        provider_used="curated_official_archive",
+                        practice_priority_score=5.0,
+                        historical_evidence=q_data["historical_pattern_references"],
+                        model_interpretation=interp,
+                        low_confidence_warning=None,
+                        raw_llm_response="",
+                        created_at=utc_now_iso(),
+                        title=q_data["title"],
+                        category=q_data["category"],
+                        programme_tags=q_data["programme_tags"],
+                        archetypes=q_data["archetypes"],
+                        competencies=q_data["competencies"],
+                        difficulty=q_data["difficulty"],
+                        time_minutes=20,
+                        total_marks=q_data["total_marks"],
+                        scenario=q_data["scenario"],
+                        subquestions=q_data["subquestions"],
+                        constraints=q_data["constraints"],
+                        sketching_requirements=q_data["sketching_requirements"],
+                        visual_sketch_prompt=q_data["visual_sketch_prompt"],
+                        visual_negative_prompt=q_data["visual_negative_prompt"],
+                        evaluation_rubric=q_data["evaluation_rubric"],
+                        practice_priority=q_data["practice_priority"],
+                        priority_reason=q_data["priority_reason"],
+                        prediction_confidence=q_data["prediction_confidence"],
+                        historical_pattern_references=q_data["historical_pattern_references"],
+                        suggested_time_split=[
+                            TimeSplitItem(activity="Ideation & Thumbnail", minutes=4),
+                            TimeSplitItem(activity="Main Sketch & Detailing", minutes=13),
+                            TimeSplitItem(activity="Callouts & Annotations", minutes=3),
+                        ],
+                    )
+                    db.save_generated_question(stored_q)
+
         has_3hr = conn.execute("SELECT id FROM exam_papers WHERE id = ?", (CAT_3HR_PAPER_ID,)).fetchone()
         if not has_3hr:
             paper_3hr = ExamPaperRecord(
@@ -1284,6 +1366,86 @@ def ensure_curated_papers(db: Database) -> None:
                 )
                 db.save_generated_question(stored_q)
 
+        # Seed 2 instant 1-Hour (60m, 3Q) CAT Mini-Mocks for approachable daily mock sessions
+        mini_specs = [
+            (
+                CAT_1HR_MINI_1_ID,
+                "1-Hr CAT Mini-Mock — Storyboard, Product & Scene (60m)",
+                ["Product Design", "Communication Design", "Animation Film Design"],
+                "1-Hour focused CAT mini-mock combining Storyboard, Product Redesign, and Perspective Scene Drawing.",
+                [QUESTIONS_3HR_DIVERSE_DATA[0], QUESTIONS_3HR_DIVERSE_DATA[2], QUESTIONS_3HR_DIVERSE_DATA[3]],
+                "1hr-m1",
+            ),
+            (
+                CAT_1HR_MINI_2_ID,
+                "1-Hr CAT Mini-Mock — Spatial Interior, Process & Poster (60m)",
+                ["Product Design", "Communication Design", "Furniture and Interior Design"],
+                "1-Hour focused CAT mini-mock combining Spatial Interior, 3-Step Process, and Campaign Poster.",
+                [QUESTIONS_5HR_DATA[0], QUESTIONS_5HR_DATA[1], QUESTIONS_5HR_DATA[7]],
+                "1hr-m2",
+            ),
+        ]
+        for paper_id, paper_title, focus_tags, interp, source_qs, id_prefix in mini_specs:
+            exists = conn.execute("SELECT id FROM exam_papers WHERE id = ?", (paper_id,)).fetchone()
+            if not exists:
+                mini_paper = ExamPaperRecord(
+                    id=paper_id,
+                    title=paper_title,
+                    num_questions=len(source_qs),
+                    total_time_minutes=60,
+                    difficulty="Mixed",
+                    paper_strategy="authentic_cat_paper",
+                    historical_relevance="high",
+                    programme_focus=focus_tags,
+                    status="not_started",
+                    elapsed_seconds=0,
+                    created_at=utc_now_iso(),
+                    questions=[],
+                    warnings=[],
+                )
+                db.create_exam_paper(mini_paper)
+                for idx, q_data in enumerate(source_qs, start=1):
+                    stored_q = StoredGeneratedQuestion(
+                        id=f"{id_prefix}-q{idx}",
+                        generation_mode="exam_simulator",
+                        exam_paper_id=paper_id,
+                        question_order=idx,
+                        is_saved=False,
+                        model_used="NID / CEED 1-Hr Mini-Mock",
+                        provider_used="curated_official_archive",
+                        practice_priority_score=5.0,
+                        historical_evidence=q_data["historical_pattern_references"],
+                        model_interpretation=interp,
+                        low_confidence_warning=None,
+                        raw_llm_response="",
+                        created_at=utc_now_iso(),
+                        title=q_data["title"],
+                        category=q_data["category"],
+                        programme_tags=q_data["programme_tags"],
+                        archetypes=q_data["archetypes"],
+                        competencies=q_data["competencies"],
+                        difficulty=q_data["difficulty"],
+                        time_minutes=20,
+                        total_marks=q_data["total_marks"],
+                        scenario=q_data["scenario"],
+                        subquestions=q_data["subquestions"],
+                        constraints=q_data["constraints"],
+                        sketching_requirements=q_data["sketching_requirements"],
+                        visual_sketch_prompt=q_data["visual_sketch_prompt"],
+                        visual_negative_prompt=q_data["visual_negative_prompt"],
+                        evaluation_rubric=q_data["evaluation_rubric"],
+                        practice_priority=q_data["practice_priority"],
+                        priority_reason=q_data["priority_reason"],
+                        prediction_confidence=q_data["prediction_confidence"],
+                        historical_pattern_references=q_data["historical_pattern_references"],
+                        suggested_time_split=[
+                            TimeSplitItem(activity="Ideation & Thumbnail", minutes=4),
+                            TimeSplitItem(activity="Main Sketch & Detailing", minutes=13),
+                            TimeSplitItem(activity="Callouts & Annotations", minutes=3),
+                        ],
+                    )
+                    db.save_generated_question(stored_q)
+
         has_3hr_diverse = conn.execute("SELECT id FROM exam_papers WHERE id = ?", (CAT_3HR_DIVERSE_PAPER_ID,)).fetchone()
         if not has_3hr_diverse:
             paper_3hr_div = ExamPaperRecord(
@@ -1339,3 +1501,83 @@ def ensure_curated_papers(db: Database) -> None:
                     suggested_time_split=q_data["suggested_time_split"],
                 )
                 db.save_generated_question(stored_q)
+
+        # Seed 2 instant 1-Hour (60m, 3Q) CAT Mini-Mocks for approachable daily mock sessions
+        mini_specs = [
+            (
+                CAT_1HR_MINI_1_ID,
+                "1-Hr CAT Mini-Mock — Storyboard, Product & Scene (60m)",
+                ["Product Design", "Communication Design", "Animation Film Design"],
+                "1-Hour focused CAT mini-mock combining Storyboard, Product Redesign, and Perspective Scene Drawing.",
+                [QUESTIONS_3HR_DIVERSE_DATA[0], QUESTIONS_3HR_DIVERSE_DATA[2], QUESTIONS_3HR_DIVERSE_DATA[3]],
+                "1hr-m1",
+            ),
+            (
+                CAT_1HR_MINI_2_ID,
+                "1-Hr CAT Mini-Mock — Spatial Interior, Process & Poster (60m)",
+                ["Product Design", "Communication Design", "Furniture and Interior Design"],
+                "1-Hour focused CAT mini-mock combining Spatial Interior, 3-Step Process, and Campaign Poster.",
+                [QUESTIONS_5HR_DATA[0], QUESTIONS_5HR_DATA[1], QUESTIONS_5HR_DATA[7]],
+                "1hr-m2",
+            ),
+        ]
+        for paper_id, paper_title, focus_tags, interp, source_qs, id_prefix in mini_specs:
+            exists = conn.execute("SELECT id FROM exam_papers WHERE id = ?", (paper_id,)).fetchone()
+            if not exists:
+                mini_paper = ExamPaperRecord(
+                    id=paper_id,
+                    title=paper_title,
+                    num_questions=len(source_qs),
+                    total_time_minutes=60,
+                    difficulty="Mixed",
+                    paper_strategy="authentic_cat_paper",
+                    historical_relevance="high",
+                    programme_focus=focus_tags,
+                    status="not_started",
+                    elapsed_seconds=0,
+                    created_at=utc_now_iso(),
+                    questions=[],
+                    warnings=[],
+                )
+                db.create_exam_paper(mini_paper)
+                for idx, q_data in enumerate(source_qs, start=1):
+                    stored_q = StoredGeneratedQuestion(
+                        id=f"{id_prefix}-q{idx}",
+                        generation_mode="exam_simulator",
+                        exam_paper_id=paper_id,
+                        question_order=idx,
+                        is_saved=False,
+                        model_used="NID / CEED 1-Hr Mini-Mock",
+                        provider_used="curated_official_archive",
+                        practice_priority_score=5.0,
+                        historical_evidence=q_data["historical_pattern_references"],
+                        model_interpretation=interp,
+                        low_confidence_warning=None,
+                        raw_llm_response="",
+                        created_at=utc_now_iso(),
+                        title=q_data["title"],
+                        category=q_data["category"],
+                        programme_tags=q_data["programme_tags"],
+                        archetypes=q_data["archetypes"],
+                        competencies=q_data["competencies"],
+                        difficulty=q_data["difficulty"],
+                        time_minutes=20,
+                        total_marks=q_data["total_marks"],
+                        scenario=q_data["scenario"],
+                        subquestions=q_data["subquestions"],
+                        constraints=q_data["constraints"],
+                        sketching_requirements=q_data["sketching_requirements"],
+                        visual_sketch_prompt=q_data["visual_sketch_prompt"],
+                        visual_negative_prompt=q_data["visual_negative_prompt"],
+                        evaluation_rubric=q_data["evaluation_rubric"],
+                        practice_priority=q_data["practice_priority"],
+                        priority_reason=q_data["priority_reason"],
+                        prediction_confidence=q_data["prediction_confidence"],
+                        historical_pattern_references=q_data["historical_pattern_references"],
+                        suggested_time_split=[
+                            TimeSplitItem(activity="Ideation & Thumbnail", minutes=4),
+                            TimeSplitItem(activity="Main Sketch & Detailing", minutes=13),
+                            TimeSplitItem(activity="Callouts & Annotations", minutes=3),
+                        ],
+                    )
+                    db.save_generated_question(stored_q)

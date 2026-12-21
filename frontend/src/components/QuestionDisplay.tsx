@@ -56,6 +56,7 @@ export const QuestionDisplay: React.FC<QuestionDisplayProps> = ({
   const [isSaved, setIsSaved] = useState(question.is_saved);
   const [savingBookmark, setSavingBookmark] = useState(false);
   const [rubricRevealed, setRubricRevealed] = useState(false);
+  const [detailsOpen, setDetailsOpen] = useState(false);
   const [visualRefOpen, setVisualRefOpen] = useState(false);
   const {
     getTimer,
@@ -75,6 +76,7 @@ export const QuestionDisplay: React.FC<QuestionDisplayProps> = ({
   useEffect(() => {
     setIsSaved(question.is_saved);
     setRubricRevealed(false);
+    setDetailsOpen(false);
     setVisualRefOpen(false);
     setSelectedOptByPart({});
     setCopiedKey(null);
@@ -155,33 +157,20 @@ export const QuestionDisplay: React.FC<QuestionDisplayProps> = ({
     setTimeout(() => setCopiedGeminiPrompt(false), 3500);
   };
 
-  const difficultyBadgeStyle =
-    question.difficulty === 'Hard'
-      ? 'bg-rose-50 text-rose-800 border-rose-200'
-      : question.difficulty === 'Easy'
-        ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-        : 'bg-stone-100 text-stone-800 border-stone-200';
-
   return (
     <article className="bg-white border border-[#E4E1DA] rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.03)] overflow-hidden">
       {/* Examination Paper Header Strip */}
-      <div className="border-b border-[#E4E1DA] bg-[#FAF9F6] px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="border-b border-[#E4E1DA] bg-[#FAF9F6] px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-mono-exam text-xs font-semibold uppercase tracking-wider px-2.5 py-1 rounded bg-[#1E3A5F] text-white">
             Q{questionNumber}
             {totalInBatch ? ` / ${totalInBatch}` : ''}
           </span>
-          <span className="text-xs font-medium px-2.5 py-1 rounded border border-[#D8D4CB] bg-white text-[#18181B]">
+          <span className="text-xs font-medium text-[#57534E]">
             {question.category}
           </span>
-          <span className={`text-xs font-medium px-2.5 py-1 rounded border ${difficultyBadgeStyle}`}>
-            {question.difficulty}
-          </span>
-          <span className="font-mono-exam text-xs px-2.5 py-1 rounded border border-[#E4E1DA] bg-white text-[#57534E]">
-            {question.time_minutes} min
-          </span>
-          <span className="font-mono-exam text-xs px-2.5 py-1 rounded border border-[#E4E1DA] bg-white text-[#57534E]">
-            {question.total_marks} marks
+          <span className="font-mono-exam text-xs text-[#78716C]">
+            • {question.time_minutes} min
           </span>
         </div>
 
@@ -376,41 +365,61 @@ export const QuestionDisplay: React.FC<QuestionDisplayProps> = ({
           </div>
         </section>
 
-        {/* Constraints & Drawing Requirements side by side */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="border border-[#E4E1DA] rounded-lg p-4 bg-white space-y-2">
-            <h3 className="text-[11px] font-semibold uppercase tracking-widest text-[#78716C] flex items-center gap-1.5">
-              <ShieldAlert className="w-3.5 h-3.5 text-[#1E3A5F]" />
-              Constraints
-            </h3>
-            {question.constraints.length > 0 ? (
-              <ul className="list-disc pl-4 space-y-1 text-sm text-[#27272A]">
-                {question.constraints.map((c, i) => (
-                  <li key={i}>{c}</li>
-                ))}
-              </ul>
-            ) : (
-              <p className="text-sm text-[#78716C] italic">No additional rigid constraints specified.</p>
-            )}
-          </div>
-
-          <div className="border border-[#E4E1DA] rounded-lg p-4 bg-white space-y-2">
-            <h3 className="text-[11px] font-semibold uppercase tracking-widest text-[#78716C] flex items-center gap-1.5">
+        {/* Collapsible Constraints & Drawing Guidelines */}
+        <div className="border border-[#E4E1DA] rounded-lg bg-[#FAF9F6]/60 overflow-hidden">
+          <button
+            type="button"
+            onClick={() => setDetailsOpen((o) => !o)}
+            className="w-full px-4 py-2.5 flex items-center justify-between text-left cursor-pointer hover:bg-[#FAF9F6]"
+          >
+            <span className="text-xs font-semibold text-[#57534E] inline-flex items-center gap-1.5">
               <PenTool className="w-3.5 h-3.5 text-[#1E3A5F]" />
-              Drawing & Visual Communication
-            </h3>
-            {question.sketching_requirements.length > 0 ? (
-              <ul className="list-disc pl-4 space-y-1 text-sm text-[#27272A]">
-                {question.sketching_requirements.map((req, i) => (
-                  <li key={i}>{req}</li>
-                ))}
-              </ul>
+              Constraints &amp; Drawing Guidelines ({question.constraints.length + question.sketching_requirements.length})
+            </span>
+            {detailsOpen ? (
+              <ChevronDown className="w-4 h-4 text-[#78716C]" />
             ) : (
-              <p className="text-sm text-[#78716C] italic">
-                Written reasoning primary; annotated schematic diagrams optional.
-              </p>
+              <ChevronRight className="w-4 h-4 text-[#78716C]" />
             )}
-          </div>
+          </button>
+
+          {detailsOpen && (
+            <div className="p-4 pt-1 grid grid-cols-1 md:grid-cols-2 gap-4 border-t border-[#E4E1DA] bg-white">
+              <div className="space-y-1.5">
+                <h3 className="text-[11px] font-semibold uppercase tracking-widest text-[#78716C] flex items-center gap-1.5">
+                  <ShieldAlert className="w-3.5 h-3.5 text-[#1E3A5F]" />
+                  Constraints
+                </h3>
+                {question.constraints.length > 0 ? (
+                  <ul className="list-disc pl-4 space-y-1 text-xs text-[#27272A]">
+                    {question.constraints.map((c, i) => (
+                      <li key={i}>{c}</li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="text-xs text-[#78716C] italic">No additional rigid constraints specified.</p>
+                )}
+              </div>
+
+              <div className="space-y-1.5">
+                <h3 className="text-[11px] font-semibold uppercase tracking-widest text-[#78716C] flex items-center gap-1.5">
+                  <PenTool className="w-3.5 h-3.5 text-[#1E3A5F]" />
+                  Drawing Guidelines
+                </h3>
+                {question.sketching_requirements.length > 0 ? (
+                  <ul className="list-disc pl-4 space-y-1 text-xs text-[#27272A]">
+                    {question.sketching_requirements.map((req, i) => (
+                      <li key={i}>{req}</li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="text-xs text-[#78716C] italic">
+                    Written reasoning primary; annotated diagrams optional.
+                  </p>
+                )}
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Evaluation Rubric */}

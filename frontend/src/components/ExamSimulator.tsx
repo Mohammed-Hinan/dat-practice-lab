@@ -5,6 +5,7 @@ import {
   Award,
   BookOpen,
   CheckCircle2,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Clock,
@@ -42,8 +43,9 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
 }) => {
   // Paper configuration (defaults to authentic 5-hour CAT test preset)
   const [title, setTitle] = useState('');
-  const [numQuestions, setNumQuestions] = useState(6);
-  const [totalTime, setTotalTime] = useState(180);
+  const [numQuestions, setNumQuestions] = useState(3);
+  const [totalTime, setTotalTime] = useState(60);
+  const [advancedOpen, setAdvancedOpen] = useState(false);
   const [difficulty, setDifficulty] = useState<'Easy' | 'Medium' | 'Hard' | 'Mixed'>('Mixed');
   const [categoryDistribution, setCategoryDistribution] = useState<'balanced' | 'profile_weighted' | 'custom'>('balanced');
   const [customCategories, setCustomCategories] = useState<string[]>([
@@ -539,271 +541,328 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
   }
 
   // ============================================================================
-  // Exam Simulator Dashboard View (Preloaded Papers + Custom Builder)
+  // Exam Simulator Dashboard View (1-Hr Mocks First + Collapsible 3h/5h)
   // ============================================================================
+  const oneHourPapers = papers.filter((p) => p.total_time_minutes <= 60);
+  const fullPapers = papers.filter((p) => p.total_time_minutes > 60);
+
+  const handleQuick1HrGenerate = async () => {
+    setGenerating(true);
+    setError(null);
+    try {
+      const paper = await api.generateExamPaper({
+        num_questions: 3,
+        total_time_minutes: 60,
+        difficulty: 'Mixed',
+        category_distribution: 'balanced',
+        custom_categories: [],
+        programme_focus: [],
+        active_profiles: ['general_nid_mdes'],
+        paper_strategy: 'authentic_cat_paper',
+        historical_relevance: 'high',
+      });
+      await loadPapers();
+      openPaper(paper);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to generate 1-hour mock paper.');
+    } finally {
+      setGenerating(false);
+    }
+  };
+
   return (
     <div className="space-y-8">
       {/* Page Header */}
-      <header className="border-b border-[#E4E1DA] pb-5">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#78716C]">
-          Mode D — Full-Length Timed Examination
-        </p>
-        <h1 className="font-serif-editorial text-3xl font-medium text-[#18181B] mt-1">
-          Exam Simulator
-        </h1>
-        <p className="text-sm text-[#57534E] mt-1 max-w-3xl">
-          Experience authentic 5-hour and 3-hour NID DAT & CEED Creative Ability Tests (CAT) under official time pressure,
-          with subquestion checklists, diverse creative domains, and comprehensive evaluation rubrics.
-        </p>
+      <header className="border-b border-[#E4E1DA] pb-5 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="font-serif-editorial text-3xl font-medium text-[#18181B]">
+            1-Hour Mock Exams
+          </h1>
+          <p className="text-sm text-[#57534E] mt-1">
+            Short, focused 60-minute drawing mocks — 3 questions at 20 minutes each.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          disabled={generating}
+          onClick={handleQuick1HrGenerate}
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#1E3A5F] text-white text-xs font-semibold hover:bg-[#162C49] disabled:opacity-60 cursor-pointer transition-colors"
+        >
+          {generating ? (
+            <>
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              Drafting 1-Hr Mock… {genElapsedSec}s
+            </>
+          ) : (
+            <>
+              <Sparkles className="w-3.5 h-3.5" />
+              New 1-Hr Mock (AI)
+            </>
+          )}
+        </button>
       </header>
 
-      {/* ==================================================================== */}
-      {/* Paper Configurator & Saved Papers Grid                               */}
-      {/* ==================================================================== */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-        {/* Custom Paper Builder Form */}
-        <form
-          onSubmit={handleGeneratePaper}
-          className="xl:col-span-6 bg-white border border-[#E4E1DA] rounded-xl p-6 space-y-5 shadow-xs"
+      {error && (
+        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-900 flex items-start gap-2">
+          <AlertCircle className="w-4 h-4 text-rose-700 shrink-0 mt-0.5" />
+          <span>{error}</span>
+        </div>
+      )}
+
+      {/* Featured 1-Hour Mini-Mocks */}
+      <section className="space-y-3">
+        <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-[#78716C]">
+          Ready-to-Start 1-Hour Mocks
+        </h2>
+        {loadingPapers ? (
+          <div className="py-10 text-center text-xs text-[#78716C]">Loading mock papers...</div>
+        ) : oneHourPapers.length === 0 ? (
+          <div className="bg-white border border-[#E4E1DA] rounded-xl p-8 text-center text-sm text-[#57534E]">
+            Click &ldquo;New 1-Hr Mock (AI)&rdquo; above to start your first 60-minute drawing mock.
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            {oneHourPapers.map((paper) => (
+              <div
+                key={paper.id}
+                className="bg-white border border-[#E4E1DA] hover:border-[#1E3A5F]/50 rounded-xl p-6 flex flex-col justify-between space-y-5 shadow-xs transition-all"
+              >
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between text-xs text-[#78716C]">
+                    <span className="font-mono-exam font-semibold text-[#1E3A5F]">
+                      {paper.total_time_minutes} min • {paper.questions.length} Qs
+                    </span>
+                    <span className="capitalize">{paper.status.replace('_', ' ')}</span>
+                  </div>
+                  <h3 className="font-serif-editorial text-xl font-medium text-[#18181B]">
+                    {paper.title}
+                  </h3>
+                  <p className="text-xs text-[#57534E] line-clamp-2">
+                    {paper.questions.map((q) => q.category).join(' • ')}
+                  </p>
+                </div>
+
+                <div className="flex items-center justify-between pt-2 border-t border-[#ECEAE4]">
+                  <button
+                    type="button"
+                    onClick={() => openPaper(paper)}
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold px-4 py-2 rounded-lg bg-[#1E3A5F] text-white hover:bg-[#162C49] cursor-pointer"
+                  >
+                    <Play className="w-3.5 h-3.5" />
+                    Start 1-Hr Mock
+                  </button>
+                  {paper.id !== 'cat-1hr-mini-mock-001' && paper.id !== 'cat-1hr-mini-mock-002' && (
+                    <button
+                      type="button"
+                      onClick={() => handleDeletePaper(paper.id)}
+                      className="p-1.5 rounded text-[#78716C] hover:text-rose-700 hover:bg-rose-50 cursor-pointer"
+                      title="Delete paper"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* Collapsible Full-Length 3h/5h Exams & Custom Generator */}
+      <section className="bg-white border border-[#E4E1DA] rounded-xl overflow-hidden">
+        <button
+          type="button"
+          onClick={() => setAdvancedOpen((o) => !o)}
+          className="w-full px-5 py-4 flex items-center justify-between text-left cursor-pointer hover:bg-[#FAF9F6]"
         >
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 className="font-serif-editorial text-xl font-medium text-[#18181B]">
-                Custom Exam Generator
-              </h2>
-              <p className="text-xs text-[#78716C] mt-0.5">
-                Configure strategy and historical grounding for a 3-hour or 5-hour CAT mock paper.
-              </p>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => {
-                  setNumQuestions(6);
-                  setTotalTime(180);
-                }}
-                className={`text-[11px] px-2.5 py-1 rounded border font-semibold cursor-pointer transition-colors ${
-                  numQuestions === 6 && totalTime === 180
-                    ? 'bg-[#1E3A5F] text-white border-[#1E3A5F]'
-                    : 'border-[#D8D4CB] hover:bg-[#FAF9F6] text-[#44403C]'
-                }`}
-              >
-                3h Diverse (6Q • 180m)
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setNumQuestions(8);
-                  setTotalTime(300);
-                }}
-                className={`text-[11px] px-2.5 py-1 rounded border font-semibold cursor-pointer transition-colors ${
-                  numQuestions === 8 && totalTime === 300
-                    ? 'bg-[#1E3A5F] text-white border-[#1E3A5F]'
-                    : 'border-[#D8D4CB] hover:bg-[#FAF9F6] text-[#44403C]'
-                }`}
-              >
-                5h Full (8Q • 300m)
-              </button>
-            </div>
+          <div className="flex items-center gap-2.5">
+            <Layers className="w-4 h-4 text-[#1E3A5F]" />
+            <span className="text-sm font-medium text-[#18181B]">
+              Full 3-Hr / 5-Hr Papers &amp; Custom Generator
+            </span>
+            <span className="text-xs text-[#78716C]">
+              ({fullPapers.length} full-length papers)
+            </span>
           </div>
-
-          {/* View-only Exam Format Parameters */}
-          <div className="grid grid-cols-3 gap-3">
-            <div className="rounded-lg border border-[#E4E1DA] bg-[#FAF9F6] px-3 py-2.5">
-              <div className="text-[11px] font-medium text-[#78716C]">Questions</div>
-              <div className="font-mono-exam text-sm font-semibold text-[#18181B] mt-0.5">
-                {numQuestions}
-              </div>
-            </div>
-            <div className="rounded-lg border border-[#E4E1DA] bg-[#FAF9F6] px-3 py-2.5">
-              <div className="text-[11px] font-medium text-[#78716C]">Total Time</div>
-              <div className="font-mono-exam text-sm font-semibold text-[#18181B] mt-0.5">
-                {totalTime} min
-              </div>
-            </div>
-            <div className="rounded-lg border border-[#E4E1DA] bg-[#FAF9F6] px-3 py-2.5">
-              <div className="text-[11px] font-medium text-[#78716C]">Difficulty</div>
-              <div className="text-sm font-semibold text-[#18181B] mt-0.5">
-                Mixed (Exam-like)
-              </div>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-medium text-[#44403C] mb-1">Paper Strategy</label>
-              <select
-                value={paperStrategy}
-                onChange={(e) =>
-                  setPaperStrategy(e.target.value as 'random' | 'prediction_oriented' | 'authentic_cat_paper')
-                }
-                className="w-full text-sm px-3 py-2 rounded-lg border border-[#D8D4CB] bg-white"
-              >
-                <option value="authentic_cat_paper">Authentic CAT / NID Pattern (Recommended)</option>
-                <option value="prediction_oriented">Prediction & Priority Oriented</option>
-                <option value="random">Completely Random & Diverse</option>
-              </select>
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-[#44403C] mb-1">Historical Relevance</label>
-              <select
-                value={historicalRelevance}
-                onChange={(e) => setHistoricalRelevance(e.target.value as 'low' | 'medium' | 'high')}
-                className="w-full text-sm px-3 py-2 rounded-lg border border-[#D8D4CB] bg-white"
-              >
-                <option value="high">High (ground in authentic patterns)</option>
-                <option value="medium">Medium</option>
-                <option value="low">Low (exploratory / unexpected)</option>
-              </select>
-            </div>
-          </div>
-
-          {paperStrategy === 'authentic_cat_paper' && (
-            <div className="rounded-lg bg-[#1E3A5F]/5 border border-[#1E3A5F]/20 px-3.5 py-2.5 text-xs text-[#1E3A5F] leading-relaxed">
-              <strong>Authentic Paper Blueprint Active:</strong> The LLM will generate a brand-new, original mock paper
-              modeled directly on real 5-hour 8-question CAT papers across diverse design, observation, perspective,
-              storyboarding, 3D form, and communication challenges.
-            </div>
-          )}
-
-          {error && (
-            <div className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-3 text-xs text-rose-900 flex items-start gap-2">
-              <AlertCircle className="w-4 h-4 text-rose-700 shrink-0 mt-0.5" />
-              <span>{error}</span>
-            </div>
-          )}
-
-          <button
-            type="submit"
-            disabled={generating}
-            className="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-lg bg-[#1E3A5F] text-white text-sm font-semibold hover:bg-[#162C49] disabled:opacity-60 cursor-pointer shadow-xs transition-colors"
-          >
-            {generating ? (
-              <>
-                <Loader2 className="w-4 h-4 animate-spin" />
-                Assembling {numQuestions}-Question Mock Paper ({settings.model || 'Local LLM'})... {genElapsedSec}s
-              </>
-            ) : (
-              <>
-                <FileText className="w-4 h-4" />
-                Generate New {numQuestions}-Question Mock Paper ({totalTime} min)
-              </>
-            )}
-          </button>
-
-          {!llmConnected && (
-            <p className="text-xs text-amber-800">
-              Note: Local LLM is currently offline. You can immediately launch the pre-loaded 5-Hour CAT and 3-Hour NID mock papers above without LLM connection!
-            </p>
-          )}
-        </form>
-
-        {/* Saved / Historical Mock Papers List */}
-        <section className="xl:col-span-6 bg-white border border-[#E4E1DA] rounded-xl p-6 space-y-4 shadow-xs">
-          <div>
-            <h2 className="font-serif-editorial text-xl font-medium text-[#18181B]">
-              Saved & Available Mock Papers
-            </h2>
-            <p className="text-xs text-[#78716C] mt-0.5">
-              Stored locally in SQLite. Open any paper to practice offline with countdown timer and post-exam rubrics.
-            </p>
-          </div>
-
-          {loadingPapers ? (
-            <div className="py-10 text-center text-xs text-[#78716C]">Loading mock papers...</div>
-          ) : papers.length === 0 ? (
-            <div className="py-12 text-center border border-dashed border-[#D8D4CB] rounded-lg space-y-1.5">
-              <p className="text-sm text-[#57534E]">No mock papers available.</p>
-              <p className="text-xs text-[#78716C]">
-                Configure a paper on the left or launch one of the featured papers above.
-              </p>
-            </div>
+          {advancedOpen ? (
+            <ChevronDown className="w-4 h-4 text-[#78716C]" />
           ) : (
-            <div className="divide-y divide-[#ECEAE4] max-h-[520px] overflow-y-auto pr-1">
-              {papers.map((paper) => {
-                const is5hr = paper.id === 'cat-5hr-official-exam-001';
-                const is3hr = paper.id === 'cat-3hr-official-exam-002';
-                const is3hrDiverse = paper.id === 'cat-3hr-diverse-exam-003';
+            <ChevronRight className="w-4 h-4 text-[#78716C]" />
+          )}
+        </button>
 
-                return (
-                  <div key={paper.id} className="py-3.5 flex items-start justify-between gap-4">
-                    <div className="space-y-1 min-w-0">
-                      <div className="flex items-center gap-2">
-                        {is5hr && (
-                          <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-amber-100 text-amber-800 border border-amber-200 uppercase tracking-wider">
-                            Official 5-Hr CAT
-                          </span>
-                        )}
-                        {is3hr && (
-                          <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-sky-100 text-sky-800 border border-sky-200 uppercase tracking-wider">
-                            3-Hr NID
-                          </span>
-                        )}
-                        {is3hrDiverse && (
-                          <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-800 border border-emerald-200 uppercase tracking-wider">
-                            3-Hr Diverse CAT
-                          </span>
-                        )}
+        {advancedOpen && (
+          <div className="p-5 sm:p-6 border-t border-[#E4E1DA] grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+            {/* Custom Paper Builder Form */}
+            <form
+              onSubmit={handleGeneratePaper}
+              className="xl:col-span-6 bg-[#FAF9F6] border border-[#E4E1DA] rounded-xl p-5 space-y-4"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="font-serif-editorial text-lg font-medium text-[#18181B]">
+                  Custom Mock Generator
+                </h3>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setNumQuestions(3);
+                      setTotalTime(60);
+                    }}
+                    className={`text-[11px] px-2.5 py-1 rounded border font-semibold cursor-pointer ${
+                      numQuestions === 3 && totalTime === 60
+                        ? 'bg-[#1E3A5F] text-white border-[#1E3A5F]'
+                        : 'bg-white border-[#D8D4CB] text-[#44403C]'
+                    }`}
+                  >
+                    1h (3Q)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setNumQuestions(6);
+                      setTotalTime(180);
+                    }}
+                    className={`text-[11px] px-2.5 py-1 rounded border font-semibold cursor-pointer ${
+                      numQuestions === 6 && totalTime === 180
+                        ? 'bg-[#1E3A5F] text-white border-[#1E3A5F]'
+                        : 'bg-white border-[#D8D4CB] text-[#44403C]'
+                    }`}
+                  >
+                    3h (6Q)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setNumQuestions(8);
+                      setTotalTime(300);
+                    }}
+                    className={`text-[11px] px-2.5 py-1 rounded border font-semibold cursor-pointer ${
+                      numQuestions === 8 && totalTime === 300
+                        ? 'bg-[#1E3A5F] text-white border-[#1E3A5F]'
+                        : 'bg-white border-[#D8D4CB] text-[#44403C]'
+                    }`}
+                  >
+                    5h (8Q)
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-3 gap-2.5">
+                <div className="rounded-lg border border-[#E4E1DA] bg-white px-3 py-2">
+                  <div className="text-[10px] text-[#78716C]">Questions</div>
+                  <div className="font-mono-exam text-sm font-semibold">{numQuestions}</div>
+                </div>
+                <div className="rounded-lg border border-[#E4E1DA] bg-white px-3 py-2">
+                  <div className="text-[10px] text-[#78716C]">Total Time</div>
+                  <div className="font-mono-exam text-sm font-semibold">{totalTime} min</div>
+                </div>
+                <div className="rounded-lg border border-[#E4E1DA] bg-white px-3 py-2">
+                  <div className="text-[10px] text-[#78716C]">Difficulty</div>
+                  <div className="text-sm font-semibold">Mixed</div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-medium text-[#44403C] mb-1">Paper Strategy</label>
+                  <select
+                    value={paperStrategy}
+                    onChange={(e) =>
+                      setPaperStrategy(e.target.value as 'random' | 'prediction_oriented' | 'authentic_cat_paper')
+                    }
+                    className="w-full text-xs px-3 py-2 rounded-lg border border-[#D8D4CB] bg-white"
+                  >
+                    <option value="authentic_cat_paper">Authentic CAT / NID Pattern</option>
+                    <option value="prediction_oriented">Prediction Oriented</option>
+                    <option value="random">Random &amp; Diverse</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-[#44403C] mb-1">Historical Relevance</label>
+                  <select
+                    value={historicalRelevance}
+                    onChange={(e) => setHistoricalRelevance(e.target.value as 'low' | 'medium' | 'high')}
+                    className="w-full text-xs px-3 py-2 rounded-lg border border-[#D8D4CB] bg-white"
+                  >
+                    <option value="high">High</option>
+                    <option value="medium">Medium</option>
+                    <option value="low">Low</option>
+                  </select>
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                disabled={generating}
+                className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-[#1E3A5F] text-white text-xs font-semibold hover:bg-[#162C49] disabled:opacity-60 cursor-pointer"
+              >
+                {generating ? (
+                  <>
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    Assembling… {genElapsedSec}s
+                  </>
+                ) : (
+                  <>
+                    <FileText className="w-3.5 h-3.5" />
+                    Generate {numQuestions}-Question Paper ({totalTime}m)
+                  </>
+                )}
+              </button>
+            </form>
+
+            {/* Full-Length Saved Papers List */}
+            <div className="xl:col-span-6 space-y-3">
+              <h3 className="font-serif-editorial text-lg font-medium text-[#18181B]">
+                3-Hour &amp; 5-Hour Archive
+              </h3>
+              <div className="divide-y divide-[#ECEAE4] max-h-[420px] overflow-y-auto pr-1">
+                {fullPapers.map((paper) => {
+                  const is5hr = paper.id === 'cat-5hr-official-exam-001';
+                  const is3hr = paper.id === 'cat-3hr-official-exam-002';
+                  const is3hrDiverse = paper.id === 'cat-3hr-diverse-exam-003';
+                  return (
+                    <div key={paper.id} className="py-3 flex items-center justify-between gap-3">
+                      <div className="min-w-0">
                         <button
                           type="button"
                           onClick={() => openPaper(paper)}
-                          className="text-left text-sm font-semibold text-[#18181B] hover:text-[#1E3A5F] cursor-pointer truncate"
+                          className="text-left text-xs font-semibold text-[#18181B] hover:text-[#1E3A5F] cursor-pointer truncate block max-w-full"
                         >
                           {paper.title}
                         </button>
+                        <div className="text-[11px] text-[#78716C] mt-0.5">
+                          {paper.questions.length} Qs • {paper.total_time_minutes} min • {paper.status.replace('_', ' ')}
+                        </div>
                       </div>
-
-                      <div className="flex flex-wrap items-center gap-2 text-xs text-[#78716C]">
-                        <span className="font-mono-exam font-semibold text-[#18181B]">
-                          {paper.questions.length} Questions
-                        </span>
-                        <span>•</span>
-                        <span className="font-mono-exam font-semibold text-[#18181B]">
-                          {paper.total_time_minutes} min ({Math.round((paper.total_time_minutes / 60) * 10) / 10}h)
-                        </span>
-                        <span>•</span>
-                        <span>{paper.difficulty}</span>
-                        <span>•</span>
-                        <span
-                          className={`px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${
-                            paper.status === 'completed'
-                              ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                              : paper.status === 'in_progress'
-                                ? 'bg-amber-50 text-amber-800 border border-amber-200'
-                                : 'bg-stone-100 text-stone-700'
-                          }`}
-                        >
-                          {paper.status.replace('_', ' ')}
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-2 shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => openPaper(paper)}
-                        className="text-xs font-semibold px-3 py-1.5 rounded-lg border border-[#D8D4CB] text-[#1E3A5F] bg-white hover:bg-[#1E3A5F]/5 cursor-pointer shadow-2xs"
-                      >
-                        Open Paper
-                      </button>
-                      {!is5hr && !is3hr && !is3hrDiverse && (
+                      <div className="flex items-center gap-1.5 shrink-0">
                         <button
                           type="button"
-                          onClick={() => handleDeletePaper(paper.id)}
-                          className="p-1.5 rounded text-[#78716C] hover:text-rose-700 hover:bg-rose-50 cursor-pointer"
-                          title="Delete paper"
+                          onClick={() => openPaper(paper)}
+                          className="text-xs font-semibold px-3 py-1.5 rounded-lg border border-[#D8D4CB] text-[#1E3A5F] bg-white hover:bg-[#1E3A5F]/5 cursor-pointer"
                         >
-                          <Trash2 className="w-4 h-4" />
+                          Open
                         </button>
-                      )}
+                        {!is5hr && !is3hr && !is3hrDiverse && (
+                          <button
+                            type="button"
+                            onClick={() => handleDeletePaper(paper.id)}
+                            className="p-1.5 rounded text-[#78716C] hover:text-rose-700 hover:bg-rose-50 cursor-pointer"
+                            title="Delete paper"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+                      </div>
                     </div>
-                  </div>
-                );
-              })}
+                  );
+                })}
+              </div>
             </div>
-          )}
-        </section>
-      </div>
+          </div>
+        )}
+      </section>
     </div>
   );
 };

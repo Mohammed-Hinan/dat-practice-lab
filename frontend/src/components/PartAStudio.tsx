@@ -201,8 +201,13 @@ const TcsIonBadge: React.FC<{
   );
 };
 
-export const PartAStudio: React.FC = () => {
+interface PartAStudioProps {
+  initialTopicCategory?: string | null;
+}
+
+export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory }) => {
   const [tab, setTab] = useState<StudioTab>('cbt');
+  const [archivesOpen, setArchivesOpen] = useState(false);
   const [papers, setPapers] = useState<PartACBTPaper[]>([]);
   const [allQuestions, setAllQuestions] = useState<PartAQuestion[]>([]);
   const [categorySummaries, setCategorySummaries] = useState<PartACategorySummary[]>([]);
@@ -252,9 +257,19 @@ export const PartAStudio: React.FC = () => {
   const [prepSection, setPrepSection] = useState<string>('ALL');
   const [prepType, setPrepType] = useState<string>('ALL');
   const [prepVisualOnly, setPrepVisualOnly] = useState(false);
+  const [prepFocusMode, setPrepFocusMode] = useState(true);
+  const [prepFocusIdx, setPrepFocusIdx] = useState(0);
   const [prepResponses, setPrepResponses] = useState<Record<string, string>>({});
   const [prepChecked, setPrepChecked] = useState<Record<string, boolean>>({});
   const [notesOpen, setNotesOpen] = useState(false);
+
+  useEffect(() => {
+    if (initialTopicCategory) {
+      setTab('prep');
+      setPrepCategory(initialTopicCategory);
+      setPrepFocusIdx(0);
+    }
+  }, [initialTopicCategory]);
 
   const loadData = async () => {
     setLoading(true);
@@ -491,22 +506,25 @@ export const PartAStudio: React.FC = () => {
     [allQuestions]
   );
 
-  const startCategoryCBTDrill = (categoryName: string) => {
+  const startCategoryCBTDrill = (categoryName: string, limit?: number) => {
     const typeOrder: Record<string, number> = { NAT: 0, MSQ: 1, MCQ: 2 };
-    const qs = allQuestions
+    let qs = allQuestions
       .filter((q) => q.category === categoryName)
       .sort((a, b) => (typeOrder[a.question_type] ?? 3) - (typeOrder[b.question_type] ?? 3));
     if (qs.length === 0) return;
+    if (limit && qs.length > limit) {
+      qs = qs.slice(0, limit);
+    }
     const sections = ['NAT', 'MSQ', 'MCQ'].filter((t) => qs.some((q) => q.question_type === t));
     const hasCeed = qs.some((q) => q.exam === 'CEED');
     const hasNift = qs.some((q) => q.exam === 'NIFT');
     const examLabel: 'CEED' | 'NIFT' = hasCeed ? 'CEED' : hasNift ? 'NIFT' : 'CEED';
-    const durationMin = Math.max(10, Math.round(qs.length * 1.5));
+    const durationMin = limit === 10 ? 15 : Math.max(10, Math.round(qs.length * 1.5));
     const paper: PartACBTPaper = {
-      id: `cat-${categoryName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
-      title: `Category Drill: ${categoryName}`,
+      id: `cat-${limit ? `${limit}q-` : ''}${categoryName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
+      title: limit ? `15-Min Quick Drill: ${categoryName}` : `Category Drill: ${categoryName}`,
       exam: examLabel,
-      description: `All ${qs.length} curated CEED & NIFT past questions segregated under ${categoryName}.`,
+      description: `${qs.length} curated CEED & NIFT questions in ${categoryName}.`,
       duration_minutes: durationMin,
       sections,
       group_by: 'question_type',
@@ -528,6 +546,10 @@ export const PartAStudio: React.FC = () => {
       return true;
     });
   }, [allQuestions, prepExam, prepCategory, prepSection, prepType, prepVisualOnly]);
+
+  useEffect(() => {
+    setPrepFocusIdx(0);
+  }, [prepExam, prepCategory, prepSection, prepType, prepVisualOnly]);
 
   const visualPapers = useMemo(() => papers.filter((p) => p.has_diagrams), [papers]);
   const archivePapers = useMemo(() => papers.filter((p) => !p.has_diagrams), [papers]);
@@ -1751,6 +1773,13 @@ export const PartAStudio: React.FC = () => {
     );
   }
 
+  const displayedPrepQuestions = useMemo(() => {
+    if (!prepFocusMode) return filteredPrepQuestions.map((q, idx) => ({ q, idx }));
+    const clampedIdx = Math.min(prepFocusIdx, Math.max(0, filteredPrepQuestions.length - 1));
+    const item = filteredPrepQuestions[clampedIdx];
+    return item ? [{ q: item, idx: clampedIdx }] : [];
+  }, [prepFocusMode, prepFocusIdx, filteredPrepQuestions]);
+
   // ============================================================================
   // LOBBY + QUESTION PREP STUDIO
   // ============================================================================
@@ -1758,15 +1787,11 @@ export const PartAStudio: React.FC = () => {
     <div className="space-y-6">
       <header className="border-b border-[#E4E1DA] pb-5 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#78716C]">
-            NIFT GAT &amp; CEED Part A • Real Past Papers
-          </p>
-          <h1 className="font-serif-editorial text-3xl font-medium text-[#18181B] mt-1">
-            Part A CBT Exam &amp; Prep Studio
+          <h1 className="font-serif-editorial text-3xl font-medium text-[#18181B]">
+            Part A CBT &amp; Topic Drills
           </h1>
-          <p className="text-sm text-[#57534E] mt-1 max-w-2xl">
-            Attempt official IIT Bombay CEED Part A papers with real cropped PDF diagrams inside a full-screen
-            TCS iON CBT interface, plus NIFT GAT past papers and topic drills.
+          <p className="text-sm text-[#57534E] mt-1">
+            1-hour official CEED &amp; NIFT CBT exams, or calm topic-by-topic practice.
           </p>
         </div>
 
@@ -1780,7 +1805,7 @@ export const PartAStudio: React.FC = () => {
             }`}
           >
             <MonitorCheck className="w-3.5 h-3.5" />
-            CBT Mock Exams
+            1-Hr CBT Mocks
           </button>
           <button
             type="button"
@@ -1790,156 +1815,141 @@ export const PartAStudio: React.FC = () => {
             }`}
           >
             <BookOpen className="w-3.5 h-3.5" />
-            Question Prep &amp; Notes ({allQuestions.length})
+            Topic Prep ({allQuestions.length})
           </button>
         </div>
       </header>
 
       {loading ? (
-        <div className="py-12 text-center text-sm text-[#78716C]">Loading verified CEED &amp; NIFT Part A papers...</div>
+        <div className="py-12 text-center text-sm text-[#78716C]">Loading Part A papers...</div>
       ) : tab === 'cbt' ? (
         <div className="space-y-8">
           {/* Official Visual Diagram Papers (CEED 2026 / 2024 / 2023) */}
           {visualPapers.length > 0 && (
             <section className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-xs font-bold uppercase tracking-[0.14em] text-[#1E3A5F] inline-flex items-center gap-1.5">
+                <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-[#1E3A5F] inline-flex items-center gap-1.5">
                   <ImageIcon className="w-4 h-4" />
-                  Complete Official Visual Papers (With Original PDF Diagrams)
+                  1-Hr Official CEED Papers (With Diagrams)
                 </h2>
-                <span className="text-[11px] font-medium text-[#57534E]">
-                  Full-screen TCS iON interface • Click-to-zoom diagrams
-                </span>
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
                 {visualPapers.map((paper) => (
                   <div
                     key={paper.id}
-                    className="bg-white border-2 border-[#367fa9]/30 hover:border-[#2c5d8a] rounded-xl p-5 flex flex-col justify-between space-y-4 shadow-xs transition-all"
+                    className="bg-white border border-[#E4E1DA] hover:border-[#2c5d8a] rounded-xl p-5 flex flex-col justify-between space-y-5 shadow-xs transition-all"
                   >
-                    <div className="space-y-2.5">
-                      <div className="flex flex-wrap items-center justify-between gap-1.5">
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#e8f2fa] text-[#1e4d78] border border-[#9fc3e3]">
-                          <ImageIcon className="w-3 h-3" />
-                          Official PDF Diagrams
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between text-xs text-[#78716C]">
+                        <span className="font-mono-exam font-semibold text-[#1E3A5F]">
+                          {paper.duration_minutes} min • {paper.questions.length} Qs
                         </span>
-                        <span className="font-mono-exam text-[11px] font-bold text-[#1E3A5F]">
-                          {paper.duration_minutes}m • {paper.questions.length}Q • {paper.total_marks}M
-                        </span>
+                        <span>{paper.total_marks} marks</span>
                       </div>
                       <h3 className="font-serif-editorial text-lg font-semibold text-[#18181B] leading-snug">
-                        {paper.title}
+                        {paper.title.replace(' (Complete with Diagrams)', '')}
                       </h3>
-                      <p className="text-xs text-[#57534E] leading-relaxed">{paper.description}</p>
-                      <p className="font-mono-exam text-[11px] text-[#78716C]">{paper.marking_summary}</p>
+                      <p className="text-xs text-[#57534E]">
+                        Official cropped PDF diagrams • {paper.sections.join(' • ')}
+                      </p>
                     </div>
 
-                    <div className="pt-3 border-t border-[#E4E1DA] flex items-center justify-between gap-2">
-                      <span className="text-[11px] text-[#57534E] font-medium">
-                        {paper.sections.join(' • ')}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => startCBTExam(paper)}
-                        className="inline-flex items-center gap-1.5 text-xs font-bold px-3.5 py-2 rounded-lg bg-[#2c5d8a] text-white hover:bg-[#1f476b] cursor-pointer shrink-0"
-                      >
-                        <Play className="w-3.5 h-3.5" />
-                        Launch CBT
-                      </button>
-                    </div>
+                    <button
+                      type="button"
+                      onClick={() => startCBTExam(paper)}
+                      className="w-full inline-flex items-center justify-center gap-1.5 text-xs font-bold px-3.5 py-2.5 rounded-lg bg-[#2c5d8a] text-white hover:bg-[#1f476b] cursor-pointer"
+                    >
+                      <Play className="w-3.5 h-3.5" />
+                      Launch 1-Hr CBT
+                    </button>
                   </div>
                 ))}
               </div>
             </section>
           )}
 
-          {/* Archive & NIFT GAT Papers */}
-          <section className="space-y-3">
-            <h2 className="text-xs font-bold uppercase tracking-[0.14em] text-[#78716C] inline-flex items-center gap-1.5">
-              <Layers className="w-4 h-4" />
-              Past Paper Archives &amp; Speed Drills (NIFT GAT &amp; CEED)
-            </h2>
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-              {archivePapers.map((paper) => (
-                <div
-                  key={paper.id}
-                  className="bg-white border border-[#E4E1DA] hover:border-[#1E3A5F]/50 rounded-xl p-5 flex flex-col justify-between space-y-4 shadow-xs transition-all"
-                >
-                  <div className="space-y-2.5">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span
-                        className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider border ${
-                          paper.exam === 'CEED'
-                            ? 'bg-amber-50 text-amber-900 border-amber-200'
-                            : 'bg-sky-50 text-sky-900 border-sky-200'
-                        }`}
-                      >
-                        <Sparkles className="w-3 h-3" />
-                        {paper.exam} Official CBT Format
-                      </span>
-                      <span className="font-mono-exam text-xs font-bold text-[#1E3A5F] px-2 py-0.5 rounded bg-[#1E3A5F]/10">
-                        {paper.duration_minutes}m • {paper.questions.length} Qs • {paper.total_marks} Marks
-                      </span>
-                    </div>
+          {/* Collapsible Past Archives, NIFT GAT & Attempts */}
+          <section className="bg-white border border-[#E4E1DA] rounded-xl overflow-hidden">
+            <button
+              type="button"
+              onClick={() => setArchivesOpen((o) => !o)}
+              className="w-full px-5 py-4 flex items-center justify-between text-left cursor-pointer hover:bg-[#FAF9F6]"
+            >
+              <div className="flex items-center gap-2.5">
+                <Layers className="w-4 h-4 text-[#1E3A5F]" />
+                <span className="text-sm font-medium text-[#18181B]">
+                  NIFT GAT Mocks, CEED Archives &amp; Past Attempts
+                </span>
+                <span className="text-xs text-[#78716C]">
+                  ({archivePapers.length} papers • {attempts.length} logged)
+                </span>
+              </div>
+              {archivesOpen ? (
+                <ChevronDown className="w-4 h-4 text-[#78716C]" />
+              ) : (
+                <ChevronRight className="w-4 h-4 text-[#78716C]" />
+              )}
+            </button>
 
-                    <h2 className="font-serif-editorial text-xl font-semibold text-[#18181B]">
-                      {paper.title}
-                    </h2>
-                    <p className="text-xs text-[#57534E] leading-relaxed">{paper.description}</p>
-                    <p className="font-mono-exam text-[11px] text-[#78716C]">{paper.marking_summary}</p>
-                  </div>
-
-                  <div className="pt-3 border-t border-[#E4E1DA] flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-1.5 text-xs text-[#78716C]">
-                      <Layers className="w-3.5 h-3.5" />
-                      <span>{paper.sections.join(' • ')}</span>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => startCBTExam(paper)}
-                      className="inline-flex items-center gap-1.5 text-xs font-bold px-4 py-2 rounded-lg bg-[#1E3A5F] text-white hover:bg-[#162C49] cursor-pointer shrink-0"
+            {archivesOpen && (
+              <div className="p-5 border-t border-[#E4E1DA] space-y-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {archivePapers.map((paper) => (
+                    <div
+                      key={paper.id}
+                      className="bg-[#FAF9F6] border border-[#E4E1DA] rounded-xl p-4 flex flex-col justify-between space-y-3"
                     >
-                      <Play className="w-3.5 h-3.5" />
-                      Start CBT Exam
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
-
-          {/* Past CBT Attempts Log */}
-          <section className="bg-white border border-[#E4E1DA] rounded-xl p-6 space-y-4">
-            <div className="flex items-center gap-2">
-              <History className="w-4 h-4 text-[#1E3A5F]" />
-              <h2 className="font-serif-editorial text-xl font-medium">Past CBT Attempts</h2>
-            </div>
-
-            {attempts.length === 0 ? (
-              <p className="text-xs text-[#78716C] py-4">
-                No CBT attempts logged yet. Launch any CEED Part A or NIFT GAT exam above to record your score.
-              </p>
-            ) : (
-              <div className="divide-y divide-[#ECEAE4]">
-                {attempts.map((a) => (
-                  <div key={a.id} className="py-3 flex flex-wrap items-center justify-between gap-4 text-xs">
-                    <div>
-                      <div className="font-semibold text-[#18181B]">{a.paper_title}</div>
-                      <div className="text-[#78716C] mt-0.5">
-                        {a.exam} • Attempted {a.attempted_count}/{a.total_questions} • Correct {a.correct_count} • Wrong{' '}
-                        {a.wrong_count}
+                      <div className="space-y-1">
+                        <div className="flex items-center justify-between text-[11px] text-[#78716C]">
+                          <span className="font-semibold text-[#1E3A5F]">{paper.exam}</span>
+                          <span className="font-mono-exam">
+                            {paper.duration_minutes}m • {paper.questions.length} Qs
+                          </span>
+                        </div>
+                        <h3 className="font-serif-editorial text-base font-semibold text-[#18181B]">
+                          {paper.title}
+                        </h3>
                       </div>
+
+                      <button
+                        type="button"
+                        onClick={() => startCBTExam(paper)}
+                        className="inline-flex items-center justify-center gap-1.5 text-xs font-bold px-3.5 py-2 rounded-lg bg-[#1E3A5F] text-white hover:bg-[#162C49] cursor-pointer"
+                      >
+                        <Play className="w-3.5 h-3.5" />
+                        Start CBT
+                      </button>
                     </div>
-                    <div className="flex items-center gap-4 font-mono-exam">
-                      <span className="font-bold text-[#1E3A5F] text-sm">
-                        {a.score} / {a.max_score}
-                      </span>
-                      <span className="text-[#78716C]">{formatDuration(a.time_spent_seconds)}</span>
+                  ))}
+                </div>
+
+                {attempts.length > 0 && (
+                  <div className="space-y-2 pt-2 border-t border-[#ECEAE4]">
+                    <div className="flex items-center gap-2 text-xs font-semibold text-[#57534E]">
+                      <History className="w-3.5 h-3.5 text-[#1E3A5F]" />
+                      <span>Past CBT Attempts</span>
+                    </div>
+                    <div className="divide-y divide-[#ECEAE4]">
+                      {attempts.map((a) => (
+                        <div key={a.id} className="py-2.5 flex flex-wrap items-center justify-between gap-4 text-xs">
+                          <div>
+                            <div className="font-medium text-[#18181B]">{a.paper_title}</div>
+                            <div className="text-[#78716C]">
+                              {a.correct_count}/{a.total_questions} correct • {a.wrong_count} wrong
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-3 font-mono-exam">
+                            <span className="font-bold text-[#1E3A5F]">
+                              {a.score} / {a.max_score}
+                            </span>
+                            <span className="text-[#78716C]">{formatDuration(a.time_spent_seconds)}</span>
+                          </div>
+                        </div>
+                      ))}
                     </div>
                   </div>
-                ))}
+                )}
               </div>
             )}
           </section>
@@ -2049,13 +2059,14 @@ export const PartAStudio: React.FC = () => {
                         </div>
                       </button>
 
-                      <div className="pt-2 border-t border-[#ECEAE4] flex items-center justify-between gap-2">
+                      <div className="pt-2 border-t border-[#ECEAE4] flex items-center justify-between gap-1.5">
                         <button
                           type="button"
-                          onClick={() => setPrepCategory(isSelected ? 'ALL' : cs.category)}
+                          onClick={() => startCategoryCBTDrill(cs.category, 10)}
                           className="text-[11px] font-semibold text-[#1E3A5F] hover:underline cursor-pointer"
+                          title="10 questions, 15 min"
                         >
-                          {isSelected ? 'Showing ↓' : 'Filter Prep'}
+                          15m Drill
                         </button>
                         <button
                           type="button"
@@ -2141,14 +2152,63 @@ export const PartAStudio: React.FC = () => {
               With Diagrams ({visualCount})
             </label>
 
-            <span className="ml-auto text-xs font-mono-exam text-[#78716C]">
-              Showing {filteredPrepQuestions.length} real questions
-            </span>
+            <div className="ml-auto flex items-center gap-2">
+              <span className="text-xs font-mono-exam text-[#78716C]">
+                {filteredPrepQuestions.length} Qs
+              </span>
+              <div className="inline-flex rounded-lg border border-[#D8D4CB] bg-[#FAF9F6] p-0.5 text-[11px]">
+                <button
+                  type="button"
+                  onClick={() => setPrepFocusMode(true)}
+                  className={`px-2 py-1 rounded-md font-medium cursor-pointer ${
+                    prepFocusMode ? 'bg-white text-[#1E3A5F] shadow-2xs' : 'text-[#57534E]'
+                  }`}
+                >
+                  1-by-1
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPrepFocusMode(false)}
+                  className={`px-2 py-1 rounded-md font-medium cursor-pointer ${
+                    !prepFocusMode ? 'bg-white text-[#1E3A5F] shadow-2xs' : 'text-[#57534E]'
+                  }`}
+                >
+                  List
+                </button>
+              </div>
+            </div>
           </div>
+
+          {/* 1-by-1 Focus Navigation Bar */}
+          {prepFocusMode && filteredPrepQuestions.length > 0 && (
+            <div className="flex items-center justify-between bg-white border border-[#E4E1DA] rounded-xl px-4 py-2.5">
+              <button
+                type="button"
+                disabled={prepFocusIdx === 0}
+                onClick={() => setPrepFocusIdx((i) => Math.max(0, i - 1))}
+                className="inline-flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-lg border border-[#D8D4CB] bg-white hover:bg-stone-50 disabled:opacity-40 cursor-pointer"
+              >
+                <ChevronLeft className="w-3.5 h-3.5" />
+                Previous
+              </button>
+              <span className="font-mono-exam text-xs font-semibold text-[#18181B]">
+                Question {Math.min(prepFocusIdx + 1, filteredPrepQuestions.length)} of {filteredPrepQuestions.length}
+              </span>
+              <button
+                type="button"
+                disabled={prepFocusIdx >= filteredPrepQuestions.length - 1}
+                onClick={() => setPrepFocusIdx((i) => Math.min(filteredPrepQuestions.length - 1, i + 1))}
+                className="inline-flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-lg bg-[#1E3A5F] text-white hover:bg-[#162C49] disabled:opacity-40 cursor-pointer"
+              >
+                Next
+                <ChevronRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          )}
 
           {/* Interactive Practice Cards */}
           <div className="space-y-4">
-            {filteredPrepQuestions.map((q, idx) => {
+            {displayedPrepQuestions.map(({ q, idx }) => {
               const userAns = prepResponses[q.id] || '';
               const checked = Boolean(prepChecked[q.id]);
               const correct = checked && isAnswerCorrect(q, userAns);

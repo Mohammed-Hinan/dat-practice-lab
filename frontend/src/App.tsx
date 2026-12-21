@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import {
   Archive,
   BookOpen,
+  ChevronDown,
+  ChevronRight,
   ClipboardList,
   Compass,
   Menu,
@@ -13,7 +15,6 @@ import {
 import { api, API_BASE } from './api';
 import { ExamSimulator } from './components/ExamSimulator';
 import { Forecast2027 } from './components/Forecast2027';
-import { LiveCommunityPresence } from './components/LiveCommunityPresence';
 import { PartAStudio } from './components/PartAStudio';
 import { QuestionBank } from './components/QuestionBank';
 import { QuestionGenerator } from './components/QuestionGenerator';
@@ -37,13 +38,16 @@ const isLocalEnv =
     import.meta.env.DEV ||
     import.meta.env.VITE_ENABLE_VISUAL_LIBRARY === 'true');
 
-const NAV_ITEMS: { id: NavSection; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
-  { id: 'generate', label: 'Practice Studio', icon: Sparkles },
+const PRIMARY_NAV_ITEMS: { id: NavSection; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
+  { id: 'generate', label: 'Practice', icon: Sparkles },
+  { id: 'simulator', label: '1-Hr Mocks', icon: ClipboardList },
+  { id: 'part_a', label: 'Part A CBT', icon: MonitorCheck },
+];
+
+const SECONDARY_NAV_ITEMS: { id: NavSection; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { id: 'forecast_2027', label: 'NID 2027 Forecast', icon: Target },
-  ...(isLocalEnv ? [{ id: 'visual_library' as NavSection, label: 'Visual Library', icon: BookOpen }] : []),
-  { id: 'simulator', label: 'Exam Simulator', icon: ClipboardList },
-  { id: 'part_a', label: 'Part A (NIFT & CEED)', icon: MonitorCheck },
   { id: 'bank', label: 'Question Bank', icon: Archive },
+  ...(isLocalEnv ? [{ id: 'visual_library' as NavSection, label: 'Visual Library', icon: BookOpen }] : []),
 ];
 
 export default function App() {
@@ -59,6 +63,8 @@ function AppShell() {
   const [section, setSection] = useState<NavSection>('generate');
   const [visitedSections, setVisitedSections] = useState<Set<NavSection>>(() => new Set(['generate']));
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [moreNavOpen, setMoreNavOpen] = useState(false);
+  const [partAInitialCategory, setPartAInitialCategory] = useState<string | null>(null);
 
   const [taxonomy, setTaxonomy] = useState<TaxonomyData | null>(null);
   const [settings, setSettings] = useState<AppSettings | null>(null);
@@ -269,7 +275,7 @@ function AppShell() {
 
       {/* Navigation */}
       <nav className="flex-1 p-3 space-y-1 overflow-y-auto" aria-label="Primary Navigation">
-        {NAV_ITEMS.map((item) => {
+        {PRIMARY_NAV_ITEMS.map((item) => {
           const Icon = item.icon;
           const active = section === item.id;
           return (
@@ -288,6 +294,42 @@ function AppShell() {
             </button>
           );
         })}
+
+        {/* Secondary / More Tools */}
+        <div className="pt-3 mt-3 border-t border-[#ECEAE4]">
+          <button
+            type="button"
+            onClick={() => setMoreNavOpen((o) => !o)}
+            className="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-[#78716C] hover:text-[#18181B] hover:bg-[#FAF9F6] cursor-pointer"
+          >
+            <span>More Tools</span>
+            {moreNavOpen ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
+          </button>
+
+          {moreNavOpen && (
+            <div className="mt-1 space-y-1">
+              {SECONDARY_NAV_ITEMS.map((item) => {
+                const Icon = item.icon;
+                const active = section === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => handleNavigate(item.id)}
+                    className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs transition-colors cursor-pointer ${
+                      active
+                        ? 'bg-[#1E3A5F] text-white font-medium'
+                        : 'text-[#57534E] hover:bg-[#EFECE5] hover:text-[#18181B]'
+                    }`}
+                  >
+                    <Icon className={`w-3.5 h-3.5 ${active ? 'text-white' : 'text-[#78716C]'}`} />
+                    <span>{item.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
       </nav>
 
       {/* Active Question / Exam Frosted Clock in Sidebar */}
@@ -326,31 +368,20 @@ function AppShell() {
         </div>
       )}
 
-      {/* Cloud Engine Status Footer */}
-      <div className="p-3 border-t border-[#E4E1DA]">
-        <div className="w-full p-2.5 rounded-lg bg-[#FAF9F6] border border-[#E4E1DA] space-y-1">
-          <div className="flex items-center justify-between text-xs">
-            <span className="font-medium text-[#18181B]">
-              {llmStatus?.provider === 'gemini'
-                ? 'Google Gemini Cloud'
-                : llmStatus?.provider === 'groq'
-                  ? 'Groq Cloud'
-                  : 'AI Study Engine'}
-            </span>
-            <span className="inline-flex items-center gap-1.5 text-[11px]">
-              <span
-                className={`w-2 h-2 rounded-full ${
-                  llmStatus?.connected ? 'bg-emerald-600' : 'bg-amber-500'
-                }`}
-              />
-              <span className={llmStatus?.connected ? 'text-emerald-800' : 'text-amber-800'}>
-                {llmStatus?.connected ? 'Online' : 'Offline'}
-              </span>
-            </span>
-          </div>
-          <div className="font-mono-exam text-[10px] text-[#78716C] flex items-center justify-between">
-            <span className="truncate">{llmStatus?.selected_model || 'Cloud Ready'}</span>
-          </div>
+      {/* Minimal Engine Status */}
+      <div className="px-4 py-3 border-t border-[#E4E1DA]">
+        <div className="flex items-center justify-between text-[11px] text-[#78716C]">
+          <span className="inline-flex items-center gap-1.5">
+            <span
+              className={`w-1.5 h-1.5 rounded-full ${
+                llmStatus?.connected ? 'bg-emerald-600' : 'bg-amber-500'
+              }`}
+            />
+            <span>{llmStatus?.connected ? 'AI Ready' : 'Offline Mode'}</span>
+          </span>
+          <span className="font-mono-exam text-[10px] truncate max-w-[110px]">
+            {llmStatus?.selected_model || ''}
+          </span>
         </div>
       </div>
     </div>
@@ -394,8 +425,8 @@ function AppShell() {
       )}
 
       {/* Main Content Canvas (visited tabs stay mounted so active sets & timers keep running) */}
-      <main className="flex-1 min-w-0 pt-16 lg:pt-0 pb-24">
-        <div className="max-w-6xl mx-auto px-4 sm:px-8 py-6 sm:py-8">
+      <main className="flex-1 min-w-0 pt-16 lg:pt-0 pb-14">
+        <div className="max-w-5xl mx-auto px-4 sm:px-8 py-6 sm:py-8">
           {visitedSections.has('generate') && (
             <div className={section === 'generate' ? 'block' : 'hidden'}>
               <QuestionGenerator
@@ -403,6 +434,11 @@ function AppShell() {
                 settings={settings}
                 llmConnected={Boolean(llmStatus?.connected)}
                 initialPreset={genPreset}
+                onNavigate={handleNavigate}
+                onStartPartATopic={(cat) => {
+                  setPartAInitialCategory(cat);
+                  handleNavigate('part_a');
+                }}
               />
             </div>
           )}
@@ -435,7 +471,7 @@ function AppShell() {
           )}
           {visitedSections.has('part_a') && (
             <div className={section === 'part_a' ? 'block' : 'hidden'}>
-              <PartAStudio />
+              <PartAStudio initialTopicCategory={partAInitialCategory} />
             </div>
           )}
           {visitedSections.has('bank') && (
@@ -445,9 +481,6 @@ function AppShell() {
           )}
         </div>
       </main>
-
-      {/* Global Live Community Presence Dock Footer */}
-      <LiveCommunityPresence />
     </div>
   );
 }
