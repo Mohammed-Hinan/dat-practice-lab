@@ -234,6 +234,24 @@ class Database:
                     created_at TEXT NOT NULL
                 );
                 CREATE INDEX IF NOT EXISTS idx_part_a_attempts_created ON part_a_attempts(created_at DESC);
+
+                CREATE TABLE IF NOT EXISTS part_a_generated_questions (
+                    id TEXT PRIMARY KEY,
+                    exam TEXT NOT NULL,
+                    year INTEGER NOT NULL,
+                    section TEXT NOT NULL,
+                    category TEXT NOT NULL,
+                    subtopic TEXT NOT NULL DEFAULT '',
+                    question_type TEXT NOT NULL,
+                    question_text TEXT NOT NULL,
+                    options TEXT NOT NULL DEFAULT '[]',
+                    correct_answer TEXT NOT NULL,
+                    marks REAL NOT NULL,
+                    negative_marks REAL NOT NULL,
+                    explanation TEXT NOT NULL DEFAULT '',
+                    created_at TEXT NOT NULL
+                );
+                CREATE INDEX IF NOT EXISTS idx_part_a_gen_created ON part_a_generated_questions(created_at DESC);
                 """
             )
             # Safe additive migration for existing SQLite databases
@@ -1179,6 +1197,66 @@ class Database:
                 "max_score": r["max_score"],
                 "time_spent_seconds": r["time_spent_seconds"],
                 "section_breakdown": json.loads(r["section_breakdown"] or "{}"),
+                "created_at": r["created_at"],
+            }
+            for r in rows
+        ]
+
+    def save_part_a_generated_questions(self, questions: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+        saved: List[Dict[str, Any]] = []
+        with self.connect() as conn:
+            for q in questions:
+                qid = q.get("id") or f"parta-ai-{uuid.uuid4().hex[:10]}"
+                created_at = q.get("created_at") or utc_now_iso()
+                conn.execute(
+                    """
+                    INSERT OR REPLACE INTO part_a_generated_questions (
+                        id, exam, year, section, category, subtopic, question_type,
+                        question_text, options, correct_answer, marks, negative_marks,
+                        explanation, created_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        qid,
+                        q["exam"],
+                        int(q.get("year", 2027)),
+                        q["section"],
+                        q["category"],
+                        q.get("subtopic", ""),
+                        q["question_type"],
+                        q["question_text"],
+                        json.dumps(q.get("options", [])),
+                        str(q["correct_answer"]),
+                        float(q.get("marks", 1)),
+                        float(q.get("negative_marks", 0)),
+                        q.get("explanation", ""),
+                        created_at,
+                    ),
+                )
+                saved.append({**q, "id": qid, "is_ai_generated": True, "created_at": created_at})
+        return saved
+
+    def list_part_a_generated_questions(self, limit: int = 200) -> List[Dict[str, Any]]:
+        with self.connect() as conn:
+            rows = conn.execute(
+                "SELECT * FROM part_a_generated_questions ORDER BY created_at DESC LIMIT ?", (limit,)
+            ).fetchall()
+        return [
+            {
+                "id": r["id"],
+                "exam": r["exam"],
+                "year": r["year"],
+                "section": r["section"],
+                "category": r["category"],
+                "subtopic": r["subtopic"],
+                "question_type": r["question_type"],
+                "question_text": r["question_text"],
+                "options": json.loads(r["options"] or "[]"),
+                "correct_answer": r["correct_answer"],
+                "marks": r["marks"],
+                "negative_marks": r["negative_marks"],
+                "explanation": r["explanation"],
+                "is_ai_generated": True,
                 "created_at": r["created_at"],
             }
             for r in rows

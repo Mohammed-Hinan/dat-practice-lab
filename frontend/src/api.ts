@@ -286,6 +286,11 @@ export const api = {
     return request<import('./types').PartAQuestion[]>(`/part-a/questions${q ? `?${q}` : ''}`);
   },
   getPartACategories: () => request<import('./types').PartACategorySummary[]>('/part-a/categories'),
+  generatePartAQuestions: (payload: { category?: string; exam?: string; count?: number }) =>
+    request<import('./types').PartAQuestion[]>('/part-a/generate', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
   getPartAPapers: () => request<import('./types').PartACBTPaper[]>('/part-a/papers'),
   getPartAStudyNotes: () => request<import('./types').PartAStudyNote[]>('/part-a/study-notes'),
   getPartAAttempts: () => request<import('./types').PartAAttemptRecord[]>('/part-a/attempts'),

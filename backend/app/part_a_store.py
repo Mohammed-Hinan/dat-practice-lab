@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 import json
+import random
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 DATA_PATH = Path(__file__).resolve().parents[1] / "data" / "part_a_questions.json"
 VISUAL_PAPERS_PATH = Path(__file__).resolve().parents[1] / "data" / "ceed_visual_papers.json"
@@ -49,8 +50,11 @@ def filter_part_a_questions(
     year: Optional[int] = None,
     category: Optional[str] = None,
     include_visual: bool = True,
+    generated_questions: Optional[List[Dict[str, Any]]] = None,
 ) -> List[Dict[str, Any]]:
     qs: List[Dict[str, Any]] = []
+    if generated_questions:
+        qs.extend(generated_questions)
     if include_visual:
         for paper in load_ceed_visual_papers():
             qs.extend(paper.get("questions", []))
@@ -69,9 +73,11 @@ def filter_part_a_questions(
     return qs
 
 
-def build_part_a_category_summary() -> List[Dict[str, Any]]:
-    """Aggregate counts across all Part A questions (visual + text) by canonical category."""
-    all_qs = filter_part_a_questions(include_visual=True)
+def build_part_a_category_summary(
+    generated_questions: Optional[List[Dict[str, Any]]] = None,
+) -> List[Dict[str, Any]]:
+    """Aggregate counts across all Part A questions (generated + visual + text) by canonical category."""
+    all_qs = filter_part_a_questions(include_visual=True, generated_questions=generated_questions)
     buckets: Dict[str, Dict[str, Any]] = {
         cat: {
             "category": cat,
@@ -79,6 +85,7 @@ def build_part_a_category_summary() -> List[Dict[str, Any]]:
             "ceed": 0,
             "nift": 0,
             "with_diagrams": 0,
+            "ai_generated": 0,
             "nat": 0,
             "msq": 0,
             "mcq": 0,
@@ -97,6 +104,7 @@ def build_part_a_category_summary() -> List[Dict[str, Any]]:
                 "ceed": 0,
                 "nift": 0,
                 "with_diagrams": 0,
+                "ai_generated": 0,
                 "nat": 0,
                 "msq": 0,
                 "mcq": 0,
@@ -111,6 +119,8 @@ def build_part_a_category_summary() -> List[Dict[str, Any]]:
             b["nift"] += 1
         if q.get("image_url"):
             b["with_diagrams"] += 1
+        if q.get("is_ai_generated"):
+            b["ai_generated"] += 1
         qt = (q.get("question_type") or "").upper()
         if qt == "NAT":
             b["nat"] += 1
@@ -128,6 +138,111 @@ def build_part_a_category_summary() -> List[Dict[str, Any]]:
         b["subtopics"] = sorted(subtopic_sets[cat])
         result.append(b)
     return result
+
+
+PART_A_BATCH_JSON_SCHEMA: Dict[str, object] = {
+    "type": "object",
+    "properties": {
+        "questions": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 8,
+            "items": {
+                "type": "object",
+                "properties": {
+                    "exam": {"type": "string", "enum": ["CEED", "NIFT"]},
+                    "section": {"type": "string"},
+                    "subtopic": {"type": "string"},
+                    "question_type": {"type": "string", "enum": ["NAT", "MSQ", "MCQ"]},
+                    "question_text": {"type": "string", "minLength": 20},
+                    "options": {
+                        "type": "array",
+                        "items": {"type": "string"},
+                    },
+                    "correct_answer": {"type": "string"},
+                    "explanation": {"type": "string", "minLength": 15},
+                },
+                "required": [
+                    "exam",
+                    "section",
+                    "subtopic",
+                    "question_type",
+                    "question_text",
+                    "options",
+                    "correct_answer",
+                    "explanation",
+                ],
+            },
+        }
+    },
+    "required": ["questions"],
+}
+
+
+def build_part_a_generation_prompts(
+    category: Optional[str] = None,
+    exam: str = "ALL",
+    count: int = 5,
+) -> Tuple[str, str, str]:
+    """Sample real past questions from the bank as few-shot exemplars and build LLM prompts."""
+    chosen_category = (
+        category
+        if category and category != "ALL" and category in PART_A_CATEGORIES
+        else random.choice(PART_A_CATEGORIES)
+    )
+    pool = filter_part_a_questions(
+        exam=None if exam in ("ALL", "MIXED") else exam,
+        category=chosen_category,
+        include_visual=False,
+    )
+    if not pool:
+        pool = filter_part_a_questions(category=chosen_category, include_visual=True)
+    if not pool:
+        pool = load_part_a_questions()
+
+    exemplars = random.sample(pool, min(4, len(pool)))
+    exemplar_lines = []
+    for i, ex in enumerate(exemplars, 1):
+        opts_str = " | ".join(f"{chr(65 + j)}) {o}" for j, o in enumerate(ex.get("options", [])[:4]))
+        exemplar_lines.append(
+            f"Exemplar {i} [{ex['exam']} {ex['year']} • {ex['question_type']} • {ex.get('subtopic', '')}]:\n"
+            f"Q: {ex['question_text'][:280]}\n"
+            + (f"Options: {opts_str}\n" if opts_str else "")
+            + f"Key: {ex['correct_answer']}\n"
+        )
+
+    exam_guidance = (
+        "Generate CEED Part A style questions (NAT, MSQ, or MCQ)."
+        if exam == "CEED"
+        else "Generate NIFT GAT style MCQ questions (4 options)."
+        if exam == "NIFT"
+        else "Mix CEED Part A (NAT/MSQ/MCQ) and NIFT GAT (MCQ) styles appropriately for the category."
+    )
+
+    system_prompt = (
+        "You are an expert IIT Bombay CEED & NTA NIFT GAT question setter. "
+        "Your job is to create brand-new, original, self-contained Part A practice questions "
+        "modeled strictly on the style, rigor, and traps of the provided real past exam exemplars. "
+        "CRITICAL RULES:\n"
+        "1. Every question MUST be 100% solvable from text alone (do NOT refer to 'the image below' or missing figures).\n"
+        "2. Double-check every calculation and logical deduction so `correct_answer` is unambiguously right.\n"
+        "3. For MCQ: provide 4 options (text only, no 'A)' prefix) and `correct_answer` as a single letter ('A', 'B', 'C', or 'D').\n"
+        "4. For MSQ: provide 4 options and `correct_answer` as comma-separated letters like 'A, C'.\n"
+        "5. For NAT: provide `options: []` and `correct_answer` as a clean number or range like '14' or '12.5'.\n"
+        "6. Return ONLY a single JSON object with a top-level `questions` array: "
+        '`{"questions": [{"exam": "CEED"|"NIFT", "section": "...", "subtopic": "...", "question_type": "NAT"|"MSQ"|"MCQ", "question_text": "...", "options": [...], "correct_answer": "...", "explanation": "..."}]}`.'
+    )
+
+    user_prompt = (
+        f"Target Category: {chosen_category}\n"
+        f"Question Count: {count}\n"
+        f"Exam Style: {exam_guidance}\n\n"
+        f"Real Past Exam Exemplars from '{chosen_category}' (study their difficulty & phrasing, DO NOT copy them):\n"
+        + "\n".join(exemplar_lines)
+        + f"\n\nGenerate {count} brand-new, original, verified practice questions in JSON."
+    )
+
+    return system_prompt, user_prompt, chosen_category
 
 
 def build_part_a_cbt_papers() -> List[Dict[str, Any]]:

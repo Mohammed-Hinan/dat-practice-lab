@@ -632,6 +632,7 @@ export interface PartAQuestion {
   question_text: string;
   image_url?: string;
   is_dropped?: boolean;
+  is_ai_generated?: boolean;
   options: string[];
   correct_answer: string;
   marks: number;
@@ -645,6 +646,7 @@ export interface PartACategorySummary {
   ceed: number;
   nift: number;
   with_diagrams: number;
+  ai_generated?: number;
   nat: number;
   msq: number;
   mcq: number;

@@ -15,6 +15,7 @@ import {
   Image as ImageIcon,
   Info,
   Layers,
+  Loader2,
   MonitorCheck,
   Pause,
   Play,
@@ -257,11 +258,14 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory }
   const [prepSection, setPrepSection] = useState<string>('ALL');
   const [prepType, setPrepType] = useState<string>('ALL');
   const [prepVisualOnly, setPrepVisualOnly] = useState(false);
+  const [prepAIOnly, setPrepAIOnly] = useState(false);
   const [prepFocusMode, setPrepFocusMode] = useState(true);
   const [prepFocusIdx, setPrepFocusIdx] = useState(0);
   const [prepResponses, setPrepResponses] = useState<Record<string, string>>({});
   const [prepChecked, setPrepChecked] = useState<Record<string, boolean>>({});
   const [notesOpen, setNotesOpen] = useState(false);
+  const [generatingAI, setGeneratingAI] = useState(false);
+  const [aiError, setAiError] = useState<string | null>(null);
 
   useEffect(() => {
     if (initialTopicCategory) {
@@ -506,6 +510,39 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory }
     [allQuestions]
   );
 
+  const aiGeneratedCount = useMemo(
+    () => allQuestions.filter((q) => Boolean(q.is_ai_generated)).length,
+    [allQuestions]
+  );
+
+  const handleGeneratePartA = async () => {
+    setGeneratingAI(true);
+    setAiError(null);
+    try {
+      const created = await api.generatePartAQuestions({
+        category: prepCategory === 'ALL' ? undefined : prepCategory,
+        exam: prepExam,
+        count: 5,
+      });
+      const [qList, cList] = await Promise.all([
+        api.getPartAQuestions(),
+        api.getPartACategories(),
+      ]);
+      setAllQuestions(qList);
+      setCategorySummaries(cList);
+      if (created.length > 0 && created[0].category) {
+        setPrepCategory(created[0].category);
+      }
+      setPrepVisualOnly(false);
+      setPrepAIOnly(true);
+      setPrepFocusIdx(0);
+    } catch (err) {
+      setAiError(err instanceof Error ? err.message : 'Could not generate new Part A questions.');
+    } finally {
+      setGeneratingAI(false);
+    }
+  };
+
   const startCategoryCBTDrill = (categoryName: string, limit?: number) => {
     const typeOrder: Record<string, number> = { NAT: 0, MSQ: 1, MCQ: 2 };
     let qs = allQuestions
@@ -543,13 +580,14 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory }
       if (prepSection !== 'ALL' && q.section !== prepSection) return false;
       if (prepType !== 'ALL' && q.question_type !== prepType) return false;
       if (prepVisualOnly && !q.image_url) return false;
+      if (prepAIOnly && !q.is_ai_generated) return false;
       return true;
     });
-  }, [allQuestions, prepExam, prepCategory, prepSection, prepType, prepVisualOnly]);
+  }, [allQuestions, prepExam, prepCategory, prepSection, prepType, prepVisualOnly, prepAIOnly]);
 
   useEffect(() => {
     setPrepFocusIdx(0);
-  }, [prepExam, prepCategory, prepSection, prepType, prepVisualOnly]);
+  }, [prepExam, prepCategory, prepSection, prepType, prepVisualOnly, prepAIOnly]);
 
   const visualPapers = useMemo(() => papers.filter((p) => p.has_diagrams), [papers]);
   const archivePapers = useMemo(() => papers.filter((p) => !p.has_diagrams), [papers]);
@@ -2152,6 +2190,39 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory }
               With Diagrams ({visualCount})
             </label>
 
+            {aiGeneratedCount > 0 && (
+              <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-900 bg-emerald-50 border border-emerald-200 px-2.5 py-1.5 rounded-lg cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={prepAIOnly}
+                  onChange={(e) => setPrepAIOnly(e.target.checked)}
+                  className="accent-emerald-700 cursor-pointer"
+                />
+                <Sparkles className="w-3.5 h-3.5" />
+                AI-Modeled ({aiGeneratedCount})
+              </label>
+            )}
+
+            <button
+              type="button"
+              disabled={generatingAI}
+              onClick={handleGeneratePartA}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-[#1E3A5F] text-white hover:bg-[#162C49] disabled:opacity-60 cursor-pointer"
+              title="Generate 5 brand-new questions modeled on real past examples in this category"
+            >
+              {generatingAI ? (
+                <>
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  Generating 5 Qs…
+                </>
+              ) : (
+                <>
+                  <Sparkles className="w-3.5 h-3.5" />
+                  + Generate 5 New Qs (AI)
+                </>
+              )}
+            </button>
+
             <div className="ml-auto flex items-center gap-2">
               <span className="text-xs font-mono-exam text-[#78716C]">
                 {filteredPrepQuestions.length} Qs
@@ -2180,6 +2251,12 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory }
           </div>
 
           {/* 1-by-1 Focus Navigation Bar */}
+          {aiError && (
+            <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-900">
+              {aiError}
+            </div>
+          )}
+
           {prepFocusMode && filteredPrepQuestions.length > 0 && (
             <div className="flex items-center justify-between bg-white border border-[#E4E1DA] rounded-xl px-4 py-2.5">
               <button
@@ -2243,6 +2320,12 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory }
                       )}
                       {q.subtopic && (
                         <span className="text-[11px] font-medium text-[#57534E]">• {q.subtopic}</span>
+                      )}
+                      {q.is_ai_generated && (
+                        <span className="inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200">
+                          <Sparkles className="w-2.5 h-2.5" />
+                          AI-Modeled
+                        </span>
                       )}
                       {q.image_url && (
                         <span className="inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#e8f2fa] text-[#1e4d78] border border-[#b6d3ec]">

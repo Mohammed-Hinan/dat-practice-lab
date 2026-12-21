@@ -640,12 +640,98 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
             question_type=question_type,
             year=year,
             category=category,
+            generated_questions=db.list_part_a_generated_questions(),
         )
 
     @app.get("/api/part-a/categories")
     def list_part_a_categories() -> List[Dict[str, Any]]:
         from .part_a_store import build_part_a_category_summary
-        return build_part_a_category_summary()
+        return build_part_a_category_summary(
+            generated_questions=db.list_part_a_generated_questions()
+        )
+
+    @app.post("/api/part-a/generate")
+    async def generate_part_a_questions(payload: Dict[str, Any]) -> List[Dict[str, Any]]:
+        from .part_a_store import (
+            PART_A_BATCH_JSON_SCHEMA,
+            build_part_a_generation_prompts,
+        )
+
+        category = payload.get("category")
+        exam = str(payload.get("exam") or "ALL").upper()
+        count = max(1, min(8, int(payload.get("count") or 5)))
+
+        settings = db.get_settings()
+        sys_p, usr_p, resolved_cat = build_part_a_generation_prompts(
+            category=category,
+            exam=exam,
+            count=count,
+        )
+        try:
+            data, raw_text, _ = await llm_service.generate_custom_json(
+                settings=settings,
+                system_prompt=sys_p,
+                user_prompt=usr_p,
+                json_schema=PART_A_BATCH_JSON_SCHEMA,
+                max_tokens=2800,
+            )
+        except LLMProviderError as exc:
+            raise HTTPException(status_code=503, detail=str(exc)) from exc
+
+        import json as _json
+        raw_qs = data.get("questions") if isinstance(data, dict) else None
+        if not isinstance(raw_qs, list) or not raw_qs:
+            # Handle models returning a top-level JSON array or single question object
+            try:
+                stripped = raw_text.strip().strip("`")
+                if stripped.startswith("json"):
+                    stripped = stripped[4:].strip()
+                parsed_raw = _json.loads(stripped)
+                if isinstance(parsed_raw, list):
+                    raw_qs = parsed_raw
+                elif isinstance(parsed_raw, dict) and isinstance(parsed_raw.get("questions"), list):
+                    raw_qs = parsed_raw["questions"]
+            except Exception:
+                pass
+        if (not isinstance(raw_qs, list) or not raw_qs) and isinstance(data, dict) and (data.get("question_text") or data.get("question")):
+            raw_qs = [data]
+        if not isinstance(raw_qs, list) or not raw_qs:
+            raise HTTPException(status_code=502, detail="AI did not return valid Part A questions.")
+
+        normalized: List[Dict[str, Any]] = []
+        for q in raw_qs[:count]:
+            qt = str(q.get("question_type") or "MCQ").upper()
+            if qt not in ("NAT", "MSQ", "MCQ"):
+                qt = "MCQ"
+            ex = str(q.get("exam") or q.get("exam_style") or ("NIFT" if exam == "NIFT" else "CEED")).upper()
+            ex = "NIFT" if "NIFT" in ex else "CEED"
+            marks = 4 if (ex == "CEED" and qt in ("NAT", "MSQ")) else (3 if ex == "CEED" else 1)
+            neg = 1 if (ex == "CEED" and qt == "MSQ") else (0.5 if (ex == "CEED" and qt == "MCQ") else (0.25 if ex == "NIFT" else 0))
+            opts = q.get("options") if isinstance(q.get("options"), list) else []
+            if qt == "NAT":
+                opts = []
+            else:
+                import re as _re
+                opts = [_re.sub(r"^\s*\(?[A-Da-d]\)?[\.\)\:]\s*", "", str(o)).strip() for o in opts]
+            q_txt = str(q.get("question_text") or q.get("question") or "").strip()
+            if not q_txt:
+                continue
+            normalized.append({
+                "exam": ex,
+                "year": 2027,
+                "section": str(q.get("section") or resolved_cat),
+                "category": resolved_cat,
+                "subtopic": str(q.get("subtopic") or "AI Practice"),
+                "question_type": qt,
+                "question_text": q_txt,
+                "options": [str(o) for o in opts],
+                "correct_answer": str(q.get("correct_answer") or "").strip(),
+                "marks": marks,
+                "negative_marks": neg,
+                "explanation": str(q.get("explanation") or "").strip(),
+            })
+
+        return db.save_part_a_generated_questions(normalized)
 
     @app.get("/api/part-a/papers")
     def list_part_a_papers() -> List[Dict[str, Any]]:
