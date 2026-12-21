@@ -9,6 +9,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 DATA_PATH = Path(__file__).resolve().parents[1] / "data" / "part_a_questions.json"
 VISUAL_PAPERS_PATH = Path(__file__).resolve().parents[1] / "data" / "ceed_visual_papers.json"
+SEED_GEN_PATH = Path(__file__).resolve().parents[1] / "data" / "part_a_generated_seed.json"
 
 PART_A_CATEGORIES: List[str] = [
     "Visualization & Spatial Ability",
@@ -43,6 +44,16 @@ def load_ceed_visual_papers() -> List[Dict[str, Any]]:
     return papers
 
 
+def load_part_a_generated_seed() -> List[Dict[str, Any]]:
+    if not SEED_GEN_PATH.exists():
+        return []
+    with open(SEED_GEN_PATH, "r", encoding="utf-8") as f:
+        items = json.load(f)
+    for item in items:
+        item.setdefault("is_ai_generated", True)
+    return items
+
+
 def filter_part_a_questions(
     exam: Optional[str] = None,
     section: Optional[str] = None,
@@ -55,6 +66,7 @@ def filter_part_a_questions(
     qs: List[Dict[str, Any]] = []
     if generated_questions:
         qs.extend(generated_questions)
+    qs.extend(load_part_a_generated_seed())
     if include_visual:
         for paper in load_ceed_visual_papers():
             qs.extend(paper.get("questions", []))

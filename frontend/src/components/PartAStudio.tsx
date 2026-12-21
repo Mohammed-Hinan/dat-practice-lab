@@ -592,6 +592,13 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory }
   const visualPapers = useMemo(() => papers.filter((p) => p.has_diagrams), [papers]);
   const archivePapers = useMemo(() => papers.filter((p) => !p.has_diagrams), [papers]);
 
+  const displayedPrepQuestions = useMemo(() => {
+    if (!prepFocusMode) return filteredPrepQuestions.map((q, idx) => ({ q, idx }));
+    const clampedIdx = Math.min(prepFocusIdx, Math.max(0, filteredPrepQuestions.length - 1));
+    const item = filteredPrepQuestions[clampedIdx];
+    return item ? [{ q: item, idx: clampedIdx }] : [];
+  }, [prepFocusMode, prepFocusIdx, filteredPrepQuestions]);
+
   const openImageZoom = (src: string, title: string) => {
     setZoomedImage({ src, title });
     setZoomScale(1);
@@ -1810,13 +1817,6 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory }
       </div>
     );
   }
-
-  const displayedPrepQuestions = useMemo(() => {
-    if (!prepFocusMode) return filteredPrepQuestions.map((q, idx) => ({ q, idx }));
-    const clampedIdx = Math.min(prepFocusIdx, Math.max(0, filteredPrepQuestions.length - 1));
-    const item = filteredPrepQuestions[clampedIdx];
-    return item ? [{ q: item, idx: clampedIdx }] : [];
-  }, [prepFocusMode, prepFocusIdx, filteredPrepQuestions]);
 
   // ============================================================================
   // LOBBY + QUESTION PREP STUDIO

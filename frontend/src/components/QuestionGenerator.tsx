@@ -509,7 +509,7 @@ export const QuestionGenerator: React.FC<QuestionGeneratorProps> = ({
                   onClick={() => onNavigate?.('part_a')}
                   className="text-xs font-medium text-[#1E3A5F] hover:underline cursor-pointer"
                 >
-                  View all 267 →
+                  View all {partACategories.reduce((sum, c) => sum + c.total, 0)} →
                 </button>
               </div>
               <div className="flex flex-wrap gap-2">
