@@ -20,6 +20,7 @@ import {
   Play,
   RotateCcw,
   Sparkles,
+  Tag,
   User,
   X,
   XCircle,
@@ -30,6 +31,7 @@ import { api, formatDuration } from '../api';
 import { useActiveTimer } from '../context/ActiveTimerContext';
 import type {
   PartAAttemptRecord,
+  PartACategorySummary,
   PartACBTPaper,
   PartAQuestion,
   PartAStudyNote,
@@ -203,6 +205,7 @@ export const PartAStudio: React.FC = () => {
   const [tab, setTab] = useState<StudioTab>('cbt');
   const [papers, setPapers] = useState<PartACBTPaper[]>([]);
   const [allQuestions, setAllQuestions] = useState<PartAQuestion[]>([]);
+  const [categorySummaries, setCategorySummaries] = useState<PartACategorySummary[]>([]);
   const [studyNotes, setStudyNotes] = useState<PartAStudyNote[]>([]);
   const [attempts, setAttempts] = useState<PartAAttemptRecord[]>([]);
   const [loading, setLoading] = useState(true);
@@ -245,6 +248,7 @@ export const PartAStudio: React.FC = () => {
 
   // Prep Lab State
   const [prepExam, setPrepExam] = useState<'ALL' | 'CEED' | 'NIFT'>('ALL');
+  const [prepCategory, setPrepCategory] = useState<string>('ALL');
   const [prepSection, setPrepSection] = useState<string>('ALL');
   const [prepType, setPrepType] = useState<string>('ALL');
   const [prepVisualOnly, setPrepVisualOnly] = useState(false);
@@ -255,14 +259,16 @@ export const PartAStudio: React.FC = () => {
   const loadData = async () => {
     setLoading(true);
     try {
-      const [pList, qList, nList, aList] = await Promise.all([
+      const [pList, qList, cList, nList, aList] = await Promise.all([
         api.getPartAPapers(),
         api.getPartAQuestions(),
+        api.getPartACategories(),
         api.getPartAStudyNotes(),
         api.getPartAAttempts(),
       ]);
       setPapers(pList);
       setAllQuestions(qList);
+      setCategorySummaries(cList);
       setStudyNotes(nList);
       setAttempts(aList);
     } catch {
@@ -485,15 +491,43 @@ export const PartAStudio: React.FC = () => {
     [allQuestions]
   );
 
+  const startCategoryCBTDrill = (categoryName: string) => {
+    const typeOrder: Record<string, number> = { NAT: 0, MSQ: 1, MCQ: 2 };
+    const qs = allQuestions
+      .filter((q) => q.category === categoryName)
+      .sort((a, b) => (typeOrder[a.question_type] ?? 3) - (typeOrder[b.question_type] ?? 3));
+    if (qs.length === 0) return;
+    const sections = ['NAT', 'MSQ', 'MCQ'].filter((t) => qs.some((q) => q.question_type === t));
+    const hasCeed = qs.some((q) => q.exam === 'CEED');
+    const hasNift = qs.some((q) => q.exam === 'NIFT');
+    const examLabel: 'CEED' | 'NIFT' = hasCeed ? 'CEED' : hasNift ? 'NIFT' : 'CEED';
+    const durationMin = Math.max(10, Math.round(qs.length * 1.5));
+    const paper: PartACBTPaper = {
+      id: `cat-${categoryName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
+      title: `Category Drill: ${categoryName}`,
+      exam: examLabel,
+      description: `All ${qs.length} curated CEED & NIFT past questions segregated under ${categoryName}.`,
+      duration_minutes: durationMin,
+      sections,
+      group_by: 'question_type',
+      marking_summary: 'Official per-question marking preserved (CEED & NIFT)',
+      has_diagrams: qs.some((q) => Boolean(q.image_url)),
+      questions: qs,
+      total_marks: qs.reduce((sum, q) => sum + q.marks, 0),
+    };
+    startCBTExam(paper);
+  };
+
   const filteredPrepQuestions = useMemo(() => {
     return allQuestions.filter((q) => {
       if (prepExam !== 'ALL' && q.exam !== prepExam) return false;
+      if (prepCategory !== 'ALL' && q.category !== prepCategory) return false;
       if (prepSection !== 'ALL' && q.section !== prepSection) return false;
       if (prepType !== 'ALL' && q.question_type !== prepType) return false;
       if (prepVisualOnly && !q.image_url) return false;
       return true;
     });
-  }, [allQuestions, prepExam, prepSection, prepType, prepVisualOnly]);
+  }, [allQuestions, prepExam, prepCategory, prepSection, prepType, prepVisualOnly]);
 
   const visualPapers = useMemo(() => papers.filter((p) => p.has_diagrams), [papers]);
   const archivePapers = useMemo(() => papers.filter((p) => !p.has_diagrams), [papers]);
@@ -1605,7 +1639,7 @@ export const PartAStudio: React.FC = () => {
           {filteredReview.map(({ q, idx, userAns, status, isDropped, delta }) => (
             <div key={q.id} className="bg-white border border-[#E4E1DA] rounded-xl p-5 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <span className="font-mono-exam text-xs font-bold px-2 py-0.5 rounded bg-stone-900 text-white">
                     Q{idx + 1}
                   </span>
@@ -1615,6 +1649,13 @@ export const PartAStudio: React.FC = () => {
                   <span className="text-xs text-[#78716C]">
                     {q.section} • {q.exam} {q.year}
                   </span>
+                  {q.category && (
+                    <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded bg-[#eef4fa] text-[#1e4d78] border border-[#c5d9ec]">
+                      <Tag className="w-2.5 h-2.5" />
+                      {q.category}
+                      {q.subtopic ? ` · ${q.subtopic}` : ''}
+                    </span>
+                  )}
                 </div>
                 <span
                   className={`inline-flex items-center gap-1 text-xs font-bold px-2.5 py-0.5 rounded-full ${
@@ -1944,12 +1985,113 @@ export const PartAStudio: React.FC = () => {
             )}
           </div>
 
+          {/* Category Segregation Overview Cards */}
+          {categorySummaries.length > 0 && (
+            <section className="space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-xs font-bold uppercase tracking-[0.14em] text-[#1E3A5F] inline-flex items-center gap-1.5">
+                  <Tag className="w-4 h-4" />
+                  Practice Segregated by Category ({allQuestions.length} Questions • 10 Topics)
+                </h2>
+                {prepCategory !== 'ALL' && (
+                  <button
+                    type="button"
+                    onClick={() => setPrepCategory('ALL')}
+                    className="text-[11px] font-semibold text-[#2c5d8a] hover:underline cursor-pointer"
+                  >
+                    Clear category filter
+                  </button>
+                )}
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                {categorySummaries.map((cs) => {
+                  const isSelected = prepCategory === cs.category;
+                  return (
+                    <div
+                      key={cs.category}
+                      className={`rounded-xl border p-3.5 flex flex-col justify-between gap-2.5 transition-all ${
+                        isSelected
+                          ? 'bg-[#e8f2fa] border-[#2c5d8a] shadow-xs'
+                          : 'bg-white border-[#E4E1DA] hover:border-[#367fa9]/60'
+                      }`}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setPrepCategory(isSelected ? 'ALL' : cs.category)}
+                        className="text-left space-y-1.5 cursor-pointer w-full"
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <span className="text-xs font-bold text-[#18181B] leading-snug">
+                            {cs.category}
+                          </span>
+                          <span className="font-mono-exam text-xs font-bold px-1.5 py-0.5 rounded bg-[#1E3A5F]/10 text-[#1E3A5F] shrink-0">
+                            {cs.total}
+                          </span>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-1 text-[10px] font-medium text-[#57534E]">
+                          {cs.ceed > 0 && (
+                            <span className="px-1.5 py-0.5 rounded bg-amber-50 text-amber-900 border border-amber-200">
+                              CEED {cs.ceed}
+                            </span>
+                          )}
+                          {cs.nift > 0 && (
+                            <span className="px-1.5 py-0.5 rounded bg-sky-50 text-sky-900 border border-sky-200">
+                              NIFT {cs.nift}
+                            </span>
+                          )}
+                          {cs.with_diagrams > 0 && (
+                            <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-[#f0f6fb] text-[#1e4d78] border border-[#c5d9ec]">
+                              <ImageIcon className="w-2.5 h-2.5" />
+                              {cs.with_diagrams}
+                            </span>
+                          )}
+                        </div>
+                      </button>
+
+                      <div className="pt-2 border-t border-[#ECEAE4] flex items-center justify-between gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setPrepCategory(isSelected ? 'ALL' : cs.category)}
+                          className="text-[11px] font-semibold text-[#1E3A5F] hover:underline cursor-pointer"
+                        >
+                          {isSelected ? 'Showing ↓' : 'Filter Prep'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => startCategoryCBTDrill(cs.category)}
+                          className="inline-flex items-center gap-1 text-[10.5px] font-bold px-2 py-1 rounded bg-[#2c5d8a] text-white hover:bg-[#1f476b] cursor-pointer"
+                        >
+                          <Play className="w-2.5 h-2.5" />
+                          CBT
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
           {/* Filter Bar */}
           <div className="bg-white border border-[#E4E1DA] rounded-xl p-4 flex flex-wrap items-center gap-3">
             <div className="flex items-center gap-1.5 text-xs font-semibold text-[#78716C]">
               <Filter className="w-3.5 h-3.5" />
               Filter:
             </div>
+
+            <select
+              value={prepCategory}
+              onChange={(e) => setPrepCategory(e.target.value)}
+              className="text-xs px-3 py-1.5 rounded-lg border border-[#D8D4CB] bg-white font-medium max-w-[240px]"
+            >
+              <option value="ALL">All Categories (10)</option>
+              {categorySummaries.map((cs) => (
+                <option key={cs.category} value={cs.category}>
+                  {cs.category} ({cs.total})
+                </option>
+              ))}
+            </select>
 
             <select
               value={prepExam}
@@ -2019,7 +2161,7 @@ export const PartAStudio: React.FC = () => {
               return (
                 <div key={q.id} className="bg-white border border-[#E4E1DA] rounded-xl p-5 space-y-3.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <span className="font-mono-exam text-xs font-bold px-2 py-0.5 rounded bg-[#1E3A5F] text-white">
                         #{idx + 1}
                       </span>
@@ -2029,7 +2171,19 @@ export const PartAStudio: React.FC = () => {
                       <span className="text-xs font-semibold px-2 py-0.5 rounded bg-amber-50 text-amber-900 border border-amber-200">
                         {q.question_type}
                       </span>
-                      <span className="text-xs text-[#78716C]">{q.section}</span>
+                      {q.category && (
+                        <button
+                          type="button"
+                          onClick={() => setPrepCategory(q.category!)}
+                          className="inline-flex items-center gap-1 text-[10.5px] font-semibold px-2 py-0.5 rounded bg-[#eef4fa] text-[#1e4d78] border border-[#c5d9ec] hover:bg-[#dceaf6] cursor-pointer"
+                        >
+                          <Tag className="w-2.5 h-2.5" />
+                          {q.category}
+                        </button>
+                      )}
+                      {q.subtopic && (
+                        <span className="text-[11px] font-medium text-[#57534E]">• {q.subtopic}</span>
+                      )}
                       {q.image_url && (
                         <span className="inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#e8f2fa] text-[#1e4d78] border border-[#b6d3ec]">
                           <ImageIcon className="w-3 h-3" />

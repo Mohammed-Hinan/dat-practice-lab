@@ -631,6 +631,7 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
         section: Optional[str] = None,
         question_type: Optional[str] = None,
         year: Optional[int] = None,
+        category: Optional[str] = None,
     ) -> List[Dict[str, Any]]:
         from .part_a_store import filter_part_a_questions
         return filter_part_a_questions(
@@ -638,7 +639,13 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
             section=section,
             question_type=question_type,
             year=year,
+            category=category,
         )
+
+    @app.get("/api/part-a/categories")
+    def list_part_a_categories() -> List[Dict[str, Any]]:
+        from .part_a_store import build_part_a_category_summary
+        return build_part_a_category_summary()
 
     @app.get("/api/part-a/papers")
     def list_part_a_papers() -> List[Dict[str, Any]]:

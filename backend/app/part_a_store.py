@@ -9,6 +9,19 @@ from typing import Any, Dict, List, Optional
 DATA_PATH = Path(__file__).resolve().parents[1] / "data" / "part_a_questions.json"
 VISUAL_PAPERS_PATH = Path(__file__).resolve().parents[1] / "data" / "ceed_visual_papers.json"
 
+PART_A_CATEGORIES: List[str] = [
+    "Visualization & Spatial Ability",
+    "Observation, Patterns & Visual Counting",
+    "Analytical & Logical Reasoning",
+    "Quantitative & Mathematical Ability",
+    "Physics, Mechanics & Ergonomics",
+    "Materials, Manufacturing & Processes",
+    "Art, Design, Color & Typography",
+    "Language, Verbal & Comprehension",
+    "GK, Culture, Textiles & Current Affairs",
+    "Environment, Society & Design Thinking",
+]
+
 
 def load_part_a_questions() -> List[Dict[str, Any]]:
     if not DATA_PATH.exists():
@@ -34,6 +47,7 @@ def filter_part_a_questions(
     section: Optional[str] = None,
     question_type: Optional[str] = None,
     year: Optional[int] = None,
+    category: Optional[str] = None,
     include_visual: bool = True,
 ) -> List[Dict[str, Any]]:
     qs: List[Dict[str, Any]] = []
@@ -44,6 +58,8 @@ def filter_part_a_questions(
 
     if exam and exam.upper() != "ALL":
         qs = [q for q in qs if q["exam"].upper() == exam.upper()]
+    if category and category.lower() != "all":
+        qs = [q for q in qs if (q.get("category") or "").lower() == category.lower()]
     if section and section.lower() != "all":
         qs = [q for q in qs if q["section"].lower() == section.lower()]
     if question_type and question_type.upper() != "ALL":
@@ -51,6 +67,67 @@ def filter_part_a_questions(
     if year:
         qs = [q for q in qs if q.get("year") == year]
     return qs
+
+
+def build_part_a_category_summary() -> List[Dict[str, Any]]:
+    """Aggregate counts across all Part A questions (visual + text) by canonical category."""
+    all_qs = filter_part_a_questions(include_visual=True)
+    buckets: Dict[str, Dict[str, Any]] = {
+        cat: {
+            "category": cat,
+            "total": 0,
+            "ceed": 0,
+            "nift": 0,
+            "with_diagrams": 0,
+            "nat": 0,
+            "msq": 0,
+            "mcq": 0,
+            "subtopics": [],
+        }
+        for cat in PART_A_CATEGORIES
+    }
+    subtopic_sets: Dict[str, set] = {cat: set() for cat in PART_A_CATEGORIES}
+
+    for q in all_qs:
+        cat = q.get("category") or "Analytical & Logical Reasoning"
+        if cat not in buckets:
+            buckets[cat] = {
+                "category": cat,
+                "total": 0,
+                "ceed": 0,
+                "nift": 0,
+                "with_diagrams": 0,
+                "nat": 0,
+                "msq": 0,
+                "mcq": 0,
+                "subtopics": [],
+            }
+            subtopic_sets[cat] = set()
+        b = buckets[cat]
+        b["total"] += 1
+        if q.get("exam") == "CEED":
+            b["ceed"] += 1
+        elif q.get("exam") == "NIFT":
+            b["nift"] += 1
+        if q.get("image_url"):
+            b["with_diagrams"] += 1
+        qt = (q.get("question_type") or "").upper()
+        if qt == "NAT":
+            b["nat"] += 1
+        elif qt == "MSQ":
+            b["msq"] += 1
+        elif qt == "MCQ":
+            b["mcq"] += 1
+        st = (q.get("subtopic") or "").strip()
+        if st:
+            subtopic_sets[cat].add(st)
+
+    result: List[Dict[str, Any]] = []
+    for cat in PART_A_CATEGORIES:
+        b = buckets[cat]
+        b["subtopics"] = sorted(subtopic_sets[cat])
+        result.append(b)
+    return result
 
 
 def build_part_a_cbt_papers() -> List[Dict[str, Any]]:

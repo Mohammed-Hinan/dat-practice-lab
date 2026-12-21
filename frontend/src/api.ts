@@ -269,15 +269,23 @@ export const api = {
       timestamp: number;
     }>('/presence'),
 
-  getPartAQuestions: (params?: { exam?: string; section?: string; question_type?: string; year?: number }) => {
+  getPartAQuestions: (params?: {
+    exam?: string;
+    section?: string;
+    question_type?: string;
+    year?: number;
+    category?: string;
+  }) => {
     const qs = new URLSearchParams();
     if (params?.exam) qs.set('exam', params.exam);
     if (params?.section) qs.set('section', params.section);
     if (params?.question_type) qs.set('question_type', params.question_type);
     if (params?.year) qs.set('year', String(params.year));
+    if (params?.category) qs.set('category', params.category);
     const q = qs.toString();
     return request<import('./types').PartAQuestion[]>(`/part-a/questions${q ? `?${q}` : ''}`);
   },
+  getPartACategories: () => request<import('./types').PartACategorySummary[]>('/part-a/categories'),
   getPartAPapers: () => request<import('./types').PartACBTPaper[]>('/part-a/papers'),
   getPartAStudyNotes: () => request<import('./types').PartAStudyNote[]>('/part-a/study-notes'),
   getPartAAttempts: () => request<import('./types').PartAAttemptRecord[]>('/part-a/attempts'),

@@ -626,6 +626,8 @@ export interface PartAQuestion {
   exam: 'CEED' | 'NIFT';
   year: number;
   section: string;
+  category?: string;
+  subtopic?: string;
   question_type: PartAQuestionType;
   question_text: string;
   image_url?: string;
@@ -635,6 +637,18 @@ export interface PartAQuestion {
   marks: number;
   negative_marks: number;
   explanation: string;
+}
+
+export interface PartACategorySummary {
+  category: string;
+  total: number;
+  ceed: number;
+  nift: number;
+  with_diagrams: number;
+  nat: number;
+  msq: number;
+  mcq: number;
+  subtopics: string[];
 }
 
 export interface PartACBTPaper {

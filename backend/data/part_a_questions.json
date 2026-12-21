@@ -15,7 +15,9 @@
     "correct_answer": "A",
     "marks": 1,
     "negative_marks": 0.25,
-    "explanation": "Step 1: Convert the fractional ratio 3/4 : 5/6 : 1/2 into whole numbers by multiplying by LCM(4, 6, 2) = 12, giving 9 : 10 : 6. Step 2: Let the numbers be 9x, 10x, and 6x. The greatest is 10x and the smallest is 6x. Step 3: Given 10x - 6x = 12 => 4x = 12 => x = 3. Step 4: The largest number is 10(3) = 30 and the smallest is 6(3) = 18. Step 5: Difference of their squares = 30^2 - 18^2 = 900 - 324 = 576."
+    "explanation": "Step 1: Convert the fractional ratio 3/4 : 5/6 : 1/2 into whole numbers by multiplying by LCM(4, 6, 2) = 12, giving 9 : 10 : 6. Step 2: Let the numbers be 9x, 10x, and 6x. The greatest is 10x and the smallest is 6x. Step 3: Given 10x - 6x = 12 => 4x = 12 => x = 3. Step 4: The largest number is 10(3) = 30 and the smallest is 6(3) = 18. Step 5: Difference of their squares = 30^2 - 18^2 = 900 - 324 = 576.",
+    "category": "Quantitative & Mathematical Ability",
+    "subtopic": "Ratios & Algebra"
   },
   {
     "id": "nift-2024-002",
@@ -33,7 +35,9 @@
     "correct_answer": "B",
     "marks": 1,
     "negative_marks": 0.25,
-    "explanation": "Step 1: List all numbers strictly between 8 and 33 that are divisible by 5: 10, 15, 20, 25, 30. Step 2: Sum = 10 + 15 + 20 + 25 + 30 = 100. Step 3: Count = 5. Step 4: Average = 100 / 5 = 20."
+    "explanation": "Step 1: List all numbers strictly between 8 and 33 that are divisible by 5: 10, 15, 20, 25, 30. Step 2: Sum = 10 + 15 + 20 + 25 + 30 = 100. Step 3: Count = 5. Step 4: Average = 100 / 5 = 20.",
+    "category": "Quantitative & Mathematical Ability",
+    "subtopic": "Averages & Divisibility"
   },
   {
     "id": "nift-2024-003",
@@ -51,7 +55,9 @@
     "correct_answer": "B",
     "marks": 1,
     "negative_marks": 0.25,
-    "explanation": "Step 1: Let the number be N. Step 2: 68% of N - 52% of N = 16% of N = 64. Step 3: N = 64 / 0.16 = 400. Step 4: 75% of 400 = (75 / 100) * 400 = 300."
+    "explanation": "Step 1: Let the number be N. Step 2: 68% of N - 52% of N = 16% of N = 64. Step 3: N = 64 / 0.16 = 400. Step 4: 75% of 400 = (75 / 100) * 400 = 300.",
+    "category": "Quantitative & Mathematical Ability",
+    "subtopic": "Percentages"
   },
   {
     "id": "nift-2024-004",
@@ -69,7 +75,9 @@
     "correct_answer": "A",
     "marks": 1,
     "negative_marks": 0.25,
-    "explanation": "Step 1: Total Cost Price (CP) of 25 chairs = Rs.37,500. Step 2: Let the Selling Price (SP) of 1 chair be x. Then Profit = SP of 25 chairs - CP of 25 chairs = 5x. Step 3: 25x - 37500 = 5x => 20x = 37500 => x = 37500 / 20 = Rs.1875."
+    "explanation": "Step 1: Total Cost Price (CP) of 25 chairs = Rs.37,500. Step 2: Let the Selling Price (SP) of 1 chair be x. Then Profit = SP of 25 chairs - CP of 25 chairs = 5x. Step 3: 25x - 37500 = 5x => 20x = 37500 => x = 37500 / 20 = Rs.1875.",
+    "category": "Quantitative & Mathematical Ability",
+    "subtopic": "Profit & Loss"
   },
   {
     "id": "nift-2024-005",
@@ -87,7 +95,9 @@
     "correct_answer": "D",
     "marks": 1,
     "negative_marks": 0.25,
-    "explanation": "Step 1: Cost Price (CP) = Rs.200 and Marked Price (MP) = Rs.300. Step 2: Profit = 35% of CP = 0.35 * 200 = Rs.70. Step 3: Selling Price (SP) = 200 + 70 = Rs.270. Step 4: Discount = MP - SP = 300 - 270 = Rs.30. Step 5: Discount % = (30 / 300) * 100 = 10%."
+    "explanation": "Step 1: Cost Price (CP) = Rs.200 and Marked Price (MP) = Rs.300. Step 2: Profit = 35% of CP = 0.35 * 200 = Rs.70. Step 3: Selling Price (SP) = 200 + 70 = Rs.270. Step 4: Discount = MP - SP = 300 - 270 = Rs.30. Step 5: Discount % = (30 / 300) * 100 = 10%.",
+    "category": "Quantitative & Mathematical Ability",
+    "subtopic": "Discount & Profit"
   },
   {
     "id": "nift-2024-006",
@@ -105,7 +115,9 @@
     "correct_answer": "C",
     "marks": 1,
     "negative_marks": 0.25,
-    "explanation": "Step 1: Map each letter in DECIDE to its alphabetical position: D=4, E=5, C=3, I=9, D=4, E=5 -> 453945. Step 2: Decode 8978 using alphabetical positions: 8=H, 9=I, 7=G, 8=H. Step 3: The word is HIGH."
+    "explanation": "Step 1: Map each letter in DECIDE to its alphabetical position: D=4, E=5, C=3, I=9, D=4, E=5 -> 453945. Step 2: Decode 8978 using alphabetical positions: 8=H, 9=I, 7=G, 8=H. Step 3: The word is HIGH.",
+    "category": "Analytical & Logical Reasoning",
+    "subtopic": "Coding-Decoding"
   },
   {
     "id": "nift-2024-007",
@@ -123,7 +135,9 @@
     "correct_answer": "B",
     "marks": 1,
     "negative_marks": 0.25,
-    "explanation": "Step 1: Place 7 seats around a circle facing the center. Moving clockwise corresponds to moving left. Step 2: G is second to the left of D, so going clockwise: D -> _ -> G. Step 3: G is neighbour of E and F, and D is not neighbour of E, so F must sit between D and G, giving clockwise order D - F - G - E. Step 4: Since D is not neighbour of C, and A is neighbour of B and C, the remaining three seats clockwise from E must be C - A - B (so D is next to B). Step 5: The full clockwise order is D - F - G - E - C - A - B. Reading G, F, D in consecutive order gives GFD."
+    "explanation": "Step 1: Place 7 seats around a circle facing the center. Moving clockwise corresponds to moving left. Step 2: G is second to the left of D, so going clockwise: D -> _ -> G. Step 3: G is neighbour of E and F, and D is not neighbour of E, so F must sit between D and G, giving clockwise order D - F - G - E. Step 4: Since D is not neighbour of C, and A is neighbour of B and C, the remaining three seats clockwise from E must be C - A - B (so D is next to B). Step 5: The full clockwise order is D - F - G - E - C - A - B. Reading G, F, D in consecutive order gives GFD.",
+    "category": "Analytical & Logical Reasoning",
+    "subtopic": "Circular Seating"
   },
   {
     "id": "nift-2024-008",
@@ -141,7 +155,9 @@
     "correct_answer": "B",
     "marks": 1,
     "negative_marks": 0.25,
-    "explanation": "Step 1: 'The wife of my husband' refers to Meera herself. Step 2: 'The daughter of the wife of my husband' is Meera's daughter. Step 3: 'The brother of Meera's daughter' is Meera's son."
+    "explanation": "Step 1: 'The wife of my husband' refers to Meera herself. Step 2: 'The daughter of the wife of my husband' is Meera's daughter. Step 3: 'The brother of Meera's daughter' is Meera's son.",
+    "category": "Analytical & Logical Reasoning",
+    "subtopic": "Blood Relations"
   },
   {
     "id": "nift-2024-009",
@@ -159,7 +175,9 @@
     "correct_answer": "D",
     "marks": 1,
     "negative_marks": 0.25,
-    "explanation": "Step 1: Find consecutive differences: 3-0=3, 12-3=9, 27-12=15, 48-27=21, 75-48=27. Step 2: The differences increase by 6 each time (3, 9, 15, 21, 27). Step 3: Next difference = 27 + 6 = 33. Step 4: Missing term = 75 + 33 = 108. Verify: 108 + (33 + 6) = 108 + 39 = 147 (matches). Alternatively, nth term = 3*(n-1)^2, so 7th term = 3*6^2 = 108."
+    "explanation": "Step 1: Find consecutive differences: 3-0=3, 12-3=9, 27-12=15, 48-27=21, 75-48=27. Step 2: The differences increase by 6 each time (3, 9, 15, 21, 27). Step 3: Next difference = 27 + 6 = 33. Step 4: Missing term = 75 + 33 = 108. Verify: 108 + (33 + 6) = 108 + 39 = 147 (matches). Alternatively, nth term = 3*(n-1)^2, so 7th term = 3*6^2 = 108.",
+    "category": "Analytical & Logical Reasoning",
+    "subtopic": "Number Series"
   },
   {
     "id": "nift-2024-010",
@@ -177,7 +195,9 @@
     "correct_answer": "A",
     "marks": 1,
     "negative_marks": 0.25,
-    "explanation": "Step 1: Let the starting point be (0, 0). Let the initial distance ridden northwards be d km, reaching (0, d). Step 2: Turning left from North faces West; riding 1 km reaches (-1, d). Step 3: Turning left from West faces South; riding 2 km reaches (-1, d - 2). Step 4: Since the final position is exactly 1 km west of (0, 0), i.e., (-1, 0), we have d - 2 = 0 => d = 2 km."
+    "explanation": "Step 1: Let the starting point be (0, 0). Let the initial distance ridden northwards be d km, reaching (0, d). Step 2: Turning left from North faces West; riding 1 km reaches (-1, d). Step 3: Turning left from West faces South; riding 2 km reaches (-1, d - 2). Step 4: Since the final position is exactly 1 km west of (0, 0), i.e., (-1, 0), we have d - 2 = 0 => d = 2 km.",
+    "category": "Analytical & Logical Reasoning",
+    "subtopic": "Direction Sense"
   },
   {
     "id": "nift-2023-001",
@@ -195,7 +215,9 @@
     "correct_answer": "A",
     "marks": 1,
     "negative_marks": 0.25,
-    "explanation": "Step 1: Convert speed to m/s: 72 * (5/18) = 20 m/s. Step 2: Length of first train = Speed * Time = 20 * 15 = 300 m. Step 3: Length of second train (50% longer) = 300 + 0.5 * 300 = 450 m. Step 4: Total distance to cross the stationary second train = 300 + 450 = 750 m. Step 5: Time = 750 / 20 = 37.5 seconds."
+    "explanation": "Step 1: Convert speed to m/s: 72 * (5/18) = 20 m/s. Step 2: Length of first train = Speed * Time = 20 * 15 = 300 m. Step 3: Length of second train (50% longer) = 300 + 0.5 * 300 = 450 m. Step 4: Total distance to cross the stationary second train = 300 + 450 = 750 m. Step 5: Time = 750 / 20 = 37.5 seconds.",
+    "category": "Quantitative & Mathematical Ability",
+    "subtopic": "Speed, Time & Trains"
   },
   {
     "id": "nift-2023-002",
@@ -213,7 +235,9 @@
     "correct_answer": "D",
     "marks": 1,
     "negative_marks": 0.25,
-    "explanation": "Step 1: Let total income be I. After spending 20% on house rent, remaining income = 80% of I = 0.8I. Step 2: He spends 70% of the remaining on household expenses, so he saves 30% of the remaining = 0.30 * 0.80I = 0.24I. Step 3: Given 0.24I = 3600 => I = 3600 / 0.24 = ₹15,000."
+    "explanation": "Step 1: Let total income be I. After spending 20% on house rent, remaining income = 80% of I = 0.8I. Step 2: He spends 70% of the remaining on household expenses, so he saves 30% of the remaining = 0.30 * 0.80I = 0.24I. Step 3: Given 0.24I = 3600 => I = 3600 / 0.24 = ₹15,000.",
+    "category": "Quantitative & Mathematical Ability",
+    "subtopic": "Percentages & Income"
   },
   {
     "id": "nift-2023-003",
@@ -231,7 +255,9 @@
     "correct_answer": "C",
     "marks": 1,
     "negative_marks": 0.25,
-    "explanation": "Step 1: Take 5 kg of ₹180/kg rice and 3 kg of ₹200/kg rice. Total CP = 5(180) + 3(200) = 900 + 600 = ₹1500 for 8 kg. Step 2: CP per kg = 1500 / 8 = ₹187.50. Step 3: SP per kg = ₹210. Profit per kg = 210 - 187.50 = ₹22.50. Step 4: Gain % = (22.50 / 187.50) * 100 = 12%."
+    "explanation": "Step 1: Take 5 kg of ₹180/kg rice and 3 kg of ₹200/kg rice. Total CP = 5(180) + 3(200) = 900 + 600 = ₹1500 for 8 kg. Step 2: CP per kg = 1500 / 8 = ₹187.50. Step 3: SP per kg = ₹210. Profit per kg = 210 - 187.50 = ₹22.50. Step 4: Gain % = (22.50 / 187.50) * 100 = 12%.",
+    "category": "Quantitative & Mathematical Ability",
+    "subtopic": "Mixtures & Profit"
   },
   {
     "id": "nift-2023-004",
@@ -249,7 +275,9 @@
     "correct_answer": "D",
     "marks": 1,
     "negative_marks": 0.25,
-    "explanation": "Step 1: The diagonals of a rhombus bisect each other at right angles. Half of the given diagonal d1 = 24 / 2 = 12 m. Step 2: Using Pythagoras theorem with side = 13 m: (d2 / 2)^2 + 12^2 = 13^2 => (d2 / 2)^2 = 169 - 144 = 25 => d2 / 2 = 5 m, so d2 = 10 m. Step 3: Area = (1/2) * d1 * d2 = (1/2) * 24 * 10 = 120 sq. m."
+    "explanation": "Step 1: The diagonals of a rhombus bisect each other at right angles. Half of the given diagonal d1 = 24 / 2 = 12 m. Step 2: Using Pythagoras theorem with side = 13 m: (d2 / 2)^2 + 12^2 = 13^2 => (d2 / 2)^2 = 169 - 144 = 25 => d2 / 2 = 5 m, so d2 = 10 m. Step 3: Area = (1/2) * d1 * d2 = (1/2) * 24 * 10 = 120 sq. m.",
+    "category": "Quantitative & Mathematical Ability",
+    "subtopic": "Mensuration & Area"
   },
   {
     "id": "nift-2023-005",
@@ -267,7 +295,9 @@
     "correct_answer": "A",
     "marks": 1,
     "negative_marks": 0.25,
-    "explanation": "Step 1: Number 8 seats 1 to 8 clockwise (left when facing center). Place B at 1. Step 2: H is 3rd to the left of B, so H = 4. H is 2nd to the right of A, so A = 6. Step 3: B's neighbours are G and D (seats 2 and 8), and C's neighbours are A(6) and G, so G must be at 8, C at 7, and D at 2. Step 4: Remaining seats 3 and 5 are for E and F. Since B(1) and E are not opposite (seat 5 is opposite 1), E = 3 and F = 5. Step 5: Clockwise order is B(1)-D(2)-E(3)-H(4)-F(5)-A(6)-C(7)-G(8). Third to the left of D(2) is seat 5, which is F."
+    "explanation": "Step 1: Number 8 seats 1 to 8 clockwise (left when facing center). Place B at 1. Step 2: H is 3rd to the left of B, so H = 4. H is 2nd to the right of A, so A = 6. Step 3: B's neighbours are G and D (seats 2 and 8), and C's neighbours are A(6) and G, so G must be at 8, C at 7, and D at 2. Step 4: Remaining seats 3 and 5 are for E and F. Since B(1) and E are not opposite (seat 5 is opposite 1), E = 3 and F = 5. Step 5: Clockwise order is B(1)-D(2)-E(3)-H(4)-F(5)-A(6)-C(7)-G(8). Third to the left of D(2) is seat 5, which is F.",
+    "category": "Analytical & Logical Reasoning",
+    "subtopic": "Circular Seating"
   },
   {
     "id": "nift-2023-006",
@@ -285,7 +315,9 @@
     "correct_answer": "D",
     "marks": 1,
     "negative_marks": 0.25,
-    "explanation": "Step 1: Differences between terms: 18 - 10 = 8, 34 - 18 = 16. Step 2: Each difference doubles (+8, +16, +32, +64, +128). Step 3: Missing term = 34 + 32 = 66. Verify: 66 + 64 = 130, 130 + 128 = 258. Step 4: Since 66 is not listed in the first three options, the correct choice is 'none of these options'."
+    "explanation": "Step 1: Differences between terms: 18 - 10 = 8, 34 - 18 = 16. Step 2: Each difference doubles (+8, +16, +32, +64, +128). Step 3: Missing term = 34 + 32 = 66. Verify: 66 + 64 = 130, 130 + 128 = 258. Step 4: Since 66 is not listed in the first three options, the correct choice is 'none of these options'.",
+    "category": "Analytical & Logical Reasoning",
+    "subtopic": "Number Series"
   },
   {
     "id": "nift-2023-007",
@@ -303,7 +335,9 @@
     "correct_answer": "C",
     "marks": 1,
     "negative_marks": 0.25,
-    "explanation": "Step 1: Compare 'rising prices are main problem' ('ku poo qi da su') and 'poors are rapidly affect' ('tic dic ku ra'): common word 'are' = 'ku'. Step 2: Compare 'control the prices riging more rapidly' ('ja qi chi nic poo dic') and 'poors are rapidly affect' ('tic dic ku ra'): common word 'rapidly' = 'dic'. Step 3: Compare 'more prices affect badly' ('nic ra poo mo') and 'poors are rapidly affect': common word 'affect' = 'ra'. Step 4: The remaining word in 'poors are rapidly affect' is 'poors' (listed as 'poor's'), so 'tic' = 'poor's'."
+    "explanation": "Step 1: Compare 'rising prices are main problem' ('ku poo qi da su') and 'poors are rapidly affect' ('tic dic ku ra'): common word 'are' = 'ku'. Step 2: Compare 'control the prices riging more rapidly' ('ja qi chi nic poo dic') and 'poors are rapidly affect' ('tic dic ku ra'): common word 'rapidly' = 'dic'. Step 3: Compare 'more prices affect badly' ('nic ra poo mo') and 'poors are rapidly affect': common word 'affect' = 'ra'. Step 4: The remaining word in 'poors are rapidly affect' is 'poors' (listed as 'poor's'), so 'tic' = 'poor's'.",
+    "category": "Analytical & Logical Reasoning",
+    "subtopic": "Coding-Decoding"
   },
   {
     "id": "nift-2023-008",
@@ -321,7 +355,9 @@
     "correct_answer": "D",
     "marks": 1,
     "negative_marks": 0.25,
-    "explanation": "Step 1: Examine each pair as consecutive cubes: 8 - 27 = 2^3 - 3^3; 125 - 216 = 5^3 - 6^3; 343 - 512 = 7^3 - 8^3. Step 2: In 1009 - 1331, 1331 = 11^3, whereas 10^3 = 1000 != 1009. Thus 1009 – 1331 is the odd pair out."
+    "explanation": "Step 1: Examine each pair as consecutive cubes: 8 - 27 = 2^3 - 3^3; 125 - 216 = 5^3 - 6^3; 343 - 512 = 7^3 - 8^3. Step 2: In 1009 - 1331, 1331 = 11^3, whereas 10^3 = 1000 != 1009. Thus 1009 – 1331 is the odd pair out.",
+    "category": "Analytical & Logical Reasoning",
+    "subtopic": "Odd One Out"
   },
   {
     "id": "nift-2023-009",
@@ -339,7 +375,9 @@
     "correct_answer": "D",
     "marks": 1,
     "negative_marks": 0.25,
-    "explanation": "Step 1: 'Grandson of my mother' refers to Sushant's son (taking Sushant as the father). Step 2: 'Wife of Sushant's son' is Sushant's daughter-in-law. Step 3: Therefore, Sushant is the girl's Father-in-law."
+    "explanation": "Step 1: 'Grandson of my mother' refers to Sushant's son (taking Sushant as the father). Step 2: 'Wife of Sushant's son' is Sushant's daughter-in-law. Step 3: Therefore, Sushant is the girl's Father-in-law.",
+    "category": "Analytical & Logical Reasoning",
+    "subtopic": "Blood Relations"
   },
   {
     "id": "nift-2023-010",
@@ -357,7 +395,9 @@
     "correct_answer": "C",
     "marks": 1,
     "negative_marks": 0.25,
-    "explanation": "Step 1: Since all bamboos are pencils and no pencil is a monkey, the set of bamboos is completely disjoint from monkeys, so 'No bamboo is monkey' (Conclusion I) definitely follows. Step 2: Conclusion II introduces 'pens' (not in the statements), and Conclusions III & IV contradict Conclusion I. Hence only conclusion I follows."
+    "explanation": "Step 1: Since all bamboos are pencils and no pencil is a monkey, the set of bamboos is completely disjoint from monkeys, so 'No bamboo is monkey' (Conclusion I) definitely follows. Step 2: Conclusion II introduces 'pens' (not in the statements), and Conclusions III & IV contradict Conclusion I. Hence only conclusion I follows.",
+    "category": "Analytical & Logical Reasoning",
+    "subtopic": "Syllogisms"
   },
   {
     "id": "nift-2022-001",
@@ -375,7 +415,9 @@
     "correct_answer": "B",
     "marks": 1,
     "negative_marks": 0.25,
-    "explanation": "Step 1: Using Pythagoras theorem on the right triangle formed by length, breadth, and diagonal: Breadth = sqrt(15^2 - 12^2) = sqrt(225 - 144) = sqrt(81) = 9 cm. Step 2: Area = Length * Breadth = 12 * 9 = 108 cm^2."
+    "explanation": "Step 1: Using Pythagoras theorem on the right triangle formed by length, breadth, and diagonal: Breadth = sqrt(15^2 - 12^2) = sqrt(225 - 144) = sqrt(81) = 9 cm. Step 2: Area = Length * Breadth = 12 * 9 = 108 cm^2.",
+    "category": "Quantitative & Mathematical Ability",
+    "subtopic": "Mensuration & Area"
   },
   {
     "id": "nift-2022-002",
@@ -393,7 +435,9 @@
     "correct_answer": "C",
     "marks": 1,
     "negative_marks": 0.25,
-    "explanation": "Step 1: Let each equal segment AB = BC = CD = 60 km (LCM of 15, 20, 30). Step 2: Total distance = 60 * 3 = 180 km. Step 3: Total time = 60/15 + 60/20 + 60/30 = 4 + 3 + 2 = 9 hours. Step 4: Average speed = 180 / 9 = 20 km/h."
+    "explanation": "Step 1: Let each equal segment AB = BC = CD = 60 km (LCM of 15, 20, 30). Step 2: Total distance = 60 * 3 = 180 km. Step 3: Total time = 60/15 + 60/20 + 60/30 = 4 + 3 + 2 = 9 hours. Step 4: Average speed = 180 / 9 = 20 km/h.",
+    "category": "Quantitative & Mathematical Ability",
+    "subtopic": "Average Speed"
   },
   {
     "id": "nift-2022-003",
@@ -411,7 +455,9 @@
     "correct_answer": "B",
     "marks": 1,
     "negative_marks": 0.25,
-    "explanation": "Step 1: Let the total number of workers be N. Number of non-officer workers = N - 12. Step 2: Total salary equation: 12 * 400 + (N - 12) * 56 = 60 * N. Step 3: 4800 + 56N - 672 = 60N => 4128 = 4N => N = 1032."
+    "explanation": "Step 1: Let the total number of workers be N. Number of non-officer workers = N - 12. Step 2: Total salary equation: 12 * 400 + (N - 12) * 56 = 60 * N. Step 3: 4800 + 56N - 672 = 60N => 4128 = 4N => N = 1032.",
+    "category": "Quantitative & Mathematical Ability",
+    "subtopic": "Weighted Averages"
   },
   {
     "id": "nift-2022-004",
@@ -429,7 +475,9 @@
     "correct_answer": "B",
     "marks": 1,
     "negative_marks": 0.25,
-    "explanation": "Step 1: Total parts = 11 + 6 = 17, so 1 part = 85 / 17 = 5 L. Step 2: Alcohol = 11 * 5 = 55 L, Water = 6 * 5 = 30 L. Step 3: Let x L of water be added: 55 / (30 + x) = 5 / 3 => 165 = 150 + 5x => 5x = 15 => x = 3 L."
+    "explanation": "Step 1: Total parts = 11 + 6 = 17, so 1 part = 85 / 17 = 5 L. Step 2: Alcohol = 11 * 5 = 55 L, Water = 6 * 5 = 30 L. Step 3: Let x L of water be added: 55 / (30 + x) = 5 / 3 => 165 = 150 + 5x => 5x = 15 => x = 3 L.",
+    "category": "Quantitative & Mathematical Ability",
+    "subtopic": "Mixtures & Ratios"
   },
   {
     "id": "nift-2022-005",
@@ -447,7 +495,9 @@
     "correct_answer": "A",
     "marks": 1,
     "negative_marks": 0.25,
-    "explanation": "Step 1: Let B's 1-day work be 1 unit; then A's 1-day work is 2 units. Step 2: Combined 1-day work = 1 + 2 = 3 units. Step 3: Total work = 3 * 13 = 39 units. Step 4: Time taken by B alone = 39 / 1 = 39 days."
+    "explanation": "Step 1: Let B's 1-day work be 1 unit; then A's 1-day work is 2 units. Step 2: Combined 1-day work = 1 + 2 = 3 units. Step 3: Total work = 3 * 13 = 39 units. Step 4: Time taken by B alone = 39 / 1 = 39 days.",
+    "category": "Quantitative & Mathematical Ability",
+    "subtopic": "Time & Work"
   },
   {
     "id": "nift-2022-006",
@@ -465,7 +515,9 @@
     "correct_answer": "B",
     "marks": 1,
     "negative_marks": 0.25,
-    "explanation": "Step 1: From the clues (left to right): D - C - B - A, E - F - D, and H - E. Step 2: Combining them gives the full 7-person sequence: H, E, F, D, C, B, A. Step 3: The 4th (middle) person in the row is D."
+    "explanation": "Step 1: From the clues (left to right): D - C - B - A, E - F - D, and H - E. Step 2: Combining them gives the full 7-person sequence: H, E, F, D, C, B, A. Step 3: The 4th (middle) person in the row is D.",
+    "category": "Analytical & Logical Reasoning",
+    "subtopic": "Linear Seating"
   },
   {
     "id": "nift-2022-007",
@@ -483,7 +535,9 @@
     "correct_answer": "C",
     "marks": 1,
     "negative_marks": 0.25,
-    "explanation": "Step 1: Taunt, Snub, and Abuse all mean to insult, mock, or treat disrespectfully. Step 2: Regard means to respect or hold in esteem, making it the odd one out."
+    "explanation": "Step 1: Taunt, Snub, and Abuse all mean to insult, mock, or treat disrespectfully. Step 2: Regard means to respect or hold in esteem, making it the odd one out.",
+    "category": "Language, Verbal & Comprehension",
+    "subtopic": "Vocabulary Odd-One-Out"
   },
   {
     "id": "nift-2022-008",
@@ -501,7 +555,9 @@
     "correct_answer": "C",
     "marks": 1,
     "negative_marks": 0.25,
-    "explanation": "Step 1: First letters advance by +3: D(4), G(7), J(10), M(13) -> P(16). Step 2: Second letters advance by +2: B(2), D(4), F(6), H(8) -> J(10). Step 3: Third letters advance by +1: K(11), L(12), M(13), N(14) -> O(15). Step 4: The missing term is PJO."
+    "explanation": "Step 1: First letters advance by +3: D(4), G(7), J(10), M(13) -> P(16). Step 2: Second letters advance by +2: B(2), D(4), F(6), H(8) -> J(10). Step 3: Third letters advance by +1: K(11), L(12), M(13), N(14) -> O(15). Step 4: The missing term is PJO.",
+    "category": "Analytical & Logical Reasoning",
+    "subtopic": "Letter Series"
   },
   {
     "id": "nift-2022-009",
@@ -519,7 +575,9 @@
     "correct_answer": "D",
     "marks": 1,
     "negative_marks": 0.25,
-    "explanation": "Step 1: First differences: 29-25=4, 36-29=7, 49-36=13, 71-49=22. Step 2: Second differences: 7-4=3, 13-7=6, 22-13=9 (increasing by 3). Step 3: Next second difference = 12, so next first difference = 22 + 12 = 34. Step 4: Missing number = 71 + 34 = 105."
+    "explanation": "Step 1: First differences: 29-25=4, 36-29=7, 49-36=13, 71-49=22. Step 2: Second differences: 7-4=3, 13-7=6, 22-13=9 (increasing by 3). Step 3: Next second difference = 12, so next first difference = 22 + 12 = 34. Step 4: Missing number = 71 + 34 = 105.",
+    "category": "Analytical & Logical Reasoning",
+    "subtopic": "Number Series"
   },
   {
     "id": "nift-2021-001",
@@ -537,7 +595,9 @@
     "correct_answer": "A",
     "marks": 1,
     "negative_marks": 0.25,
-    "explanation": "Step 1: Sum of all 11 observations = 11 * 30 = 330. Step 2: Sum of first 5 = 5 * 25 = 125. Step 3: Sum of last 5 = 5 * 28 = 140. Step 4: 6th term = 330 - (125 + 140) = 330 - 265 = 65."
+    "explanation": "Step 1: Sum of all 11 observations = 11 * 30 = 330. Step 2: Sum of first 5 = 5 * 25 = 125. Step 3: Sum of last 5 = 5 * 28 = 140. Step 4: 6th term = 330 - (125 + 140) = 330 - 265 = 65.",
+    "category": "Quantitative & Mathematical Ability",
+    "subtopic": "Averages"
   },
   {
     "id": "nift-2021-002",
@@ -555,7 +615,9 @@
     "correct_answer": "B",
     "marks": 1,
     "negative_marks": 0.25,
-    "explanation": "Step 1: Passing percentage is 33% and Virat scored 18%, so the shortfall is 33% - 18% = 15% of total marks. Step 2: 15% of Total = 60 => Total = 60 / 0.15 = 400."
+    "explanation": "Step 1: Passing percentage is 33% and Virat scored 18%, so the shortfall is 33% - 18% = 15% of total marks. Step 2: 15% of Total = 60 => Total = 60 / 0.15 = 400.",
+    "category": "Quantitative & Mathematical Ability",
+    "subtopic": "Percentages"
   },
   {
     "id": "nift-2021-003",
@@ -573,7 +635,9 @@
     "correct_answer": "D",
     "marks": 1,
     "negative_marks": 0.25,
-    "explanation": "Step 1: Total distance = 50 + 40 + 60 = 150 km. Step 2: Total time = 50/10 + 40/20 + 60/15 = 5 + 2 + 4 = 11 hours. Step 3: Average speed = 150 / 11 = 13 7/11 kmph."
+    "explanation": "Step 1: Total distance = 50 + 40 + 60 = 150 km. Step 2: Total time = 50/10 + 40/20 + 60/15 = 5 + 2 + 4 = 11 hours. Step 3: Average speed = 150 / 11 = 13 7/11 kmph.",
+    "category": "Quantitative & Mathematical Ability",
+    "subtopic": "Average Speed"
   },
   {
     "id": "nift-2021-004",
@@ -591,7 +655,9 @@
     "correct_answer": "B",
     "marks": 1,
     "negative_marks": 0.25,
-    "explanation": "Step 1: Given J : D = 9 : 7 => D / J = 7 / 9. Step 2: Given J : M = 11 : 8 => J / M = 11 / 8. Step 3: Multiply to eliminate J: D / M = (D / J) * (J / M) = (7 / 9) * (11 / 8) = 77 / 72, so the ratio is 77:72."
+    "explanation": "Step 1: Given J : D = 9 : 7 => D / J = 7 / 9. Step 2: Given J : M = 11 : 8 => J / M = 11 / 8. Step 3: Multiply to eliminate J: D / M = (D / J) * (J / M) = (7 / 9) * (11 / 8) = 77 / 72, so the ratio is 77:72.",
+    "category": "Quantitative & Mathematical Ability",
+    "subtopic": "Ratios & Proportion"
   },
   {
     "id": "nift-2021-005",
@@ -609,7 +675,9 @@
     "correct_answer": "D",
     "marks": 1,
     "negative_marks": 0.25,
-    "explanation": "Step 1: Profit = SP - CP = 13350 - 12500 = Rs.850. Step 2: Profit % = (850 / 12500) * 100 = 850 / 125 = 6.8%."
+    "explanation": "Step 1: Profit = SP - CP = 13350 - 12500 = Rs.850. Step 2: Profit % = (850 / 12500) * 100 = 850 / 125 = 6.8%.",
+    "category": "Quantitative & Mathematical Ability",
+    "subtopic": "Profit & Loss"
   },
   {
     "id": "nift-2021-006",
@@ -627,7 +695,9 @@
     "correct_answer": "B",
     "marks": 1,
     "negative_marks": 0.25,
-    "explanation": "Step 1: Satish's 1-day work = 1/15. Step 2: Kapil works twice as fast, so Kapil's 1-day work = 2/15. Step 3: Combined 1-day work = 1/15 + 2/15 = 3/15 = 1/5. Step 4: Together they finish the job in 5 days."
+    "explanation": "Step 1: Satish's 1-day work = 1/15. Step 2: Kapil works twice as fast, so Kapil's 1-day work = 2/15. Step 3: Combined 1-day work = 1/15 + 2/15 = 3/15 = 1/5. Step 4: Together they finish the job in 5 days.",
+    "category": "Quantitative & Mathematical Ability",
+    "subtopic": "Time & Work"
   },
   {
     "id": "nift-2021-007",
@@ -645,7 +715,9 @@
     "correct_answer": "C",
     "marks": 1,
     "negative_marks": 0.25,
-    "explanation": "Step 1: First letters advance by +6: A(1), G(7), M(13) -> S(19), then Y(25). Step 2: Second letters decrease by -6: Z(26), T(20), N(14) -> H(8), then B(2). Step 3: The missing pair is SH."
+    "explanation": "Step 1: First letters advance by +6: A(1), G(7), M(13) -> S(19), then Y(25). Step 2: Second letters decrease by -6: Z(26), T(20), N(14) -> H(8), then B(2). Step 3: The missing pair is SH.",
+    "category": "Analytical & Logical Reasoning",
+    "subtopic": "Letter Series"
   },
   {
     "id": "nift-2021-008",
@@ -663,7 +735,9 @@
     "correct_answer": "D",
     "marks": 1,
     "negative_marks": 0.25,
-    "explanation": "Step 1: Compare BEGK and ADFJ: each letter is shifted back by 1 position (B->A, E->D, G->F, K->J). Step 2: Shift each letter of PSVY back by 1 position: P->O, S->R, V->U, Y->X, giving ORUX."
+    "explanation": "Step 1: Compare BEGK and ADFJ: each letter is shifted back by 1 position (B->A, E->D, G->F, K->J). Step 2: Shift each letter of PSVY back by 1 position: P->O, S->R, V->U, Y->X, giving ORUX.",
+    "category": "Analytical & Logical Reasoning",
+    "subtopic": "Coding-Decoding"
   },
   {
     "id": "nift-2021-009",
@@ -681,7 +755,9 @@
     "correct_answer": "D",
     "marks": 1,
     "negative_marks": 0.25,
-    "explanation": "Step 1: 'My sister's brother' is Amy's brother. Step 2: 'The father of Amy's brother' is Amy's father. Step 3: 'The only son of Amy's father' is Amy's brother. Since 'Brother' is not among the choices, the answer is 'None of these'."
+    "explanation": "Step 1: 'My sister's brother' is Amy's brother. Step 2: 'The father of Amy's brother' is Amy's father. Step 3: 'The only son of Amy's father' is Amy's brother. Since 'Brother' is not among the choices, the answer is 'None of these'.",
+    "category": "Analytical & Logical Reasoning",
+    "subtopic": "Blood Relations"
   },
   {
     "id": "nift-2021-010",
@@ -699,7 +775,9 @@
     "correct_answer": "B",
     "marks": 1,
     "negative_marks": 0.25,
-    "explanation": "Step 1: Vishal starts facing East and walks 8 km. Step 2: Turning left from East puts him facing North, and he walks 5 km. Step 3: Turning 270° anticlockwise from North is equivalent to turning 90° clockwise, which leaves him facing East."
+    "explanation": "Step 1: Vishal starts facing East and walks 8 km. Step 2: Turning left from East puts him facing North, and he walks 5 km. Step 3: Turning 270° anticlockwise from North is equivalent to turning 90° clockwise, which leaves him facing East.",
+    "category": "Analytical & Logical Reasoning",
+    "subtopic": "Direction Sense"
   },
   {
     "id": "ceed-2026-001",
@@ -712,7 +790,9 @@
     "correct_answer": "126 to 128",
     "marks": 4,
     "negative_marks": 0,
-    "explanation": "With diameter 6 cm, the radius is 3 cm; the hemisphere volume is (2/3) × 3.14 × 3³ = 56.52 cm³ and the cone volume is (1/3) × 3.14 × 3² × 9 = 84.78 cm³, giving 141.30 cm³ total. Multiplying by the density 0.9 g/cm³ yields 127.17 g, within the official range 126 to 128."
+    "explanation": "With diameter 6 cm, the radius is 3 cm; the hemisphere volume is (2/3) × 3.14 × 3³ = 56.52 cm³ and the cone volume is (1/3) × 3.14 × 3² × 9 = 84.78 cm³, giving 141.30 cm³ total. Multiplying by the density 0.9 g/cm³ yields 127.17 g, within the official range 126 to 128.",
+    "category": "Quantitative & Mathematical Ability",
+    "subtopic": "Volume & Density Math"
   },
   {
     "id": "ceed-2026-002",
@@ -730,7 +810,9 @@
     "correct_answer": "B",
     "marks": 3,
     "negative_marks": 0.5,
-    "explanation": "To accommodate most adult passengers comfortably, seat breadth must be wide enough for larger users (95th percentile of hip breadth rather than 5th percentile, which would exclude 95% of adults). Option B is the only choice using the 95th percentile for hip breadth, paired with the 50th percentile for sitting height."
+    "explanation": "To accommodate most adult passengers comfortably, seat breadth must be wide enough for larger users (95th percentile of hip breadth rather than 5th percentile, which would exclude 95% of adults). Option B is the only choice using the 95th percentile for hip breadth, paired with the 50th percentile for sitting height.",
+    "category": "Physics, Mechanics & Ergonomics",
+    "subtopic": "Ergonomics & Anthropometry"
   },
   {
     "id": "ceed-2026-003",
@@ -748,7 +830,9 @@
     "correct_answer": "A",
     "marks": 3,
     "negative_marks": 0.5,
-    "explanation": "The union keeps 4 flat annular end faces (two per cylinder). Because outer diameter equals length, the perpendicular cylinders touch tangentially at the midplane, splitting the outer curved walls into 8 patches, the outer ends of the inner bores into 8 patches, and the central bore intersection into 4 patches, totaling 24."
+    "explanation": "The union keeps 4 flat annular end faces (two per cylinder). Because outer diameter equals length, the perpendicular cylinders touch tangentially at the midplane, splitting the outer curved walls into 8 patches, the outer ends of the inner bores into 8 patches, and the central bore intersection into 4 patches, totaling 24.",
+    "category": "Observation, Patterns & Visual Counting",
+    "subtopic": "Surface Counting"
   },
   {
     "id": "ceed-2025-001",
@@ -761,7 +845,9 @@
     "correct_answer": "41.4",
     "marks": 4,
     "negative_marks": 0,
-    "explanation": "Ten 6-character words contain 10 × 6 = 60 characters, plus 9 single-character spaces separating them, making 69 characters in total. Multiplying by 0.6 cm per character gives 69 × 0.6 = 41.4 cm."
+    "explanation": "Ten 6-character words contain 10 × 6 = 60 characters, plus 9 single-character spaces separating them, making 69 characters in total. Multiplying by 0.6 cm per character gives 69 × 0.6 = 41.4 cm.",
+    "category": "Quantitative & Mathematical Ability",
+    "subtopic": "Arithmetic Word Problem"
   },
   {
     "id": "ceed-2025-002",
@@ -779,7 +865,9 @@
     "correct_answer": "A, B, C",
     "marks": 4,
     "negative_marks": 0,
-    "explanation": "R (cylinder) yields curvilinear cuts and a 10 × 10 cm axial square, while P (hexagonal prism) also yields a 10 × 10 cm square along a vertical face-parallel cut (A). All three yield rectangles and P and Q can form isosceles triangles at a corner (B); P and Q can both form regular hexagons (C), whereas a cylinder cannot produce a straight-sided triangular cross section (D is false)."
+    "explanation": "R (cylinder) yields curvilinear cuts and a 10 × 10 cm axial square, while P (hexagonal prism) also yields a 10 × 10 cm square along a vertical face-parallel cut (A). All three yield rectangles and P and Q can form isosceles triangles at a corner (B); P and Q can both form regular hexagons (C), whereas a cylinder cannot produce a straight-sided triangular cross section (D is false).",
+    "category": "Visualization & Spatial Ability",
+    "subtopic": "3D Cross-Sections"
   },
   {
     "id": "ceed-2025-003",
@@ -797,7 +885,9 @@
     "correct_answer": "A",
     "marks": 3,
     "negative_marks": 0.5,
-    "explanation": "The 5th letter of each 8-letter word is the 1st letter of the next word: NOTE(B)OOK → BECOMING, BECO(M)ING → MODELING, MODE(L)ING → LEVERAGE, LEVE(R)AGE → RESEARCH, and RESE(A)RCH → AERATING. Only MODELING begins with M and has L as its 5th letter."
+    "explanation": "The 5th letter of each 8-letter word is the 1st letter of the next word: NOTE(B)OOK → BECOMING, BECO(M)ING → MODELING, MODE(L)ING → LEVERAGE, LEVE(R)AGE → RESEARCH, and RESE(A)RCH → AERATING. Only MODELING begins with M and has L as its 5th letter.",
+    "category": "Analytical & Logical Reasoning",
+    "subtopic": "Word Pattern Deduction"
   },
   {
     "id": "ceed-2025-004",
@@ -815,7 +905,9 @@
     "correct_answer": "C",
     "marks": 3,
     "negative_marks": 0.5,
-    "explanation": "Letting △ = t gives □ = t², ☒ = t² + t = t(t + 1), and ⊗ = ☒ / t = t + 1. Then ☒ + ⊗ = t(t + 1) + (t + 1) = (t + 1)² = 25, so ⊗ = t + 1 = 5 (with △ = 4, □ = 16, ☒ = 20), making ⊗ × ⊗ = 5 × 5 = 25 true."
+    "explanation": "Letting △ = t gives □ = t², ☒ = t² + t = t(t + 1), and ⊗ = ☒ / t = t + 1. Then ☒ + ⊗ = t(t + 1) + (t + 1) = (t + 1)² = 25, so ⊗ = t + 1 = 5 (with △ = 4, □ = 16, ☒ = 20), making ⊗ × ⊗ = 5 × 5 = 25 true.",
+    "category": "Analytical & Logical Reasoning",
+    "subtopic": "Symbol Equations"
   },
   {
     "id": "ceed-2019-001",
@@ -828,7 +920,9 @@
     "correct_answer": "7",
     "marks": 4,
     "negative_marks": 0,
-    "explanation": "In every row, the third entry equals the sum of the first two entries minus 1 (e.g., 2 + 4 − 1 = 5 and 5 + 3 − 1 = 7). Thus, the final row gives 4 + 4 − 1 = 7."
+    "explanation": "In every row, the third entry equals the sum of the first two entries minus 1 (e.g., 2 + 4 − 1 = 5 and 5 + 3 − 1 = 7). Thus, the final row gives 4 + 4 − 1 = 7.",
+    "category": "Analytical & Logical Reasoning",
+    "subtopic": "Number Matrix Pattern"
   },
   {
     "id": "ceed-2019-002",
@@ -841,7 +935,9 @@
     "correct_answer": "329.7 to 330.3",
     "marks": 4,
     "negative_marks": 0,
-    "explanation": "A 10 cm pedal chainring driving a 5 cm rear sprocket turns the rear wheel 1.5 × (10 / 5) = 3 revolutions. With a 35 cm rear wheel diameter, its circumference is (22/7) × 35 = 110 cm, so the bicycle travels 3 × 110 = 330 cm."
+    "explanation": "A 10 cm pedal chainring driving a 5 cm rear sprocket turns the rear wheel 1.5 × (10 / 5) = 3 revolutions. With a 35 cm rear wheel diameter, its circumference is (22/7) × 35 = 110 cm, so the bicycle travels 3 × 110 = 330 cm.",
+    "category": "Physics, Mechanics & Ergonomics",
+    "subtopic": "Gears & Kinematics"
   },
   {
     "id": "ceed-2019-003",
@@ -854,7 +950,9 @@
     "correct_answer": "4.80 to 4.84",
     "marks": 4,
     "negative_marks": 0,
-    "explanation": "Since I lies in plane BCGF (4 cm from edge AD) and AI = DI = 5 cm with AD = 2 cm, I sits on the midplane 1 cm from planes ABFE and DCGH. Its vertical rise above top face ABCD is √(5² − 4² − 1²) = √8 ≈ 2.828 cm, giving a height of 2 + 2.828 = 4.83 cm above base EFGH."
+    "explanation": "Since I lies in plane BCGF (4 cm from edge AD) and AI = DI = 5 cm with AD = 2 cm, I sits on the midplane 1 cm from planes ABFE and DCGH. Its vertical rise above top face ABCD is √(5² − 4² − 1²) = √8 ≈ 2.828 cm, giving a height of 2 + 2.828 = 4.83 cm above base EFGH.",
+    "category": "Visualization & Spatial Ability",
+    "subtopic": "3D Solid Geometry"
   },
   {
     "id": "ceed-2019-004",
@@ -867,7 +965,9 @@
     "correct_answer": "57",
     "marks": 4,
     "negative_marks": 0,
-    "explanation": "The lens keeps its 1 outer perimeter edge, and the circular hole adds 2 circular edges (front and back). Each n-sided polygonal hole contributes 3n edges (n on each face plus n longitudinal bore edges), so the triangle, square, pentagon, and hexagon add 3(3 + 4 + 5 + 6) = 54 edges, totaling 1 + 2 + 54 = 57."
+    "explanation": "The lens keeps its 1 outer perimeter edge, and the circular hole adds 2 circular edges (front and back). Each n-sided polygonal hole contributes 3n edges (n on each face plus n longitudinal bore edges), so the triangle, square, pentagon, and hexagon add 3(3 + 4 + 5 + 6) = 54 edges, totaling 1 + 2 + 54 = 57.",
+    "category": "Observation, Patterns & Visual Counting",
+    "subtopic": "3D Edge Counting"
   },
   {
     "id": "ceed-2019-005",
@@ -880,7 +980,9 @@
     "correct_answer": "17",
     "marks": 4,
     "negative_marks": 0,
-    "explanation": "Multiplying 20J + 3B = M + P by 4 gives 80J = 4M + 4P − 12B. Substituting into 2M + 5B = 4P + 80J yields 2M + 5B = 4M + 8P − 12B, which simplifies to 2M + 8P = 17B."
+    "explanation": "Multiplying 20J + 3B = M + P by 4 gives 80J = 4M + 4P − 12B. Substituting into 2M + 5B = 4P + 80J yields 2M + 5B = 4M + 8P − 12B, which simplifies to 2M + 8P = 17B.",
+    "category": "Quantitative & Mathematical Ability",
+    "subtopic": "Linear Equations"
   },
   {
     "id": "ceed-2019-006",
@@ -898,7 +1000,9 @@
     "correct_answer": "A, D",
     "marks": 4,
     "negative_marks": 0,
-    "explanation": "With 1:1 pixel mapping, each video pixel maps to one display pixel. A higher-resolution monitor displays a given video across a smaller fraction of its screen (smaller size, A), while on a given monitor, a higher-resolution video uses more pixels and appears larger (D)."
+    "explanation": "With 1:1 pixel mapping, each video pixel maps to one display pixel. A higher-resolution monitor displays a given video across a smaller fraction of its screen (smaller size, A), while on a given monitor, a higher-resolution video uses more pixels and appears larger (D).",
+    "category": "Art, Design, Color & Typography",
+    "subtopic": "Display Resolution"
   },
   {
     "id": "ceed-2019-007",
@@ -916,7 +1020,9 @@
     "correct_answer": "B",
     "marks": 3,
     "negative_marks": 0.5,
-    "explanation": "A smaller aperture (higher f-stop) restricts light rays to a narrower cone, shrinking the circle of confusion for subjects in front of and behind the focal plane. This keeps a deeper range of the scene in focus, producing a larger depth of field."
+    "explanation": "A smaller aperture (higher f-stop) restricts light rays to a narrower cone, shrinking the circle of confusion for subjects in front of and behind the focal plane. This keeps a deeper range of the scene in focus, producing a larger depth of field.",
+    "category": "Art, Design, Color & Typography",
+    "subtopic": "Photography & Optics"
   },
   {
     "id": "ceed-2019-008",
@@ -934,7 +1040,9 @@
     "correct_answer": "D",
     "marks": 3,
     "negative_marks": 0.5,
-    "explanation": "'Notwithstanding' acts as a preposition meaning 'in spite of' before the noun phrase 'the facts', whereas 'nevertheless' and 'however' are conjunctive adverbs that do not fit grammatically there. Pairing it with 'sad' forms a logical contrast."
+    "explanation": "'Notwithstanding' acts as a preposition meaning 'in spite of' before the noun phrase 'the facts', whereas 'nevertheless' and 'however' are conjunctive adverbs that do not fit grammatically there. Pairing it with 'sad' forms a logical contrast.",
+    "category": "Language, Verbal & Comprehension",
+    "subtopic": "Grammar & Usage"
   },
   {
     "id": "ceed-2019-009",
@@ -952,7 +1060,9 @@
     "correct_answer": "B",
     "marks": 3,
     "negative_marks": 0.5,
-    "explanation": "During an emergency, every adult must be able to reach the inside latch while children remain unable to open it accidentally. Using the height of the shortest adult as the design constraint ensures accessibility for all adults above the tallest child's reach."
+    "explanation": "During an emergency, every adult must be able to reach the inside latch while children remain unable to open it accidentally. Using the height of the shortest adult as the design constraint ensures accessibility for all adults above the tallest child's reach.",
+    "category": "Physics, Mechanics & Ergonomics",
+    "subtopic": "Ergonomics & Safety"
   },
   {
     "id": "ceed-2018-001",
@@ -965,7 +1075,9 @@
     "correct_answer": "60",
     "marks": 4,
     "negative_marks": 0,
-    "explanation": "On the 0°–360° RGB/HSV colour wheel, Red is located at 0° (and 360°), Green at 120°, and Blue at 240°. Pure Yellow lies halfway between Red (0°) and Green (120°) at 60°."
+    "explanation": "On the 0°–360° RGB/HSV colour wheel, Red is located at 0° (and 360°), Green at 120°, and Blue at 240°. Pure Yellow lies halfway between Red (0°) and Green (120°) at 60°.",
+    "category": "Art, Design, Color & Typography",
+    "subtopic": "Color Wheel & Hue"
   },
   {
     "id": "ceed-2018-002",
@@ -978,7 +1090,9 @@
     "correct_answer": "6",
     "marks": 4,
     "negative_marks": 0,
-    "explanation": "Scanning horizontally in normal reading order reveals six 3-letter English words across the five lines: SET, HUB, and BAN in line 1; HID in line 2; FOX in line 3; and DIP in line 5."
+    "explanation": "Scanning horizontally in normal reading order reveals six 3-letter English words across the five lines: SET, HUB, and BAN in line 1; HID in line 2; FOX in line 3; and DIP in line 5.",
+    "category": "Observation, Patterns & Visual Counting",
+    "subtopic": "Hidden Word Grid"
   },
   {
     "id": "ceed-2018-003",
@@ -991,7 +1105,9 @@
     "correct_answer": "3736",
     "marks": 4,
     "negative_marks": 0,
-    "explanation": "Each input n is encoded by concatenating (4n + 1) followed by 4n (for example, 3 → 13 and 12 → 1312; 8 → 33 and 32 → 3332). For n = 9, 4(9) + 1 = 37 and 4(9) = 36, producing 3736."
+    "explanation": "Each input n is encoded by concatenating (4n + 1) followed by 4n (for example, 3 → 13 and 12 → 1312; 8 → 33 and 32 → 3332). For n = 9, 4(9) + 1 = 37 and 4(9) = 36, producing 3736.",
+    "category": "Analytical & Logical Reasoning",
+    "subtopic": "Number Coding"
   },
   {
     "id": "ceed-2018-004",
@@ -1009,7 +1125,9 @@
     "correct_answer": "C, D",
     "marks": 4,
     "negative_marks": 0,
-    "explanation": "The text explicitly distinguishes epistemic principles (pramana) from practical standpoints (nayas), showing that knowledge production embraces multiple non-dogmatic perspectives (C) and combines fundamental principles with functional inquiry strategies (D). Statements 1 and 2 contradict the text."
+    "explanation": "The text explicitly distinguishes epistemic principles (pramana) from practical standpoints (nayas), showing that knowledge production embraces multiple non-dogmatic perspectives (C) and combines fundamental principles with functional inquiry strategies (D). Statements 1 and 2 contradict the text.",
+    "category": "Language, Verbal & Comprehension",
+    "subtopic": "Reading Comprehension"
   },
   {
     "id": "ceed-2018-005",
@@ -1027,7 +1145,9 @@
     "correct_answer": "B, C, D",
     "marks": 4,
     "negative_marks": 0,
-    "explanation": "Hayles states that Shannon-Wiener theory defines information by what it 'is'—stripping context into an unembodied mathematical quantity (C is true, A is false). By contrast, MacKay's representational model treats information as an action—what it 'does' and 'verb-like' (B and D are true)."
+    "explanation": "Hayles states that Shannon-Wiener theory defines information by what it 'is'—stripping context into an unembodied mathematical quantity (C is true, A is false). By contrast, MacKay's representational model treats information as an action—what it 'does' and 'verb-like' (B and D are true).",
+    "category": "Language, Verbal & Comprehension",
+    "subtopic": "Reading Comprehension"
   },
   {
     "id": "ceed-2018-006",
@@ -1045,7 +1165,9 @@
     "correct_answer": "A, B, D (or B, D)",
     "marks": 4,
     "negative_marks": 0,
-    "explanation": "Goethe's quote asserts that increasing knowledge brings more doubt rather than certainty, meaning knowing causes doubtfulness (B), entails having more doubts (D), and implies that knowing less leaves one more sure (A). The official final key accepted both 'A, B, D' and 'B, D'."
+    "explanation": "Goethe's quote asserts that increasing knowledge brings more doubt rather than certainty, meaning knowing causes doubtfulness (B), entails having more doubts (D), and implies that knowing less leaves one more sure (A). The official final key accepted both 'A, B, D' and 'B, D'.",
+    "category": "Language, Verbal & Comprehension",
+    "subtopic": "Quote Inference"
   },
   {
     "id": "ceed-2018-007",
@@ -1063,7 +1185,9 @@
     "correct_answer": "B, C",
     "marks": 4,
     "negative_marks": 0,
-    "explanation": "Extended mouse and keyboard use with poor ergonomic posture strains the wrist and forearm tissues, causing carpal tunnel syndrome (B) and repetitive stress injury (C). Osteoporosis and athlete's foot are unrelated to computer ergonomics."
+    "explanation": "Extended mouse and keyboard use with poor ergonomic posture strains the wrist and forearm tissues, causing carpal tunnel syndrome (B) and repetitive stress injury (C). Osteoporosis and athlete's foot are unrelated to computer ergonomics.",
+    "category": "Physics, Mechanics & Ergonomics",
+    "subtopic": "Workplace Ergonomics"
   },
   {
     "id": "ceed-2018-008",
@@ -1081,7 +1205,9 @@
     "correct_answer": "A, B",
     "marks": 4,
     "negative_marks": 0,
-    "explanation": "Since visuals are divided into abstract and non-abstract, all logos lie in the abstract set and all photographs lie in the non-abstract set. Because the two sets do not overlap, a logo cannot be a photograph (A) and a photograph cannot be a logo (B)."
+    "explanation": "Since visuals are divided into abstract and non-abstract, all logos lie in the abstract set and all photographs lie in the non-abstract set. Because the two sets do not overlap, a logo cannot be a photograph (A) and a photograph cannot be a logo (B).",
+    "category": "Analytical & Logical Reasoning",
+    "subtopic": "Syllogisms"
   },
   {
     "id": "ceed-2018-009",
@@ -1099,7 +1225,9 @@
     "correct_answer": "A, B, C (or A, B, C, D)",
     "marks": 4,
     "negative_marks": 0,
-    "explanation": "Keeping the tank full leaves less air space inside, reducing moisture condensation (A), rust/sediment buildup that can clog the fuel filter (B), and petrol evaporation (C). The official final key also accepted D, noting that the added fuel mass minimally affects fuel efficiency."
+    "explanation": "Keeping the tank full leaves less air space inside, reducing moisture condensation (A), rust/sediment buildup that can clog the fuel filter (B), and petrol evaporation (C). The official final key also accepted D, noting that the added fuel mass minimally affects fuel efficiency.",
+    "category": "Physics, Mechanics & Ergonomics",
+    "subtopic": "Applied Physics & Auto"
   },
   {
     "id": "ceed-2018-010",
@@ -1117,7 +1245,9 @@
     "correct_answer": "B, D",
     "marks": 4,
     "negative_marks": 0,
-    "explanation": "Such automotive mirrors are convex, which capture a wider field of view (D) while forming smaller (diminished) virtual images (B). Because objects appear smaller than normal, drivers tend to judge them as farther away than they actually are."
+    "explanation": "Such automotive mirrors are convex, which capture a wider field of view (D) while forming smaller (diminished) virtual images (B). Because objects appear smaller than normal, drivers tend to judge them as farther away than they actually are.",
+    "category": "Physics, Mechanics & Ergonomics",
+    "subtopic": "Optics & Mirrors"
   },
   {
     "id": "ceed-2018-011",
@@ -1135,7 +1265,9 @@
     "correct_answer": "A",
     "marks": 3,
     "negative_marks": 0.5,
-    "explanation": "Approximate straight-line aerial distances are Lucknow–Bhopal (~475 km), Kolkata–Bengaluru (~1,560 km), Ahmedabad–Guwahati (~1,960 km), and Delhi–Thiruvananthapuram (~2,240 km). Arranging these in ascending order gives M-L-K-N."
+    "explanation": "Approximate straight-line aerial distances are Lucknow–Bhopal (~475 km), Kolkata–Bengaluru (~1,560 km), Ahmedabad–Guwahati (~1,960 km), and Delhi–Thiruvananthapuram (~2,240 km). Arranging these in ascending order gives M-L-K-N.",
+    "category": "GK, Culture, Textiles & Current Affairs",
+    "subtopic": "Indian Geography GK"
   },
   {
     "id": "ceed-2018-012",
@@ -1153,7 +1285,9 @@
     "correct_answer": "C",
     "marks": 3,
     "negative_marks": 0.5,
-    "explanation": "The Renaissance (14th–16th century) preceded the Baroque era (17th–early 18th century), followed by the Arts and Crafts movement (late 19th century) and Art Deco (1920s–1930s)."
+    "explanation": "The Renaissance (14th–16th century) preceded the Baroque era (17th–early 18th century), followed by the Arts and Crafts movement (late 19th century) and Art Deco (1920s–1930s).",
+    "category": "Art, Design, Color & Typography",
+    "subtopic": "Art Movements"
   },
   {
     "id": "ceed-2018-013",
@@ -1171,7 +1305,9 @@
     "correct_answer": "B",
     "marks": 3,
     "negative_marks": 0.5,
-    "explanation": "Starlight undergoes continuous atmospheric refraction as it passes through turbulent air layers of varying temperature and density. These shifting deflections cause rapid fluctuations in apparent brightness, producing the twinkling effect."
+    "explanation": "Starlight undergoes continuous atmospheric refraction as it passes through turbulent air layers of varying temperature and density. These shifting deflections cause rapid fluctuations in apparent brightness, producing the twinkling effect.",
+    "category": "Physics, Mechanics & Ergonomics",
+    "subtopic": "Optics & Refraction"
   },
   {
     "id": "ceed-2018-014",
@@ -1189,7 +1325,9 @@
     "correct_answer": "B",
     "marks": 3,
     "negative_marks": 0.5,
-    "explanation": "Elon Musk is known for Tesla Technologies (P-2), Alexander Dumas wrote The Three Musketeers (Q-3), Dean Kamen invented the Segway (R-4), and James Dyson created the Cyclone Vacuum Cleaner (S-1)."
+    "explanation": "Elon Musk is known for Tesla Technologies (P-2), Alexander Dumas wrote The Three Musketeers (Q-3), Dean Kamen invented the Segway (R-4), and James Dyson created the Cyclone Vacuum Cleaner (S-1).",
+    "category": "GK, Culture, Textiles & Current Affairs",
+    "subtopic": "Inventions & Personalities"
   },
   {
     "id": "ceed-2018-015",
@@ -1207,7 +1345,9 @@
     "correct_answer": "D",
     "marks": 3,
     "negative_marks": 0.5,
-    "explanation": "A domestic kitchen platform is used by both men and women rather than extreme height percentiles. Using the average height of the adult Indian male and female population provides the most balanced ergonomic compromise for household users."
+    "explanation": "A domestic kitchen platform is used by both men and women rather than extreme height percentiles. Using the average height of the adult Indian male and female population provides the most balanced ergonomic compromise for household users.",
+    "category": "Physics, Mechanics & Ergonomics",
+    "subtopic": "Ergonomics & Anthropometry"
   },
   {
     "id": "ceed-2018-016",
@@ -1225,7 +1365,9 @@
     "correct_answer": "A or B",
     "marks": 3,
     "negative_marks": 0.5,
-    "explanation": "AHO improves daytime and low-light conspicuity so pedestrians and oncoming drivers spot two-wheelers more easily (B), and prevents unlit riding if riders forget to turn headlights on at night (A). The official final answer key accepted both A and B."
+    "explanation": "AHO improves daytime and low-light conspicuity so pedestrians and oncoming drivers spot two-wheelers more easily (B), and prevents unlit riding if riders forget to turn headlights on at night (A). The official final answer key accepted both A and B.",
+    "category": "Environment, Society & Design Thinking",
+    "subtopic": "Public Safety & Policy"
   },
   {
     "id": "ceed-2018-017",
@@ -1243,7 +1385,9 @@
     "correct_answer": "C",
     "marks": 3,
     "negative_marks": 0.5,
-    "explanation": "Kanji, Hiragana, and Katakana are the three scripts of the Japanese writing system, while Jiaguwen (Oracle Bone Script) is the earliest attested ancient Chinese writing system."
+    "explanation": "Kanji, Hiragana, and Katakana are the three scripts of the Japanese writing system, while Jiaguwen (Oracle Bone Script) is the earliest attested ancient Chinese writing system.",
+    "category": "Art, Design, Color & Typography",
+    "subtopic": "Writing Systems & Scripts"
   },
   {
     "id": "ceed-2018-018",
@@ -1261,7 +1405,9 @@
     "correct_answer": "D",
     "marks": 3,
     "negative_marks": 0.5,
-    "explanation": "Slow motion is achieved by recording at a frame rate higher than the standard playback rate (such as 24 fps). Shooting at 64 frames per second spreads each second of real-time action over more frames during normal playback."
+    "explanation": "Slow motion is achieved by recording at a frame rate higher than the standard playback rate (such as 24 fps). Shooting at 64 frames per second spreads each second of real-time action over more frames during normal playback.",
+    "category": "Art, Design, Color & Typography",
+    "subtopic": "Film & Frame Rate"
   },
   {
     "id": "ceed-2024-001",
@@ -1274,7 +1420,9 @@
     "correct_answer": "162",
     "marks": 4,
     "negative_marks": 0,
-    "explanation": "Each box follows the rule bottom = (top-left + top-left / 2) × top-right = 1.5 × top-left × top-right: (2 + 1) × 4 = 12, (10 + 5) × 5 = 75, (6 + 3) × 7 = 63, and (8 + 4) × 3 = 36. Therefore, for Box 3, (12 + 6) × 9 = 18 × 9 = 162."
+    "explanation": "Each box follows the rule bottom = (top-left + top-left / 2) × top-right = 1.5 × top-left × top-right: (2 + 1) × 4 = 12, (10 + 5) × 5 = 75, (6 + 3) × 7 = 63, and (8 + 4) × 3 = 36. Therefore, for Box 3, (12 + 6) × 9 = 18 × 9 = 162.",
+    "category": "Analytical & Logical Reasoning",
+    "subtopic": "Number Box Pattern"
   },
   {
     "id": "ceed-2024-002",
@@ -1292,7 +1440,9 @@
     "correct_answer": "A,C",
     "marks": 4,
     "negative_marks": 0,
-    "explanation": "Cut-out animation puppets require durable, repeatable pivot joints that hold limbs together cleanly across frames. Eyelet rivets provide smooth mechanical pivots and nylon wire can secure flexible joints, whereas chalk is brittle and mouldable clay smears or detaches on paper."
+    "explanation": "Cut-out animation puppets require durable, repeatable pivot joints that hold limbs together cleanly across frames. Eyelet rivets provide smooth mechanical pivots and nylon wire can secure flexible joints, whereas chalk is brittle and mouldable clay smears or detaches on paper.",
+    "category": "Materials, Manufacturing & Processes",
+    "subtopic": "Animation Rigging Materials"
   },
   {
     "id": "ceed-2024-003",
@@ -1310,7 +1460,9 @@
     "correct_answer": "B,C",
     "marks": 4,
     "negative_marks": 0,
-    "explanation": "Under orthogonal adjacency, placing Blue in a corner forces Pink into an adjacent edge-middle, which fixes the linear Brown–Pink–Yellow line along that middle column/row with Yellow in the centre and Brown at the opposite edge-middle. Red must sit in the corner adjacent to Brown opposite Green (forced next to Black, which touches Blue), leaving Purple diagonally opposite Green and Orange in the remaining edge-middle; thus Red and Green share a row/column (B) and Purple and Green are diagonally opposite (C)."
+    "explanation": "Under orthogonal adjacency, placing Blue in a corner forces Pink into an adjacent edge-middle, which fixes the linear Brown–Pink–Yellow line along that middle column/row with Yellow in the centre and Brown at the opposite edge-middle. Red must sit in the corner adjacent to Brown opposite Green (forced next to Black, which touches Blue), leaving Purple diagonally opposite Green and Orange in the remaining edge-middle; thus Red and Green share a row/column (B) and Purple and Green are diagonally opposite (C).",
+    "category": "Analytical & Logical Reasoning",
+    "subtopic": "Grid Logic Puzzle"
   },
   {
     "id": "ceed-2024-004",
@@ -1328,7 +1480,9 @@
     "correct_answer": "B",
     "marks": 3,
     "negative_marks": 0.5,
-    "explanation": "Balsa wood is used for model gliders because of its ultra-low density (~100–200 kg/m³). Dried jute plant stem (jute stick) is similarly lightweight and porous, whereas rattan cane, pine wood, and mango wood are much denser and heavier."
+    "explanation": "Balsa wood is used for model gliders because of its ultra-low density (~100–200 kg/m³). Dried jute plant stem (jute stick) is similarly lightweight and porous, whereas rattan cane, pine wood, and mango wood are much denser and heavier.",
+    "category": "Materials, Manufacturing & Processes",
+    "subtopic": "Material Density"
   },
   {
     "id": "ceed-2024-005",
@@ -1346,7 +1500,9 @@
     "correct_answer": "A",
     "marks": 3,
     "negative_marks": 0.5,
-    "explanation": "Between 1965 (40 crores) and 1970 (75 crores), profit increased by (75 − 40) / 40 = 87.5%, which is greater than 75%. The other statements are false: 1985 to 1990 is an increase (not a decrease), 2005 to 2010 is a 72.7% increase (< 100%), and 2015 to 2020 is a 21.1% decrease (> 10%)."
+    "explanation": "Between 1965 (40 crores) and 1970 (75 crores), profit increased by (75 − 40) / 40 = 87.5%, which is greater than 75%. The other statements are false: 1985 to 1990 is an increase (not a decrease), 2005 to 2010 is a 72.7% increase (< 100%), and 2015 to 2020 is a 21.1% decrease (> 10%).",
+    "category": "Quantitative & Mathematical Ability",
+    "subtopic": "Data Interpretation"
   },
   {
     "id": "ceed-2023-001",
@@ -1359,7 +1515,9 @@
     "correct_answer": "8",
     "marks": 3,
     "negative_marks": 0,
-    "explanation": "With 5 walls each requiring at least 3 guards, at least 5 × 3 = 15 wall-observations are needed. Since each guard covers 2 adjacent walls, at least ceil(15 / 2) = 8 guards are required (achieved by placing 2, 1, 2, 1, 2 guards at consecutive vertices)."
+    "explanation": "With 5 walls each requiring at least 3 guards, at least 5 × 3 = 15 wall-observations are needed. Since each guard covers 2 adjacent walls, at least ceil(15 / 2) = 8 guards are required (achieved by placing 2, 1, 2, 1, 2 guards at consecutive vertices).",
+    "category": "Analytical & Logical Reasoning",
+    "subtopic": "Optimization Puzzle"
   },
   {
     "id": "ceed-2023-002",
@@ -1372,7 +1530,9 @@
     "correct_answer": "13",
     "marks": 4,
     "negative_marks": 0,
-    "explanation": "Moving the empty space x from (3,3) to a cell adjacent to 10 at (1,1) takes 3 moves, and sliding 10 into that cell takes 1 move (4 moves total, placing 10 at (1,2) or (2,1)). Advancing 10 by 3 more steps to reach (3,3) requires looping x around 10 in 3 moves per step (3 × 3 = 9 moves), giving 4 + 9 = 13 moves."
+    "explanation": "Moving the empty space x from (3,3) to a cell adjacent to 10 at (1,1) takes 3 moves, and sliding 10 into that cell takes 1 move (4 moves total, placing 10 at (1,2) or (2,1)). Advancing 10 by 3 more steps to reach (3,3) requires looping x around 10 in 3 moves per step (3 × 3 = 9 moves), giving 4 + 9 = 13 moves.",
+    "category": "Analytical & Logical Reasoning",
+    "subtopic": "Sliding Grid Puzzle"
   },
   {
     "id": "ceed-2023-003",
@@ -1385,7 +1545,9 @@
     "correct_answer": "3",
     "marks": 4,
     "negative_marks": 0,
-    "explanation": "Each dimension is partitioned into segments of lengths 1/6, (1/2 − 1/6) = 1/3, and (1 − 1/2) = 1/2. Among the 27 resulting cuboids, only blocks with equal lengths along all three axes are cubes: one of side 1/6, one of side 1/3, and one of side 1/2, totaling 3 cubes."
+    "explanation": "Each dimension is partitioned into segments of lengths 1/6, (1/2 − 1/6) = 1/3, and (1 − 1/2) = 1/2. Among the 27 resulting cuboids, only blocks with equal lengths along all three axes are cubes: one of side 1/6, one of side 1/3, and one of side 1/2, totaling 3 cubes.",
+    "category": "Visualization & Spatial Ability",
+    "subtopic": "Cube Dissection"
   },
   {
     "id": "ceed-2023-004",
@@ -1398,7 +1560,9 @@
     "correct_answer": "20",
     "marks": 4,
     "negative_marks": 0,
-    "explanation": "Saving 10% leaves 90% of the allowance to spend. Since 40 bananas cost 100% of the allowance, 20 bananas cost 50%, leaving 90% − 50% = 40%, which buys 0.40 × 50 = 20 apples."
+    "explanation": "Saving 10% leaves 90% of the allowance to spend. Since 40 bananas cost 100% of the allowance, 20 bananas cost 50%, leaving 90% − 50% = 40%, which buys 0.40 × 50 = 20 apples.",
+    "category": "Quantitative & Mathematical Ability",
+    "subtopic": "Percentages & Ratios"
   },
   {
     "id": "ceed-2023-005",
@@ -1416,7 +1580,9 @@
     "correct_answer": "B,C",
     "marks": 4,
     "negative_marks": 0,
-    "explanation": "Each phrase describes a repeating unit or periodic rhythm—milestones, heartbeats, angular motion, and beams/nodes—which is a repetitive arrangement (C). Their underlying scales measure either space (distance/structure) or time (per minute), making B true as well."
+    "explanation": "Each phrase describes a repeating unit or periodic rhythm—milestones, heartbeats, angular motion, and beams/nodes—which is a repetitive arrangement (C). Their underlying scales measure either space (distance/structure) or time (per minute), making B true as well.",
+    "category": "Language, Verbal & Comprehension",
+    "subtopic": "Verbal Reasoning & Inference"
   },
   {
     "id": "ceed-2023-006",
@@ -1434,7 +1600,9 @@
     "correct_answer": "A,B,C,D",
     "marks": 4,
     "negative_marks": 0,
-    "explanation": "Redesigning an entire food delivery app ecosystem requires user research across every stakeholder group in the service workflow: delivery partners (A), restaurant staff (B), customer support teams who observe recurring breakdowns (C), and existing end-users (D)."
+    "explanation": "Redesigning an entire food delivery app ecosystem requires user research across every stakeholder group in the service workflow: delivery partners (A), restaurant staff (B), customer support teams who observe recurring breakdowns (C), and existing end-users (D).",
+    "category": "Environment, Society & Design Thinking",
+    "subtopic": "User Research & Stakeholders"
   },
   {
     "id": "ceed-2023-007",
@@ -1452,7 +1620,9 @@
     "correct_answer": "A",
     "marks": 3,
     "negative_marks": 0.5,
-    "explanation": "Standard particle board is made from loosely bonded wood chips and resin, giving it a lower bulk density (~600–680 kg/m³) than MDF (~700–850 kg/m³), commercial plywood, or solid teak wood for the same structural volume."
+    "explanation": "Standard particle board is made from loosely bonded wood chips and resin, giving it a lower bulk density (~600–680 kg/m³) than MDF (~700–850 kg/m³), commercial plywood, or solid teak wood for the same structural volume.",
+    "category": "Materials, Manufacturing & Processes",
+    "subtopic": "Wood Material Density"
   },
   {
     "id": "ceed-2023-008",
@@ -1470,7 +1640,9 @@
     "correct_answer": "A",
     "marks": 3,
     "negative_marks": 0.5,
-    "explanation": "For 7 escaped animals to guarantee at least one baboon, the number of monkeys y must be at most 6 (otherwise all 7 escapees could be monkeys). In (10,8), y = 8 ≥ 7, so it is impossible to deduce that a baboon escaped."
+    "explanation": "For 7 escaped animals to guarantee at least one baboon, the number of monkeys y must be at most 6 (otherwise all 7 escapees could be monkeys). In (10,8), y = 8 ≥ 7, so it is impossible to deduce that a baboon escaped.",
+    "category": "Analytical & Logical Reasoning",
+    "subtopic": "Logical Deduction"
   },
   {
     "id": "ceed-2023-009",
@@ -1488,7 +1660,9 @@
     "correct_answer": "C",
     "marks": 3,
     "negative_marks": 0.5,
-    "explanation": "Using hues located next to each other on one side of the colour wheel (such as yellowish green, bluish green, blue, and bluish purple) is a simple analogous colour combination, which naturally produces a unified blue tonality."
+    "explanation": "Using hues located next to each other on one side of the colour wheel (such as yellowish green, bluish green, blue, and bluish purple) is a simple analogous colour combination, which naturally produces a unified blue tonality.",
+    "category": "Art, Design, Color & Typography",
+    "subtopic": "Color Harmony"
   },
   {
     "id": "ceed-2023-010",
@@ -1506,7 +1680,9 @@
     "correct_answer": "D",
     "marks": 3,
     "negative_marks": 0.5,
-    "explanation": "Ergonomically, rolling chapati requires downward pressure best applied slightly below elbow height, chopping vegetables needs moderate precision closer to elbow height, and washing utensils in a deep sink basin works best with a raised counter rim so the sink bottom sits at a comfortable posture—requiring three different heights."
+    "explanation": "Ergonomically, rolling chapati requires downward pressure best applied slightly below elbow height, chopping vegetables needs moderate precision closer to elbow height, and washing utensils in a deep sink basin works best with a raised counter rim so the sink bottom sits at a comfortable posture—requiring three different heights.",
+    "category": "Physics, Mechanics & Ergonomics",
+    "subtopic": "Kitchen Ergonomics"
   },
   {
     "id": "ceed-2022-001",
@@ -1519,7 +1695,9 @@
     "correct_answer": "112",
     "marks": 4,
     "negative_marks": 0,
-    "explanation": "Each higher layer places one pyramid in the hollow above each 2 x 2 group of the layer below, reducing both grid dimensions by 1 per level. Starting from a 6 x 7 base gives (6x7) + (5x6) + (4x5) + (3x4) + (2x3) + (1x2) = 42 + 30 + 20 + 12 + 6 + 2 = 112 pyramids."
+    "explanation": "Each higher layer places one pyramid in the hollow above each 2 x 2 group of the layer below, reducing both grid dimensions by 1 per level. Starting from a 6 x 7 base gives (6x7) + (5x6) + (4x5) + (3x4) + (2x3) + (1x2) = 42 + 30 + 20 + 12 + 6 + 2 = 112 pyramids.",
+    "category": "Visualization & Spatial Ability",
+    "subtopic": "Pyramid Stacking"
   },
   {
     "id": "ceed-2022-002",
@@ -1532,7 +1710,9 @@
     "correct_answer": "7.2",
     "marks": 4,
     "negative_marks": 0,
-    "explanation": "Four steps of 150 mm height give a total vertical rise of 4 x 150 mm = 600 mm = 0.6 m. For a 1:12 slope (rise to horizontal run), the minimum horizontal length is 0.6 m x 12 = 7.2 m."
+    "explanation": "Four steps of 150 mm height give a total vertical rise of 4 x 150 mm = 600 mm = 0.6 m. For a 1:12 slope (rise to horizontal run), the minimum horizontal length is 0.6 m x 12 = 7.2 m.",
+    "category": "Quantitative & Mathematical Ability",
+    "subtopic": "Ramp Slope Math"
   },
   {
     "id": "ceed-2022-003",
@@ -1550,7 +1730,9 @@
     "correct_answer": "B,D",
     "marks": 4,
     "negative_marks": 0,
-    "explanation": "For variant Q, treatment L succeeds 81% of the time versus 62% for M, making B true (whereas M leads on P with 94% vs 88%). Since both variants are equally prevalent, L has an expected success rate of (88% + 81%)/2 = 84.5% versus (94% + 62%)/2 = 78% for M, so stocking only L is better (D) despite equal pooled totals (Simpson's paradox)."
+    "explanation": "For variant Q, treatment L succeeds 81% of the time versus 62% for M, making B true (whereas M leads on P with 94% vs 88%). Since both variants are equally prevalent, L has an expected success rate of (88% + 81%)/2 = 84.5% versus (94% + 62%)/2 = 78% for M, so stocking only L is better (D) despite equal pooled totals (Simpson's paradox).",
+    "category": "Analytical & Logical Reasoning",
+    "subtopic": "Statistical Deduction"
   },
   {
     "id": "ceed-2022-004",
@@ -1568,7 +1750,9 @@
     "correct_answer": "C",
     "marks": 3,
     "negative_marks": 0.5,
-    "explanation": "In ergonomic reach design, fixture height must accommodate shorter users so almost all adults can reach comfortably. Using the 5th percentile adult Indian female height (shortest 5% female population) prevents excluding shorter users."
+    "explanation": "In ergonomic reach design, fixture height must accommodate shorter users so almost all adults can reach comfortably. Using the 5th percentile adult Indian female height (shortest 5% female population) prevents excluding shorter users.",
+    "category": "Physics, Mechanics & Ergonomics",
+    "subtopic": "Ergonomics & Anthropometry"
   },
   {
     "id": "ceed-2021-001",
@@ -1586,7 +1770,9 @@
     "correct_answer": "B,D",
     "marks": 4,
     "negative_marks": 0,
-    "explanation": "The quote describes affluent people as \"stifling in our superfluities\" of food and clothing (supporting D) and notes that women who had not eaten for three days were still talking about books and education (supporting B). Options A and C contradict the passage."
+    "explanation": "The quote describes affluent people as \"stifling in our superfluities\" of food and clothing (supporting D) and notes that women who had not eaten for three days were still talking about books and education (supporting B). Options A and C contradict the passage.",
+    "category": "Language, Verbal & Comprehension",
+    "subtopic": "Reading Comprehension"
   },
   {
     "id": "ceed-2021-002",
@@ -1604,7 +1790,9 @@
     "correct_answer": "C",
     "marks": 3,
     "negative_marks": 0.5,
-    "explanation": "Heating the metal rim makes it expand thermally so it fits over the wooden wheel. When cooled, the metal shrinks back and grips the wooden wheel tightly."
+    "explanation": "Heating the metal rim makes it expand thermally so it fits over the wooden wheel. When cooled, the metal shrinks back and grips the wooden wheel tightly.",
+    "category": "Physics, Mechanics & Ergonomics",
+    "subtopic": "Thermal Expansion"
   },
   {
     "id": "ceed-2021-003",
@@ -1622,7 +1810,9 @@
     "correct_answer": "B",
     "marks": 3,
     "negative_marks": 0.5,
-    "explanation": "A swinging pendulum slows down as it approaches an extreme position and accelerates away as it reverses direction, demonstrating the animation principle known as Slow in Slow out."
+    "explanation": "A swinging pendulum slows down as it approaches an extreme position and accelerates away as it reverses direction, demonstrating the animation principle known as Slow in Slow out.",
+    "category": "Art, Design, Color & Typography",
+    "subtopic": "Animation Principles"
   },
   {
     "id": "ceed-2020-001",
@@ -1640,7 +1830,9 @@
     "correct_answer": "B",
     "marks": 4,
     "negative_marks": 0,
-    "explanation": "A standard stainless steel spoon manufactured from sheet metal is shaped via sheet-metal forming operations such as blanking, stamping, and pressing. Casting, brazing, and blow moulding are not used for a single-piece sheet-metal spoon."
+    "explanation": "A standard stainless steel spoon manufactured from sheet metal is shaped via sheet-metal forming operations such as blanking, stamping, and pressing. Casting, brazing, and blow moulding are not used for a single-piece sheet-metal spoon.",
+    "category": "Materials, Manufacturing & Processes",
+    "subtopic": "Sheet Metal Forming"
   },
   {
     "id": "ceed-2020-002",
@@ -1658,7 +1850,9 @@
     "correct_answer": "A,B,C,D",
     "marks": 4,
     "negative_marks": 0,
-    "explanation": "The postcard provides straightedges, right angles, lengths of 12 cm and 7 cm (hence 5 cm by subtraction), and a diagonal of sqrt(12^2 + 7^2) = sqrt(193) ≈ 13.89 cm (> 13 cm). Combined with the compass for bisecting segments and constructing equal arcs/angles, all four figures can be drawn."
+    "explanation": "The postcard provides straightedges, right angles, lengths of 12 cm and 7 cm (hence 5 cm by subtraction), and a diagonal of sqrt(12^2 + 7^2) = sqrt(193) ≈ 13.89 cm (> 13 cm). Combined with the compass for bisecting segments and constructing equal arcs/angles, all four figures can be drawn.",
+    "category": "Visualization & Spatial Ability",
+    "subtopic": "Geometric Construction"
   },
   {
     "id": "ceed-2020-003",
@@ -1676,7 +1870,9 @@
     "correct_answer": "D",
     "marks": 4,
     "negative_marks": 0,
-    "explanation": "The quote explains that probabilities only represent beliefs about a static world, whereas causality tells us how probabilities change when the world changes via intervention or imagination. Therefore, causality enables better predictions under change than probabilities alone."
+    "explanation": "The quote explains that probabilities only represent beliefs about a static world, whereas causality tells us how probabilities change when the world changes via intervention or imagination. Therefore, causality enables better predictions under change than probabilities alone.",
+    "category": "Language, Verbal & Comprehension",
+    "subtopic": "Reading Comprehension"
   },
   {
     "id": "nift-2024-011",
@@ -1694,7 +1890,9 @@
     "correct_answer": "D",
     "marks": 1,
     "negative_marks": 0.25,
-    "explanation": "As stated in the NIFT 2024 comprehension passage on Assam's etymology, the Sanskrit term 'asoma' means 'peerless' or 'unparalleled'."
+    "explanation": "As stated in the NIFT 2024 comprehension passage on Assam's etymology, the Sanskrit term 'asoma' means 'peerless' or 'unparalleled'.",
+    "category": "Language, Verbal & Comprehension",
+    "subtopic": "Reading Comprehension"
   },
   {
     "id": "nift-2024-012",
@@ -1712,7 +1910,9 @@
     "correct_answer": "A",
     "marks": 1,
     "negative_marks": 0.25,
-    "explanation": "Exclamatory expressions of sorrow ('My God!') convert to 'exclaimed sadly', and the simple present 'am ruined' shifts to simple past 'was ruined' in indirect speech."
+    "explanation": "Exclamatory expressions of sorrow ('My God!') convert to 'exclaimed sadly', and the simple present 'am ruined' shifts to simple past 'was ruined' in indirect speech.",
+    "category": "Language, Verbal & Comprehension",
+    "subtopic": "Grammar & Speech"
   },
   {
     "id": "nift-2024-013",
@@ -1730,7 +1930,9 @@
     "correct_answer": "A",
     "marks": 1,
     "negative_marks": 0.25,
-    "explanation": "The Rock Shelters of Bhimbetka, a UNESCO World Heritage Site famous for prehistoric cave paintings, are located in the Raisen district of Madhya Pradesh."
+    "explanation": "The Rock Shelters of Bhimbetka, a UNESCO World Heritage Site famous for prehistoric cave paintings, are located in the Raisen district of Madhya Pradesh.",
+    "category": "GK, Culture, Textiles & Current Affairs",
+    "subtopic": "Indian Heritage GK"
   },
   {
     "id": "nift-2024-014",
@@ -1748,7 +1950,9 @@
     "correct_answer": "C",
     "marks": 1,
     "negative_marks": 0.25,
-    "explanation": "Argentina, Mexico, and Saudi Arabia are permanent members of the G20, whereas Peru is not a member of the Group of Twenty."
+    "explanation": "Argentina, Mexico, and Saudi Arabia are permanent members of the G20, whereas Peru is not a member of the Group of Twenty.",
+    "category": "GK, Culture, Textiles & Current Affairs",
+    "subtopic": "World Affairs GK"
   },
   {
     "id": "nift-2024-015",
@@ -1766,7 +1970,9 @@
     "correct_answer": "C",
     "marks": 1,
     "negative_marks": 0.25,
-    "explanation": "Korvi Rakshand, Eugenio Lemos, Miriam Coronel-Ferrer, and Dr. Ravi Kannan R. were the 2023 Ramon Magsaysay Awardees; Roberto Ballon received the award in 2021."
+    "explanation": "Korvi Rakshand, Eugenio Lemos, Miriam Coronel-Ferrer, and Dr. Ravi Kannan R. were the 2023 Ramon Magsaysay Awardees; Roberto Ballon received the award in 2021.",
+    "category": "GK, Culture, Textiles & Current Affairs",
+    "subtopic": "Awards & Current Affairs"
   },
   {
     "id": "nift-2024-016",
@@ -1784,7 +1990,9 @@
     "correct_answer": "A",
     "marks": 1,
     "negative_marks": 0.25,
-    "explanation": "Granite is an intrusive (plutonic) igneous rock formed when magma cools slowly beneath the Earth's surface, producing coarse mineral crystals."
+    "explanation": "Granite is an intrusive (plutonic) igneous rock formed when magma cools slowly beneath the Earth's surface, producing coarse mineral crystals.",
+    "category": "GK, Culture, Textiles & Current Affairs",
+    "subtopic": "Geography & Science GK"
   },
   {
     "id": "nift-2024-017",
@@ -1802,7 +2010,9 @@
     "correct_answer": "D",
     "marks": 1,
     "negative_marks": 0.25,
-    "explanation": "Mahatma Gandhi returned to India from South Africa in January 1915 (not 1918), making Statement A incorrect, while Statement B accurately describes his Satyagraha campaign in South Africa."
+    "explanation": "Mahatma Gandhi returned to India from South Africa in January 1915 (not 1918), making Statement A incorrect, while Statement B accurately describes his Satyagraha campaign in South Africa.",
+    "category": "GK, Culture, Textiles & Current Affairs",
+    "subtopic": "Indian History GK"
   },
   {
     "id": "nift-2023-011",
@@ -1820,7 +2030,9 @@
     "correct_answer": "B",
     "marks": 1,
     "negative_marks": 0.25,
-    "explanation": "'Approbation' means official approval, praise, or consent, making 'consent' the closest synonym among the choices."
+    "explanation": "'Approbation' means official approval, praise, or consent, making 'consent' the closest synonym among the choices.",
+    "category": "Language, Verbal & Comprehension",
+    "subtopic": "Vocabulary & Synonyms"
   },
   {
     "id": "nift-2023-012",
@@ -1838,7 +2050,9 @@
     "correct_answer": "C",
     "marks": 1,
     "negative_marks": 0.25,
-    "explanation": "'Zany' refers to an amusingly unconventional, eccentric, or comical person, synonymous with 'clown'."
+    "explanation": "'Zany' refers to an amusingly unconventional, eccentric, or comical person, synonymous with 'clown'.",
+    "category": "Language, Verbal & Comprehension",
+    "subtopic": "Vocabulary & Synonyms"
   },
   {
     "id": "nift-2023-013",
@@ -1856,7 +2070,9 @@
     "correct_answer": "C",
     "marks": 1,
     "negative_marks": 0.25,
-    "explanation": "'In consonance' means in harmony or agreement with something."
+    "explanation": "'In consonance' means in harmony or agreement with something.",
+    "category": "Language, Verbal & Comprehension",
+    "subtopic": "Idioms & Phrases"
   },
   {
     "id": "nift-2023-014",
@@ -1874,7 +2090,9 @@
     "correct_answer": "D",
     "marks": 1,
     "negative_marks": 0.25,
-    "explanation": "'Absurdity' refers to the quality of being ridiculous or wildly unreasonable, so 'wisdom' is its direct antonym."
+    "explanation": "'Absurdity' refers to the quality of being ridiculous or wildly unreasonable, so 'wisdom' is its direct antonym.",
+    "category": "Language, Verbal & Comprehension",
+    "subtopic": "Vocabulary & Antonyms"
   },
   {
     "id": "nift-2023-015",
@@ -1892,7 +2110,9 @@
     "correct_answer": "C",
     "marks": 1,
     "negative_marks": 0.25,
-    "explanation": "'Urbane' describes someone suave, courteous, and refined in city manners, while 'rustic' denotes unsophisticated countryside manners."
+    "explanation": "'Urbane' describes someone suave, courteous, and refined in city manners, while 'rustic' denotes unsophisticated countryside manners.",
+    "category": "Language, Verbal & Comprehension",
+    "subtopic": "Vocabulary & Antonyms"
   },
   {
     "id": "nift-2023-016",
@@ -1910,7 +2130,9 @@
     "correct_answer": "D",
     "marks": 1,
     "negative_marks": 0.25,
-    "explanation": "'Irk' means to irritate or annoy, making 'Please' its opposite."
+    "explanation": "'Irk' means to irritate or annoy, making 'Please' its opposite.",
+    "category": "Language, Verbal & Comprehension",
+    "subtopic": "Vocabulary & Antonyms"
   },
   {
     "id": "nift-2023-017",
@@ -1928,7 +2150,9 @@
     "correct_answer": "D",
     "marks": 1,
     "negative_marks": 0.25,
-    "explanation": "'Guarantee' is the only standard English spelling among the four choices."
+    "explanation": "'Guarantee' is the only standard English spelling among the four choices.",
+    "category": "Language, Verbal & Comprehension",
+    "subtopic": "Spelling"
   },
   {
     "id": "nift-2023-018",
@@ -1946,7 +2170,9 @@
     "correct_answer": "B",
     "marks": 1,
     "negative_marks": 0.25,
-    "explanation": "The correct spelling is 'maelstrom', referring to a powerful whirlpool or turbulent situation."
+    "explanation": "The correct spelling is 'maelstrom', referring to a powerful whirlpool or turbulent situation.",
+    "category": "Language, Verbal & Comprehension",
+    "subtopic": "Spelling"
   },
   {
     "id": "nift-2023-019",
@@ -1964,7 +2190,9 @@
     "correct_answer": "B",
     "marks": 1,
     "negative_marks": 0.25,
-    "explanation": "Both statements are factually accurate: fibres are spun into yarn before weaving into textile fabric, and Mumbai's humid climate, port access, and labor availability drove its early cotton textile industry growth."
+    "explanation": "Both statements are factually accurate: fibres are spun into yarn before weaving into textile fabric, and Mumbai's humid climate, port access, and labor availability drove its early cotton textile industry growth.",
+    "category": "GK, Culture, Textiles & Current Affairs",
+    "subtopic": "Textiles & Industry GK"
   },
   {
     "id": "nift-2023-020",
@@ -1982,7 +2210,9 @@
     "correct_answer": "A",
     "marks": 1,
     "negative_marks": 0.25,
-    "explanation": "S. Somanath succeeded K. Sivan and served as the Chairman of ISRO during the 2023 exam cycle."
+    "explanation": "S. Somanath succeeded K. Sivan and served as the Chairman of ISRO during the 2023 exam cycle.",
+    "category": "GK, Culture, Textiles & Current Affairs",
+    "subtopic": "Current Affairs GK"
   },
   {
     "id": "nift-2022-010",
@@ -2000,7 +2230,9 @@
     "correct_answer": "A",
     "marks": 1,
     "negative_marks": 0.25,
-    "explanation": "The idiom 'a man of straw' denotes a weak person or someone of no substance, character, or financial standing."
+    "explanation": "The idiom 'a man of straw' denotes a weak person or someone of no substance, character, or financial standing.",
+    "category": "Language, Verbal & Comprehension",
+    "subtopic": "Idioms & Phrases"
   },
   {
     "id": "nift-2022-011",
@@ -2018,7 +2250,9 @@
     "correct_answer": "D",
     "marks": 1,
     "negative_marks": 0.25,
-    "explanation": "Both 'pernicious' and 'baneful' mean causing great harm, ruin, or destruction, especially in a subtle or gradual way."
+    "explanation": "Both 'pernicious' and 'baneful' mean causing great harm, ruin, or destruction, especially in a subtle or gradual way.",
+    "category": "Language, Verbal & Comprehension",
+    "subtopic": "Vocabulary & Synonyms"
   },
   {
     "id": "nift-2022-012",
@@ -2036,7 +2270,9 @@
     "correct_answer": "B",
     "marks": 1,
     "negative_marks": 0.25,
-    "explanation": "'Verbatim' means in exactly the same words as were originally used, i.e., word for word."
+    "explanation": "'Verbatim' means in exactly the same words as were originally used, i.e., word for word.",
+    "category": "Language, Verbal & Comprehension",
+    "subtopic": "Vocabulary & Synonyms"
   },
   {
     "id": "nift-2022-013",
@@ -2054,7 +2290,9 @@
     "correct_answer": "B",
     "marks": 1,
     "negative_marks": 0.25,
-    "explanation": "The phrasal verb 'dress down' means to scold or reprimand someone severely."
+    "explanation": "The phrasal verb 'dress down' means to scold or reprimand someone severely.",
+    "category": "Language, Verbal & Comprehension",
+    "subtopic": "Idioms & Phrases"
   },
   {
     "id": "nift-2022-014",
@@ -2072,7 +2310,9 @@
     "correct_answer": "D",
     "marks": 1,
     "negative_marks": 0.25,
-    "explanation": "'Prognosis' refers to a forecast or prediction of the likely course or outcome of a disease or situation."
+    "explanation": "'Prognosis' refers to a forecast or prediction of the likely course or outcome of a disease or situation.",
+    "category": "Language, Verbal & Comprehension",
+    "subtopic": "Vocabulary & Synonyms"
   },
   {
     "id": "nift-2022-015",
@@ -2090,7 +2330,9 @@
     "correct_answer": "D",
     "marks": 1,
     "negative_marks": 0.25,
-    "explanation": "'Impeccable' means in accordance with the highest standards and completely free from fault or error ('flawless')."
+    "explanation": "'Impeccable' means in accordance with the highest standards and completely free from fault or error ('flawless').",
+    "category": "Language, Verbal & Comprehension",
+    "subtopic": "Vocabulary & Synonyms"
   },
   {
     "id": "nift-2022-016",
@@ -2108,7 +2350,9 @@
     "correct_answer": "C",
     "marks": 1,
     "negative_marks": 0.25,
-    "explanation": "'Abstemious' means exercising restraint and moderation, especially in eating and drinking, synonymous with 'temperate'."
+    "explanation": "'Abstemious' means exercising restraint and moderation, especially in eating and drinking, synonymous with 'temperate'.",
+    "category": "Language, Verbal & Comprehension",
+    "subtopic": "Vocabulary & Synonyms"
   },
   {
     "id": "nift-2022-017",
@@ -2126,7 +2370,9 @@
     "correct_answer": "B",
     "marks": 1,
     "negative_marks": 0.25,
-    "explanation": "'Imbroglio' means an extremely confused, complicated, or embarrassing dispute, so 'Agreement' is its opposite."
+    "explanation": "'Imbroglio' means an extremely confused, complicated, or embarrassing dispute, so 'Agreement' is its opposite.",
+    "category": "Language, Verbal & Comprehension",
+    "subtopic": "Vocabulary & Antonyms"
   },
   {
     "id": "nift-2022-018",
@@ -2144,7 +2390,9 @@
     "correct_answer": "D",
     "marks": 1,
     "negative_marks": 0.25,
-    "explanation": "The idiom 'in weal and woe' means through both good times (prosperity) and bad times (adversity)."
+    "explanation": "The idiom 'in weal and woe' means through both good times (prosperity) and bad times (adversity).",
+    "category": "Language, Verbal & Comprehension",
+    "subtopic": "Idioms & Phrases"
   },
   {
     "id": "nift-2022-019",
@@ -2162,7 +2410,9 @@
     "correct_answer": "C",
     "marks": 1,
     "negative_marks": 0.25,
-    "explanation": "Because 'experiments' is the inanimate subject receiving the action, the passive voice 'Have been made' is grammatically required."
+    "explanation": "Because 'experiments' is the inanimate subject receiving the action, the passive voice 'Have been made' is grammatically required.",
+    "category": "Language, Verbal & Comprehension",
+    "subtopic": "Grammar & Voice"
   },
   {
     "id": "nift-2022-020",
@@ -2180,7 +2430,9 @@
     "correct_answer": "D",
     "marks": 1,
     "negative_marks": 0.25,
-    "explanation": "In the 2021 Global Peace Index published by the Institute for Economics and Peace (IEP), India ranked 135th out of 163 countries."
+    "explanation": "In the 2021 Global Peace Index published by the Institute for Economics and Peace (IEP), India ranked 135th out of 163 countries.",
+    "category": "GK, Culture, Textiles & Current Affairs",
+    "subtopic": "Indices & Current Affairs"
   },
   {
     "id": "nift-2022-021",
@@ -2198,7 +2450,9 @@
     "correct_answer": "A",
     "marks": 1,
     "negative_marks": 0.25,
-    "explanation": "South African author Damon Galgut won the 2021 Booker Prize for his novel 'The Promise'."
+    "explanation": "South African author Damon Galgut won the 2021 Booker Prize for his novel 'The Promise'.",
+    "category": "GK, Culture, Textiles & Current Affairs",
+    "subtopic": "Awards & Literature GK"
   },
   {
     "id": "nift-2022-022",
@@ -2216,7 +2470,9 @@
     "correct_answer": "D",
     "marks": 1,
     "negative_marks": 0.25,
-    "explanation": "Maputo is the capital and largest city of Mozambique (Accra is Ghana, Rabat is Morocco, and Lilongwe is Malawi)."
+    "explanation": "Maputo is the capital and largest city of Mozambique (Accra is Ghana, Rabat is Morocco, and Lilongwe is Malawi).",
+    "category": "GK, Culture, Textiles & Current Affairs",
+    "subtopic": "World Capitals GK"
   },
   {
     "id": "nift-2022-023",
@@ -2234,7 +2490,9 @@
     "correct_answer": "A",
     "marks": 1,
     "negative_marks": 0.25,
-    "explanation": "Skopje is the capital of North Macedonia (Vilnius is Lithuania, Valletta is Malta, and Riga is Latvia)."
+    "explanation": "Skopje is the capital of North Macedonia (Vilnius is Lithuania, Valletta is Malta, and Riga is Latvia).",
+    "category": "GK, Culture, Textiles & Current Affairs",
+    "subtopic": "World Capitals GK"
   },
   {
     "id": "nift-2022-024",
@@ -2252,7 +2510,9 @@
     "correct_answer": "A",
     "marks": 1,
     "negative_marks": 0.25,
-    "explanation": "'Hasanat-ul-Arifin' was written by Mughal prince and scholar Dara Shikoh, compiling sayings of Sufi saints."
+    "explanation": "'Hasanat-ul-Arifin' was written by Mughal prince and scholar Dara Shikoh, compiling sayings of Sufi saints.",
+    "category": "GK, Culture, Textiles & Current Affairs",
+    "subtopic": "History & Literature GK"
   },
   {
     "id": "nift-2022-025",
@@ -2270,7 +2530,9 @@
     "correct_answer": "B",
     "marks": 1,
     "negative_marks": 0.25,
-    "explanation": "The Asiatic Society was founded by Sir William Jones on 15 January 1784 in Kolkata (then Calcutta) to promote Oriental studies."
+    "explanation": "The Asiatic Society was founded by Sir William Jones on 15 January 1784 in Kolkata (then Calcutta) to promote Oriental studies.",
+    "category": "GK, Culture, Textiles & Current Affairs",
+    "subtopic": "Indian History GK"
   },
   {
     "id": "nift-2021-011",
@@ -2288,7 +2550,9 @@
     "correct_answer": "B",
     "marks": 1,
     "negative_marks": 0.25,
-    "explanation": "A mascot is a person, animal, or object believed to bring good luck, often used to represent a team, brand, or event."
+    "explanation": "A mascot is a person, animal, or object believed to bring good luck, often used to represent a team, brand, or event.",
+    "category": "Language, Verbal & Comprehension",
+    "subtopic": "Vocabulary & Definitions"
   },
   {
     "id": "nift-2021-012",
@@ -2306,7 +2570,9 @@
     "correct_answer": "C",
     "marks": 1,
     "negative_marks": 0.25,
-    "explanation": "Joe Biden defeated Donald Trump in the 2020 US presidential election and was inaugurated as the 46th President of the United States."
+    "explanation": "Joe Biden defeated Donald Trump in the 2020 US presidential election and was inaugurated as the 46th President of the United States.",
+    "category": "GK, Culture, Textiles & Current Affairs",
+    "subtopic": "Current Affairs GK"
   },
   {
     "id": "nift-2021-013",
@@ -2324,7 +2590,9 @@
     "correct_answer": "B",
     "marks": 1,
     "negative_marks": 0.25,
-    "explanation": "Haryana was selected to host the 4th edition of the Khelo India Youth Games in Panchkula."
+    "explanation": "Haryana was selected to host the 4th edition of the Khelo India Youth Games in Panchkula.",
+    "category": "GK, Culture, Textiles & Current Affairs",
+    "subtopic": "Sports & Current Affairs"
   },
   {
     "id": "nift-2021-014",
@@ -2342,7 +2610,9 @@
     "correct_answer": "D",
     "marks": 1,
     "negative_marks": 0.25,
-    "explanation": "Harvey J. Alter, Michael Houghton, and Charles M. Rice jointly won the 2020 Nobel Prize in Physiology or Medicine for discovering the Hepatitis C virus."
+    "explanation": "Harvey J. Alter, Michael Houghton, and Charles M. Rice jointly won the 2020 Nobel Prize in Physiology or Medicine for discovering the Hepatitis C virus.",
+    "category": "GK, Culture, Textiles & Current Affairs",
+    "subtopic": "Awards & Science GK"
   },
   {
     "id": "nift-2021-015",
@@ -2360,7 +2630,9 @@
     "correct_answer": "B",
     "marks": 1,
     "negative_marks": 0.25,
-    "explanation": "Urban Ladder is an Indian omnichannel retailer specializing in furniture and home decor products."
+    "explanation": "Urban Ladder is an Indian omnichannel retailer specializing in furniture and home decor products.",
+    "category": "GK, Culture, Textiles & Current Affairs",
+    "subtopic": "Brands & Retail GK"
   },
   {
     "id": "nift-2021-016",
@@ -2378,7 +2650,9 @@
     "correct_answer": "A",
     "marks": 1,
     "negative_marks": 0.25,
-    "explanation": "Katrina Kaif featured alongside Amitabh Bachchan in Kalyan Jewellers' 'Muhurat' wedding jewellery campaign."
+    "explanation": "Katrina Kaif featured alongside Amitabh Bachchan in Kalyan Jewellers' 'Muhurat' wedding jewellery campaign.",
+    "category": "GK, Culture, Textiles & Current Affairs",
+    "subtopic": "Brands & Advertising GK"
   },
   {
     "id": "nift-2021-017",
@@ -2396,6 +2670,8 @@
     "correct_answer": "D",
     "marks": 1,
     "negative_marks": 0.25,
-    "explanation": "Sachin Tendulkar partnered with Arvind Fashion Brands to launch the menswear apparel label 'True Blue'."
+    "explanation": "Sachin Tendulkar partnered with Arvind Fashion Brands to launch the menswear apparel label 'True Blue'.",
+    "category": "GK, Culture, Textiles & Current Affairs",
+    "subtopic": "Fashion Brands GK"
   }
 ]

@@ -26,7 +26,9 @@
         "marks": 4,
         "negative_marks": 0,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: 6 to 6.5."
+        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: 6 to 6.5.",
+        "category": "Quantitative & Mathematical Ability",
+        "subtopic": "Path Length & Geometry"
       },
       {
         "id": "ceed-vis-2026-02",
@@ -41,7 +43,9 @@
         "marks": 4,
         "negative_marks": 0,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: 126 to 128."
+        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: 126 to 128.",
+        "category": "Quantitative & Mathematical Ability",
+        "subtopic": "Volume, Density & Mass"
       },
       {
         "id": "ceed-vis-2026-03",
@@ -56,7 +60,9 @@
         "marks": 4,
         "negative_marks": 0,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: 24.0 to 25.5."
+        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: 24.0 to 25.5.",
+        "category": "Visualization & Spatial Ability",
+        "subtopic": "Paper Folding & Cuts"
       },
       {
         "id": "ceed-vis-2026-04",
@@ -71,7 +77,9 @@
         "marks": 4,
         "negative_marks": 0,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: 18."
+        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: 18.",
+        "category": "Observation, Patterns & Visual Counting",
+        "subtopic": "Unique Pattern Counting"
       },
       {
         "id": "ceed-vis-2026-05",
@@ -86,7 +94,9 @@
         "marks": 4,
         "negative_marks": 0,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: 19."
+        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: 19.",
+        "category": "Observation, Patterns & Visual Counting",
+        "subtopic": "Counting Moving Objects"
       },
       {
         "id": "ceed-vis-2026-06",
@@ -101,7 +111,9 @@
         "marks": 4,
         "negative_marks": 0,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: 4."
+        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: 4.",
+        "category": "Observation, Patterns & Visual Counting",
+        "subtopic": "Letter Tile Reconstruction"
       },
       {
         "id": "ceed-vis-2026-07",
@@ -116,7 +128,9 @@
         "marks": 4,
         "negative_marks": 0,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: 2."
+        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: 2.",
+        "category": "Visualization & Spatial Ability",
+        "subtopic": "Cube Slicing & Assembly"
       },
       {
         "id": "ceed-vis-2026-08",
@@ -131,7 +145,9 @@
         "marks": 4,
         "negative_marks": 0,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: 15."
+        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: 15.",
+        "category": "Analytical & Logical Reasoning",
+        "subtopic": "Board Game Optimization"
       },
       {
         "id": "ceed-vis-2026-09",
@@ -151,7 +167,9 @@
         "marks": 4,
         "negative_marks": 1,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: A, B, C."
+        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: A, B, C.",
+        "category": "Visualization & Spatial Ability",
+        "subtopic": "3D Folding & Rotation"
       },
       {
         "id": "ceed-vis-2026-10",
@@ -171,7 +189,9 @@
         "marks": 4,
         "negative_marks": 1,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: C, D."
+        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: C, D.",
+        "category": "Observation, Patterns & Visual Counting",
+        "subtopic": "Sub-image Identification"
       },
       {
         "id": "ceed-vis-2026-11",
@@ -191,7 +211,9 @@
         "marks": 4,
         "negative_marks": 1,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: A, D."
+        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: A, D.",
+        "category": "Materials, Manufacturing & Processes",
+        "subtopic": "Molding & Draft Angles"
       },
       {
         "id": "ceed-vis-2026-12",
@@ -211,7 +233,9 @@
         "marks": 4,
         "negative_marks": 1,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: B, D."
+        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: B, D.",
+        "category": "Visualization & Spatial Ability",
+        "subtopic": "Transparent Sheet Folding"
       },
       {
         "id": "ceed-vis-2026-13",
@@ -231,7 +255,9 @@
         "marks": 4,
         "negative_marks": 1,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: A, C."
+        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: A, C.",
+        "category": "Visualization & Spatial Ability",
+        "subtopic": "Unfolded 3D Nets"
       },
       {
         "id": "ceed-vis-2026-14",
@@ -251,7 +277,9 @@
         "marks": 4,
         "negative_marks": 1,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: A, B, C."
+        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: A, B, C.",
+        "category": "Physics, Mechanics & Ergonomics",
+        "subtopic": "Springs & Linkages"
       },
       {
         "id": "ceed-vis-2026-15",
@@ -271,7 +299,9 @@
         "marks": 4,
         "negative_marks": 1,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: A, B, C."
+        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: A, B, C.",
+        "category": "Visualization & Spatial Ability",
+        "subtopic": "3D Solid Assembly"
       },
       {
         "id": "ceed-vis-2026-16",
@@ -291,7 +321,9 @@
         "marks": 4,
         "negative_marks": 1,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: A, B, C."
+        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: A, B, C.",
+        "category": "Observation, Patterns & Visual Counting",
+        "subtopic": "Orbital Motion Observation"
       },
       {
         "id": "ceed-vis-2026-17",
@@ -311,7 +343,9 @@
         "marks": 4,
         "negative_marks": 1,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: D."
+        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: D.",
+        "category": "Visualization & Spatial Ability",
+        "subtopic": "3D Object Rotation"
       },
       {
         "id": "ceed-vis-2026-18",
@@ -331,7 +365,9 @@
         "marks": 4,
         "negative_marks": 1,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: B, D."
+        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: B, D.",
+        "category": "Visualization & Spatial Ability",
+        "subtopic": "2D Shape Assembly"
       },
       {
         "id": "ceed-vis-2026-19",
@@ -351,7 +387,9 @@
         "marks": 3,
         "negative_marks": 0.5,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: A."
+        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: A.",
+        "category": "Visualization & Spatial Ability",
+        "subtopic": "Orthographic Cube Views"
       },
       {
         "id": "ceed-vis-2026-20",
@@ -371,7 +409,9 @@
         "marks": 3,
         "negative_marks": 0.5,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: B."
+        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: B.",
+        "category": "Visualization & Spatial Ability",
+        "subtopic": "Roller Print Projection"
       },
       {
         "id": "ceed-vis-2026-21",
@@ -391,7 +431,9 @@
         "marks": 3,
         "negative_marks": 0.5,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: C."
+        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: C.",
+        "category": "Observation, Patterns & Visual Counting",
+        "subtopic": "Pattern Layer Overlay"
       },
       {
         "id": "ceed-vis-2026-22",
@@ -411,7 +453,9 @@
         "marks": 3,
         "negative_marks": 0.5,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: D."
+        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: D.",
+        "category": "Art, Design, Color & Typography",
+        "subtopic": "Indic Typography & Fonts"
       },
       {
         "id": "ceed-vis-2026-23",
@@ -431,7 +475,9 @@
         "marks": 3,
         "negative_marks": 0.5,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: C."
+        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: C.",
+        "category": "Observation, Patterns & Visual Counting",
+        "subtopic": "Visual Size Matching"
       },
       {
         "id": "ceed-vis-2026-24",
@@ -451,7 +497,9 @@
         "marks": 3,
         "negative_marks": 0.5,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: D."
+        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: D.",
+        "category": "Visualization & Spatial Ability",
+        "subtopic": "Perspective Views"
       },
       {
         "id": "ceed-vis-2026-25",
@@ -471,7 +519,9 @@
         "marks": 3,
         "negative_marks": 0.5,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: D."
+        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: D.",
+        "category": "Quantitative & Mathematical Ability",
+        "subtopic": "Locus & Geometry"
       },
       {
         "id": "ceed-vis-2026-26",
@@ -491,7 +541,9 @@
         "marks": 3,
         "negative_marks": 0.5,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: C."
+        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: C.",
+        "category": "Observation, Patterns & Visual Counting",
+        "subtopic": "Visual Sequence & Dots"
       },
       {
         "id": "ceed-vis-2026-27",
@@ -511,7 +563,9 @@
         "marks": 3,
         "negative_marks": 0.5,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: D."
+        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: D.",
+        "category": "Visualization & Spatial Ability",
+        "subtopic": "Grid & Perspective Distortion"
       },
       {
         "id": "ceed-vis-2026-28",
@@ -531,7 +585,9 @@
         "marks": 3,
         "negative_marks": 0.5,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: D."
+        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: D.",
+        "category": "Environment, Society & Design Thinking",
+        "subtopic": "Product Feature Analogy"
       },
       {
         "id": "ceed-vis-2026-29",
@@ -551,7 +607,9 @@
         "marks": 3,
         "negative_marks": 0.5,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: B."
+        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: B.",
+        "category": "Art, Design, Color & Typography",
+        "subtopic": "Art Movements & History"
       },
       {
         "id": "ceed-vis-2026-30",
@@ -571,7 +629,9 @@
         "marks": 3,
         "negative_marks": 0.5,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: D."
+        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: D.",
+        "category": "Language, Verbal & Comprehension",
+        "subtopic": "Word Completion & Spelling"
       },
       {
         "id": "ceed-vis-2026-31",
@@ -591,7 +651,9 @@
         "marks": 3,
         "negative_marks": 0.5,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: A."
+        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: A.",
+        "category": "Visualization & Spatial Ability",
+        "subtopic": "Paper Folding & Mirroring"
       },
       {
         "id": "ceed-vis-2026-32",
@@ -611,7 +673,9 @@
         "marks": 3,
         "negative_marks": 0.5,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: B."
+        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: B.",
+        "category": "Visualization & Spatial Ability",
+        "subtopic": "3D Orientation & Reflection"
       },
       {
         "id": "ceed-vis-2026-33",
@@ -631,7 +695,9 @@
         "marks": 3,
         "negative_marks": 0.5,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: D."
+        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: D.",
+        "category": "Observation, Patterns & Visual Counting",
+        "subtopic": "Visual Sequence & Overlaps"
       },
       {
         "id": "ceed-vis-2026-34",
@@ -651,7 +717,9 @@
         "marks": 3,
         "negative_marks": 0.5,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: B."
+        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: B.",
+        "category": "Physics, Mechanics & Ergonomics",
+        "subtopic": "Gears & Rotation"
       },
       {
         "id": "ceed-vis-2026-35",
@@ -671,7 +739,9 @@
         "marks": 3,
         "negative_marks": 0.5,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: B."
+        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: B.",
+        "category": "Physics, Mechanics & Ergonomics",
+        "subtopic": "Rotary to Linear Motion"
       },
       {
         "id": "ceed-vis-2026-36",
@@ -691,7 +761,9 @@
         "marks": 3,
         "negative_marks": 0.5,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: B."
+        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: B.",
+        "category": "GK, Culture, Textiles & Current Affairs",
+        "subtopic": "Indian Monuments & Geography"
       },
       {
         "id": "ceed-vis-2026-37",
@@ -711,7 +783,9 @@
         "marks": 3,
         "negative_marks": 0.5,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: D."
+        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: D.",
+        "category": "Environment, Society & Design Thinking",
+        "subtopic": "UI Usability & Controls"
       },
       {
         "id": "ceed-vis-2026-38",
@@ -731,7 +805,9 @@
         "marks": 3,
         "negative_marks": 0.5,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: D."
+        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: D.",
+        "category": "Materials, Manufacturing & Processes",
+        "subtopic": "Woodworking & Processes"
       },
       {
         "id": "ceed-vis-2026-39",
@@ -751,7 +827,9 @@
         "marks": 3,
         "negative_marks": 0.5,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: B."
+        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: B.",
+        "category": "Physics, Mechanics & Ergonomics",
+        "subtopic": "Anthropometry & Ergonomics"
       },
       {
         "id": "ceed-vis-2026-40",
@@ -771,7 +849,9 @@
         "marks": 3,
         "negative_marks": 0.5,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: A."
+        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: A.",
+        "category": "Visualization & Spatial Ability",
+        "subtopic": "3D Surface Counting"
       },
       {
         "id": "ceed-vis-2026-41",
@@ -791,7 +871,9 @@
         "marks": 3,
         "negative_marks": 0.5,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: C."
+        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: C.",
+        "category": "Physics, Mechanics & Ergonomics",
+        "subtopic": "Heat Conduction"
       },
       {
         "id": "ceed-vis-2026-42",
@@ -811,7 +893,9 @@
         "marks": 3,
         "negative_marks": 0.5,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: B."
+        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: B.",
+        "category": "Visualization & Spatial Ability",
+        "subtopic": "Light & Shadow Projection"
       },
       {
         "id": "ceed-vis-2026-43",
@@ -831,7 +915,9 @@
         "marks": 3,
         "negative_marks": 0.5,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: B."
+        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: B.",
+        "category": "Environment, Society & Design Thinking",
+        "subtopic": "Product Design & Safety"
       },
       {
         "id": "ceed-vis-2026-44",
@@ -851,7 +937,9 @@
         "marks": 3,
         "negative_marks": 0.5,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: B."
+        "explanation": "Official IIT Bombay CEED 2026 Final Answer Key: B.",
+        "category": "Art, Design, Color & Typography",
+        "subtopic": "Gestalt Principles"
       }
     ],
     "total_marks": 150
@@ -883,7 +971,9 @@
         "marks": 4,
         "negative_marks": 0,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: 25."
+        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: 25.",
+        "category": "Visualization & Spatial Ability",
+        "subtopic": "3D Surface Counting"
       },
       {
         "id": "ceed-vis-2024-02",
@@ -898,7 +988,9 @@
         "marks": 4,
         "negative_marks": 0,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: 7 or 9."
+        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: 7 or 9.",
+        "category": "Observation, Patterns & Visual Counting",
+        "subtopic": "Mirror Image & Counting"
       },
       {
         "id": "ceed-vis-2024-03",
@@ -913,7 +1005,9 @@
         "marks": 4,
         "negative_marks": 0,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: 10."
+        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: 10.",
+        "category": "Observation, Patterns & Visual Counting",
+        "subtopic": "Unique Shape Counting"
       },
       {
         "id": "ceed-vis-2024-04",
@@ -928,7 +1022,9 @@
         "marks": 4,
         "negative_marks": 0,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: 3."
+        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: 3.",
+        "category": "Quantitative & Mathematical Ability",
+        "subtopic": "Surface Area & Mensuration"
       },
       {
         "id": "ceed-vis-2024-05",
@@ -943,7 +1039,9 @@
         "marks": 4,
         "negative_marks": 0,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: 16."
+        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: 16.",
+        "category": "Observation, Patterns & Visual Counting",
+        "subtopic": "Overlapping Shape Counting"
       },
       {
         "id": "ceed-vis-2024-06",
@@ -958,7 +1056,9 @@
         "marks": 4,
         "negative_marks": 0,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: 162."
+        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: 162.",
+        "category": "Analytical & Logical Reasoning",
+        "subtopic": "Number Pattern Puzzle"
       },
       {
         "id": "ceed-vis-2024-07",
@@ -973,7 +1073,9 @@
         "marks": 4,
         "negative_marks": 0,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: 4."
+        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: 4.",
+        "category": "Quantitative & Mathematical Ability",
+        "subtopic": "Ratios & 3D Counting"
       },
       {
         "id": "ceed-vis-2024-08",
@@ -988,7 +1090,9 @@
         "marks": 4,
         "negative_marks": 0,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: 1 or 2."
+        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: 1 or 2.",
+        "category": "Physics, Mechanics & Ergonomics",
+        "subtopic": "Springs & Latch Mechanism"
       },
       {
         "id": "ceed-vis-2024-09",
@@ -1008,7 +1112,9 @@
         "marks": 4,
         "negative_marks": 1,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: C, D."
+        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: C, D.",
+        "category": "Visualization & Spatial Ability",
+        "subtopic": "Orthographic Views"
       },
       {
         "id": "ceed-vis-2024-10",
@@ -1028,7 +1134,9 @@
         "marks": 4,
         "negative_marks": 1,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: A, C."
+        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: A, C.",
+        "category": "Observation, Patterns & Visual Counting",
+        "subtopic": "Pixel Pattern Matching"
       },
       {
         "id": "ceed-vis-2024-11",
@@ -1048,7 +1156,9 @@
         "marks": 4,
         "negative_marks": 1,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: C, D."
+        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: C, D.",
+        "category": "Physics, Mechanics & Ergonomics",
+        "subtopic": "Aerodynamics & Motion"
       },
       {
         "id": "ceed-vis-2024-12",
@@ -1068,7 +1178,9 @@
         "marks": 4,
         "negative_marks": 1,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: B or B, C."
+        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: B or B, C.",
+        "category": "Observation, Patterns & Visual Counting",
+        "subtopic": "Sub-image Identification"
       },
       {
         "id": "ceed-vis-2024-13",
@@ -1088,7 +1200,9 @@
         "marks": 4,
         "negative_marks": 1,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: A, C."
+        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: A, C.",
+        "category": "Materials, Manufacturing & Processes",
+        "subtopic": "Joints & Rigging Materials"
       },
       {
         "id": "ceed-vis-2024-14",
@@ -1108,7 +1222,9 @@
         "marks": 4,
         "negative_marks": 0,
         "is_dropped": true,
-        "explanation": "This question was officially dropped by IIT Bombay; +4 marks awarded to all candidates."
+        "explanation": "This question was officially dropped by IIT Bombay; +4 marks awarded to all candidates.",
+        "category": "Art, Design, Color & Typography",
+        "subtopic": "Traditional Painting Media"
       },
       {
         "id": "ceed-vis-2024-15",
@@ -1128,7 +1244,9 @@
         "marks": 4,
         "negative_marks": 1,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: A, B, D."
+        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: A, B, D.",
+        "category": "Physics, Mechanics & Ergonomics",
+        "subtopic": "Vehicle Steering Geometry"
       },
       {
         "id": "ceed-vis-2024-16",
@@ -1148,7 +1266,9 @@
         "marks": 4,
         "negative_marks": 1,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: B, C."
+        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: B, C.",
+        "category": "Analytical & Logical Reasoning",
+        "subtopic": "Grid Logic & Deduction"
       },
       {
         "id": "ceed-vis-2024-17",
@@ -1168,7 +1288,9 @@
         "marks": 4,
         "negative_marks": 1,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: A, B."
+        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: A, B.",
+        "category": "Observation, Patterns & Visual Counting",
+        "subtopic": "Seamless Tile Patterns"
       },
       {
         "id": "ceed-vis-2024-18",
@@ -1188,7 +1310,9 @@
         "marks": 4,
         "negative_marks": 1,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: C, D."
+        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: C, D.",
+        "category": "Visualization & Spatial Ability",
+        "subtopic": "Mirror Image & Rotation"
       },
       {
         "id": "ceed-vis-2024-19",
@@ -1208,7 +1332,9 @@
         "marks": 3,
         "negative_marks": 0.5,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: C."
+        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: C.",
+        "category": "Physics, Mechanics & Ergonomics",
+        "subtopic": "Fluid Pressure & Traps"
       },
       {
         "id": "ceed-vis-2024-20",
@@ -1228,7 +1354,9 @@
         "marks": 3,
         "negative_marks": 0.5,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: B."
+        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: B.",
+        "category": "Visualization & Spatial Ability",
+        "subtopic": "3D Polyhedron Rotation"
       },
       {
         "id": "ceed-vis-2024-21",
@@ -1248,7 +1376,9 @@
         "marks": 3,
         "negative_marks": 0.5,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: D."
+        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: D.",
+        "category": "Language, Verbal & Comprehension",
+        "subtopic": "Hidden Word Recognition"
       },
       {
         "id": "ceed-vis-2024-22",
@@ -1268,7 +1398,9 @@
         "marks": 3,
         "negative_marks": 0.5,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: B."
+        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: B.",
+        "category": "Observation, Patterns & Visual Counting",
+        "subtopic": "Visual Rotation Sequence"
       },
       {
         "id": "ceed-vis-2024-23",
@@ -1288,7 +1420,9 @@
         "marks": 3,
         "negative_marks": 0.5,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: C."
+        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: C.",
+        "category": "Visualization & Spatial Ability",
+        "subtopic": "Paper Folding & Creases"
       },
       {
         "id": "ceed-vis-2024-24",
@@ -1308,7 +1442,9 @@
         "marks": 3,
         "negative_marks": 0.5,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: D."
+        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: D.",
+        "category": "Visualization & Spatial Ability",
+        "subtopic": "Tangram & Shape Assembly"
       },
       {
         "id": "ceed-vis-2024-25",
@@ -1328,7 +1464,9 @@
         "marks": 3,
         "negative_marks": 0.5,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: B."
+        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: B.",
+        "category": "Materials, Manufacturing & Processes",
+        "subtopic": "Wood Properties & Density"
       },
       {
         "id": "ceed-vis-2024-26",
@@ -1348,7 +1486,9 @@
         "marks": 3,
         "negative_marks": 0.5,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: A."
+        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: A.",
+        "category": "Physics, Mechanics & Ergonomics",
+        "subtopic": "Springs & Toy Mechanisms"
       },
       {
         "id": "ceed-vis-2024-27",
@@ -1368,7 +1508,9 @@
         "marks": 3,
         "negative_marks": 0.5,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: A."
+        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: A.",
+        "category": "Art, Design, Color & Typography",
+        "subtopic": "Animation Walk Cycle"
       },
       {
         "id": "ceed-vis-2024-28",
@@ -1388,7 +1530,9 @@
         "marks": 3,
         "negative_marks": 0.5,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: C. (Note: Original exam included an animated GIF.)"
+        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: C. (Note: Original exam included an animated GIF.)",
+        "category": "Art, Design, Color & Typography",
+        "subtopic": "Animation Timing & Spacing"
       },
       {
         "id": "ceed-vis-2024-29",
@@ -1408,7 +1552,9 @@
         "marks": 3,
         "negative_marks": 0.5,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: B."
+        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: B.",
+        "category": "Observation, Patterns & Visual Counting",
+        "subtopic": "Hexagonal Area Counting"
       },
       {
         "id": "ceed-vis-2024-30",
@@ -1428,7 +1574,9 @@
         "marks": 3,
         "negative_marks": 0.5,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: A."
+        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: A.",
+        "category": "Observation, Patterns & Visual Counting",
+        "subtopic": "Pixel Pattern Addition"
       },
       {
         "id": "ceed-vis-2024-31",
@@ -1448,7 +1596,9 @@
         "marks": 3,
         "negative_marks": 0.5,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: B."
+        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: B.",
+        "category": "Materials, Manufacturing & Processes",
+        "subtopic": "Joinery & Fasteners"
       },
       {
         "id": "ceed-vis-2024-32",
@@ -1468,7 +1618,9 @@
         "marks": 3,
         "negative_marks": 0.5,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: D."
+        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: D.",
+        "category": "Art, Design, Color & Typography",
+        "subtopic": "Photography & Focal Length"
       },
       {
         "id": "ceed-vis-2024-33",
@@ -1488,7 +1640,9 @@
         "marks": 3,
         "negative_marks": 0.5,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: A."
+        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: A.",
+        "category": "Physics, Mechanics & Ergonomics",
+        "subtopic": "Fluid Flow & Forces"
       },
       {
         "id": "ceed-vis-2024-34",
@@ -1508,7 +1662,9 @@
         "marks": 3,
         "negative_marks": 0.5,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: A."
+        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: A.",
+        "category": "Visualization & Spatial Ability",
+        "subtopic": "Perspective & Projection"
       },
       {
         "id": "ceed-vis-2024-35",
@@ -1528,7 +1684,9 @@
         "marks": 3,
         "negative_marks": 0.5,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: C."
+        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: C.",
+        "category": "Observation, Patterns & Visual Counting",
+        "subtopic": "Visual Pattern Addition"
       },
       {
         "id": "ceed-vis-2024-36",
@@ -1548,7 +1706,9 @@
         "marks": 3,
         "negative_marks": 0.5,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: B."
+        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: B.",
+        "category": "Art, Design, Color & Typography",
+        "subtopic": "Pictograms & Road Signage"
       },
       {
         "id": "ceed-vis-2024-37",
@@ -1568,7 +1728,9 @@
         "marks": 3,
         "negative_marks": 0.5,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: C."
+        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: C.",
+        "category": "Observation, Patterns & Visual Counting",
+        "subtopic": "Symmetry & Piece Matching"
       },
       {
         "id": "ceed-vis-2024-38",
@@ -1588,7 +1750,9 @@
         "marks": 3,
         "negative_marks": 0.5,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: C."
+        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: C.",
+        "category": "Visualization & Spatial Ability",
+        "subtopic": "Paper Folding & Cuts"
       },
       {
         "id": "ceed-vis-2024-39",
@@ -1608,7 +1772,9 @@
         "marks": 3,
         "negative_marks": 0.5,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: B."
+        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: B.",
+        "category": "Observation, Patterns & Visual Counting",
+        "subtopic": "Shape Combination Puzzle"
       },
       {
         "id": "ceed-vis-2024-40",
@@ -1628,7 +1794,9 @@
         "marks": 3,
         "negative_marks": 0.5,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: D."
+        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: D.",
+        "category": "Quantitative & Mathematical Ability",
+        "subtopic": "Geometric Area Calculation"
       },
       {
         "id": "ceed-vis-2024-41",
@@ -1648,7 +1816,9 @@
         "marks": 3,
         "negative_marks": 0.5,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: D."
+        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: D.",
+        "category": "Art, Design, Color & Typography",
+        "subtopic": "Squash & Stretch Animation"
       },
       {
         "id": "ceed-vis-2024-42",
@@ -1668,7 +1838,9 @@
         "marks": 3,
         "negative_marks": 0.5,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: C."
+        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: C.",
+        "category": "Visualization & Spatial Ability",
+        "subtopic": "Top View Projection"
       },
       {
         "id": "ceed-vis-2024-43",
@@ -1688,7 +1860,9 @@
         "marks": 3,
         "negative_marks": 0.5,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: A."
+        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: A.",
+        "category": "Quantitative & Mathematical Ability",
+        "subtopic": "Data Interpretation & %"
       },
       {
         "id": "ceed-vis-2024-44",
@@ -1708,7 +1882,9 @@
         "marks": 3,
         "negative_marks": 0.5,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: D."
+        "explanation": "Official IIT Bombay CEED 2024 Final Answer Key: D.",
+        "category": "Visualization & Spatial Ability",
+        "subtopic": "2D Rotation & Reflection"
       }
     ],
     "total_marks": 150
@@ -1740,7 +1916,9 @@
         "marks": 3,
         "negative_marks": 0,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2023 Final Answer Key: 8."
+        "explanation": "Official IIT Bombay CEED 2023 Final Answer Key: 8.",
+        "category": "Analytical & Logical Reasoning",
+        "subtopic": "Combinatorial Logic Puzzle"
       },
       {
         "id": "ceed-vis-2023-02",
@@ -1755,7 +1933,9 @@
         "marks": 3,
         "negative_marks": 0,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2023 Final Answer Key: 13."
+        "explanation": "Official IIT Bombay CEED 2023 Final Answer Key: 13.",
+        "category": "Analytical & Logical Reasoning",
+        "subtopic": "Sliding Tile Puzzle"
       },
       {
         "id": "ceed-vis-2023-03",
@@ -1770,7 +1950,9 @@
         "marks": 3,
         "negative_marks": 0,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2023 Final Answer Key: 16."
+        "explanation": "Official IIT Bombay CEED 2023 Final Answer Key: 16.",
+        "category": "Observation, Patterns & Visual Counting",
+        "subtopic": "Triangle Counting"
       },
       {
         "id": "ceed-vis-2023-04",
@@ -1785,7 +1967,9 @@
         "marks": 3,
         "negative_marks": 0,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2023 Final Answer Key: 3."
+        "explanation": "Official IIT Bombay CEED 2023 Final Answer Key: 3.",
+        "category": "Visualization & Spatial Ability",
+        "subtopic": "Cube Dissection"
       },
       {
         "id": "ceed-vis-2023-05",
@@ -1800,7 +1984,9 @@
         "marks": 3,
         "negative_marks": 0,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2023 Final Answer Key: 20."
+        "explanation": "Official IIT Bombay CEED 2023 Final Answer Key: 20.",
+        "category": "Quantitative & Mathematical Ability",
+        "subtopic": "Percentages & Word Problems"
       },
       {
         "id": "ceed-vis-2023-06",
@@ -1815,7 +2001,9 @@
         "marks": 3,
         "negative_marks": 0,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2023 Final Answer Key: 42."
+        "explanation": "Official IIT Bombay CEED 2023 Final Answer Key: 42.",
+        "category": "Visualization & Spatial Ability",
+        "subtopic": "3D Surface Counting"
       },
       {
         "id": "ceed-vis-2023-07",
@@ -1830,7 +2018,9 @@
         "marks": 3,
         "negative_marks": 0,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2023 Final Answer Key: 13."
+        "explanation": "Official IIT Bombay CEED 2023 Final Answer Key: 13.",
+        "category": "Art, Design, Color & Typography",
+        "subtopic": "Typography & Typeface ID"
       },
       {
         "id": "ceed-vis-2023-08",
@@ -1845,7 +2035,9 @@
         "marks": 3,
         "negative_marks": 0,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2023 Final Answer Key: 2."
+        "explanation": "Official IIT Bombay CEED 2023 Final Answer Key: 2.",
+        "category": "Quantitative & Mathematical Ability",
+        "subtopic": "Circles & Rolling Geometry"
       },
       {
         "id": "ceed-vis-2023-09",
@@ -1865,7 +2057,9 @@
         "marks": 3,
         "negative_marks": 0.2,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2023 Final Answer Key: A, B, C."
+        "explanation": "Official IIT Bombay CEED 2023 Final Answer Key: A, B, C.",
+        "category": "Visualization & Spatial Ability",
+        "subtopic": "3D Solid Slicing"
       },
       {
         "id": "ceed-vis-2023-10",
@@ -1885,7 +2079,9 @@
         "marks": 3,
         "negative_marks": 0.2,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2023 Final Answer Key: A, B, D."
+        "explanation": "Official IIT Bombay CEED 2023 Final Answer Key: A, B, D.",
+        "category": "Physics, Mechanics & Ergonomics",
+        "subtopic": "Levers & Linkages"
       },
       {
         "id": "ceed-vis-2023-11",
@@ -1905,7 +2101,9 @@
         "marks": 3,
         "negative_marks": 0.2,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2023 Final Answer Key: B, C."
+        "explanation": "Official IIT Bombay CEED 2023 Final Answer Key: B, C.",
+        "category": "Language, Verbal & Comprehension",
+        "subtopic": "Verbal Reasoning & Meaning"
       },
       {
         "id": "ceed-vis-2023-12",
@@ -1925,7 +2123,9 @@
         "marks": 3,
         "negative_marks": 0.2,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2023 Final Answer Key: C, D."
+        "explanation": "Official IIT Bombay CEED 2023 Final Answer Key: C, D.",
+        "category": "Physics, Mechanics & Ergonomics",
+        "subtopic": "Atmospheric Pressure"
       },
       {
         "id": "ceed-vis-2023-13",
@@ -1945,7 +2145,9 @@
         "marks": 3,
         "negative_marks": 0.2,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2023 Final Answer Key: A, B, C."
+        "explanation": "Official IIT Bombay CEED 2023 Final Answer Key: A, B, C.",
+        "category": "Visualization & Spatial Ability",
+        "subtopic": "2D Rotation & Symmetry"
       },
       {
         "id": "ceed-vis-2023-14",
@@ -1965,7 +2167,9 @@
         "marks": 3,
         "negative_marks": 0.2,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2023 Final Answer Key: A, B, C, D."
+        "explanation": "Official IIT Bombay CEED 2023 Final Answer Key: A, B, C, D.",
+        "category": "Environment, Society & Design Thinking",
+        "subtopic": "User Research & UX"
       },
       {
         "id": "ceed-vis-2023-15",
@@ -1985,7 +2189,9 @@
         "marks": 3,
         "negative_marks": 0.2,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2023 Final Answer Key: A, B, D."
+        "explanation": "Official IIT Bombay CEED 2023 Final Answer Key: A, B, D.",
+        "category": "Observation, Patterns & Visual Counting",
+        "subtopic": "Symmetry & Pattern Pieces"
       },
       {
         "id": "ceed-vis-2023-16",
@@ -2005,7 +2211,9 @@
         "marks": 3,
         "negative_marks": 0.2,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2023 Final Answer Key: B or B, D."
+        "explanation": "Official IIT Bombay CEED 2023 Final Answer Key: B or B, D.",
+        "category": "Physics, Mechanics & Ergonomics",
+        "subtopic": "Cam & Linear Motion"
       },
       {
         "id": "ceed-vis-2023-17",
@@ -2025,7 +2233,9 @@
         "marks": 3,
         "negative_marks": 0.2,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2023 Final Answer Key: B, C."
+        "explanation": "Official IIT Bombay CEED 2023 Final Answer Key: B, C.",
+        "category": "Physics, Mechanics & Ergonomics",
+        "subtopic": "Kinematics & Motion Path"
       },
       {
         "id": "ceed-vis-2023-18",
@@ -2045,7 +2255,9 @@
         "marks": 3,
         "negative_marks": 0.2,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2023 Final Answer Key: A, D."
+        "explanation": "Official IIT Bombay CEED 2023 Final Answer Key: A, D.",
+        "category": "Visualization & Spatial Ability",
+        "subtopic": "3D Object Rotation"
       },
       {
         "id": "ceed-vis-2023-19",
@@ -2065,7 +2277,9 @@
         "marks": 2,
         "negative_marks": 0.5,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2023 Final Answer Key: D."
+        "explanation": "Official IIT Bombay CEED 2023 Final Answer Key: D.",
+        "category": "Physics, Mechanics & Ergonomics",
+        "subtopic": "Human Factors & Fitts's Law"
       },
       {
         "id": "ceed-vis-2023-20",
@@ -2085,7 +2299,9 @@
         "marks": 2,
         "negative_marks": 0.5,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2023 Final Answer Key: D."
+        "explanation": "Official IIT Bombay CEED 2023 Final Answer Key: D.",
+        "category": "Visualization & Spatial Ability",
+        "subtopic": "Orthographic Views"
       },
       {
         "id": "ceed-vis-2023-21",
@@ -2105,7 +2321,9 @@
         "marks": 2,
         "negative_marks": 0.5,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2023 Final Answer Key: A."
+        "explanation": "Official IIT Bombay CEED 2023 Final Answer Key: A.",
+        "category": "Materials, Manufacturing & Processes",
+        "subtopic": "Wood & Panel Materials"
       },
       {
         "id": "ceed-vis-2023-22",
@@ -2125,7 +2343,9 @@
         "marks": 2,
         "negative_marks": 0.5,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2023 Final Answer Key: A."
+        "explanation": "Official IIT Bombay CEED 2023 Final Answer Key: A.",
+        "category": "Analytical & Logical Reasoning",
+        "subtopic": "Pigeonhole Principle & Logic"
       },
       {
         "id": "ceed-vis-2023-23",
@@ -2145,7 +2365,9 @@
         "marks": 2,
         "negative_marks": 0.5,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2023 Final Answer Key: C."
+        "explanation": "Official IIT Bombay CEED 2023 Final Answer Key: C.",
+        "category": "Art, Design, Color & Typography",
+        "subtopic": "Color Theory & Harmonies"
       },
       {
         "id": "ceed-vis-2023-24",
@@ -2165,7 +2387,9 @@
         "marks": 2,
         "negative_marks": 0.5,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2023 Final Answer Key: A."
+        "explanation": "Official IIT Bombay CEED 2023 Final Answer Key: A.",
+        "category": "Visualization & Spatial Ability",
+        "subtopic": "Paper Folding & Lettering"
       },
       {
         "id": "ceed-vis-2023-25",
@@ -2185,7 +2409,9 @@
         "marks": 2,
         "negative_marks": 0.5,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2023 Final Answer Key: D."
+        "explanation": "Official IIT Bombay CEED 2023 Final Answer Key: D.",
+        "category": "Physics, Mechanics & Ergonomics",
+        "subtopic": "Kitchen Ergonomics"
       },
       {
         "id": "ceed-vis-2023-26",
@@ -2205,7 +2431,9 @@
         "marks": 2,
         "negative_marks": 0.5,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2023 Final Answer Key: C."
+        "explanation": "Official IIT Bombay CEED 2023 Final Answer Key: C.",
+        "category": "Physics, Mechanics & Ergonomics",
+        "subtopic": "Pantograph & Linkages"
       },
       {
         "id": "ceed-vis-2023-27",
@@ -2225,7 +2453,9 @@
         "marks": 2,
         "negative_marks": 0.5,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2023 Final Answer Key: C."
+        "explanation": "Official IIT Bombay CEED 2023 Final Answer Key: C.",
+        "category": "Visualization & Spatial Ability",
+        "subtopic": "Rotating Dials & Overlays"
       },
       {
         "id": "ceed-vis-2023-28",
@@ -2245,7 +2475,9 @@
         "marks": 2,
         "negative_marks": 0.5,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2023 Final Answer Key: C."
+        "explanation": "Official IIT Bombay CEED 2023 Final Answer Key: C.",
+        "category": "Visualization & Spatial Ability",
+        "subtopic": "3D Stacking & Nesting"
       },
       {
         "id": "ceed-vis-2023-29",
@@ -2265,7 +2497,9 @@
         "marks": 2,
         "negative_marks": 0.5,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2023 Final Answer Key: B."
+        "explanation": "Official IIT Bombay CEED 2023 Final Answer Key: B.",
+        "category": "Analytical & Logical Reasoning",
+        "subtopic": "Venn Diagrams & Sets"
       },
       {
         "id": "ceed-vis-2023-30",
@@ -2285,7 +2519,9 @@
         "marks": 2,
         "negative_marks": 0.5,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2023 Final Answer Key: A."
+        "explanation": "Official IIT Bombay CEED 2023 Final Answer Key: A.",
+        "category": "Analytical & Logical Reasoning",
+        "subtopic": "Reading & Spatial Deduction"
       },
       {
         "id": "ceed-vis-2023-31",
@@ -2305,7 +2541,9 @@
         "marks": 2,
         "negative_marks": 0.5,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2023 Final Answer Key: C."
+        "explanation": "Official IIT Bombay CEED 2023 Final Answer Key: C.",
+        "category": "Art, Design, Color & Typography",
+        "subtopic": "Art History & Portraits"
       },
       {
         "id": "ceed-vis-2023-32",
@@ -2325,7 +2563,9 @@
         "marks": 2,
         "negative_marks": 0.5,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2023 Final Answer Key: C."
+        "explanation": "Official IIT Bombay CEED 2023 Final Answer Key: C.",
+        "category": "Physics, Mechanics & Ergonomics",
+        "subtopic": "Levers & Mechanical Advantage"
       },
       {
         "id": "ceed-vis-2023-33",
@@ -2345,7 +2585,9 @@
         "marks": 2,
         "negative_marks": 0.5,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2023 Final Answer Key: B."
+        "explanation": "Official IIT Bombay CEED 2023 Final Answer Key: B.",
+        "category": "Observation, Patterns & Visual Counting",
+        "subtopic": "Animal Motion Observation"
       },
       {
         "id": "ceed-vis-2023-34",
@@ -2365,7 +2607,9 @@
         "marks": 2,
         "negative_marks": 0.5,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2023 Final Answer Key: C."
+        "explanation": "Official IIT Bombay CEED 2023 Final Answer Key: C.",
+        "category": "Analytical & Logical Reasoning",
+        "subtopic": "Grid Logic & Side Sums"
       },
       {
         "id": "ceed-vis-2023-35",
@@ -2385,7 +2629,9 @@
         "marks": 2,
         "negative_marks": 0.5,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2023 Final Answer Key: B."
+        "explanation": "Official IIT Bombay CEED 2023 Final Answer Key: B.",
+        "category": "Visualization & Spatial Ability",
+        "subtopic": "Cylinder Unrolling & Cuts"
       },
       {
         "id": "ceed-vis-2023-36",
@@ -2405,7 +2651,9 @@
         "marks": 2,
         "negative_marks": 0.5,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2023 Final Answer Key: C."
+        "explanation": "Official IIT Bombay CEED 2023 Final Answer Key: C.",
+        "category": "Materials, Manufacturing & Processes",
+        "subtopic": "Tie-Dye & Textile Process"
       },
       {
         "id": "ceed-vis-2023-37",
@@ -2425,7 +2673,9 @@
         "marks": 2,
         "negative_marks": 0.5,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2023 Final Answer Key: C."
+        "explanation": "Official IIT Bombay CEED 2023 Final Answer Key: C.",
+        "category": "Environment, Society & Design Thinking",
+        "subtopic": "Sustainability & Recycling"
       },
       {
         "id": "ceed-vis-2023-38",
@@ -2445,7 +2695,9 @@
         "marks": 2,
         "negative_marks": 0.5,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2023 Final Answer Key: B."
+        "explanation": "Official IIT Bombay CEED 2023 Final Answer Key: B.",
+        "category": "Visualization & Spatial Ability",
+        "subtopic": "Shadow Projection"
       },
       {
         "id": "ceed-vis-2023-39",
@@ -2465,7 +2717,9 @@
         "marks": 2,
         "negative_marks": 0.5,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2023 Final Answer Key: A."
+        "explanation": "Official IIT Bombay CEED 2023 Final Answer Key: A.",
+        "category": "Visualization & Spatial Ability",
+        "subtopic": "Mirror Reflections"
       },
       {
         "id": "ceed-vis-2023-40",
@@ -2485,7 +2739,9 @@
         "marks": 2,
         "negative_marks": 0.5,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2023 Final Answer Key: C."
+        "explanation": "Official IIT Bombay CEED 2023 Final Answer Key: C.",
+        "category": "Visualization & Spatial Ability",
+        "subtopic": "Chirality & Mirror Matching"
       },
       {
         "id": "ceed-vis-2023-41",
@@ -2505,7 +2761,9 @@
         "marks": 2,
         "negative_marks": 0.5,
         "is_dropped": false,
-        "explanation": "Official IIT Bombay CEED 2023 Final Answer Key: A."
+        "explanation": "Official IIT Bombay CEED 2023 Final Answer Key: A.",
+        "category": "Observation, Patterns & Visual Counting",
+        "subtopic": "Weave Pattern Logic"
       }
     ],
     "total_marks": 100
