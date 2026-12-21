@@ -621,6 +621,43 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
             notes=req.notes,
         )
 
+    # ------------------------------------------------------------------
+    # Part A (CEED Part A & NIFT GAT) CBT Exam & Prep Lab
+    # ------------------------------------------------------------------
+
+    @app.get("/api/part-a/questions")
+    def list_part_a_questions(
+        exam: Optional[str] = None,
+        section: Optional[str] = None,
+        question_type: Optional[str] = None,
+        year: Optional[int] = None,
+    ) -> List[Dict[str, Any]]:
+        from .part_a_store import filter_part_a_questions
+        return filter_part_a_questions(
+            exam=exam,
+            section=section,
+            question_type=question_type,
+            year=year,
+        )
+
+    @app.get("/api/part-a/papers")
+    def list_part_a_papers() -> List[Dict[str, Any]]:
+        from .part_a_store import build_part_a_cbt_papers
+        return build_part_a_cbt_papers()
+
+    @app.get("/api/part-a/study-notes")
+    def list_part_a_study_notes() -> List[Dict[str, Any]]:
+        from .part_a_store import STUDY_PREP_GUIDES
+        return STUDY_PREP_GUIDES
+
+    @app.get("/api/part-a/attempts")
+    def list_part_a_attempts() -> List[Dict[str, Any]]:
+        return db.list_part_a_attempts()
+
+    @app.post("/api/part-a/attempts")
+    def create_part_a_attempt(payload: Dict[str, Any]) -> Dict[str, Any]:
+        return db.save_part_a_attempt(payload)
+
     @app.get("/api/visual-library/daily-workout")
     def get_visual_library_daily_workout() -> List[Dict[str, Any]]:
         return db.get_visual_library_daily_workout()

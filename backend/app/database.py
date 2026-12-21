@@ -217,6 +217,23 @@ class Database:
                     last_practiced_at TEXT NOT NULL
                 );
                 CREATE INDEX IF NOT EXISTS idx_visual_lib_cat ON visual_library_progress(category_id);
+
+                CREATE TABLE IF NOT EXISTS part_a_attempts (
+                    id TEXT PRIMARY KEY,
+                    paper_id TEXT NOT NULL,
+                    paper_title TEXT NOT NULL,
+                    exam TEXT NOT NULL,
+                    total_questions INTEGER NOT NULL,
+                    attempted_count INTEGER NOT NULL,
+                    correct_count INTEGER NOT NULL,
+                    wrong_count INTEGER NOT NULL,
+                    score REAL NOT NULL,
+                    max_score REAL NOT NULL,
+                    time_spent_seconds INTEGER NOT NULL,
+                    section_breakdown TEXT NOT NULL DEFAULT '{}',
+                    created_at TEXT NOT NULL
+                );
+                CREATE INDEX IF NOT EXISTS idx_part_a_attempts_created ON part_a_attempts(created_at DESC);
                 """
             )
             # Safe additive migration for existing SQLite databases
@@ -1108,4 +1125,62 @@ class Database:
         with self.connect() as conn:
             conn.execute("DELETE FROM visual_library_progress")
         return True
+
+    # ------------------------------------------------------------------
+    # Part A (CEED & NIFT GAT) CBT Attempts
+    # ------------------------------------------------------------------
+
+    def save_part_a_attempt(self, attempt: Dict[str, Any]) -> Dict[str, Any]:
+        attempt_id = attempt.get("id") or str(uuid.uuid4())
+        created_at = attempt.get("created_at") or utc_now_iso()
+        with self.connect() as conn:
+            conn.execute(
+                """
+                INSERT INTO part_a_attempts (
+                    id, paper_id, paper_title, exam, total_questions,
+                    attempted_count, correct_count, wrong_count,
+                    score, max_score, time_spent_seconds, section_breakdown, created_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    attempt_id,
+                    attempt["paper_id"],
+                    attempt["paper_title"],
+                    attempt["exam"],
+                    attempt["total_questions"],
+                    attempt["attempted_count"],
+                    attempt["correct_count"],
+                    attempt["wrong_count"],
+                    attempt["score"],
+                    attempt["max_score"],
+                    attempt["time_spent_seconds"],
+                    json.dumps(attempt.get("section_breakdown", {})),
+                    created_at,
+                ),
+            )
+        return {**attempt, "id": attempt_id, "created_at": created_at}
+
+    def list_part_a_attempts(self, limit: int = 30) -> List[Dict[str, Any]]:
+        with self.connect() as conn:
+            rows = conn.execute(
+                "SELECT * FROM part_a_attempts ORDER BY created_at DESC LIMIT ?", (limit,)
+            ).fetchall()
+        return [
+            {
+                "id": r["id"],
+                "paper_id": r["paper_id"],
+                "paper_title": r["paper_title"],
+                "exam": r["exam"],
+                "total_questions": r["total_questions"],
+                "attempted_count": r["attempted_count"],
+                "correct_count": r["correct_count"],
+                "wrong_count": r["wrong_count"],
+                "score": r["score"],
+                "max_score": r["max_score"],
+                "time_spent_seconds": r["time_spent_seconds"],
+                "section_breakdown": json.loads(r["section_breakdown"] or "{}"),
+                "created_at": r["created_at"],
+            }
+            for r in rows
+        ]
 

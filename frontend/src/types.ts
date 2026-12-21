@@ -19,6 +19,7 @@ export type NavSection =
   | 'forecast_2027'
   | 'visual_library'
   | 'simulator'
+  | 'part_a'
   | 'bank'
   | 'dashboard'
   | 'trends'
@@ -616,5 +617,58 @@ export interface DailyWorkoutItem {
   category_id: string;
   category_name: string;
   curated_sheets: CuratedSheet[];
+}
+
+export type PartAQuestionType = 'NAT' | 'MSQ' | 'MCQ';
+
+export interface PartAQuestion {
+  id: string;
+  exam: 'CEED' | 'NIFT';
+  year: number;
+  section: string;
+  question_type: PartAQuestionType;
+  question_text: string;
+  options: string[];
+  correct_answer: string;
+  marks: number;
+  negative_marks: number;
+  explanation: string;
+}
+
+export interface PartACBTPaper {
+  id: string;
+  title: string;
+  exam: 'CEED' | 'NIFT';
+  description: string;
+  duration_minutes: number;
+  sections: string[];
+  group_by: 'question_type' | 'section';
+  marking_summary: string;
+  questions: PartAQuestion[];
+  total_marks: number;
+}
+
+export interface PartAStudyNote {
+  id: string;
+  exam: 'CEED' | 'NIFT';
+  title: string;
+  badge: string;
+  key_concepts: string[];
+}
+
+export interface PartAAttemptRecord {
+  id: string;
+  paper_id: string;
+  paper_title: string;
+  exam: string;
+  total_questions: number;
+  attempted_count: number;
+  correct_count: number;
+  wrong_count: number;
+  score: number;
+  max_score: number;
+  time_spent_seconds: number;
+  section_breakdown: Record<string, { total: number; correct: number; wrong: number; score: number }>;
+  created_at: string;
 }
 

@@ -1,0 +1,1839 @@
+[
+  {
+    "id": "nift-2024-001",
+    "exam": "NIFT",
+    "year": 2024,
+    "section": "Quantitative Ability",
+    "question_type": "MCQ",
+    "question_text": "Three numbers are in the ratio 3/4 : 5/6 : 1/2 and the difference between the greatest and the smallest numbers is 12. What is the difference between the squares of the largest and the smallest numbers?",
+    "options": [
+      "576",
+      "16",
+      "64",
+      "144"
+    ],
+    "correct_answer": "A",
+    "marks": 1,
+    "negative_marks": 0.25,
+    "explanation": "Step 1: Convert the fractional ratio 3/4 : 5/6 : 1/2 into whole numbers by multiplying by LCM(4, 6, 2) = 12, giving 9 : 10 : 6. Step 2: Let the numbers be 9x, 10x, and 6x. The greatest is 10x and the smallest is 6x. Step 3: Given 10x - 6x = 12 => 4x = 12 => x = 3. Step 4: The largest number is 10(3) = 30 and the smallest is 6(3) = 18. Step 5: Difference of their squares = 30^2 - 18^2 = 900 - 324 = 576."
+  },
+  {
+    "id": "nift-2024-002",
+    "exam": "NIFT",
+    "year": 2024,
+    "section": "Quantitative Ability",
+    "question_type": "MCQ",
+    "question_text": "The average of all the numbers between 8 and 33, and which are divisible by 5 is:",
+    "options": [
+      "25",
+      "20",
+      "18",
+      "16"
+    ],
+    "correct_answer": "B",
+    "marks": 1,
+    "negative_marks": 0.25,
+    "explanation": "Step 1: List all numbers strictly between 8 and 33 that are divisible by 5: 10, 15, 20, 25, 30. Step 2: Sum = 10 + 15 + 20 + 25 + 30 = 100. Step 3: Count = 5. Step 4: Average = 100 / 5 = 20."
+  },
+  {
+    "id": "nift-2024-003",
+    "exam": "NIFT",
+    "year": 2024,
+    "section": "Quantitative Ability",
+    "question_type": "MCQ",
+    "question_text": "68% of a number is more than its 52% by 64. What is 75% of this number?",
+    "options": [
+      "270",
+      "300",
+      "291",
+      "312"
+    ],
+    "correct_answer": "B",
+    "marks": 1,
+    "negative_marks": 0.25,
+    "explanation": "Step 1: Let the number be N. Step 2: 68% of N - 52% of N = 16% of N = 64. Step 3: N = 64 / 0.16 = 400. Step 4: 75% of 400 = (75 / 100) * 400 = 300."
+  },
+  {
+    "id": "nift-2024-004",
+    "exam": "NIFT",
+    "year": 2024,
+    "section": "Quantitative Ability",
+    "question_type": "MCQ",
+    "question_text": "A shopkeeper bought 25 chairs from a manufacturer for Rs.37,500 and sold them at a profit equal to selling price of 5 chairs. The selling price of one chair, is:",
+    "options": [
+      "Rs.1875",
+      "Rs.1250",
+      "Rs.1200",
+      "Rs.1500"
+    ],
+    "correct_answer": "A",
+    "marks": 1,
+    "negative_marks": 0.25,
+    "explanation": "Step 1: Total Cost Price (CP) of 25 chairs = Rs.37,500. Step 2: Let the Selling Price (SP) of 1 chair be x. Then Profit = SP of 25 chairs - CP of 25 chairs = 5x. Step 3: 25x - 37500 = 5x => 20x = 37500 => x = 37500 / 20 = Rs.1875."
+  },
+  {
+    "id": "nift-2024-005",
+    "exam": "NIFT",
+    "year": 2024,
+    "section": "Quantitative Ability",
+    "question_type": "MCQ",
+    "question_text": "A retailer bought shirts at the rate of Rs.200 per shirt and marked them at Rs.300 each. He allowed some discount and earned a profit of 35% on the cost price. What is the percentage of discount?",
+    "options": [
+      "14%",
+      "16%",
+      "9%",
+      "10%"
+    ],
+    "correct_answer": "D",
+    "marks": 1,
+    "negative_marks": 0.25,
+    "explanation": "Step 1: Cost Price (CP) = Rs.200 and Marked Price (MP) = Rs.300. Step 2: Profit = 35% of CP = 0.35 * 200 = Rs.70. Step 3: Selling Price (SP) = 200 + 70 = Rs.270. Step 4: Discount = MP - SP = 300 - 270 = Rs.30. Step 5: Discount % = (30 / 300) * 100 = 10%."
+  },
+  {
+    "id": "nift-2024-006",
+    "exam": "NIFT",
+    "year": 2024,
+    "section": "Analytical Ability",
+    "question_type": "MCQ",
+    "question_text": "If 453945 is code for DECIDE, then 8978 is code for which word?",
+    "options": [
+      "BHEF",
+      "GHEE",
+      "HIGH",
+      "CDEH"
+    ],
+    "correct_answer": "C",
+    "marks": 1,
+    "negative_marks": 0.25,
+    "explanation": "Step 1: Map each letter in DECIDE to its alphabetical position: D=4, E=5, C=3, I=9, D=4, E=5 -> 453945. Step 2: Decode 8978 using alphabetical positions: 8=H, 9=I, 7=G, 8=H. Step 3: The word is HIGH."
+  },
+  {
+    "id": "nift-2024-007",
+    "exam": "NIFT",
+    "year": 2024,
+    "section": "Analytical Ability",
+    "question_type": "MCQ",
+    "question_text": "A, B, C, D, E, F and G are playing cards sitting around a circular table. D is not neighbour of C or E and A is neighbour of B and C. G, who is second to the left of D, is the neighbour of E and F. Which of the following options shows the correct order?",
+    "options": [
+      "GCE",
+      "GFD",
+      "BCA",
+      "DAB"
+    ],
+    "correct_answer": "B",
+    "marks": 1,
+    "negative_marks": 0.25,
+    "explanation": "Step 1: Place 7 seats around a circle facing the center. Moving clockwise corresponds to moving left. Step 2: G is second to the left of D, so going clockwise: D -> _ -> G. Step 3: G is neighbour of E and F, and D is not neighbour of E, so F must sit between D and G, giving clockwise order D - F - G - E. Step 4: Since D is not neighbour of C, and A is neighbour of B and C, the remaining three seats clockwise from E must be C - A - B (so D is next to B). Step 5: The full clockwise order is D - F - G - E - C - A - B. Reading G, F, D in consecutive order gives GFD."
+  },
+  {
+    "id": "nift-2024-008",
+    "exam": "NIFT",
+    "year": 2024,
+    "section": "Analytical Ability",
+    "question_type": "MCQ",
+    "question_text": "Introducing a man, Meera said that he is the brother of the daughter of the wife of my husband. How is the man related to Meera?",
+    "options": [
+      "Husband",
+      "Son",
+      "Nephew",
+      "Brother"
+    ],
+    "correct_answer": "B",
+    "marks": 1,
+    "negative_marks": 0.25,
+    "explanation": "Step 1: 'The wife of my husband' refers to Meera herself. Step 2: 'The daughter of the wife of my husband' is Meera's daughter. Step 3: 'The brother of Meera's daughter' is Meera's son."
+  },
+  {
+    "id": "nift-2024-009",
+    "exam": "NIFT",
+    "year": 2024,
+    "section": "Analytical Ability",
+    "question_type": "MCQ",
+    "question_text": "Find the missing term in the following number series: 0, 3, 12, 27, 48, 75, ____?___, 147",
+    "options": [
+      "105",
+      "128",
+      "116",
+      "108"
+    ],
+    "correct_answer": "D",
+    "marks": 1,
+    "negative_marks": 0.25,
+    "explanation": "Step 1: Find consecutive differences: 3-0=3, 12-3=9, 27-12=15, 48-27=21, 75-48=27. Step 2: The differences increase by 6 each time (3, 9, 15, 21, 27). Step 3: Next difference = 27 + 6 = 33. Step 4: Missing term = 75 + 33 = 108. Verify: 108 + (33 + 6) = 108 + 39 = 147 (matches). Alternatively, nth term = 3*(n-1)^2, so 7th term = 3*6^2 = 108."
+  },
+  {
+    "id": "nift-2024-010",
+    "exam": "NIFT",
+    "year": 2024,
+    "section": "Analytical Ability",
+    "question_type": "MCQ",
+    "question_text": "A boy rode his bicycle northwards, then turned left and rode 1 km and again turned left and rode 2 km. He found himself exactly one km west of his starting point. How far did he ride northwards initially?",
+    "options": [
+      "2 km",
+      "5 km",
+      "3 km",
+      "1 km"
+    ],
+    "correct_answer": "A",
+    "marks": 1,
+    "negative_marks": 0.25,
+    "explanation": "Step 1: Let the starting point be (0, 0). Let the initial distance ridden northwards be d km, reaching (0, d). Step 2: Turning left from North faces West; riding 1 km reaches (-1, d). Step 3: Turning left from West faces South; riding 2 km reaches (-1, d - 2). Step 4: Since the final position is exactly 1 km west of (0, 0), i.e., (-1, 0), we have d - 2 = 0 => d = 2 km."
+  },
+  {
+    "id": "nift-2023-001",
+    "exam": "NIFT",
+    "year": 2023,
+    "section": "Quantitative Ability",
+    "question_type": "MCQ",
+    "question_text": "A train crosses a man with a speed of 72 Km/hr in 15 seconds. Find how much time it will cross another train that is 50% longer than it if the other train stands on the platform.",
+    "options": [
+      "37.5 Sec",
+      "36.5 Sec",
+      "36 Sec",
+      "35 Sec"
+    ],
+    "correct_answer": "A",
+    "marks": 1,
+    "negative_marks": 0.25,
+    "explanation": "Step 1: Convert speed to m/s: 72 * (5/18) = 20 m/s. Step 2: Length of first train = Speed * Time = 20 * 15 = 300 m. Step 3: Length of second train (50% longer) = 300 + 0.5 * 300 = 450 m. Step 4: Total distance to cross the stationary second train = 300 + 450 = 750 m. Step 5: Time = 750 / 20 = 37.5 seconds."
+  },
+  {
+    "id": "nift-2023-002",
+    "exam": "NIFT",
+    "year": 2023,
+    "section": "Quantitative Ability",
+    "question_type": "MCQ",
+    "question_text": "Out of his total income, Mr Khanna spends 20% on house rent and 70% of the rest on household expenses. If he saves ₹3600, what is his total income (in rupees)?",
+    "options": [
+      "₹7800",
+      "₹ 7500",
+      "₹8000",
+      "₹ 15000"
+    ],
+    "correct_answer": "D",
+    "marks": 1,
+    "negative_marks": 0.25,
+    "explanation": "Step 1: Let total income be I. After spending 20% on house rent, remaining income = 80% of I = 0.8I. Step 2: He spends 70% of the remaining on household expenses, so he saves 30% of the remaining = 0.30 * 0.80I = 0.24I. Step 3: Given 0.24I = 3600 => I = 3600 / 0.24 = ₹15,000."
+  },
+  {
+    "id": "nift-2023-003",
+    "exam": "NIFT",
+    "year": 2023,
+    "section": "Quantitative Ability",
+    "question_type": "MCQ",
+    "question_text": "Sita blends two varieties of Rice one costing ₹180 per kg and another costing ₹200 per kg in the ratio 5 : 3. If she sells the blended variety at ₹ 210 per kg, then her gain per cent is?",
+    "options": [
+      "10%",
+      "11%",
+      "12%",
+      "13%"
+    ],
+    "correct_answer": "C",
+    "marks": 1,
+    "negative_marks": 0.25,
+    "explanation": "Step 1: Take 5 kg of ₹180/kg rice and 3 kg of ₹200/kg rice. Total CP = 5(180) + 3(200) = 900 + 600 = ₹1500 for 8 kg. Step 2: CP per kg = 1500 / 8 = ₹187.50. Step 3: SP per kg = ₹210. Profit per kg = 210 - 187.50 = ₹22.50. Step 4: Gain % = (22.50 / 187.50) * 100 = 12%."
+  },
+  {
+    "id": "nift-2023-004",
+    "exam": "NIFT",
+    "year": 2023,
+    "section": "Quantitative Ability",
+    "question_type": "MCQ",
+    "question_text": "One diagonal of a rhombus is 24 m whose side is 13 m. Find the area of the rhombus.",
+    "options": [
+      "25 sq. m",
+      "312 sq. m.",
+      "125 sq. m.",
+      "120 sq. m."
+    ],
+    "correct_answer": "D",
+    "marks": 1,
+    "negative_marks": 0.25,
+    "explanation": "Step 1: The diagonals of a rhombus bisect each other at right angles. Half of the given diagonal d1 = 24 / 2 = 12 m. Step 2: Using Pythagoras theorem with side = 13 m: (d2 / 2)^2 + 12^2 = 13^2 => (d2 / 2)^2 = 169 - 144 = 25 => d2 / 2 = 5 m, so d2 = 10 m. Step 3: Area = (1/2) * d1 * d2 = (1/2) * 24 * 10 = 120 sq. m."
+  },
+  {
+    "id": "nift-2023-005",
+    "exam": "NIFT",
+    "year": 2023,
+    "section": "Analytical Ability",
+    "question_type": "MCQ",
+    "question_text": "A, B, C, D, E, F, G and H are seated around a circular table. B's neighbours are G and D, H is seated third to the left to B and second to the right of A. C's neighbours are A and G; and B and E are not seated opposite each other. Who is third to the left of D?",
+    "options": [
+      "F",
+      "E",
+      "C",
+      "B"
+    ],
+    "correct_answer": "A",
+    "marks": 1,
+    "negative_marks": 0.25,
+    "explanation": "Step 1: Number 8 seats 1 to 8 clockwise (left when facing center). Place B at 1. Step 2: H is 3rd to the left of B, so H = 4. H is 2nd to the right of A, so A = 6. Step 3: B's neighbours are G and D (seats 2 and 8), and C's neighbours are A(6) and G, so G must be at 8, C at 7, and D at 2. Step 4: Remaining seats 3 and 5 are for E and F. Since B(1) and E are not opposite (seat 5 is opposite 1), E = 3 and F = 5. Step 5: Clockwise order is B(1)-D(2)-E(3)-H(4)-F(5)-A(6)-C(7)-G(8). Third to the left of D(2) is seat 5, which is F."
+  },
+  {
+    "id": "nift-2023-006",
+    "exam": "NIFT",
+    "year": 2023,
+    "section": "Analytical Ability",
+    "question_type": "MCQ",
+    "question_text": "Find the missing? term. 10, 18, 34, ?, 130, 258",
+    "options": [
+      "32",
+      "60",
+      "68",
+      "none of these options"
+    ],
+    "correct_answer": "D",
+    "marks": 1,
+    "negative_marks": 0.25,
+    "explanation": "Step 1: Differences between terms: 18 - 10 = 8, 34 - 18 = 16. Step 2: Each difference doubles (+8, +16, +32, +64, +128). Step 3: Missing term = 34 + 32 = 66. Verify: 66 + 64 = 130, 130 + 128 = 258. Step 4: Since 66 is not listed in the first three options, the correct choice is 'none of these options'."
+  },
+  {
+    "id": "nift-2023-007",
+    "exam": "NIFT",
+    "year": 2023,
+    "section": "Analytical Ability",
+    "question_type": "MCQ",
+    "question_text": "In a certain code, 'rising prices are main problem' is written as 'ku poo qi da su', 'control the prices riging more rapidly' is written as 'ja qi chi nic poo dic', 'control inflation problem' is written as 'da chi pic', 'more prices affect badly' is written as 'nic ra poo mo,' and 'poors are rapidly affect' is written as 'tic dic ku ra'. What does 'tic' stand for?",
+    "options": [
+      "rapidly",
+      "affect",
+      "poor's",
+      "are"
+    ],
+    "correct_answer": "C",
+    "marks": 1,
+    "negative_marks": 0.25,
+    "explanation": "Step 1: Compare 'rising prices are main problem' ('ku poo qi da su') and 'poors are rapidly affect' ('tic dic ku ra'): common word 'are' = 'ku'. Step 2: Compare 'control the prices riging more rapidly' ('ja qi chi nic poo dic') and 'poors are rapidly affect' ('tic dic ku ra'): common word 'rapidly' = 'dic'. Step 3: Compare 'more prices affect badly' ('nic ra poo mo') and 'poors are rapidly affect': common word 'affect' = 'ra'. Step 4: The remaining word in 'poors are rapidly affect' is 'poors' (listed as 'poor's'), so 'tic' = 'poor's'."
+  },
+  {
+    "id": "nift-2023-008",
+    "exam": "NIFT",
+    "year": 2023,
+    "section": "Analytical Ability",
+    "question_type": "MCQ",
+    "question_text": "Choose the odd number pair group: 8 – 27, 125 – 216, 343 - 512, 1009 – 1331",
+    "options": [
+      "8 – 27",
+      "125 – 216",
+      "343 - 512",
+      "1009 – 1331"
+    ],
+    "correct_answer": "D",
+    "marks": 1,
+    "negative_marks": 0.25,
+    "explanation": "Step 1: Examine each pair as consecutive cubes: 8 - 27 = 2^3 - 3^3; 125 - 216 = 5^3 - 6^3; 343 - 512 = 7^3 - 8^3. Step 2: In 1009 - 1331, 1331 = 11^3, whereas 10^3 = 1000 != 1009. Thus 1009 – 1331 is the odd pair out."
+  },
+  {
+    "id": "nift-2023-009",
+    "exam": "NIFT",
+    "year": 2023,
+    "section": "Analytical Ability",
+    "question_type": "MCQ",
+    "question_text": "Sushant said \"This girl is the wife of the grandson of my mother.\" How is Sushant to the girl?",
+    "options": [
+      "Father",
+      "Grandfather",
+      "Husband",
+      "Father-in-law"
+    ],
+    "correct_answer": "D",
+    "marks": 1,
+    "negative_marks": 0.25,
+    "explanation": "Step 1: 'Grandson of my mother' refers to Sushant's son (taking Sushant as the father). Step 2: 'Wife of Sushant's son' is Sushant's daughter-in-law. Step 3: Therefore, Sushant is the girl's Father-in-law."
+  },
+  {
+    "id": "nift-2023-010",
+    "exam": "NIFT",
+    "year": 2023,
+    "section": "Analytical Ability",
+    "question_type": "MCQ",
+    "question_text": "Statements: All bamboos are pencils. No pencil is monkey. Conclusion: I. No bamboos is monkey. II. Some pens are monkey. III. All monkeys are bamboo. IV. Some monkeys are bamboos.",
+    "options": [
+      "Either conclusion II or III follows",
+      "Either conclusion II or IV follows",
+      "Only conclusion I follows",
+      "All conclusion follows"
+    ],
+    "correct_answer": "C",
+    "marks": 1,
+    "negative_marks": 0.25,
+    "explanation": "Step 1: Since all bamboos are pencils and no pencil is a monkey, the set of bamboos is completely disjoint from monkeys, so 'No bamboo is monkey' (Conclusion I) definitely follows. Step 2: Conclusion II introduces 'pens' (not in the statements), and Conclusions III & IV contradict Conclusion I. Hence only conclusion I follows."
+  },
+  {
+    "id": "nift-2022-001",
+    "exam": "NIFT",
+    "year": 2022,
+    "section": "Quantitative Ability",
+    "question_type": "MCQ",
+    "question_text": "The diagonal of rectangle is 15 cm and length is 12 cm. Find the area of the rectangle.",
+    "options": [
+      "114 Cm2",
+      "108 Cm2",
+      "116 Cm2",
+      "112 Cm2"
+    ],
+    "correct_answer": "B",
+    "marks": 1,
+    "negative_marks": 0.25,
+    "explanation": "Step 1: Using Pythagoras theorem on the right triangle formed by length, breadth, and diagonal: Breadth = sqrt(15^2 - 12^2) = sqrt(225 - 144) = sqrt(81) = 9 cm. Step 2: Area = Length * Breadth = 12 * 9 = 108 cm^2."
+  },
+  {
+    "id": "nift-2022-002",
+    "exam": "NIFT",
+    "year": 2022,
+    "section": "Quantitative Ability",
+    "question_type": "MCQ",
+    "question_text": "Richa travels from A to B at the speed of 15 km/h, from B to C at 20 km/h and from C to D at 30 km/h. If AB = BC = CD then find the Richa's average speed,",
+    "options": [
+      "18 km/h",
+      "17 km/h",
+      "20 km/h",
+      "19 km/h"
+    ],
+    "correct_answer": "C",
+    "marks": 1,
+    "negative_marks": 0.25,
+    "explanation": "Step 1: Let each equal segment AB = BC = CD = 60 km (LCM of 15, 20, 30). Step 2: Total distance = 60 * 3 = 180 km. Step 3: Total time = 60/15 + 60/20 + 60/30 = 4 + 3 + 2 = 9 hours. Step 4: Average speed = 180 / 9 = 20 km/h."
+  },
+  {
+    "id": "nift-2022-003",
+    "exam": "NIFT",
+    "year": 2022,
+    "section": "Quantitative Ability",
+    "question_type": "MCQ",
+    "question_text": "The average salary per head of all workers of an institution is 60. The average salary per head of 12 officers is 400. The average salary per head of the rest is 56. Then, the total number of workers in the institution is",
+    "options": [
+      "1030",
+      "1032",
+      "1062",
+      "1060"
+    ],
+    "correct_answer": "B",
+    "marks": 1,
+    "negative_marks": 0.25,
+    "explanation": "Step 1: Let the total number of workers be N. Number of non-officer workers = N - 12. Step 2: Total salary equation: 12 * 400 + (N - 12) * 56 = 60 * N. Step 3: 4800 + 56N - 672 = 60N => 4128 = 4N => N = 1032."
+  },
+  {
+    "id": "nift-2022-004",
+    "exam": "NIFT",
+    "year": 2022,
+    "section": "Quantitative Ability",
+    "question_type": "MCQ",
+    "question_text": "If the ratio of alcohol and water in a mixture of 85 L is 11: 6. How much water should be added to make the ratio 5:3?",
+    "options": [
+      "2 L",
+      "3 L",
+      "4 L",
+      "5 L"
+    ],
+    "correct_answer": "B",
+    "marks": 1,
+    "negative_marks": 0.25,
+    "explanation": "Step 1: Total parts = 11 + 6 = 17, so 1 part = 85 / 17 = 5 L. Step 2: Alcohol = 11 * 5 = 55 L, Water = 6 * 5 = 30 L. Step 3: Let x L of water be added: 55 / (30 + x) = 5 / 3 => 165 = 150 + 5x => 5x = 15 => x = 3 L."
+  },
+  {
+    "id": "nift-2022-005",
+    "exam": "NIFT",
+    "year": 2022,
+    "section": "Quantitative Ability",
+    "question_type": "MCQ",
+    "question_text": "A is twice as good a workman as B and together they finish a piece of work in 13 days. In how many days will B alone finish the work?",
+    "options": [
+      "39",
+      "42",
+      "21",
+      "18.5"
+    ],
+    "correct_answer": "A",
+    "marks": 1,
+    "negative_marks": 0.25,
+    "explanation": "Step 1: Let B's 1-day work be 1 unit; then A's 1-day work is 2 units. Step 2: Combined 1-day work = 1 + 2 = 3 units. Step 3: Total work = 3 * 13 = 39 units. Step 4: Time taken by B alone = 39 / 1 = 39 days."
+  },
+  {
+    "id": "nift-2022-006",
+    "exam": "NIFT",
+    "year": 2022,
+    "section": "Analytical Ability",
+    "question_type": "MCQ",
+    "question_text": "In a gathering seven members are sitting in a row. 'C' is sitting left to 'B' but on the right to 'D'. 'A' is sitting right of 'B'. 'F' is sitting right of 'E' but left to 'D'. 'H' is sitting left to 'E'. Find the person sitting in the middle.",
+    "options": [
+      "C",
+      "D",
+      "E",
+      "F"
+    ],
+    "correct_answer": "B",
+    "marks": 1,
+    "negative_marks": 0.25,
+    "explanation": "Step 1: From the clues (left to right): D - C - B - A, E - F - D, and H - E. Step 2: Combining them gives the full 7-person sequence: H, E, F, D, C, B, A. Step 3: The 4th (middle) person in the row is D."
+  },
+  {
+    "id": "nift-2022-007",
+    "exam": "NIFT",
+    "year": 2022,
+    "section": "Analytical Ability",
+    "question_type": "MCQ",
+    "question_text": "Find the odd one among the following.",
+    "options": [
+      "Taunt",
+      "Snub",
+      "Regard",
+      "Abuse"
+    ],
+    "correct_answer": "C",
+    "marks": 1,
+    "negative_marks": 0.25,
+    "explanation": "Step 1: Taunt, Snub, and Abuse all mean to insult, mock, or treat disrespectfully. Step 2: Regard means to respect or hold in esteem, making it the odd one out."
+  },
+  {
+    "id": "nift-2022-008",
+    "exam": "NIFT",
+    "year": 2022,
+    "section": "Analytical Ability",
+    "question_type": "MCQ",
+    "question_text": "Find the missing term. DBK, GDL, JFM, MHN, ?",
+    "options": [
+      "QKN",
+      "PKO",
+      "PJO",
+      "QJO"
+    ],
+    "correct_answer": "C",
+    "marks": 1,
+    "negative_marks": 0.25,
+    "explanation": "Step 1: First letters advance by +3: D(4), G(7), J(10), M(13) -> P(16). Step 2: Second letters advance by +2: B(2), D(4), F(6), H(8) -> J(10). Step 3: Third letters advance by +1: K(11), L(12), M(13), N(14) -> O(15). Step 4: The missing term is PJO."
+  },
+  {
+    "id": "nift-2022-009",
+    "exam": "NIFT",
+    "year": 2022,
+    "section": "Analytical Ability",
+    "question_type": "MCQ",
+    "question_text": "Find the missing number. 25, 29, 36, 49, 71, ?",
+    "options": [
+      "108",
+      "106",
+      "103",
+      "105"
+    ],
+    "correct_answer": "D",
+    "marks": 1,
+    "negative_marks": 0.25,
+    "explanation": "Step 1: First differences: 29-25=4, 36-29=7, 49-36=13, 71-49=22. Step 2: Second differences: 7-4=3, 13-7=6, 22-13=9 (increasing by 3). Step 3: Next second difference = 12, so next first difference = 22 + 12 = 34. Step 4: Missing number = 71 + 34 = 105."
+  },
+  {
+    "id": "nift-2021-001",
+    "exam": "NIFT",
+    "year": 2021,
+    "section": "Quantitative Ability",
+    "question_type": "MCQ",
+    "question_text": "Average of eleven observations is 30. Average of first five observations is 25 and last five is 28. Find the 6th term.",
+    "options": [
+      "65",
+      "60",
+      "75",
+      "78"
+    ],
+    "correct_answer": "A",
+    "marks": 1,
+    "negative_marks": 0.25,
+    "explanation": "Step 1: Sum of all 11 observations = 11 * 30 = 330. Step 2: Sum of first 5 = 5 * 25 = 125. Step 3: Sum of last 5 = 5 * 28 = 140. Step 4: 6th term = 330 - (125 + 140) = 330 - 265 = 65."
+  },
+  {
+    "id": "nift-2021-002",
+    "exam": "NIFT",
+    "year": 2021,
+    "section": "Quantitative Ability",
+    "question_type": "MCQ",
+    "question_text": "Virat obtained 18% marks in an examination and he failed by 60 marks. If passing marks are 33%, then total marks are_________.",
+    "options": [
+      "350",
+      "400",
+      "450",
+      "500"
+    ],
+    "correct_answer": "B",
+    "marks": 1,
+    "negative_marks": 0.25,
+    "explanation": "Step 1: Passing percentage is 33% and Virat scored 18%, so the shortfall is 33% - 18% = 15% of total marks. Step 2: 15% of Total = 60 => Total = 60 / 0.15 = 400."
+  },
+  {
+    "id": "nift-2021-003",
+    "exam": "NIFT",
+    "year": 2021,
+    "section": "Quantitative Ability",
+    "question_type": "MCQ",
+    "question_text": "Rahul travels first 50 km at 10 kmph, next 40 km at 20 kmph and then next 60 km at 15 kmph. Find his average speed for the whole journey.",
+    "options": [
+      "15 kmph",
+      "16 2/3 kmph",
+      "11 5/9 kmph",
+      "13 7/11 kmph"
+    ],
+    "correct_answer": "D",
+    "marks": 1,
+    "negative_marks": 0.25,
+    "explanation": "Step 1: Total distance = 50 + 40 + 60 = 150 km. Step 2: Total time = 50/10 + 40/20 + 60/15 = 5 + 2 + 4 = 11 hours. Step 3: Average speed = 150 / 11 = 13 7/11 kmph."
+  },
+  {
+    "id": "nift-2021-004",
+    "exam": "NIFT",
+    "year": 2021,
+    "section": "Quantitative Ability",
+    "question_type": "MCQ",
+    "question_text": "The ratio of average temperature between Jaipur and Delhi is 9 :7 and that between Jaipur and Mumbai is 11 : 8. Find the ratio of average temperature between Delhi and Mumbai.",
+    "options": [
+      "7:9",
+      "77:72",
+      "9:8",
+      "11:8"
+    ],
+    "correct_answer": "B",
+    "marks": 1,
+    "negative_marks": 0.25,
+    "explanation": "Step 1: Given J : D = 9 : 7 => D / J = 7 / 9. Step 2: Given J : M = 11 : 8 => J / M = 11 / 8. Step 3: Multiply to eliminate J: D / M = (D / J) * (J / M) = (7 / 9) * (11 / 8) = 77 / 72, so the ratio is 77:72."
+  },
+  {
+    "id": "nift-2021-005",
+    "exam": "NIFT",
+    "year": 2021,
+    "section": "Quantitative Ability",
+    "question_type": "MCQ",
+    "question_text": "A shopkeeper buys a mobile phone for Rs.12,500 and sells it for Rs.13,350. Find his profit percent.",
+    "options": [
+      "6%",
+      "6.3%",
+      "6.5%",
+      "6.8%"
+    ],
+    "correct_answer": "D",
+    "marks": 1,
+    "negative_marks": 0.25,
+    "explanation": "Step 1: Profit = SP - CP = 13350 - 12500 = Rs.850. Step 2: Profit % = (850 / 12500) * 100 = 850 / 125 = 6.8%."
+  },
+  {
+    "id": "nift-2021-006",
+    "exam": "NIFT",
+    "year": 2021,
+    "section": "Quantitative Ability",
+    "question_type": "MCQ",
+    "question_text": "Satish can do a job in 15 days and Kapil works twice as fast as Satish. Then in how many days can Satish and Kapil together complete the job?",
+    "options": [
+      "4.5 days",
+      "5 days",
+      "5.5 days",
+      "6 days"
+    ],
+    "correct_answer": "B",
+    "marks": 1,
+    "negative_marks": 0.25,
+    "explanation": "Step 1: Satish's 1-day work = 1/15. Step 2: Kapil works twice as fast, so Kapil's 1-day work = 2/15. Step 3: Combined 1-day work = 1/15 + 2/15 = 3/15 = 1/5. Step 4: Together they finish the job in 5 days."
+  },
+  {
+    "id": "nift-2021-007",
+    "exam": "NIFT",
+    "year": 2021,
+    "section": "Analytical Ability",
+    "question_type": "MCQ",
+    "question_text": "Complete the series by replacing '?' with the correct option. AZ, GT, MN, '?', YB",
+    "options": [
+      "KF",
+      "RX",
+      "SH",
+      "TS"
+    ],
+    "correct_answer": "C",
+    "marks": 1,
+    "negative_marks": 0.25,
+    "explanation": "Step 1: First letters advance by +6: A(1), G(7), M(13) -> S(19), then Y(25). Step 2: Second letters decrease by -6: Z(26), T(20), N(14) -> H(8), then B(2). Step 3: The missing pair is SH."
+  },
+  {
+    "id": "nift-2021-008",
+    "exam": "NIFT",
+    "year": 2021,
+    "section": "Analytical Ability",
+    "question_type": "MCQ",
+    "question_text": "In a certain code, BEGK is related to ADFJ in the same way as PSVY is related to________.",
+    "options": [
+      "LOQT",
+      "ROUX",
+      "OTUZ",
+      "ORUX"
+    ],
+    "correct_answer": "D",
+    "marks": 1,
+    "negative_marks": 0.25,
+    "explanation": "Step 1: Compare BEGK and ADFJ: each letter is shifted back by 1 position (B->A, E->D, G->F, K->J). Step 2: Shift each letter of PSVY back by 1 position: P->O, S->R, V->U, Y->X, giving ORUX."
+  },
+  {
+    "id": "nift-2021-009",
+    "exam": "NIFT",
+    "year": 2021,
+    "section": "Analytical Ability",
+    "question_type": "MCQ",
+    "question_text": "Pointing towards a person in the photograph, Amy said \"He is the only son of the father of my sister's brother.\" How is that person related to Amy?",
+    "options": [
+      "Mother",
+      "Father",
+      "Maternal uncle",
+      "None of these"
+    ],
+    "correct_answer": "D",
+    "marks": 1,
+    "negative_marks": 0.25,
+    "explanation": "Step 1: 'My sister's brother' is Amy's brother. Step 2: 'The father of Amy's brother' is Amy's father. Step 3: 'The only son of Amy's father' is Amy's brother. Since 'Brother' is not among the choices, the answer is 'None of these'."
+  },
+  {
+    "id": "nift-2021-010",
+    "exam": "NIFT",
+    "year": 2021,
+    "section": "Analytical Ability",
+    "question_type": "MCQ",
+    "question_text": "Vishal travels 8 km towards East, then turns left and travels another 5 km, and then he turns 270° anticlockwise. Which direction is he facing now?",
+    "options": [
+      "West",
+      "East",
+      "North",
+      "South"
+    ],
+    "correct_answer": "B",
+    "marks": 1,
+    "negative_marks": 0.25,
+    "explanation": "Step 1: Vishal starts facing East and walks 8 km. Step 2: Turning left from East puts him facing North, and he walks 5 km. Step 3: Turning 270° anticlockwise from North is equivalent to turning 90° clockwise, which leaves him facing East."
+  },
+  {
+    "id": "ceed-2024-001",
+    "exam": "CEED",
+    "year": 2024,
+    "section": "Analytical & Logical",
+    "question_type": "NAT",
+    "question_text": "What number will replace the question mark? [Box 1: top-left 2, top-right 4, bottom 12; Box 2: top-left 10, top-right 5, bottom 75; Box 3: top-left 12, top-right 9, bottom ?; Box 4: top-left 6, top-right 7, bottom 63; Box 5: top-left 8, top-right 3, bottom 36]",
+    "options": [],
+    "correct_answer": "162",
+    "marks": 4,
+    "negative_marks": 0,
+    "explanation": "Each box follows the rule bottom = (top-left + top-left / 2) × top-right = 1.5 × top-left × top-right: (2 + 1) × 4 = 12, (10 + 5) × 5 = 75, (6 + 3) × 7 = 63, and (8 + 4) × 3 = 36. Therefore, for Box 3, (12 + 6) × 9 = 18 × 9 = 162."
+  },
+  {
+    "id": "ceed-2024-002",
+    "exam": "CEED",
+    "year": 2024,
+    "section": "Science & Mechanics",
+    "question_type": "MSQ",
+    "question_text": "A professional animation studio has created a paper cut-out model with movable joints as shown below. This is to be used for an animation feature film. Which material(s) will the studio use for the joints?",
+    "options": [
+      "Nylon Wire",
+      "Mouldable Clay",
+      "Eyelet Rivet",
+      "Chalk"
+    ],
+    "correct_answer": "A,C",
+    "marks": 4,
+    "negative_marks": 0,
+    "explanation": "Cut-out animation puppets require durable, repeatable pivot joints that hold limbs together cleanly across frames. Eyelet rivets provide smooth mechanical pivots and nylon wire can secure flexible joints, whereas chalk is brittle and mouldable clay smears or detaches on paper."
+  },
+  {
+    "id": "ceed-2024-003",
+    "exam": "CEED",
+    "year": 2024,
+    "section": "Analytical & Logical",
+    "question_type": "MSQ",
+    "question_text": "9 coloured tiles are arranged in a 3x3 columns and rows as follows.\n1. Red, Blue and Purple are in the corners.\n2. Brown, Pink and Yellow are arranged linearly.\n3. Black touches Green and Blue.\n4. Orange does not touch Brown and Pink.\n5. Blue touches Pink.\n6. Red touches Brown.\nWhich of the statements is/are TRUE?",
+    "options": [
+      "Additive primary colours are in diagonal arrangement.",
+      "Red and Green is either in the same row or column.",
+      "Purple and Green are diagonally opposite to each other.",
+      "Pink is in the centre."
+    ],
+    "correct_answer": "B,C",
+    "marks": 4,
+    "negative_marks": 0,
+    "explanation": "Under orthogonal adjacency, placing Blue in a corner forces Pink into an adjacent edge-middle, which fixes the linear Brown–Pink–Yellow line along that middle column/row with Yellow in the centre and Brown at the opposite edge-middle. Red must sit in the corner adjacent to Brown opposite Green (forced next to Black, which touches Blue), leaving Purple diagonally opposite Green and Orange in the remaining edge-middle; thus Red and Green share a row/column (B) and Purple and Green are diagonally opposite (C)."
+  },
+  {
+    "id": "ceed-2024-004",
+    "exam": "CEED",
+    "year": 2024,
+    "section": "Science & Mechanics",
+    "question_type": "MCQ",
+    "question_text": "A glider toy as shown in the image below is usually made with Balsa wood. Due to the unavailability of Balsa wood, a student is considering an alternative material. Considering the density of the material that is required to make the fuselage, which will be the most suitable option?",
+    "options": [
+      "Rattan cane",
+      "Jute plant stem",
+      "Pine wood",
+      "Mango wood"
+    ],
+    "correct_answer": "B",
+    "marks": 3,
+    "negative_marks": 0.5,
+    "explanation": "Balsa wood is used for model gliders because of its ultra-low density (~100–200 kg/m³). Dried jute plant stem (jute stick) is similarly lightweight and porous, whereas rattan cane, pine wood, and mango wood are much denser and heavier."
+  },
+  {
+    "id": "ceed-2024-005",
+    "exam": "CEED",
+    "year": 2024,
+    "section": "Analytical & Logical",
+    "question_type": "MCQ",
+    "question_text": "The annual profit chart of a company is given below. Which option is the correct statement? [Chart data (Year: Profit in Crores) — 1965: 40, 1970: 75, 1975: 65, 1980: 70, 1985: 45, 1990: 80, 1995: 85, 2000: 85, 2005: 55, 2010: 95, 2015: 95, 2020: 75]",
+    "options": [
+      "The percentage increase between 1965 and 1970 is more than 75%",
+      "The percentage decrease between 1985 and 1990 is lesser than 27%",
+      "The percentage increase between 2005 and 2010 is more than 100%",
+      "The percentage decrease between 2015 and 2020 is lesser than 10%"
+    ],
+    "correct_answer": "A",
+    "marks": 3,
+    "negative_marks": 0.5,
+    "explanation": "Between 1965 (40 crores) and 1970 (75 crores), profit increased by (75 − 40) / 40 = 87.5%, which is greater than 75%. The other statements are false: 1985 to 1990 is an increase (not a decrease), 2005 to 2010 is a 72.7% increase (< 100%), and 2015 to 2020 is a 21.1% decrease (> 10%)."
+  },
+  {
+    "id": "ceed-2023-001",
+    "exam": "CEED",
+    "year": 2023,
+    "section": "Analytical & Logical",
+    "question_type": "NAT",
+    "question_text": "Imagine a pentagon shaped building. The walls of the building are sides of the pentagon, and there is a watchtower at each vertex. Each watchtower can have guards who can watch two walls connected to the watchtower. What is the minimum number of guards required if each wall needs to be watched by at least 3 guards?",
+    "options": [],
+    "correct_answer": "8",
+    "marks": 3,
+    "negative_marks": 0,
+    "explanation": "With 5 walls each requiring at least 3 guards, at least 5 × 3 = 15 wall-observations are needed. Since each guard covers 2 adjacent walls, at least ceil(15 / 2) = 8 guards are required (achieved by placing 2, 1, 2, 1, 2 guards at consecutive vertices)."
+  },
+  {
+    "id": "ceed-2023-002",
+    "exam": "CEED",
+    "year": 2023,
+    "section": "Visualization & Spatial",
+    "question_type": "NAT",
+    "question_text": "Shown below is a number puzzle. Only one piece can be slided horizontally or vertically in one move. What is the least number of moves required to bring the piece with number 10 to the empty position x? [4x4 grid by rows — Row 1: 10, 8, 3, 14; Row 2: 7, 5, 12, 2; Row 3: 4, 9, x, 11; Row 4: 13, 1, 15, 6]",
+    "options": [],
+    "correct_answer": "13",
+    "marks": 4,
+    "negative_marks": 0,
+    "explanation": "Moving the empty space x from (3,3) to a cell adjacent to 10 at (1,1) takes 3 moves, and sliding 10 into that cell takes 1 move (4 moves total, placing 10 at (1,2) or (2,1)). Advancing 10 by 3 more steps to reach (3,3) requires looping x around 10 in 3 moves per step (3 × 3 = 9 moves), giving 4 + 9 = 13 moves."
+  },
+  {
+    "id": "ceed-2023-003",
+    "exam": "CEED",
+    "year": 2023,
+    "section": "Visualization & Spatial",
+    "question_type": "NAT",
+    "question_text": "A cube is dissected by one plane at 1/6 side length and one plane at 1/2 side length in each of the three dimensions of xy, yz and xz. How many cubes will be formed after dissecting the large cube?",
+    "options": [],
+    "correct_answer": "3",
+    "marks": 4,
+    "negative_marks": 0,
+    "explanation": "Each dimension is partitioned into segments of lengths 1/6, (1/2 − 1/6) = 1/3, and (1 − 1/2) = 1/2. Among the 27 resulting cuboids, only blocks with equal lengths along all three axes are cubes: one of side 1/6, one of side 1/3, and one of side 1/2, totaling 3 cubes."
+  },
+  {
+    "id": "ceed-2023-004",
+    "exam": "CEED",
+    "year": 2023,
+    "section": "Analytical & Logical",
+    "question_type": "NAT",
+    "question_text": "Robert loves fruits. With his monthly allowance, he can buy either 50 apples or 40 bananas. One month, he decides to save 10% of his allowance. After buying 20 bananas, how many apples can he buy?",
+    "options": [],
+    "correct_answer": "20",
+    "marks": 4,
+    "negative_marks": 0,
+    "explanation": "Saving 10% leaves 90% of the allowance to spend. Since 40 bananas cost 100% of the allowance, 20 bananas cost 50%, leaving 90% − 50% = 40%, which buys 0.40 × 50 = 20 apples."
+  },
+  {
+    "id": "ceed-2023-005",
+    "exam": "CEED",
+    "year": 2023,
+    "section": "Language & Creativity",
+    "question_type": "MSQ",
+    "question_text": "Consider the highlighted phrases in the following sentences.\nHighways have [milestones stretched in a continuous series].\nA healthy adult’s heart [beats at 72 beats per minute].\nThe minute hand of a clock rotates at [6 degrees per minute].\nA building is constructed with an underlying concrete [structure consisting of a series of beams and nodes].\nChoose the option(s) which is/are true:",
+    "options": [
+      "The phrases represent a structure of a specific element arranged in a non-repetitive manner.",
+      "The scales are indicative of either space or time.",
+      "The phrases represent a structure of a specific element arranged in a repetitive manner.",
+      "The scales are indicative of both volume and time."
+    ],
+    "correct_answer": "B,C",
+    "marks": 4,
+    "negative_marks": 0,
+    "explanation": "Each phrase describes a repeating unit or periodic rhythm—milestones, heartbeats, angular motion, and beams/nodes—which is a repetitive arrangement (C). Their underlying scales measure either space (distance/structure) or time (per minute), making B true as well."
+  },
+  {
+    "id": "ceed-2023-006",
+    "exam": "CEED",
+    "year": 2023,
+    "section": "Environment & Society",
+    "question_type": "MSQ",
+    "question_text": "A food delivery company wishes to re-design its app ecosystem. A designer has been asked to conduct research interviews for this activity. Which of the following people should the designer interview?",
+    "options": [
+      "People who deliver the food ordered through the app",
+      "Employees of restaurant who offer food through the app",
+      "Customer support employees of the food delivery company",
+      "Existing users of the app"
+    ],
+    "correct_answer": "A,B,C,D",
+    "marks": 4,
+    "negative_marks": 0,
+    "explanation": "Redesigning an entire food delivery app ecosystem requires user research across every stakeholder group in the service workflow: delivery partners (A), restaurant staff (B), customer support teams who observe recurring breakdowns (C), and existing end-users (D)."
+  },
+  {
+    "id": "ceed-2023-007",
+    "exam": "CEED",
+    "year": 2023,
+    "section": "Science & Mechanics",
+    "question_type": "MCQ",
+    "question_text": "Which one of these materials would make a furniture lightest for the same design?",
+    "options": [
+      "Particle board",
+      "Medium Density Fiber",
+      "Teak Wood",
+      "Plywood"
+    ],
+    "correct_answer": "A",
+    "marks": 3,
+    "negative_marks": 0.5,
+    "explanation": "Standard particle board is made from loosely bonded wood chips and resin, giving it a lower bulk density (~600–680 kg/m³) than MDF (~700–850 kg/m³), commercial plywood, or solid teak wood for the same structural volume."
+  },
+  {
+    "id": "ceed-2023-008",
+    "exam": "CEED",
+    "year": 2023,
+    "section": "Analytical & Logical",
+    "question_type": "MCQ",
+    "question_text": "A zookeeper had x baboons and y monkeys in an enclosure. One day, the zookeeper was told that seven of the animals have escaped. From only this information, he was able to deduce that at least one baboon has escaped. Which of the following does not represent a possible (x,y) pair?",
+    "options": [
+      "(10,8)",
+      "(7,2)",
+      "(25,6)",
+      "(12,4)"
+    ],
+    "correct_answer": "A",
+    "marks": 3,
+    "negative_marks": 0.5,
+    "explanation": "For 7 escaped animals to guarantee at least one baboon, the number of monkeys y must be at most 6 (otherwise all 7 escapees could be monkeys). In (10,8), y = 8 ≥ 7, so it is impossible to deduce that a baboon escaped."
+  },
+  {
+    "id": "ceed-2023-009",
+    "exam": "CEED",
+    "year": 2023,
+    "section": "Design & Art History",
+    "question_type": "MCQ",
+    "question_text": "In the paintings from Pablo Picasso’s blue period, colours are chosen from one part of the colour-wheel. They yield tonality of blue, in spite of the presence of yellowish green, bluish green, bluish purple and so on. Therefore, it can be said that tonality is an outcome of",
+    "options": [
+      "Split complementary combination.",
+      "Double complementary combination.",
+      "Simple analogous combination.",
+      "Triadic colour combination."
+    ],
+    "correct_answer": "C",
+    "marks": 3,
+    "negative_marks": 0.5,
+    "explanation": "Using hues located next to each other on one side of the colour wheel (such as yellowish green, bluish green, blue, and bluish purple) is a simple analogous colour combination, which naturally produces a unified blue tonality."
+  },
+  {
+    "id": "ceed-2023-010",
+    "exam": "CEED",
+    "year": 2023,
+    "section": "Science & Mechanics",
+    "question_type": "MCQ",
+    "question_text": "In kitchen we have three important activities to perform, namely, (Task 1) washing utensils, (Task 2) rolling chapati and (Task 3) chopping vegetables. To design an ergonomically correct kitchen which of the following is most beneficial depending on the need in an ideal situation. Assume that only one person will use the kitchen.",
+    "options": [
+      "All the three tasks at same height.",
+      "Tasks 1 and 2 at same height.",
+      "Tasks 2 and 3 at same height.",
+      "All three tasks at different heights."
+    ],
+    "correct_answer": "D",
+    "marks": 3,
+    "negative_marks": 0.5,
+    "explanation": "Ergonomically, rolling chapati requires downward pressure best applied slightly below elbow height, chopping vegetables needs moderate precision closer to elbow height, and washing utensils in a deep sink basin works best with a raised counter rim so the sink bottom sits at a comfortable posture—requiring three different heights."
+  },
+  {
+    "id": "ceed-2022-001",
+    "exam": "CEED",
+    "year": 2022,
+    "section": "Visualization & Spatial",
+    "question_type": "NAT",
+    "question_text": "Five square pyramids are stacked as shown in the figure below with the bottom layer consisting of four pyramids in a 2 x 2 grid. If the bottom layer consists of pyramids in 6 x 7 grid, and they are stacked in a similar manner to its maximum height, how many pyramids will the formation contain?",
+    "options": [],
+    "correct_answer": "112",
+    "marks": 4,
+    "negative_marks": 0,
+    "explanation": "Each higher layer places one pyramid in the hollow above each 2 x 2 group of the layer below, reducing both grid dimensions by 1 per level. Starting from a 6 x 7 base gives (6x7) + (5x6) + (4x5) + (3x4) + (2x3) + (1x2) = 42 + 30 + 20 + 12 + 6 + 2 = 112 pyramids."
+  },
+  {
+    "id": "ceed-2022-002",
+    "exam": "CEED",
+    "year": 2022,
+    "section": "Science & Mechanics",
+    "question_type": "NAT",
+    "question_text": "A bank needs to upgrade its ATM kiosks to be wheel-chair accessible. An ATM kiosk entrance has four steps rising up to reach the floor level of the kiosk. Each step is 1000 mm in length, 300 mm in breadth, and 150 mm in height. The bank proposes to create a wheel-chair accessible ramp with a slope of 1:12, adjacent to the steps. What is the minimum horizontal length of the ramp in metre?",
+    "options": [],
+    "correct_answer": "7.2",
+    "marks": 4,
+    "negative_marks": 0,
+    "explanation": "Four steps of 150 mm height give a total vertical rise of 4 x 150 mm = 600 mm = 0.6 m. For a 1:12 slope (rise to horizontal run), the minimum horizontal length is 0.6 m x 12 = 7.2 m."
+  },
+  {
+    "id": "ceed-2022-003",
+    "exam": "CEED",
+    "year": 2022,
+    "section": "Analytical & Logical",
+    "question_type": "MSQ",
+    "question_text": "A virus has two variants P and Q. Two treatments L and M were developed against variant P and Q and tested through four independent trials. The table shows the results. Assuming that both variants are equally prevalent, and both treatments cost about the same, but a given patient can be treated with only one treatment, which of the options is/are true?\n\n| Treatment | Against variant P | Against variant Q | Total |\n| --- | --- | --- | --- |\n| L | 44 successes out of 50 | 81 successes out of 100 | 125 successes out of 150 |\n| M | 94 successes out of 100 | 31 successes out of 50 | 125 successes out of 150 |",
+    "options": [
+      "If the patient is known to be infected by variant P, both the treatments will be equally effective",
+      "If we can determine that the patient is infected by variant Q, treatment L has a higher chance of success",
+      "If the variant that the patient is infected by is not known, then both the treatments can be equally effective",
+      "If a hospital can stock only one of the two treatments, they should stock treatment L"
+    ],
+    "correct_answer": "B,D",
+    "marks": 4,
+    "negative_marks": 0,
+    "explanation": "For variant Q, treatment L succeeds 81% of the time versus 62% for M, making B true (whereas M leads on P with 94% vs 88%). Since both variants are equally prevalent, L has an expected success rate of (88% + 81%)/2 = 84.5% versus (94% + 62%)/2 = 78% for M, so stocking only L is better (D) despite equal pooled totals (Simpson's paradox)."
+  },
+  {
+    "id": "ceed-2022-004",
+    "exam": "CEED",
+    "year": 2022,
+    "section": "Design & Art History",
+    "question_type": "MCQ",
+    "question_text": "A washbasin is to be installed in a college canteen in India. Which of the options can help derive the appropriate height of the washbasin from the floor?",
+    "options": [
+      "Average height of the adult Indian male and female population",
+      "Average height of the tallest 50% adult Indian female population",
+      "Average height of the shortest 5% adult Indian female population",
+      "Average height of the shortest 5% adult Indian male population"
+    ],
+    "correct_answer": "C",
+    "marks": 3,
+    "negative_marks": 0.5,
+    "explanation": "In ergonomic reach design, fixture height must accommodate shorter users so almost all adults can reach comfortably. Using the 5th percentile adult Indian female height (shortest 5% female population) prevents excluding shorter users."
+  },
+  {
+    "id": "ceed-2021-001",
+    "exam": "CEED",
+    "year": 2021,
+    "section": "Language & Creativity",
+    "question_type": "MSQ",
+    "question_text": "Consider the following sentences from the Nobel Lecture of the writer Doris Lessing:\n“That poor girl trudging through the dust dreaming of an education for her children, do we think that we are better than she is – we, stuffed full of food, our cupboards full of clothes, stifling in our superfluities?\nI think it is that girl, and the women who were talking about books and an education when they had not eaten for three days, that may yet define us.”\nWhich of the option(s) is/are implied by the quote?",
+    "options": [
+      "Poor people should not concentrate on superfluous things like books.",
+      "Even poor people who go without food for days may care about books and education.",
+      "For people to think about books, they first have to be well fed and clothed.",
+      "Excessive consumption (of food and clothing) is superfluous and stifling."
+    ],
+    "correct_answer": "B,D",
+    "marks": 4,
+    "negative_marks": 0,
+    "explanation": "The quote describes affluent people as \"stifling in our superfluities\" of food and clothing (supporting D) and notes that women who had not eaten for three days were still talking about books and education (supporting B). Options A and C contradict the passage."
+  },
+  {
+    "id": "ceed-2021-002",
+    "exam": "CEED",
+    "year": 2021,
+    "section": "Science & Mechanics",
+    "question_type": "MCQ",
+    "question_text": "In order to fit a metal rim to the wooden wheel of a bullock cart, the metal rim is __________, and placed on the wooden wheel and __________. This process works because ____________________________.",
+    "options": [
+      "Heated, cooled, the metal expands as it cools",
+      "Cooled, heated, the metal shrinks as it cools",
+      "Heated, cooled, the metal shrinks as it cools",
+      "Cooled, heated, the metal expands as it cools"
+    ],
+    "correct_answer": "C",
+    "marks": 3,
+    "negative_marks": 0.5,
+    "explanation": "Heating the metal rim makes it expand thermally so it fits over the wooden wheel. When cooled, the metal shrinks back and grips the wooden wheel tightly."
+  },
+  {
+    "id": "ceed-2021-003",
+    "exam": "CEED",
+    "year": 2021,
+    "section": "Design & Art History",
+    "question_type": "MCQ",
+    "question_text": "The image shows a swinging pendulum. As it swings, it reaches an extreme position and then reverses its motion. In animation, what is this commonly referred to as?",
+    "options": [
+      "Pendulum principle",
+      "Slow in Slow out",
+      "Smooth Motion",
+      "Squash and Stretch"
+    ],
+    "correct_answer": "B",
+    "marks": 3,
+    "negative_marks": 0.5,
+    "explanation": "A swinging pendulum slows down as it approaches an extreme position and accelerates away as it reverses direction, demonstrating the animation principle known as Slow in Slow out."
+  },
+  {
+    "id": "ceed-2020-001",
+    "exam": "CEED",
+    "year": 2020,
+    "section": "Science & Mechanics",
+    "question_type": "MSQ",
+    "question_text": "Which of the manufacturing processes is/are required to make a typical stainless steel spoon out of sheet metal?",
+    "options": [
+      "Casting",
+      "Forming",
+      "Brazing",
+      "Blow moulding"
+    ],
+    "correct_answer": "B",
+    "marks": 4,
+    "negative_marks": 0,
+    "explanation": "A standard stainless steel spoon manufactured from sheet metal is shaped via sheet-metal forming operations such as blanking, stamping, and pressing. Casting, brazing, and blow moulding are not used for a single-piece sheet-metal spoon."
+  },
+  {
+    "id": "ceed-2020-002",
+    "exam": "CEED",
+    "year": 2020,
+    "section": "Visualization & Spatial",
+    "question_type": "MSQ",
+    "question_text": "Richa has a pencil, a compass, and a post card of size 12 cm x 7 cm. Which of the following diagrams can she draw in her notebook using only these objects?",
+    "options": [
+      "Circle of radius 13 cm",
+      "Equilateral triangle of side 5 cm",
+      "Square of side 6 cm",
+      "Regular hexagon of side 10 cm"
+    ],
+    "correct_answer": "A,B,C,D",
+    "marks": 4,
+    "negative_marks": 0,
+    "explanation": "The postcard provides straightedges, right angles, lengths of 12 cm and 7 cm (hence 5 cm by subtraction), and a diagonal of sqrt(12^2 + 7^2) = sqrt(193) ≈ 13.89 cm (> 13 cm). Combined with the compass for bisecting segments and constructing equal arcs/angles, all four figures can be drawn."
+  },
+  {
+    "id": "ceed-2020-003",
+    "exam": "CEED",
+    "year": 2020,
+    "section": "Language & Creativity",
+    "question_type": "MSQ",
+    "question_text": "Given below is a quote from “The Book of Why” by Judea Pearl and Dana Mackenzie.\n“While probabilities encode our beliefs about a static world, causality tells us whether and how probabilities change when the world changes, be it by intervention or by act of imagination.”\nWhich of the options is/are implied by the quote?",
+    "options": [
+      "No matter how much the world appears to change, it is actually quite static.",
+      "Changes in the world can be predicted using probabilities.",
+      "Big data accurately predicts how a new design will influence society.",
+      "Causality helps us make better predictions than probabilities."
+    ],
+    "correct_answer": "D",
+    "marks": 4,
+    "negative_marks": 0,
+    "explanation": "The quote explains that probabilities only represent beliefs about a static world, whereas causality tells us how probabilities change when the world changes via intervention or imagination. Therefore, causality enables better predictions under change than probabilities alone."
+  },
+  {
+    "id": "nift-2024-011",
+    "exam": "NIFT",
+    "year": 2024,
+    "section": "Communication & English",
+    "question_type": "MCQ",
+    "question_text": "Based on the reading comprehension passage on Assam, a Sanskrit word for 'peerless' is –",
+    "options": [
+      "Pragjyotisha",
+      "Kamarupa",
+      "Ahom",
+      "Asoma"
+    ],
+    "correct_answer": "D",
+    "marks": 1,
+    "negative_marks": 0.25,
+    "explanation": "As stated in the NIFT 2024 comprehension passage on Assam's etymology, the Sanskrit term 'asoma' means 'peerless' or 'unparalleled'."
+  },
+  {
+    "id": "nift-2024-012",
+    "exam": "NIFT",
+    "year": 2024,
+    "section": "Communication & English",
+    "question_type": "MCQ",
+    "question_text": "Change into Indirect Speech: He said, \"My God! I am ruined.\"",
+    "options": [
+      "He exclaimed sadly that he was ruined.",
+      "He exclaimed that he has ruined.",
+      "He explained sadly that he had been ruined.",
+      "He exclaimed sadly that he ruined."
+    ],
+    "correct_answer": "A",
+    "marks": 1,
+    "negative_marks": 0.25,
+    "explanation": "Exclamatory expressions of sorrow ('My God!') convert to 'exclaimed sadly', and the simple present 'am ruined' shifts to simple past 'was ruined' in indirect speech."
+  },
+  {
+    "id": "nift-2024-013",
+    "exam": "NIFT",
+    "year": 2024,
+    "section": "GK & Textile Affairs",
+    "question_type": "MCQ",
+    "question_text": "Bhimbetka, an old site with caves and shelters, is located in which State of India?",
+    "options": [
+      "Madhya Pradesh",
+      "Uttar Pradesh",
+      "Andhra Pradesh",
+      "Arunachal Pradesh"
+    ],
+    "correct_answer": "A",
+    "marks": 1,
+    "negative_marks": 0.25,
+    "explanation": "The Rock Shelters of Bhimbetka, a UNESCO World Heritage Site famous for prehistoric cave paintings, are located in the Raisen district of Madhya Pradesh."
+  },
+  {
+    "id": "nift-2024-014",
+    "exam": "NIFT",
+    "year": 2024,
+    "section": "GK & Textile Affairs",
+    "question_type": "MCQ",
+    "question_text": "Which of the following countries is NOT a part of the Group of Twenty (G20)?",
+    "options": [
+      "Argentina",
+      "Mexico",
+      "Peru",
+      "Saudi Arabia"
+    ],
+    "correct_answer": "C",
+    "marks": 1,
+    "negative_marks": 0.25,
+    "explanation": "Argentina, Mexico, and Saudi Arabia are permanent members of the G20, whereas Peru is not a member of the Group of Twenty."
+  },
+  {
+    "id": "nift-2024-015",
+    "exam": "NIFT",
+    "year": 2024,
+    "section": "GK & Textile Affairs",
+    "question_type": "MCQ",
+    "question_text": "Who amongst the following is NOT one of the Ramon Magsaysay Awardees 2023?",
+    "options": [
+      "Rakshand Korvi",
+      "Lemos, Eugenio",
+      "Ballon, Roberto",
+      "Coronel-Ferrer, Miriam"
+    ],
+    "correct_answer": "C",
+    "marks": 1,
+    "negative_marks": 0.25,
+    "explanation": "Korvi Rakshand, Eugenio Lemos, Miriam Coronel-Ferrer, and Dr. Ravi Kannan R. were the 2023 Ramon Magsaysay Awardees; Roberto Ballon received the award in 2021."
+  },
+  {
+    "id": "nift-2024-016",
+    "exam": "NIFT",
+    "year": 2024,
+    "section": "GK & Textile Affairs",
+    "question_type": "MCQ",
+    "question_text": "What is granite an example of?",
+    "options": [
+      "Intrusive igneous rocks",
+      "Extrusive igneous rocks",
+      "Sedimentary rocks",
+      "Metamorphic rocks"
+    ],
+    "correct_answer": "A",
+    "marks": 1,
+    "negative_marks": 0.25,
+    "explanation": "Granite is an intrusive (plutonic) igneous rock formed when magma cools slowly beneath the Earth's surface, producing coarse mineral crystals."
+  },
+  {
+    "id": "nift-2024-017",
+    "exam": "NIFT",
+    "year": 2024,
+    "section": "GK & Textile Affairs",
+    "question_type": "MCQ",
+    "question_text": "Choose the correct answer from the options given below: Statement A: Mahatma Gandhi returned to India in January 1918. Statement B: He had come from South Africa where he had successfully fought the racist regime with a method of mass agitation, called Satyagraha.",
+    "options": [
+      "Statements A and B are correct.",
+      "Statements A and B are incorrect.",
+      "Statement A is correct, but Statement B is incorrect.",
+      "Statement A is incorrect, but Statement B is correct."
+    ],
+    "correct_answer": "D",
+    "marks": 1,
+    "negative_marks": 0.25,
+    "explanation": "Mahatma Gandhi returned to India from South Africa in January 1915 (not 1918), making Statement A incorrect, while Statement B accurately describes his Satyagraha campaign in South Africa."
+  },
+  {
+    "id": "nift-2023-011",
+    "exam": "NIFT",
+    "year": 2023,
+    "section": "Communication & English",
+    "question_type": "MCQ",
+    "question_text": "Choose the word which best expresses the meaning of the given word: APPROBATION",
+    "options": [
+      "cheer",
+      "consent",
+      "tribute",
+      "maintenance"
+    ],
+    "correct_answer": "B",
+    "marks": 1,
+    "negative_marks": 0.25,
+    "explanation": "'Approbation' means official approval, praise, or consent, making 'consent' the closest synonym among the choices."
+  },
+  {
+    "id": "nift-2023-012",
+    "exam": "NIFT",
+    "year": 2023,
+    "section": "Communication & English",
+    "question_type": "MCQ",
+    "question_text": "Choose the word which best expresses the meaning of the given word: ZANY",
+    "options": [
+      "magician",
+      "thief",
+      "clown",
+      "pet"
+    ],
+    "correct_answer": "C",
+    "marks": 1,
+    "negative_marks": 0.25,
+    "explanation": "'Zany' refers to an amusingly unconventional, eccentric, or comical person, synonymous with 'clown'."
+  },
+  {
+    "id": "nift-2023-013",
+    "exam": "NIFT",
+    "year": 2023,
+    "section": "Communication & English",
+    "question_type": "MCQ",
+    "question_text": "Choose the option nearest in meaning to the italicized part: Her views are not 'in consonance' with her husband's.",
+    "options": [
+      "in disagreement",
+      "in conflict",
+      "in agreement",
+      "contradictory"
+    ],
+    "correct_answer": "C",
+    "marks": 1,
+    "negative_marks": 0.25,
+    "explanation": "'In consonance' means in harmony or agreement with something."
+  },
+  {
+    "id": "nift-2023-014",
+    "exam": "NIFT",
+    "year": 2023,
+    "section": "Communication & English",
+    "question_type": "MCQ",
+    "question_text": "Find the word exactly opposite in meaning to the given word: ABSURDITY",
+    "options": [
+      "foolishness",
+      "nonsense",
+      "silliness",
+      "wisdom"
+    ],
+    "correct_answer": "D",
+    "marks": 1,
+    "negative_marks": 0.25,
+    "explanation": "'Absurdity' refers to the quality of being ridiculous or wildly unreasonable, so 'wisdom' is its direct antonym."
+  },
+  {
+    "id": "nift-2023-015",
+    "exam": "NIFT",
+    "year": 2023,
+    "section": "Communication & English",
+    "question_type": "MCQ",
+    "question_text": "Select the word or phrase closest to the opposite in meaning of the italicized word: His 'urbane' attitude won him many friends.",
+    "options": [
+      "indifferent",
+      "violent",
+      "rustic",
+      "rude"
+    ],
+    "correct_answer": "C",
+    "marks": 1,
+    "negative_marks": 0.25,
+    "explanation": "'Urbane' describes someone suave, courteous, and refined in city manners, while 'rustic' denotes unsophisticated countryside manners."
+  },
+  {
+    "id": "nift-2023-016",
+    "exam": "NIFT",
+    "year": 2023,
+    "section": "Communication & English",
+    "question_type": "MCQ",
+    "question_text": "Find the word exactly opposite in meaning to the given word: IRK",
+    "options": [
+      "Attract",
+      "Discourage",
+      "Irritate",
+      "Please"
+    ],
+    "correct_answer": "D",
+    "marks": 1,
+    "negative_marks": 0.25,
+    "explanation": "'Irk' means to irritate or annoy, making 'Please' its opposite."
+  },
+  {
+    "id": "nift-2023-017",
+    "exam": "NIFT",
+    "year": 2023,
+    "section": "Communication & English",
+    "question_type": "MCQ",
+    "question_text": "Choose the correctly spelt word:",
+    "options": [
+      "Garantee",
+      "Garentee",
+      "Garenty",
+      "Guarantee"
+    ],
+    "correct_answer": "D",
+    "marks": 1,
+    "negative_marks": 0.25,
+    "explanation": "'Guarantee' is the only standard English spelling among the four choices."
+  },
+  {
+    "id": "nift-2023-018",
+    "exam": "NIFT",
+    "year": 2023,
+    "section": "Communication & English",
+    "question_type": "MCQ",
+    "question_text": "Choose the correctly spelt word to replace the misspelt word 'malestrom' in the sentence: \"The canoe was tossed about in the malestrom; it had to leave the dangerous water quickly.\"",
+    "options": [
+      "maelstrome",
+      "maelstrom",
+      "mailstrom",
+      "mailstrome"
+    ],
+    "correct_answer": "B",
+    "marks": 1,
+    "negative_marks": 0.25,
+    "explanation": "The correct spelling is 'maelstrom', referring to a powerful whirlpool or turbulent situation."
+  },
+  {
+    "id": "nift-2023-019",
+    "exam": "NIFT",
+    "year": 2023,
+    "section": "GK & Textile Affairs",
+    "question_type": "MCQ",
+    "question_text": "Consider the following statements: 1. Textile is a fabric that is woven from fibres. It takes raw material like cotton or wool and the process called spinning turns it into yarn that is later used to create the fabric. 2. After that, textile industry expanded in Mumbai because of its warm, moist climate, facility of a port for importing machinery and exporting the output and above all the availability of cheap labour.",
+    "options": [
+      "Only 1 is correct",
+      "Both are correct",
+      "Only 2 is correct",
+      "Both are wrong"
+    ],
+    "correct_answer": "B",
+    "marks": 1,
+    "negative_marks": 0.25,
+    "explanation": "Both statements are factually accurate: fibres are spun into yarn before weaving into textile fabric, and Mumbai's humid climate, port access, and labor availability drove its early cotton textile industry growth."
+  },
+  {
+    "id": "nift-2023-020",
+    "exam": "NIFT",
+    "year": 2023,
+    "section": "GK & Textile Affairs",
+    "question_type": "MCQ",
+    "question_text": "Who is the current Chairman of the Indian Space Research Organisation (ISRO)?",
+    "options": [
+      "S. Somanath",
+      "Bhupender Yadav",
+      "Ritu Karidhal",
+      "P. Kunhikrishnan"
+    ],
+    "correct_answer": "A",
+    "marks": 1,
+    "negative_marks": 0.25,
+    "explanation": "S. Somanath succeeded K. Sivan and served as the Chairman of ISRO during the 2023 exam cycle."
+  },
+  {
+    "id": "nift-2022-010",
+    "exam": "NIFT",
+    "year": 2022,
+    "section": "Communication & English",
+    "question_type": "MCQ",
+    "question_text": "Choose the alternative that best expresses the meaning of the expression: \"A man of straw\"",
+    "options": [
+      "A man of no substance",
+      "A very active man",
+      "A worthy fellow",
+      "An unreasonable man"
+    ],
+    "correct_answer": "A",
+    "marks": 1,
+    "negative_marks": 0.25,
+    "explanation": "The idiom 'a man of straw' denotes a weak person or someone of no substance, character, or financial standing."
+  },
+  {
+    "id": "nift-2022-011",
+    "exam": "NIFT",
+    "year": 2022,
+    "section": "Communication & English",
+    "question_type": "MCQ",
+    "question_text": "Give the synonym of 'pernicious'.",
+    "options": [
+      "negative",
+      "radical",
+      "scientific",
+      "baneful"
+    ],
+    "correct_answer": "D",
+    "marks": 1,
+    "negative_marks": 0.25,
+    "explanation": "Both 'pernicious' and 'baneful' mean causing great harm, ruin, or destruction, especially in a subtle or gradual way."
+  },
+  {
+    "id": "nift-2022-012",
+    "exam": "NIFT",
+    "year": 2022,
+    "section": "Communication & English",
+    "question_type": "MCQ",
+    "question_text": "Give the synonym of 'verbatim'.",
+    "options": [
+      "in summary",
+      "word for word",
+      "at will",
+      "in secret"
+    ],
+    "correct_answer": "B",
+    "marks": 1,
+    "negative_marks": 0.25,
+    "explanation": "'Verbatim' means in exactly the same words as were originally used, i.e., word for word."
+  },
+  {
+    "id": "nift-2022-013",
+    "exam": "NIFT",
+    "year": 2022,
+    "section": "Communication & English",
+    "question_type": "MCQ",
+    "question_text": "Choose the alternative that best expresses the meaning of the expression 'dressed down' in: \"The teacher dressed down the students for arriving to class late.\"",
+    "options": [
+      "wear an expensive gown",
+      "reprimand",
+      "pretend",
+      "apply bandage"
+    ],
+    "correct_answer": "B",
+    "marks": 1,
+    "negative_marks": 0.25,
+    "explanation": "The phrasal verb 'dress down' means to scold or reprimand someone severely."
+  },
+  {
+    "id": "nift-2022-014",
+    "exam": "NIFT",
+    "year": 2022,
+    "section": "Communication & English",
+    "question_type": "MCQ",
+    "question_text": "Pick out the word that is nearest in meaning to PROGNOSIS.",
+    "options": [
+      "Carefree",
+      "Loquacious",
+      "Malady",
+      "Prediction"
+    ],
+    "correct_answer": "D",
+    "marks": 1,
+    "negative_marks": 0.25,
+    "explanation": "'Prognosis' refers to a forecast or prediction of the likely course or outcome of a disease or situation."
+  },
+  {
+    "id": "nift-2022-015",
+    "exam": "NIFT",
+    "year": 2022,
+    "section": "Communication & English",
+    "question_type": "MCQ",
+    "question_text": "Pick out the word that is nearest in meaning to IMPECCABLE.",
+    "options": [
+      "Remarkable",
+      "Unbelievable",
+      "Astounding",
+      "Flawless"
+    ],
+    "correct_answer": "D",
+    "marks": 1,
+    "negative_marks": 0.25,
+    "explanation": "'Impeccable' means in accordance with the highest standards and completely free from fault or error ('flawless')."
+  },
+  {
+    "id": "nift-2022-016",
+    "exam": "NIFT",
+    "year": 2022,
+    "section": "Communication & English",
+    "question_type": "MCQ",
+    "question_text": "Pick out the word that is nearest in meaning to ABSTEMIOUS.",
+    "options": [
+      "Superstitions",
+      "Resistant",
+      "Temperate",
+      "Interfering"
+    ],
+    "correct_answer": "C",
+    "marks": 1,
+    "negative_marks": 0.25,
+    "explanation": "'Abstemious' means exercising restraint and moderation, especially in eating and drinking, synonymous with 'temperate'."
+  },
+  {
+    "id": "nift-2022-017",
+    "exam": "NIFT",
+    "year": 2022,
+    "section": "Communication & English",
+    "question_type": "MCQ",
+    "question_text": "Antonym of IMBROGLIO is:",
+    "options": [
+      "Dilemma",
+      "Agreement",
+      "Entanglement",
+      "Dubious"
+    ],
+    "correct_answer": "B",
+    "marks": 1,
+    "negative_marks": 0.25,
+    "explanation": "'Imbroglio' means an extremely confused, complicated, or embarrassing dispute, so 'Agreement' is its opposite."
+  },
+  {
+    "id": "nift-2022-018",
+    "exam": "NIFT",
+    "year": 2022,
+    "section": "Communication & English",
+    "question_type": "MCQ",
+    "question_text": "Choose the alternative that best expresses the meaning of the expression 'in weal and woe': \"Swara, my best friend and cousin, stood by her husband in weal and woe.\"",
+    "options": [
+      "during the operation",
+      "during illness",
+      "by hook or crook",
+      "in prosperity and adversity"
+    ],
+    "correct_answer": "D",
+    "marks": 1,
+    "negative_marks": 0.25,
+    "explanation": "The idiom 'in weal and woe' means through both good times (prosperity) and bad times (adversity)."
+  },
+  {
+    "id": "nift-2022-019",
+    "exam": "NIFT",
+    "year": 2022,
+    "section": "Communication & English",
+    "question_type": "MCQ",
+    "question_text": "Fill in the blank: Sundry experiments ___________ to adapt esparto for use in coarser textile fabrics.",
+    "options": [
+      "Make",
+      "Are making",
+      "Have been made",
+      "Were making"
+    ],
+    "correct_answer": "C",
+    "marks": 1,
+    "negative_marks": 0.25,
+    "explanation": "Because 'experiments' is the inanimate subject receiving the action, the passive voice 'Have been made' is grammatically required."
+  },
+  {
+    "id": "nift-2022-020",
+    "exam": "NIFT",
+    "year": 2022,
+    "section": "GK & Textile Affairs",
+    "question_type": "MCQ",
+    "question_text": "What is the rank of India in the Global Peace Index (GPI) 2021?",
+    "options": [
+      "130",
+      "134",
+      "132",
+      "135"
+    ],
+    "correct_answer": "D",
+    "marks": 1,
+    "negative_marks": 0.25,
+    "explanation": "In the 2021 Global Peace Index published by the Institute for Economics and Peace (IEP), India ranked 135th out of 163 countries."
+  },
+  {
+    "id": "nift-2022-021",
+    "exam": "NIFT",
+    "year": 2022,
+    "section": "GK & Textile Affairs",
+    "question_type": "MCQ",
+    "question_text": "Damon Galgut won the Booker Prize, 2021 for the book:",
+    "options": [
+      "The Promise",
+      "Arctic Summer",
+      "The Good Doctor",
+      "In a Strange Room"
+    ],
+    "correct_answer": "A",
+    "marks": 1,
+    "negative_marks": 0.25,
+    "explanation": "South African author Damon Galgut won the 2021 Booker Prize for his novel 'The Promise'."
+  },
+  {
+    "id": "nift-2022-022",
+    "exam": "NIFT",
+    "year": 2022,
+    "section": "GK & Textile Affairs",
+    "question_type": "MCQ",
+    "question_text": "What is the capital of Mozambique?",
+    "options": [
+      "Accra",
+      "Rabat",
+      "Lilongwe",
+      "Maputo"
+    ],
+    "correct_answer": "D",
+    "marks": 1,
+    "negative_marks": 0.25,
+    "explanation": "Maputo is the capital and largest city of Mozambique (Accra is Ghana, Rabat is Morocco, and Lilongwe is Malawi)."
+  },
+  {
+    "id": "nift-2022-023",
+    "exam": "NIFT",
+    "year": 2022,
+    "section": "GK & Textile Affairs",
+    "question_type": "MCQ",
+    "question_text": "What is the capital of North Macedonia?",
+    "options": [
+      "Skopje",
+      "Vilnius",
+      "Valletta",
+      "Riga"
+    ],
+    "correct_answer": "A",
+    "marks": 1,
+    "negative_marks": 0.25,
+    "explanation": "Skopje is the capital of North Macedonia (Vilnius is Lithuania, Valletta is Malta, and Riga is Latvia)."
+  },
+  {
+    "id": "nift-2022-024",
+    "exam": "NIFT",
+    "year": 2022,
+    "section": "GK & Textile Affairs",
+    "question_type": "MCQ",
+    "question_text": "Who wrote the book 'Hasanat-ul-Arifin'?",
+    "options": [
+      "Dara Shikoh",
+      "Nizamuddin Ahmed",
+      "Abbas Khan Sherwani",
+      "Abul Fazl"
+    ],
+    "correct_answer": "A",
+    "marks": 1,
+    "negative_marks": 0.25,
+    "explanation": "'Hasanat-ul-Arifin' was written by Mughal prince and scholar Dara Shikoh, compiling sayings of Sufi saints."
+  },
+  {
+    "id": "nift-2022-025",
+    "exam": "NIFT",
+    "year": 2022,
+    "section": "GK & Textile Affairs",
+    "question_type": "MCQ",
+    "question_text": "The Asiatic Society in Kolkata was established on:",
+    "options": [
+      "15 January 1884",
+      "15 January 1784",
+      "25 January 1784",
+      "15 January 1874"
+    ],
+    "correct_answer": "B",
+    "marks": 1,
+    "negative_marks": 0.25,
+    "explanation": "The Asiatic Society was founded by Sir William Jones on 15 January 1784 in Kolkata (then Calcutta) to promote Oriental studies."
+  },
+  {
+    "id": "nift-2021-011",
+    "exam": "NIFT",
+    "year": 2021,
+    "section": "Communication & English",
+    "question_type": "MCQ",
+    "question_text": "A mascot is defined as a/an _________ symbol.",
+    "options": [
+      "bad luck",
+      "good luck",
+      "melancholic",
+      "elegant"
+    ],
+    "correct_answer": "B",
+    "marks": 1,
+    "negative_marks": 0.25,
+    "explanation": "A mascot is a person, animal, or object believed to bring good luck, often used to represent a team, brand, or event."
+  },
+  {
+    "id": "nift-2021-012",
+    "exam": "NIFT",
+    "year": 2021,
+    "section": "GK & Textile Affairs",
+    "question_type": "MCQ",
+    "question_text": "Joe Biden of the Democratic Party won the 2020 United States (US) Presidential election to become President _________ of the United States.",
+    "options": [
+      "44th",
+      "45th",
+      "46th",
+      "47th"
+    ],
+    "correct_answer": "C",
+    "marks": 1,
+    "negative_marks": 0.25,
+    "explanation": "Joe Biden defeated Donald Trump in the 2020 US presidential election and was inaugurated as the 46th President of the United States."
+  },
+  {
+    "id": "nift-2021-013",
+    "exam": "NIFT",
+    "year": 2021,
+    "section": "GK & Textile Affairs",
+    "question_type": "MCQ",
+    "question_text": "Which state will host the 4th edition of Khelo India Youth Games (KIYG) in the year 2021?",
+    "options": [
+      "Uttarakhand",
+      "Haryana",
+      "Assam",
+      "None of these"
+    ],
+    "correct_answer": "B",
+    "marks": 1,
+    "negative_marks": 0.25,
+    "explanation": "Haryana was selected to host the 4th edition of the Khelo India Youth Games in Panchkula."
+  },
+  {
+    "id": "nift-2021-014",
+    "exam": "NIFT",
+    "year": 2021,
+    "section": "GK & Textile Affairs",
+    "question_type": "MCQ",
+    "question_text": "Who has/have won the 2020 Nobel Prize in Physiology or Medicine for discovering the Hepatitis C virus?",
+    "options": [
+      "Michael Houghton",
+      "Harvey J. Alter",
+      "Charles M. Rice",
+      "All these"
+    ],
+    "correct_answer": "D",
+    "marks": 1,
+    "negative_marks": 0.25,
+    "explanation": "Harvey J. Alter, Michael Houghton, and Charles M. Rice jointly won the 2020 Nobel Prize in Physiology or Medicine for discovering the Hepatitis C virus."
+  },
+  {
+    "id": "nift-2021-015",
+    "exam": "NIFT",
+    "year": 2021,
+    "section": "GK & Textile Affairs",
+    "question_type": "MCQ",
+    "question_text": "'Urban Ladder' is a well-known online company dealing with ___________.",
+    "options": [
+      "Fashion garments and accessories",
+      "Furniture-Home Decor",
+      "Fashion jewellery and accessories",
+      "None of these"
+    ],
+    "correct_answer": "B",
+    "marks": 1,
+    "negative_marks": 0.25,
+    "explanation": "Urban Ladder is an Indian omnichannel retailer specializing in furniture and home decor products."
+  },
+  {
+    "id": "nift-2021-016",
+    "exam": "NIFT",
+    "year": 2021,
+    "section": "GK & Textile Affairs",
+    "question_type": "MCQ",
+    "question_text": "Which Bollywood actress is recently seen in advertisements of the Kalyan Jewellers \"Muhurat\" Wedding Jewellery along with Amitabh Bachchan?",
+    "options": [
+      "Katrina Kaif",
+      "Karishma Kapoor",
+      "Sonam Kapoor",
+      "Disha Patani"
+    ],
+    "correct_answer": "A",
+    "marks": 1,
+    "negative_marks": 0.25,
+    "explanation": "Katrina Kaif featured alongside Amitabh Bachchan in Kalyan Jewellers' 'Muhurat' wedding jewellery campaign."
+  },
+  {
+    "id": "nift-2021-017",
+    "exam": "NIFT",
+    "year": 2021,
+    "section": "GK & Textile Affairs",
+    "question_type": "MCQ",
+    "question_text": "Which former Indian cricketer has paired with Arvind Fashion to bring out the label \"True Blue\", a range of summer suits, t-shirts, chinos etc.?",
+    "options": [
+      "M.S. Dhoni",
+      "Virender Sehwag",
+      "Rahul Dravid",
+      "Sachin Tendulkar"
+    ],
+    "correct_answer": "D",
+    "marks": 1,
+    "negative_marks": 0.25,
+    "explanation": "Sachin Tendulkar partnered with Arvind Fashion Brands to launch the menswear apparel label 'True Blue'."
+  }
+]

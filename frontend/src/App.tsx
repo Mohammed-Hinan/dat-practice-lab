@@ -5,6 +5,7 @@ import {
   ClipboardList,
   Compass,
   Menu,
+  MonitorCheck,
   Sparkles,
   Target,
   X,
@@ -13,6 +14,7 @@ import { api, API_BASE } from './api';
 import { ExamSimulator } from './components/ExamSimulator';
 import { Forecast2027 } from './components/Forecast2027';
 import { LiveCommunityPresence } from './components/LiveCommunityPresence';
+import { PartAStudio } from './components/PartAStudio';
 import { QuestionBank } from './components/QuestionBank';
 import { QuestionGenerator } from './components/QuestionGenerator';
 import { VisualLibrary } from './components/VisualLibrary';
@@ -40,6 +42,7 @@ const NAV_ITEMS: { id: NavSection; label: string; icon: React.ComponentType<{ cl
   { id: 'forecast_2027', label: 'NID 2027 Forecast', icon: Target },
   ...(isLocalEnv ? [{ id: 'visual_library' as NavSection, label: 'Visual Library', icon: BookOpen }] : []),
   { id: 'simulator', label: 'Exam Simulator', icon: ClipboardList },
+  { id: 'part_a', label: 'Part A (NIFT & CEED)', icon: MonitorCheck },
   { id: 'bank', label: 'Question Bank', icon: Archive },
 ];
 
@@ -428,6 +431,11 @@ function AppShell() {
                 settings={settings}
                 llmConnected={Boolean(llmStatus?.connected)}
               />
+            </div>
+          )}
+          {visitedSections.has('part_a') && (
+            <div className={section === 'part_a' ? 'block' : 'hidden'}>
+              <PartAStudio />
             </div>
           )}
           {visitedSections.has('bank') && (
