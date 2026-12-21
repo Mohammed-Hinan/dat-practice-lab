@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 DATA_PATH = Path(__file__).resolve().parents[1] / "data" / "part_a_questions.json"
+VISUAL_PAPERS_PATH = Path(__file__).resolve().parents[1] / "data" / "ceed_visual_papers.json"
 
 
 def load_part_a_questions() -> List[Dict[str, Any]]:
@@ -16,13 +17,31 @@ def load_part_a_questions() -> List[Dict[str, Any]]:
         return json.load(f)
 
 
+def load_ceed_visual_papers() -> List[Dict[str, Any]]:
+    if not VISUAL_PAPERS_PATH.exists():
+        return []
+    with open(VISUAL_PAPERS_PATH, "r", encoding="utf-8") as f:
+        papers = json.load(f)
+    for p in papers:
+        p.setdefault("has_diagrams", True)
+        if "total_marks" not in p:
+            p["total_marks"] = sum(q["marks"] for q in p.get("questions", []))
+    return papers
+
+
 def filter_part_a_questions(
     exam: Optional[str] = None,
     section: Optional[str] = None,
     question_type: Optional[str] = None,
     year: Optional[int] = None,
+    include_visual: bool = True,
 ) -> List[Dict[str, Any]]:
-    qs = load_part_a_questions()
+    qs: List[Dict[str, Any]] = []
+    if include_visual:
+        for paper in load_ceed_visual_papers():
+            qs.extend(paper.get("questions", []))
+    qs.extend(load_part_a_questions())
+
     if exam and exam.upper() != "ALL":
         qs = [q for q in qs if q["exam"].upper() == exam.upper()]
     if section and section.lower() != "all":
@@ -36,6 +55,11 @@ def filter_part_a_questions(
 
 def build_part_a_cbt_papers() -> List[Dict[str, Any]]:
     """Assemble authentic timed CBT mock papers from real past CEED & NIFT Part A questions."""
+    papers: List[Dict[str, Any]] = []
+
+    # 1. Prepend complete official IIT Bombay CEED visual papers (with cropped PDF diagrams)
+    papers.extend(load_ceed_visual_papers())
+
     all_qs = load_part_a_questions()
     ceed_qs = [q for q in all_qs if q["exam"] == "CEED"]
     nift_qs = [q for q in all_qs if q["exam"] == "NIFT"]
@@ -52,8 +76,6 @@ def build_part_a_cbt_papers() -> List[Dict[str, Any]]:
         "GK & Textile Affairs": 3,
     }
     nift_sorted = sorted(nift_qs, key=lambda q: (nift_sec_order.get(q["section"], 4), -q["year"]))
-
-    papers: List[Dict[str, Any]] = []
 
     if ceed_sorted:
         papers.append({

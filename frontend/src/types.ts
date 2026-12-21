@@ -628,6 +628,8 @@ export interface PartAQuestion {
   section: string;
   question_type: PartAQuestionType;
   question_text: string;
+  image_url?: string;
+  is_dropped?: boolean;
   options: string[];
   correct_answer: string;
   marks: number;
@@ -644,6 +646,7 @@ export interface PartACBTPaper {
   sections: string[];
   group_by: 'question_type' | 'section';
   marking_summary: string;
+  has_diagrams?: boolean;
   questions: PartAQuestion[];
   total_marks: number;
 }

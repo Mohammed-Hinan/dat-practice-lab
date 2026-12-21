@@ -1,21 +1,30 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   Award,
   BookOpen,
   CheckCircle2,
   ChevronDown,
+  ChevronLeft,
   ChevronRight,
   ClipboardCheck,
+  FileText,
   Filter,
   HelpCircle,
   History,
+  Image as ImageIcon,
+  Info,
   Layers,
   MonitorCheck,
+  Pause,
   Play,
   RotateCcw,
   Sparkles,
+  User,
+  X,
   XCircle,
+  ZoomIn,
+  ZoomOut,
 } from 'lucide-react';
 import { api, formatDuration } from '../api';
 import { useActiveTimer } from '../context/ActiveTimerContext';
@@ -25,7 +34,6 @@ import type {
   PartAQuestion,
   PartAStudyNote,
 } from '../types';
-import { FrostedDigitalClock } from './ui/frosted-digital-clock';
 
 type StudioTab = 'cbt' | 'prep';
 type QuestionVisitStatus = 'not_visited' | 'not_answered' | 'answered' | 'marked' | 'answered_marked';
@@ -49,6 +57,7 @@ function normalizeAnswer(qType: string, raw: string): string {
 }
 
 function isAnswerCorrect(q: PartAQuestion, userAns: string): boolean {
+  if (q.is_dropped) return true;
   const u = normalizeAnswer(q.question_type, userAns);
   if (!u) return false;
   const rawCorrect = (q.correct_answer || '').trim();
@@ -56,24 +65,139 @@ function isAnswerCorrect(q: PartAQuestion, userAns: string): boolean {
   if (q.question_type === 'NAT') {
     const un = parseFloat(u);
     if (!Number.isFinite(un)) return false;
-    const rangeMatch = rawCorrect.match(/^\s*([\-0-9.]+)\s+to\s+([\-0-9.]+)\s*$/i);
-    if (rangeMatch) {
-      const lo = parseFloat(rangeMatch[1]);
-      const hi = parseFloat(rangeMatch[2]);
-      return un >= lo - 0.001 && un <= hi + 0.001;
+    // Handle alternatives like "7 or 9", "1 or 2", and ranges like "6 to 6.5"
+    const variants = rawCorrect.replace(/[()]/g, '').split(/\s+or\s+/i);
+    for (const v of variants) {
+      const vt = v.trim();
+      const rangeMatch = vt.match(/^([\-0-9.]+)\s+to\s+([\-0-9.]+)$/i);
+      if (rangeMatch) {
+        const lo = parseFloat(rangeMatch[1]);
+        const hi = parseFloat(rangeMatch[2]);
+        if (un >= lo - 0.001 && un <= hi + 0.001) return true;
+      } else {
+        const cn = parseFloat(vt);
+        if (Number.isFinite(cn) && Math.abs(un - cn) < 0.01) return true;
+      }
     }
-    const cn = parseFloat(rawCorrect);
-    if (Number.isFinite(cn)) {
-      return Math.abs(un - cn) < 0.01;
-    }
-    return u === normalizeAnswer('NAT', rawCorrect);
+    return false;
   }
 
-  // Handle alternative official keys like "A or B", "A, B, D (or B, D)"
+  // Handle alternative official keys like "A or B", "B or B, C", "A, B, D (or B, D)"
   const cleaned = rawCorrect.replace(/[()]/g, '');
   const variants = cleaned.split(/\s+or\s+/i).map((v) => normalizeAnswer(q.question_type, v));
   return variants.includes(u);
 }
+
+function formatHMS(totalSeconds: number): string {
+  const s = Math.max(0, Math.floor(totalSeconds));
+  const hrs = Math.floor(s / 3600);
+  const mins = Math.floor((s % 3600) / 60);
+  const secs = s % 60;
+  return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+}
+
+function getOfficialOptionLetters(correctAnswer: string): string[] {
+  return (correctAnswer || '')
+    .replace(/[()]/g, '')
+    .split(/\s*(?:,|or)\s*/i)
+    .map((x) => x.trim().toUpperCase())
+    .filter((x) => ['A', 'B', 'C', 'D'].includes(x));
+}
+
+// Authentic TCS iON shaped status badges (CSS clip-path polygons)
+const SHIELD_UP_CLIP = 'polygon(0% 28%, 50% 0%, 100% 28%, 100% 100%, 0% 100%)';
+const SHIELD_DOWN_CLIP = 'polygon(0% 0%, 100% 0%, 100% 72%, 50% 100%, 0% 72%)';
+
+const TcsIonBadge: React.FC<{
+  status: QuestionVisitStatus;
+  label: string | number;
+  size?: 'sm' | 'md';
+  active?: boolean;
+}> = ({ status, label, size = 'md', active = false }) => {
+  const dim = size === 'sm' ? 'w-[28px] h-[25px] text-[11px]' : 'w-[34px] h-[30px] text-[12px]';
+  const activeRing = active ? 'outline-2 outline-offset-1 outline-[#1f4e79]' : '';
+
+  if (status === 'answered') {
+    return (
+      <span
+        className={`relative shrink-0 inline-flex items-end justify-center pb-[3px] font-bold text-white select-none ${dim} ${activeRing}`}
+        style={{
+          background: 'linear-gradient(180deg, #6dc95e 0%, #449d39 100%)',
+          clipPath: SHIELD_UP_CLIP,
+          boxShadow: 'inset 0 -1px 2px rgba(0,0,0,0.2)',
+        }}
+      >
+        {label}
+      </span>
+    );
+  }
+
+  if (status === 'not_answered') {
+    return (
+      <span
+        className={`relative shrink-0 inline-flex items-start justify-center pt-[3px] font-bold text-white select-none ${dim} ${activeRing}`}
+        style={{
+          background: 'linear-gradient(180deg, #f26549 0%, #d1381f 100%)',
+          clipPath: SHIELD_DOWN_CLIP,
+          boxShadow: 'inset 0 1px 2px rgba(255,255,255,0.25)',
+        }}
+      >
+        {label}
+      </span>
+    );
+  }
+
+  if (status === 'marked') {
+    return (
+      <span
+        className={`relative shrink-0 inline-flex items-center justify-center rounded-full font-bold text-white select-none ${
+          size === 'sm' ? 'w-[27px] h-[27px] text-[11px]' : 'w-[32px] h-[32px] text-[12px]'
+        } ${activeRing}`}
+        style={{
+          background: 'radial-gradient(circle at 35% 30%, #7d62b5 0%, #4f3585 100%)',
+          boxShadow: 'inset 0 -1px 2px rgba(0,0,0,0.25)',
+        }}
+      >
+        {label}
+      </span>
+    );
+  }
+
+  if (status === 'answered_marked') {
+    return (
+      <span
+        className={`relative shrink-0 inline-flex items-center justify-center rounded-full font-bold text-white select-none ${
+          size === 'sm' ? 'w-[27px] h-[27px] text-[11px]' : 'w-[32px] h-[32px] text-[12px]'
+        } ${activeRing}`}
+        style={{
+          background: 'radial-gradient(circle at 35% 30%, #7d62b5 0%, #4f3585 100%)',
+          boxShadow: 'inset 0 -1px 2px rgba(0,0,0,0.25)',
+        }}
+      >
+        {label}
+        <span
+          className={`absolute -bottom-[1px] -right-[1px] rounded-full bg-[#4caf50] border border-white ${
+            size === 'sm' ? 'w-[9px] h-[9px]' : 'w-[11px] h-[11px]'
+          }`}
+        />
+      </span>
+    );
+  }
+
+  // not_visited
+  return (
+    <span
+      className={`relative shrink-0 inline-flex items-center justify-center rounded-[3px] border border-[#b6b6b6] font-semibold text-[#222222] select-none ${
+        size === 'sm' ? 'w-[28px] h-[25px] text-[11px]' : 'w-[34px] h-[30px] text-[12px]'
+      } ${activeRing}`}
+      style={{
+        background: 'linear-gradient(180deg, #f7f7f7 0%, #dedede 100%)',
+      }}
+    >
+      {label}
+    </span>
+  );
+};
 
 export const PartAStudio: React.FC = () => {
   const [tab, setTab] = useState<StudioTab>('cbt');
@@ -102,7 +226,17 @@ export const PartAStudio: React.FC = () => {
   const [marked, setMarked] = useState<Record<string, boolean>>({});
   const [examSubmitted, setExamSubmitted] = useState(false);
   const [reviewFilter, setReviewFilter] = useState<'all' | 'wrong' | 'correct' | 'unattempted'>('all');
+
+  // TCS iON Shell State
+  const [paletteOpen, setPaletteOpen] = useState(true);
+  const [showAllPalette, setShowAllPalette] = useState(false);
   const [confirmSubmitOpen, setConfirmSubmitOpen] = useState(false);
+  const [questionPaperModalOpen, setQuestionPaperModalOpen] = useState(false);
+  const [instructionsModalOpen, setInstructionsModalOpen] = useState(false);
+  const [zoomedImage, setZoomedImage] = useState<{ src: string; title: string } | null>(null);
+  const [zoomScale, setZoomScale] = useState(1);
+
+  const questionScrollRef = useRef<HTMLDivElement>(null);
 
   const cbtTimerKey = activePaper ? `part_a:${activePaper.id}` : '';
   const cbtEntry = cbtTimerKey ? getTimer(cbtTimerKey) : undefined;
@@ -113,6 +247,7 @@ export const PartAStudio: React.FC = () => {
   const [prepExam, setPrepExam] = useState<'ALL' | 'CEED' | 'NIFT'>('ALL');
   const [prepSection, setPrepSection] = useState<string>('ALL');
   const [prepType, setPrepType] = useState<string>('ALL');
+  const [prepVisualOnly, setPrepVisualOnly] = useState(false);
   const [prepResponses, setPrepResponses] = useState<Record<string, string>>({});
   const [prepChecked, setPrepChecked] = useState<Record<string, boolean>>({});
   const [notesOpen, setNotesOpen] = useState(false);
@@ -150,6 +285,44 @@ export const PartAStudio: React.FC = () => {
     });
   }, [activePaper, cbtTimerKey, currentIdx, updateTimerMeta]);
 
+  // Close zoom lightbox or modals with Escape
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (zoomedImage) {
+          setZoomedImage(null);
+          setZoomScale(1);
+        } else if (questionPaperModalOpen) {
+          setQuestionPaperModalOpen(false);
+        } else if (instructionsModalOpen) {
+          setInstructionsModalOpen(false);
+        } else if (confirmSubmitOpen) {
+          setConfirmSubmitOpen(false);
+        }
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [zoomedImage, questionPaperModalOpen, instructionsModalOpen, confirmSubmitOpen]);
+
+  // Scroll question canvas back to top on question switch
+  useEffect(() => {
+    if (questionScrollRef.current) {
+      questionScrollRef.current.scrollTop = 0;
+    }
+  }, [currentIdx]);
+
+  // Lock body scroll during full-screen CBT exam
+  useEffect(() => {
+    if (activePaper && !examSubmitted) {
+      const prev = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+      return () => {
+        document.body.style.overflow = prev;
+      };
+    }
+  }, [activePaper, examSubmitted]);
+
   const startCBTExam = (paper: PartACBTPaper) => {
     setActivePaper(paper);
     setCurrentIdx(0);
@@ -158,6 +331,10 @@ export const PartAStudio: React.FC = () => {
     setVisited(paper.questions[0] ? { [paper.questions[0].id]: true } : {});
     setExamSubmitted(false);
     setConfirmSubmitOpen(false);
+    setQuestionPaperModalOpen(false);
+    setInstructionsModalOpen(false);
+    setPaletteOpen(true);
+    setShowAllPalette(false);
     setReviewFilter('all');
     const key = `part_a:${paper.id}`;
     const totalSec = paper.duration_minutes * 60;
@@ -233,6 +410,8 @@ export const PartAStudio: React.FC = () => {
     }
     setExamSubmitted(true);
     setConfirmSubmitOpen(false);
+    setQuestionPaperModalOpen(false);
+    setInstructionsModalOpen(false);
 
     let attempted = 0;
     let correct = 0;
@@ -246,6 +425,14 @@ export const PartAStudio: React.FC = () => {
         breakdown[groupKey] = { total: 0, correct: 0, wrong: 0, score: 0 };
       }
       breakdown[groupKey].total += 1;
+
+      if (q.is_dropped) {
+        correct += 1;
+        totalScore += q.marks;
+        breakdown[groupKey].correct += 1;
+        breakdown[groupKey].score = Math.round((breakdown[groupKey].score + q.marks) * 100) / 100;
+        continue;
+      }
 
       const userAns = (responses[q.id] || '').trim();
       if (!userAns) continue;
@@ -293,46 +480,160 @@ export const PartAStudio: React.FC = () => {
     return Array.from(new Set(base.map((q) => q.section)));
   }, [allQuestions, prepExam]);
 
+  const visualCount = useMemo(
+    () => allQuestions.filter((q) => Boolean(q.image_url)).length,
+    [allQuestions]
+  );
+
   const filteredPrepQuestions = useMemo(() => {
     return allQuestions.filter((q) => {
       if (prepExam !== 'ALL' && q.exam !== prepExam) return false;
       if (prepSection !== 'ALL' && q.section !== prepSection) return false;
       if (prepType !== 'ALL' && q.question_type !== prepType) return false;
+      if (prepVisualOnly && !q.image_url) return false;
       return true;
     });
-  }, [allQuestions, prepExam, prepSection, prepType]);
+  }, [allQuestions, prepExam, prepSection, prepType, prepVisualOnly]);
+
+  const visualPapers = useMemo(() => papers.filter((p) => p.has_diagrams), [papers]);
+  const archivePapers = useMemo(() => papers.filter((p) => !p.has_diagrams), [papers]);
+
+  const openImageZoom = (src: string, title: string) => {
+    setZoomedImage({ src, title });
+    setZoomScale(1);
+  };
+
+  // Shared Zoom Lightbox
+  const ZoomLightbox = zoomedImage ? (
+    <div
+      className="fixed inset-0 z-[80] bg-black/80 flex flex-col items-center justify-center p-4"
+      onClick={() => {
+        setZoomedImage(null);
+        setZoomScale(1);
+      }}
+    >
+      <div
+        className="w-full max-w-5xl bg-white rounded-md overflow-hidden shadow-2xl flex flex-col max-h-[92vh]"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="bg-[#2c5d8a] text-white px-4 py-2 flex items-center justify-between text-xs font-semibold">
+          <span className="truncate">{zoomedImage.title}</span>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setZoomScale((z) => Math.max(0.75, Math.round((z - 0.25) * 100) / 100))}
+              className="px-2 py-1 rounded bg-white/15 hover:bg-white/25 cursor-pointer inline-flex items-center gap-1"
+              title="Zoom out"
+            >
+              <ZoomOut className="w-3.5 h-3.5" />
+            </button>
+            <span className="font-mono text-[11px] min-w-[42px] text-center">
+              {Math.round(zoomScale * 100)}%
+            </span>
+            <button
+              type="button"
+              onClick={() => setZoomScale((z) => Math.min(2.75, Math.round((z + 0.25) * 100) / 100))}
+              className="px-2 py-1 rounded bg-white/15 hover:bg-white/25 cursor-pointer inline-flex items-center gap-1"
+              title="Zoom in"
+            >
+              <ZoomIn className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setZoomScale(1)}
+              className="px-2 py-1 rounded bg-white/15 hover:bg-white/25 cursor-pointer text-[11px]"
+            >
+              Reset
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setZoomedImage(null);
+                setZoomScale(1);
+              }}
+              className="p-1 rounded hover:bg-white/20 cursor-pointer ml-1"
+              aria-label="Close zoom"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+        <div className="flex-1 overflow-auto bg-[#f5f5f5] p-4 flex items-start justify-center">
+          <img
+            src={zoomedImage.src}
+            alt={zoomedImage.title}
+            className="bg-white border border-[#d4d4d4] shadow-sm transition-transform origin-top"
+            style={{
+              width: `${zoomScale * 100}%`,
+              maxWidth: 'none',
+            }}
+          />
+        </div>
+      </div>
+    </div>
+  ) : null;
 
   // ============================================================================
-  // LIVE CBT EXAM INTERFACE (TCS iON / IIT Bombay Style)
+  // LIVE CBT EXAM INTERFACE — EXACT TCS iON / IIT BOMBAY GATE-CEED LAYOUT
   // ============================================================================
   if (activePaper && !examSubmitted) {
     const currentQ = activePaper.questions[currentIdx];
     const totalSec = activePaper.duration_minutes * 60;
     const remaining = Math.max(0, totalSec - elapsedSeconds);
     const isOvertime = elapsedSeconds > totalSec;
+    const isUrgent = remaining <= 300 && !isOvertime;
 
-    // Status counts for palette legend
-    const counts = {
+    const getGroupKey = (q: PartAQuestion) =>
+      activePaper.group_by === 'question_type' ? q.question_type : q.section;
+
+    const activeSection = currentQ ? getGroupKey(currentQ) : activePaper.sections[0] || '';
+
+    // Overall status counts
+    const totalCounts = {
       answered: 0,
       not_answered: 0,
       not_visited: 0,
       marked: 0,
       answered_marked: 0,
     };
+    const sectionSummaries: Array<{
+      section: string;
+      total: number;
+      answered: number;
+      not_answered: number;
+      not_visited: number;
+      marked: number;
+      answered_marked: number;
+    }> = activePaper.sections.map((sec) => {
+      const s = {
+        section: sec,
+        total: 0,
+        answered: 0,
+        not_answered: 0,
+        not_visited: 0,
+        marked: 0,
+        answered_marked: 0,
+      };
+      for (const q of activePaper.questions) {
+        if (getGroupKey(q) === sec) {
+          s.total += 1;
+          const st = getQuestionStatus(q);
+          s[st] += 1;
+        }
+      }
+      return s;
+    });
+
     for (const q of activePaper.questions) {
-      counts[getQuestionStatus(q)] += 1;
+      totalCounts[getQuestionStatus(q)] += 1;
     }
 
-    const activeSection = currentQ
-      ? activePaper.group_by === 'question_type'
-        ? currentQ.question_type
-        : currentQ.section
-      : '';
+    const paletteQuestions = activePaper.questions
+      .map((q, idx) => ({ q, idx }))
+      .filter((item) => (showAllPalette ? true : getGroupKey(item.q) === activeSection));
 
     const jumpToSection = (sec: string) => {
-      const idx = activePaper.questions.findIndex((q) =>
-        activePaper.group_by === 'question_type' ? q.question_type === sec : q.section === sec
-      );
+      const idx = activePaper.questions.findIndex((q) => getGroupKey(q) === sec);
       if (idx >= 0) navigateToQuestion(idx);
     };
 
@@ -364,381 +665,809 @@ export const PartAStudio: React.FC = () => {
       setResponses((prev) => ({ ...prev, [currentQ.id]: cur + ch }));
     };
 
+    const isImageOptionOnly = Boolean(
+      currentQ?.image_url &&
+        currentQ.options.length > 0 &&
+        currentQ.options.every((opt) => /^[A-D]$/i.test(opt.trim()))
+    );
+
     return (
-      <div className="space-y-4">
-        {/* Top CBT Exam Header Strip */}
-        <div className="bg-[#18181B] text-white rounded-xl px-5 py-3.5 flex flex-wrap items-center justify-between gap-4 shadow-sm">
-          <div className="space-y-0.5 min-w-0">
-            <div className="flex items-center gap-2">
-              <span className="text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-400/30">
-                {activePaper.exam} CBT Simulator
-              </span>
-              <span className="text-xs text-stone-400 font-mono-exam">{activePaper.marking_summary}</span>
-            </div>
-            <h1 className="font-serif-editorial text-lg font-medium truncate">{activePaper.title}</h1>
+      <div
+        className="fixed inset-0 z-50 flex flex-col bg-white text-[#222222]"
+        style={{ fontFamily: 'Arial, Helvetica, sans-serif' }}
+      >
+        {/* TCS iON Top Dark / Blue Exam Strip */}
+        <header className="h-[42px] shrink-0 bg-[#2c5d8a] text-white px-3.5 flex items-center justify-between gap-3 border-b border-[#1d4366]">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="text-[11px] font-bold px-1.5 py-0.5 rounded-[2px] bg-[#1b3f61] border border-white/25 tracking-wide uppercase shrink-0">
+              {activePaper.exam} CBT
+            </span>
+            <h1 className="text-[14px] font-bold truncate">{activePaper.title}</h1>
           </div>
 
-          <div className="flex items-center gap-3">
-            <FrostedDigitalClock
-              width={185}
-              compact
-              backgroundColor="transparent"
-              faceColor="#27272A"
-              frameColor="#3F3F46"
-              digitColor="#F4F4F5"
-              glow
-              frost={0.55}
-              showFrostControl={false}
-              showFocus={false}
-              shadow={false}
-              externalRemainingSeconds={isOvertime ? elapsedSeconds - totalSec : remaining}
-              externalTotalSeconds={totalSec}
-              externalFocusState={examRunning ? 'running' : 'paused'}
-              externalLabel={isOvertime ? 'OVERTIME' : 'TIME LEFT'}
-              isOvertime={isOvertime}
-              onClockClick={() => {
-                if (cbtTimerKey && activePaper) {
-                  toggleTimer(cbtTimerKey, {
-                    label: `${activePaper.exam} CBT • Q${currentIdx + 1}/${activePaper.questions.length}`,
-                    totalSeconds: activePaper.duration_minutes * 60,
-                    tabSection: 'part_a',
-                  });
-                }
-              }}
-            />
-
+          <div className="flex items-center gap-1.5 shrink-0 text-[12px]">
             <button
               type="button"
-              onClick={() => setConfirmSubmitOpen(true)}
-              className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold uppercase tracking-wider cursor-pointer transition-colors"
+              onClick={() => setQuestionPaperModalOpen(true)}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[2px] hover:bg-white/15 cursor-pointer font-medium"
             >
-              Submit Exam
+              <FileText className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Question Paper</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setInstructionsModalOpen(true)}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[2px] hover:bg-white/15 cursor-pointer font-medium"
+            >
+              <Info className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Instructions</span>
+            </button>
+            <span className="h-4 w-[1px] bg-white/25 mx-1 hidden sm:inline-block" />
+            <button
+              type="button"
+              onClick={() => {
+                if (cbtTimerKey) pauseTimer(cbtTimerKey);
+                setActivePaper(null);
+              }}
+              className="px-2.5 py-1 rounded-[2px] bg-white/10 hover:bg-[#c92a2a] border border-white/20 cursor-pointer font-semibold text-[11px]"
+            >
+              Exit Exam
             </button>
           </div>
-        </div>
+        </header>
 
-        {/* Section Tabs Bar */}
-        <div className="bg-white border border-[#E4E1DA] rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#78716C] mr-1">
-              Sections:
-            </span>
-            {activePaper.sections.map((sec) => (
-              <button
-                key={sec}
-                type="button"
-                onClick={() => jumpToSection(sec)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
-                  activeSection === sec
-                    ? 'bg-[#1E3A5F] text-white'
-                    : 'bg-[#FAF9F6] text-[#44403C] border border-[#E4E1DA] hover:bg-stone-100'
-                }`}
-              >
-                {sec}
-              </button>
-            ))}
-          </div>
-
-          <button
-            type="button"
-            onClick={() => {
-              if (cbtTimerKey) pauseTimer(cbtTimerKey);
-              setActivePaper(null);
-            }}
-            className="text-xs font-medium text-[#78716C] hover:text-rose-700 cursor-pointer"
-          >
-            Exit Exam
-          </button>
-        </div>
-
-        {/* Submit Confirmation Banner */}
-        {confirmSubmitOpen && (
-          <div className="bg-amber-50 border border-amber-300 rounded-xl p-4 flex flex-wrap items-center justify-between gap-4">
-            <div className="flex items-start gap-2.5 text-xs text-amber-950">
-              <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
-              <div>
-                <p className="font-bold">Submit {activePaper.exam} CBT Examination?</p>
-                <p className="text-amber-800 mt-0.5">
-                  Answered: <strong>{counts.answered + counts.answered_marked}</strong> / {activePaper.questions.length} •{' '}
-                  Unanswered: <strong>{counts.not_answered + counts.not_visited + counts.marked}</strong>.
-                  Once submitted, your score and official explanations will be unlocked.
-                </p>
-              </div>
-            </div>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setConfirmSubmitOpen(false)}
-                className="px-3 py-1.5 rounded-lg border border-amber-300 bg-white text-xs font-semibold text-amber-900 cursor-pointer"
-              >
-                Resume Test
-              </button>
-              <button
-                type="button"
-                onClick={handleSubmitExam}
-                className="px-4 py-1.5 rounded-lg bg-emerald-700 text-white text-xs font-bold cursor-pointer hover:bg-emerald-800"
-              >
-                Confirm & Score Exam
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* Main 2-Column CBT Grid: Question Area (left) + Palette (right) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          {/* Left: Active Question Area */}
-          {currentQ && (
-            <div className="lg:col-span-8 bg-white border border-[#E4E1DA] rounded-xl overflow-hidden flex flex-col justify-between min-h-[480px]">
-              <div>
-                {/* Question Top Meta */}
-                <div className="px-6 py-3.5 bg-[#FAF9F6] border-b border-[#E4E1DA] flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono-exam text-xs font-bold px-2.5 py-1 rounded bg-[#1E3A5F] text-white">
-                      Question No. {currentIdx + 1}
-                    </span>
-                    <span className="text-xs font-semibold px-2 py-0.5 rounded bg-stone-200 text-stone-800">
-                      {currentQ.question_type}
-                    </span>
-                    <span className="text-xs text-[#57534E]">
-                      {currentQ.section} • {currentQ.exam} {currentQ.year}
-                    </span>
-                  </div>
-                  <div className="font-mono-exam text-xs font-semibold">
-                    <span className="text-emerald-700">+{currentQ.marks}</span>
-                    <span className="text-[#78716C] mx-1">/</span>
-                    <span className={currentQ.negative_marks > 0 ? 'text-rose-700' : 'text-[#78716C]'}>
-                      -{currentQ.negative_marks}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Question Body */}
-                <div className="p-6 space-y-6">
-                  <p className="text-[15px] leading-relaxed text-[#18181B] whitespace-pre-line font-medium">
-                    {currentQ.question_text}
-                  </p>
-
-                  {/* NAT Numeric Input + Virtual Keypad */}
-                  {currentQ.question_type === 'NAT' && (
-                    <div className="space-y-3 max-w-xs">
-                      <label className="block text-xs font-semibold uppercase tracking-wider text-[#78716C]">
-                        Enter Numerical Answer
-                      </label>
-                      <input
-                        type="text"
-                        value={responses[currentQ.id] || ''}
-                        onChange={(e) =>
-                          setResponses((prev) => ({
-                            ...prev,
-                            [currentQ.id]: e.target.value.replace(/[^0-9.\-]/g, ''),
-                          }))
-                        }
-                        placeholder="Type number..."
-                        className="w-full font-mono-exam text-lg font-bold px-4 py-2.5 rounded-lg border-2 border-[#1E3A5F]/40 bg-[#FAF9F6] focus:outline-none focus:border-[#1E3A5F]"
-                      />
-                      <div className="grid grid-cols-3 gap-1.5 bg-[#FAF9F6] p-2.5 rounded-xl border border-[#E4E1DA]">
-                        {['7', '8', '9', '4', '5', '6', '1', '2', '3', '0', '.', '-', 'BACK', 'CLR'].map((key) => (
-                          <button
-                            key={key}
-                            type="button"
-                            onClick={() => appendNATChar(key)}
-                            className={`py-2 rounded-lg font-mono-exam text-xs font-bold border cursor-pointer transition-colors ${
-                              key === 'CLR' || key === 'BACK'
-                                ? 'bg-stone-200 border-stone-300 text-stone-800 hover:bg-stone-300'
-                                : 'bg-white border-[#D8D4CB] text-[#18181B] hover:bg-stone-50'
-                            } ${key === 'CLR' ? 'col-span-2' : ''}`}
-                          >
-                            {key === 'BACK' ? '⌫ Backspace' : key === 'CLR' ? 'Clear' : key}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* MSQ Checkboxes */}
-                  {currentQ.question_type === 'MSQ' && (
-                    <div className="space-y-2.5">
-                      <p className="text-xs font-semibold uppercase tracking-wider text-[#78716C]">
-                        Multiple Select (Select ALL correct options)
-                      </p>
-                      {currentQ.options.map((opt, oIdx) => {
-                        const letter = String.fromCharCode(65 + oIdx);
-                        const selected = (responses[currentQ.id] || '')
-                          .split(',')
-                          .map((x) => x.trim())
-                          .includes(letter);
-                        return (
-                          <button
-                            key={letter}
-                            type="button"
-                            onClick={() => toggleMSQOption(letter)}
-                            className={`w-full text-left p-3.5 rounded-lg border flex items-start gap-3 transition-colors cursor-pointer ${
-                              selected
-                                ? 'bg-[#1E3A5F]/10 border-[#1E3A5F] text-[#18181B]'
-                                : 'bg-white border-[#E4E1DA] hover:bg-[#FAF9F6]'
-                            }`}
-                          >
-                            <input
-                              type="checkbox"
-                              checked={selected}
-                              onChange={() => {}}
-                              className="mt-1 rounded border-stone-300 text-[#1E3A5F] cursor-pointer"
-                            />
-                            <span className="font-mono-exam text-xs font-bold mt-0.5 text-[#1E3A5F]">
-                              ({letter})
-                            </span>
-                            <span className="text-sm leading-relaxed">{opt}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  )}
-
-                  {/* MCQ Radio Options */}
-                  {currentQ.question_type === 'MCQ' && (
-                    <div className="space-y-2.5">
-                      <p className="text-xs font-semibold uppercase tracking-wider text-[#78716C]">
-                        Select One Option
-                      </p>
-                      {currentQ.options.map((opt, oIdx) => {
-                        const letter = String.fromCharCode(65 + oIdx);
-                        const selected = responses[currentQ.id] === letter;
-                        return (
-                          <button
-                            key={letter}
-                            type="button"
-                            onClick={() => setResponses((prev) => ({ ...prev, [currentQ.id]: letter }))}
-                            className={`w-full text-left p-3.5 rounded-lg border flex items-start gap-3 transition-colors cursor-pointer ${
-                              selected
-                                ? 'bg-[#1E3A5F]/10 border-[#1E3A5F] text-[#18181B]'
-                                : 'bg-white border-[#E4E1DA] hover:bg-[#FAF9F6]'
-                            }`}
-                          >
-                            <input
-                              type="radio"
-                              name={`q_${currentQ.id}`}
-                              checked={selected}
-                              onChange={() => {}}
-                              className="mt-1 text-[#1E3A5F] cursor-pointer"
-                            />
-                            <span className="font-mono-exam text-xs font-bold mt-0.5 text-[#1E3A5F]">
-                              ({letter})
-                            </span>
-                            <span className="text-sm leading-relaxed">{opt}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {/* TCS iON Bottom Action Bar */}
-              <div className="px-6 py-3.5 bg-[#FAF9F6] border-t border-[#E4E1DA] flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={handleMarkForReviewAndNext}
-                    className="px-3.5 py-2 rounded-lg border border-purple-300 bg-purple-50 text-purple-900 text-xs font-semibold hover:bg-purple-100 cursor-pointer"
-                  >
-                    Mark for Review & Next
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleClearResponse}
-                    className="px-3.5 py-2 rounded-lg border border-[#D8D4CB] bg-white text-[#44403C] text-xs font-semibold hover:bg-stone-50 cursor-pointer"
-                  >
-                    Clear Response
-                  </button>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={handleSaveAndNext}
-                  className="px-5 py-2 rounded-lg bg-[#1E3A5F] text-white text-xs font-bold hover:bg-[#162C49] cursor-pointer"
-                >
-                  {currentIdx < activePaper.questions.length - 1 ? 'Save & Next →' : 'Save Response'}
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* Right: Question Palette */}
-          <aside className="lg:col-span-4 bg-white border border-[#E4E1DA] rounded-xl p-4 space-y-4">
-            <div className="text-xs font-bold uppercase tracking-wider text-[#18181B] border-b border-[#E4E1DA] pb-2">
-              Question Palette
-            </div>
-
-            {/* Status Legend */}
-            <div className="grid grid-cols-2 gap-2 text-[11px] text-[#44403C]">
-              <div className="flex items-center gap-1.5">
-                <span className="w-5 h-5 rounded bg-emerald-600 text-white font-mono-exam text-[10px] font-bold flex items-center justify-center">
-                  {counts.answered}
+        {/* Main Split Body */}
+        <div className="flex-1 flex min-h-0 overflow-hidden relative">
+          {/* LEFT: Sections + Sub-bar + Question Canvas + Footer */}
+          <div className="flex-1 flex flex-col min-w-0 bg-white relative">
+            {/* Section Tabs + Time Left Strip */}
+            <div className="shrink-0 bg-[#f4f4f4] border-b border-[#c5c5c5] px-2 pt-1.5 flex items-end justify-between gap-2 overflow-x-auto">
+              <div className="flex items-end gap-1 min-w-0">
+                <span className="text-[11px] font-bold text-[#444] pb-1.5 pr-1.5 hidden md:inline shrink-0">
+                  Sections
                 </span>
-                <span>Answered</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <span className="w-5 h-5 rounded bg-rose-600 text-white font-mono-exam text-[10px] font-bold flex items-center justify-center">
-                  {counts.not_answered}
-                </span>
-                <span>Not Answered</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <span className="w-5 h-5 rounded bg-stone-200 text-stone-800 font-mono-exam text-[10px] font-bold flex items-center justify-center">
-                  {counts.not_visited}
-                </span>
-                <span>Not Visited</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <span className="w-5 h-5 rounded bg-purple-600 text-white font-mono-exam text-[10px] font-bold flex items-center justify-center">
-                  {counts.marked}
-                </span>
-                <span>Marked</span>
-              </div>
-              <div className="col-span-2 flex items-center gap-1.5">
-                <span className="relative w-5 h-5 rounded bg-purple-600 text-white font-mono-exam text-[10px] font-bold flex items-center justify-center">
-                  {counts.answered_marked}
-                  <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-400 border border-white" />
-                </span>
-                <span>Answered & Marked for Review (Evaluated)</span>
-              </div>
-            </div>
-
-            {/* Numbered Grid */}
-            <div className="border-t border-[#E4E1DA] pt-3 max-h-[340px] overflow-y-auto">
-              <div className="grid grid-cols-5 sm:grid-cols-6 lg:grid-cols-5 gap-1.5">
-                {activePaper.questions.map((q, idx) => {
-                  const st = getQuestionStatus(q);
-                  const isCur = idx === currentIdx;
-                  const paletteStyle =
-                    st === 'answered'
-                      ? 'bg-emerald-600 text-white border-emerald-700'
-                      : st === 'not_answered'
-                        ? 'bg-rose-600 text-white border-rose-700'
-                        : st === 'marked' || st === 'answered_marked'
-                          ? 'bg-purple-600 text-white border-purple-700'
-                          : 'bg-stone-100 text-stone-800 border-stone-300';
-
+                {activePaper.sections.map((sec) => {
+                  const isAct = activeSection === sec;
+                  const sSum = sectionSummaries.find((x) => x.section === sec);
                   return (
                     <button
-                      key={q.id}
+                      key={sec}
                       type="button"
-                      onClick={() => navigateToQuestion(idx)}
-                      className={`relative h-9 rounded-lg border font-mono-exam text-xs font-bold cursor-pointer transition-all ${paletteStyle} ${
-                        isCur ? 'ring-2 ring-offset-1 ring-[#18181B]' : ''
+                      onClick={() => jumpToSection(sec)}
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-[12px] whitespace-nowrap rounded-t-[3px] border border-b-0 cursor-pointer transition-colors ${
+                        isAct
+                          ? 'bg-[#3b82b6] border-[#296896] text-white font-bold'
+                          : 'bg-[#e6e6e6] border-[#c4c4c4] text-[#222222] hover:bg-[#dceaf6] font-semibold'
                       }`}
                     >
-                      {idx + 1}
-                      {st === 'answered_marked' && (
-                        <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-400 border border-white" />
+                      <span>{sec}</span>
+                      {sSum && (
+                        <span
+                          className={`text-[10px] px-1 rounded-full font-bold ${
+                            isAct ? 'bg-white/20 text-white' : 'bg-[#d0d0d0] text-[#333]'
+                          }`}
+                        >
+                          {sSum.total}
+                        </span>
                       )}
                     </button>
                   );
                 })}
               </div>
+
+              <div className="flex items-center gap-2 pb-1.5 pl-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (cbtTimerKey && activePaper) {
+                      toggleTimer(cbtTimerKey, {
+                        label: `${activePaper.exam} CBT • Q${currentIdx + 1}/${activePaper.questions.length}`,
+                        totalSeconds: activePaper.duration_minutes * 60,
+                        tabSection: 'part_a',
+                      });
+                    }
+                  }}
+                  title={examRunning ? 'Pause timer' : 'Resume timer'}
+                  className="p-1 rounded-[2px] border border-[#bdbdbd] bg-white hover:bg-[#e9ecef] text-[#333] cursor-pointer"
+                >
+                  {examRunning ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
+                </button>
+                <div className="text-[12.5px] font-bold text-[#111] whitespace-nowrap">
+                  {isOvertime ? 'Overtime : ' : 'Time Left : '}
+                  <span
+                    className={`font-mono text-[13.5px] tabular-nums ${
+                      isOvertime || isUrgent ? 'text-[#c92a2a]' : 'text-[#000000]'
+                    }`}
+                  >
+                    {formatHMS(isOvertime ? elapsedSeconds - totalSec : remaining)}
+                  </span>
+                </div>
+              </div>
             </div>
-          </aside>
+
+            {/* Question Type & Marking Scheme Strip */}
+            {currentQ && (
+              <div className="shrink-0 bg-white border-b border-[#d4d4d4] px-3.5 py-1.5 flex flex-wrap items-center justify-between gap-2 text-[12px]">
+                <div>
+                  <span className="text-[#444]">Question Type : </span>
+                  <span className="font-bold text-[#000]">{currentQ.question_type}</span>
+                </div>
+                <div className="flex items-center gap-3">
+                  <span>
+                    <span className="text-[#444]">Marks for correct answer : </span>
+                    <span className="font-bold text-[#2b8a3e]">{currentQ.marks}</span>
+                  </span>
+                  <span className="text-[#aaa]">|</span>
+                  <span>
+                    <span className="text-[#444]">Negative Marks : </span>
+                    <span className="font-bold text-[#c92a2a]">{currentQ.negative_marks}</span>
+                  </span>
+                </div>
+              </div>
+            )}
+
+            {/* Question No. Strip */}
+            {currentQ && (
+              <div className="shrink-0 bg-[#fdfdfd] border-b border-[#e2e2e2] px-4 py-1.5 flex items-center justify-between gap-2">
+                <span className="text-[13.5px] font-bold text-[#111]">
+                  Question No. {currentIdx + 1}
+                </span>
+                <span className="text-[11px] text-[#666]">
+                  {currentQ.section} • {currentQ.exam} {currentQ.year}
+                </span>
+              </div>
+            )}
+
+            {/* Scrollable Question Canvas */}
+            <div
+              ref={questionScrollRef}
+              className="flex-1 overflow-y-auto px-5 py-4 bg-white"
+            >
+              {currentQ && (
+                <div
+                  className={
+                    currentQ.question_type === 'NAT' && currentQ.image_url
+                      ? 'flex flex-col lg:flex-row lg:items-start gap-5 max-w-[1040px]'
+                      : 'max-w-4xl space-y-4'
+                  }
+                >
+                  <div className="min-w-0 flex-1 space-y-3">
+                    {/* Dropped Notice */}
+                    {currentQ.is_dropped && (
+                      <div className="border border-[#e0a800] bg-[#fff8e1] text-[#664d03] px-3.5 py-2 text-[12.5px] rounded-[2px] flex items-center gap-2">
+                        <AlertTriangle className="w-4 h-4 shrink-0 text-[#b7791f]" />
+                        <span>
+                          <strong>Officially Dropped Question:</strong> IIT Bombay dropped this question and awarded{' '}
+                          <strong>+{currentQ.marks} marks</strong> to all candidates.
+                        </span>
+                      </div>
+                    )}
+
+                    {/* Official Cropped Diagram Image OR Text */}
+                    {currentQ.image_url ? (
+                      <div className="space-y-1.5">
+                        <div className="relative inline-block max-w-full group">
+                          <img
+                            src={currentQ.image_url}
+                            alt={`Question ${currentIdx + 1} official diagram`}
+                            onClick={() =>
+                              openImageZoom(
+                                currentQ.image_url!,
+                                `${activePaper.exam} ${currentQ.year} — Question No. ${currentIdx + 1}`
+                              )
+                            }
+                            className="block max-w-full max-h-[62vh] w-auto h-auto object-contain bg-white border border-[#e3e3e3] cursor-zoom-in"
+                          />
+                          <button
+                            type="button"
+                            onClick={() =>
+                              openImageZoom(
+                                currentQ.image_url!,
+                                `${activePaper.exam} ${currentQ.year} — Question No. ${currentIdx + 1}`
+                              )
+                            }
+                            className="absolute bottom-2 right-2 inline-flex items-center gap-1 px-2 py-1 rounded-[2px] bg-black/65 hover:bg-black/80 text-white text-[11px] font-medium cursor-pointer"
+                          >
+                            <ZoomIn className="w-3 h-3" />
+                            Zoom
+                          </button>
+                        </div>
+                        {currentQ.question_text.includes('animated GIF') && (
+                          <p className="text-[11.5px] text-[#775500] bg-[#fffbe6] border border-[#ffe58f] px-2.5 py-1 inline-block rounded-[2px]">
+                            Note: Original exam question contained an animated GIF; PDF shows static reference frames.
+                          </p>
+                        )}
+                      </div>
+                    ) : (
+                      <p className="text-[14.5px] leading-[1.65] text-[#111111] whitespace-pre-line">
+                        {currentQ.question_text}
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Answer Controls */}
+                  {currentQ.question_type === 'NAT' && (
+                    <div className="shrink-0 space-y-1.5">
+                      <div className="text-[11px] font-bold uppercase tracking-wide text-[#555]">
+                        Numerical Answer
+                      </div>
+                      <div className="inline-block bg-[#efefef] border border-[#b5b5b5] p-2.5 rounded-[2px] shadow-xs select-none">
+                        <input
+                          type="text"
+                          value={responses[currentQ.id] || ''}
+                          onChange={(e) =>
+                            setResponses((prev) => ({
+                              ...prev,
+                              [currentQ.id]: e.target.value.replace(/[^0-9.\-]/g, ''),
+                            }))
+                          }
+                          placeholder=""
+                          aria-label="Numerical Answer Input"
+                          className="block w-[186px] h-[30px] border border-[#6e6e6e] bg-white px-2 text-[14px] font-bold text-[#000] font-mono mb-2 focus:outline-none focus:border-[#2c5d8a]"
+                        />
+
+                        <button
+                          type="button"
+                          onClick={() => appendNATChar('BACK')}
+                          className="w-full h-[30px] mb-1.5 bg-white hover:bg-[#e3eef7] active:bg-[#d0e2f2] border border-[#9e9e9e] rounded-[2px] text-[12px] font-semibold text-[#111] cursor-pointer"
+                        >
+                          Backspace
+                        </button>
+
+                        <div className="grid grid-cols-3 gap-1.5 mb-1.5">
+                          {['7', '8', '9', '4', '5', '6', '1', '2', '3', '0', '.', '-'].map((k) => (
+                            <button
+                              key={k}
+                              type="button"
+                              onClick={() => appendNATChar(k)}
+                              className="w-[58px] h-[32px] bg-white hover:bg-[#e3eef7] active:bg-[#d0e2f2] border border-[#9e9e9e] rounded-[2px] text-[13px] font-bold text-[#111] cursor-pointer"
+                            >
+                              {k}
+                            </button>
+                          ))}
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => appendNATChar('CLR')}
+                          className="w-full h-[30px] bg-white hover:bg-[#e3eef7] active:bg-[#d0e2f2] border border-[#9e9e9e] rounded-[2px] text-[12px] font-semibold text-[#111] cursor-pointer"
+                        >
+                          Clear All
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  {currentQ.question_type === 'MSQ' && (
+                    <div className="pt-2 border-t border-[#ececec]">
+                      <p className="text-[11.5px] font-semibold text-[#555] mb-2.5">
+                        Select one or more correct option(s):
+                      </p>
+                      {isImageOptionOnly ? (
+                        <div className="flex flex-wrap items-center gap-3">
+                          {currentQ.options.map((opt, oIdx) => {
+                            const letter = opt.trim().toUpperCase() || String.fromCharCode(65 + oIdx);
+                            const selected = (responses[currentQ.id] || '')
+                              .split(',')
+                              .map((x) => x.trim())
+                              .includes(letter);
+                            return (
+                              <label
+                                key={letter}
+                                className={`inline-flex items-center gap-2 px-4 py-2 rounded-[2px] border cursor-pointer text-[13.5px] font-bold select-none transition-colors ${
+                                  selected
+                                    ? 'bg-[#e6f2fc] border-[#3b82b6] text-[#1a4971]'
+                                    : 'bg-white border-[#bdbdbd] text-[#222] hover:bg-[#f5f9fd]'
+                                }`}
+                              >
+                                <input
+                                  type="checkbox"
+                                  checked={selected}
+                                  onChange={() => toggleMSQOption(letter)}
+                                  className="w-4 h-4 accent-[#3b82b6] cursor-pointer"
+                                />
+                                <span>{letter}</span>
+                              </label>
+                            );
+                          })}
+                        </div>
+                      ) : (
+                        <div className="space-y-2 max-w-2xl">
+                          {currentQ.options.map((opt, oIdx) => {
+                            const letter = String.fromCharCode(65 + oIdx);
+                            const selected = (responses[currentQ.id] || '')
+                              .split(',')
+                              .map((x) => x.trim())
+                              .includes(letter);
+                            return (
+                              <label
+                                key={letter}
+                                className={`flex items-start gap-2.5 px-3 py-2 rounded-[2px] border cursor-pointer text-[13.5px] leading-snug ${
+                                  selected
+                                    ? 'bg-[#e6f2fc] border-[#3b82b6] text-[#111]'
+                                    : 'bg-white border-transparent hover:bg-[#f5f9fd] text-[#222]'
+                                }`}
+                              >
+                                <input
+                                  type="checkbox"
+                                  checked={selected}
+                                  onChange={() => toggleMSQOption(letter)}
+                                  className="w-4 h-4 mt-0.5 accent-[#3b82b6] cursor-pointer shrink-0"
+                                />
+                                <span className="font-bold text-[#333]">{letter}.</span>
+                                <span>{opt}</span>
+                              </label>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {currentQ.question_type === 'MCQ' && (
+                    <div className="pt-2 border-t border-[#ececec]">
+                      <p className="text-[11.5px] font-semibold text-[#555] mb-2.5">
+                        Choose the correct option:
+                      </p>
+                      {isImageOptionOnly ? (
+                        <div className="flex flex-wrap items-center gap-3">
+                          {currentQ.options.map((opt, oIdx) => {
+                            const letter = opt.trim().toUpperCase() || String.fromCharCode(65 + oIdx);
+                            const selected = responses[currentQ.id] === letter;
+                            return (
+                              <label
+                                key={letter}
+                                className={`inline-flex items-center gap-2 px-4 py-2 rounded-[2px] border cursor-pointer text-[13.5px] font-bold select-none transition-colors ${
+                                  selected
+                                    ? 'bg-[#e6f2fc] border-[#3b82b6] text-[#1a4971]'
+                                    : 'bg-white border-[#bdbdbd] text-[#222] hover:bg-[#f5f9fd]'
+                                }`}
+                              >
+                                <input
+                                  type="radio"
+                                  name={`tcs_q_${currentQ.id}`}
+                                  checked={selected}
+                                  onChange={() =>
+                                    setResponses((prev) => ({ ...prev, [currentQ.id]: letter }))
+                                  }
+                                  className="w-4 h-4 accent-[#3b82b6] cursor-pointer"
+                                />
+                                <span>{letter}</span>
+                              </label>
+                            );
+                          })}
+                        </div>
+                      ) : (
+                        <div className="space-y-2 max-w-2xl">
+                          {currentQ.options.map((opt, oIdx) => {
+                            const letter = String.fromCharCode(65 + oIdx);
+                            const selected = responses[currentQ.id] === letter;
+                            return (
+                              <label
+                                key={letter}
+                                className={`flex items-start gap-2.5 px-3 py-2 rounded-[2px] border cursor-pointer text-[13.5px] leading-snug ${
+                                  selected
+                                    ? 'bg-[#e6f2fc] border-[#3b82b6] text-[#111]'
+                                    : 'bg-white border-transparent hover:bg-[#f5f9fd] text-[#222]'
+                                }`}
+                              >
+                                <input
+                                  type="radio"
+                                  name={`tcs_q_${currentQ.id}`}
+                                  checked={selected}
+                                  onChange={() =>
+                                    setResponses((prev) => ({ ...prev, [currentQ.id]: letter }))
+                                  }
+                                  className="w-4 h-4 mt-0.5 accent-[#3b82b6] cursor-pointer shrink-0"
+                                />
+                                <span className="font-bold text-[#333]">{letter}.</span>
+                                <span>{opt}</span>
+                              </label>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* Bottom TCS iON Action Bar */}
+            <footer className="shrink-0 border-t border-[#bdbdbd] bg-[#f8f8f8] px-3.5 py-2 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleMarkForReviewAndNext}
+                  className="px-3.5 py-1.5 text-[12px] font-semibold bg-white hover:bg-[#eef4fa] text-[#222] border border-[#b5b5b5] rounded-[2px] cursor-pointer"
+                >
+                  Mark for Review &amp; Next
+                </button>
+                <button
+                  type="button"
+                  onClick={handleClearResponse}
+                  className="px-3.5 py-1.5 text-[12px] font-semibold bg-white hover:bg-[#eef4fa] text-[#222] border border-[#b5b5b5] rounded-[2px] cursor-pointer"
+                >
+                  Clear Response
+                </button>
+                <button
+                  type="button"
+                  disabled={currentIdx === 0}
+                  onClick={() => navigateToQuestion(currentIdx - 1)}
+                  className="px-3.5 py-1.5 text-[12px] font-semibold bg-white hover:bg-[#eef4fa] disabled:opacity-45 disabled:cursor-not-allowed text-[#222] border border-[#b5b5b5] rounded-[2px] cursor-pointer"
+                >
+                  Previous
+                </button>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleSaveAndNext}
+                  className="px-5 py-1.5 text-[12px] font-bold bg-[#3b82b6] hover:bg-[#2c6da0] text-white border border-[#286090] rounded-[2px] cursor-pointer"
+                >
+                  {currentIdx < activePaper.questions.length - 1 ? 'Save & Next' : 'Save'}
+                </button>
+                {/* Mobile-only Submit trigger when palette collapsed */}
+                {!paletteOpen && (
+                  <button
+                    type="button"
+                    onClick={() => setConfirmSubmitOpen(true)}
+                    className="px-4 py-1.5 text-[12px] font-bold bg-[#28a745] hover:bg-[#218838] text-white border border-[#1e7e34] rounded-[2px] cursor-pointer"
+                  >
+                    Submit
+                  </button>
+                )}
+              </div>
+            </footer>
+
+            {/* Collapsible << / >> Handle */}
+            <button
+              type="button"
+              onClick={() => setPaletteOpen((o) => !o)}
+              title={paletteOpen ? 'Collapse Question Palette' : 'Expand Question Palette'}
+              className="absolute right-0 top-1/2 -translate-y-1/2 z-10 w-[14px] h-[44px] bg-[#222222] hover:bg-[#3b82b6] text-white flex items-center justify-center rounded-l-[3px] cursor-pointer"
+            >
+              {paletteOpen ? <ChevronRight className="w-3.5 h-3.5" /> : <ChevronLeft className="w-3.5 h-3.5" />}
+            </button>
+          </div>
+
+          {/* RIGHT: Authentic TCS iON Sky-Blue Palette Panel */}
+          {paletteOpen && (
+            <aside className="w-[252px] shrink-0 bg-[#e5f0f9] border-l border-[#a3c2db] flex flex-col max-sm:absolute max-sm:inset-y-0 max-sm:right-0 max-sm:z-20 max-sm:shadow-xl">
+              {/* Candidate Profile Bar */}
+              <div className="shrink-0 bg-white border-b border-[#c5d7e6] p-2.5 flex items-center gap-2.5">
+                <div className="w-[44px] h-[50px] bg-[#edf2f7] border border-[#b5c4d0] flex items-center justify-center shrink-0">
+                  <User className="w-7 h-7 text-[#6b7f92]" />
+                </div>
+                <div className="min-w-0 leading-tight">
+                  <div className="text-[13px] font-bold text-[#111] truncate">Candidate</div>
+                  <div className="text-[11px] text-[#555] truncate">DAT Practice Lab</div>
+                </div>
+              </div>
+
+              {/* Shaped Status Legend */}
+              <div className="shrink-0 bg-[#f7fbff] border-b border-[#c5d7e6] p-2.5 grid grid-cols-2 gap-x-2 gap-y-2 text-[10.5px] leading-tight text-[#222]">
+                <div className="flex items-center gap-1.5">
+                  <TcsIonBadge status="answered" label={totalCounts.answered} size="sm" />
+                  <span>Answered</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <TcsIonBadge status="not_answered" label={totalCounts.not_answered} size="sm" />
+                  <span>Not Answered</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <TcsIonBadge status="not_visited" label={totalCounts.not_visited} size="sm" />
+                  <span>Not Visited</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <TcsIonBadge status="marked" label={totalCounts.marked} size="sm" />
+                  <span>Marked for Review</span>
+                </div>
+                <div className="col-span-2 flex items-center gap-1.5">
+                  <TcsIonBadge status="answered_marked" label={totalCounts.answered_marked} size="sm" />
+                  <span className="leading-[1.2]">
+                    Answered &amp; Marked for Review (will be considered for evaluation)
+                  </span>
+                </div>
+              </div>
+
+              {/* Section Header Bar */}
+              <div className="shrink-0 bg-[#4a8ec2] text-white px-3 py-1.5 flex items-center justify-between gap-2 text-[12px] font-bold">
+                <span className="truncate">{showAllPalette ? 'All Sections' : activeSection}</span>
+                <button
+                  type="button"
+                  onClick={() => setShowAllPalette((v) => !v)}
+                  className="text-[10px] font-semibold underline text-white/90 hover:text-white shrink-0 cursor-pointer"
+                >
+                  {showAllPalette ? 'This Sec' : `All (${activePaper.questions.length})`}
+                </button>
+              </div>
+
+              {/* Question Number Grid */}
+              <div className="flex-1 overflow-y-auto px-3 py-2.5 bg-[#e5f0f9]">
+                <div className="text-[11.5px] font-bold text-[#1f3b54] mb-2">Choose a Question</div>
+                <div className="grid grid-cols-4 gap-2.5 justify-items-center">
+                  {paletteQuestions.map(({ q, idx }) => {
+                    const st = getQuestionStatus(q);
+                    return (
+                      <button
+                        key={q.id}
+                        type="button"
+                        onClick={() => navigateToQuestion(idx)}
+                        className="cursor-pointer transition-transform active:scale-95 focus:outline-none"
+                        title={`Question ${idx + 1} (${q.question_type})`}
+                      >
+                        <TcsIonBadge status={st} label={idx + 1} active={idx === currentIdx} />
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Submit Button Footer */}
+              <div className="shrink-0 p-2.5 border-t border-[#a3c2db] bg-[#e5f0f9]">
+                <button
+                  type="button"
+                  onClick={() => setConfirmSubmitOpen(true)}
+                  className="w-full py-2 bg-[#4a8ec2] hover:bg-[#387ab0] text-white text-[13px] font-bold rounded-[2px] border border-[#3472a3] cursor-pointer"
+                >
+                  Submit
+                </button>
+              </div>
+            </aside>
+          )}
         </div>
+
+        {/* MODAL: Submit Confirmation with Authentic Exam Summary Table */}
+        {confirmSubmitOpen && (
+          <div
+            className="fixed inset-0 z-[70] bg-black/55 flex items-center justify-center p-4"
+            onClick={() => setConfirmSubmitOpen(false)}
+          >
+            <div
+              className="w-full max-w-2xl bg-white border border-[#999] rounded-[3px] shadow-2xl overflow-hidden"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="bg-[#367fa9] text-white px-4 py-2 flex items-center justify-between text-[13px] font-bold">
+                <span>Exam Summary</span>
+                <button
+                  type="button"
+                  onClick={() => setConfirmSubmitOpen(false)}
+                  className="cursor-pointer hover:bg-white/20 p-0.5 rounded"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="p-4 space-y-4">
+                <div className="overflow-x-auto">
+                  <table className="w-full border-collapse text-[12px] text-center">
+                    <thead>
+                      <tr className="bg-[#e8f1f8] text-[#1f3b54]">
+                        <th className="border border-[#c5d7e6] px-2.5 py-2 text-left">Section Name</th>
+                        <th className="border border-[#c5d7e6] px-2 py-2">No. of Questions</th>
+                        <th className="border border-[#c5d7e6] px-2 py-2">Answered</th>
+                        <th className="border border-[#c5d7e6] px-2 py-2">Not Answered</th>
+                        <th className="border border-[#c5d7e6] px-2 py-2">Marked</th>
+                        <th className="border border-[#c5d7e6] px-2 py-2">Answered &amp; Marked</th>
+                        <th className="border border-[#c5d7e6] px-2 py-2">Not Visited</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {sectionSummaries.map((s) => (
+                        <tr key={s.section}>
+                          <td className="border border-[#d4d4d4] px-2.5 py-1.5 text-left font-semibold">
+                            {s.section}
+                          </td>
+                          <td className="border border-[#d4d4d4] px-2 py-1.5">{s.total}</td>
+                          <td className="border border-[#d4d4d4] px-2 py-1.5 font-bold text-[#2b8a3e]">
+                            {s.answered}
+                          </td>
+                          <td className="border border-[#d4d4d4] px-2 py-1.5 font-bold text-[#c92a2a]">
+                            {s.not_answered}
+                          </td>
+                          <td className="border border-[#d4d4d4] px-2 py-1.5 font-bold text-[#5b4499]">
+                            {s.marked}
+                          </td>
+                          <td className="border border-[#d4d4d4] px-2 py-1.5 font-bold text-[#5b4499]">
+                            {s.answered_marked}
+                          </td>
+                          <td className="border border-[#d4d4d4] px-2 py-1.5 text-[#555]">{s.not_visited}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                <p className="text-[13px] text-center text-[#222] font-semibold">
+                  Are you sure you want to submit for final marking?
+                  <span className="block text-[11.5px] font-normal text-[#666] mt-0.5">
+                    No changes will be allowed after submission.
+                  </span>
+                </p>
+
+                <div className="flex items-center justify-center gap-3 pt-1">
+                  <button
+                    type="button"
+                    onClick={handleSubmitExam}
+                    className="px-6 py-1.5 bg-[#3b82b6] hover:bg-[#2c6da0] text-white text-[12.5px] font-bold rounded-[2px] border border-[#286090] cursor-pointer"
+                  >
+                    Yes
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmSubmitOpen(false)}
+                    className="px-6 py-1.5 bg-white hover:bg-[#f0f0f0] text-[#222] text-[12.5px] font-bold rounded-[2px] border border-[#aaa] cursor-pointer"
+                  >
+                    No
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* MODAL: Question Paper Overview */}
+        {questionPaperModalOpen && (
+          <div
+            className="fixed inset-0 z-[70] bg-black/55 flex items-center justify-center p-4"
+            onClick={() => setQuestionPaperModalOpen(false)}
+          >
+            <div
+              className="w-full max-w-4xl max-h-[88vh] bg-white border border-[#999] rounded-[3px] shadow-2xl flex flex-col overflow-hidden"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="bg-[#367fa9] text-white px-4 py-2 flex items-center justify-between text-[13px] font-bold shrink-0">
+                <span>Question Paper — {activePaper.title}</span>
+                <button
+                  type="button"
+                  onClick={() => setQuestionPaperModalOpen(false)}
+                  className="cursor-pointer hover:bg-white/20 p-0.5 rounded"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              <div className="flex-1 overflow-y-auto p-4 divide-y divide-[#dcdcdc]">
+                {activePaper.questions.map((q, idx) => (
+                  <div key={q.id} className="py-4 space-y-2">
+                    <div className="flex items-center justify-between gap-2 text-[12px]">
+                      <div className="flex items-center gap-2">
+                        <span className="font-bold text-[#1f3b54]">Q.{idx + 1}</span>
+                        <span className="px-1.5 py-0.5 bg-[#e8f1f8] border border-[#c5d7e6] text-[#1f3b54] font-bold text-[10.5px]">
+                          {q.question_type}
+                        </span>
+                        <span className="text-[#666]">{q.section}</span>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <span className="text-[#444]">
+                          [+{q.marks} / -{q.negative_marks}]
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            navigateToQuestion(idx);
+                            setQuestionPaperModalOpen(false);
+                          }}
+                          className="text-[#2c6da0] hover:underline font-bold cursor-pointer"
+                        >
+                          Jump to Q.{idx + 1}
+                        </button>
+                      </div>
+                    </div>
+                    {q.image_url ? (
+                      <img
+                        src={q.image_url}
+                        alt={`Question ${idx + 1}`}
+                        onClick={() => openImageZoom(q.image_url!, `Question No. ${idx + 1}`)}
+                        className="max-w-full max-h-[360px] object-contain border border-[#e3e3e3] cursor-zoom-in"
+                      />
+                    ) : (
+                      <p className="text-[13px] text-[#111] whitespace-pre-line">{q.question_text}</p>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* MODAL: Official Instructions */}
+        {instructionsModalOpen && (
+          <div
+            className="fixed inset-0 z-[70] bg-black/55 flex items-center justify-center p-4"
+            onClick={() => setInstructionsModalOpen(false)}
+          >
+            <div
+              className="w-full max-w-2xl max-h-[85vh] bg-white border border-[#999] rounded-[3px] shadow-2xl flex flex-col overflow-hidden"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="bg-[#367fa9] text-white px-4 py-2 flex items-center justify-between text-[13px] font-bold shrink-0">
+                <span>General Instructions — {activePaper.exam} Part A</span>
+                <button
+                  type="button"
+                  onClick={() => setInstructionsModalOpen(false)}
+                  className="cursor-pointer hover:bg-white/20 p-0.5 rounded"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              <div className="flex-1 overflow-y-auto p-5 space-y-4 text-[12.5px] leading-relaxed text-[#222]">
+                <div>
+                  <h3 className="font-bold text-[#1f3b54] mb-1">Exam Duration &amp; Marking</h3>
+                  <p>
+                    Total Duration: <strong>{activePaper.duration_minutes} minutes</strong> • Total Questions:{' '}
+                    <strong>{activePaper.questions.length}</strong> • Maximum Marks:{' '}
+                    <strong>{activePaper.total_marks}</strong>
+                  </p>
+                  <p className="mt-1 font-mono text-[12px] bg-[#f4f8fb] border border-[#c5d7e6] px-2.5 py-1.5">
+                    {activePaper.marking_summary}
+                  </p>
+                </div>
+
+                <div>
+                  <h3 className="font-bold text-[#1f3b54] mb-2">Question Palette Symbols</h3>
+                  <ul className="space-y-2.5">
+                    <li className="flex items-center gap-3">
+                      <TcsIonBadge status="not_visited" label="1" size="sm" />
+                      <span>You have not visited the question yet.</span>
+                    </li>
+                    <li className="flex items-center gap-3">
+                      <TcsIonBadge status="not_answered" label="2" size="sm" />
+                      <span>You have not answered the question.</span>
+                    </li>
+                    <li className="flex items-center gap-3">
+                      <TcsIonBadge status="answered" label="3" size="sm" />
+                      <span>You have answered the question.</span>
+                    </li>
+                    <li className="flex items-center gap-3">
+                      <TcsIonBadge status="marked" label="4" size="sm" />
+                      <span>You have NOT answered the question, but marked it for review.</span>
+                    </li>
+                    <li className="flex items-center gap-3">
+                      <TcsIonBadge status="answered_marked" label="5" size="sm" />
+                      <span>
+                        Answered &amp; Marked for Review — <strong>will be considered for evaluation</strong>.
+                      </span>
+                    </li>
+                  </ul>
+                </div>
+
+                <div>
+                  <h3 className="font-bold text-[#1f3b54] mb-1">Navigating &amp; Answering</h3>
+                  <ul className="list-disc pl-5 space-y-1">
+                    <li>
+                      Click <strong>Save &amp; Next</strong> to save your answer for the current question and move to
+                      the next question.
+                    </li>
+                    <li>
+                      Click <strong>Mark for Review &amp; Next</strong> to flag a question for later review.
+                    </li>
+                    <li>
+                      For <strong>NAT</strong> questions, use either the on-screen virtual numeric keypad or your
+                      keyboard.
+                    </li>
+                    <li>
+                      For <strong>MSQ</strong> questions, select all correct options. No partial marks are awarded.
+                    </li>
+                    <li>Click any official diagram image to open the high-resolution zoom viewer.</li>
+                  </ul>
+                </div>
+              </div>
+              <div className="shrink-0 bg-[#f4f4f4] border-t border-[#ccc] px-4 py-2 text-right">
+                <button
+                  type="button"
+                  onClick={() => setInstructionsModalOpen(false)}
+                  className="px-4 py-1.5 bg-[#3b82b6] text-white text-[12px] font-bold rounded-[2px] cursor-pointer"
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {ZoomLightbox}
       </div>
     );
   }
@@ -750,28 +1479,36 @@ export const PartAStudio: React.FC = () => {
     let correct = 0;
     let wrong = 0;
     let unattempted = 0;
+    let droppedCount = 0;
     let totalScore = 0;
     let negDeducted = 0;
 
     const evaluated = activePaper.questions.map((q, idx) => {
       const userAns = (responses[q.id] || '').trim();
+      if (q.is_dropped) {
+        droppedCount += 1;
+        correct += 1;
+        totalScore += q.marks;
+        return { q, idx, userAns, status: 'correct' as const, isDropped: true, delta: q.marks };
+      }
       if (!userAns) {
         unattempted += 1;
-        return { q, idx, userAns: '', status: 'unattempted' as const, delta: 0 };
+        return { q, idx, userAns: '', status: 'unattempted' as const, isDropped: false, delta: 0 };
       }
       if (isAnswerCorrect(q, userAns)) {
         correct += 1;
         totalScore += q.marks;
-        return { q, idx, userAns, status: 'correct' as const, delta: q.marks };
+        return { q, idx, userAns, status: 'correct' as const, isDropped: false, delta: q.marks };
       }
       wrong += 1;
       totalScore -= q.negative_marks;
       negDeducted += q.negative_marks;
-      return { q, idx, userAns, status: 'wrong' as const, delta: -q.negative_marks };
+      return { q, idx, userAns, status: 'wrong' as const, isDropped: false, delta: -q.negative_marks };
     });
 
     totalScore = Math.round(totalScore * 100) / 100;
-    const accuracy = correct + wrong > 0 ? Math.round((correct / (correct + wrong)) * 100) : 0;
+    const scoredCorrect = correct - droppedCount;
+    const accuracy = scoredCorrect + wrong > 0 ? Math.round((scoredCorrect / (scoredCorrect + wrong)) * 100) : 0;
 
     const filteredReview = evaluated.filter((item) => {
       if (reviewFilter === 'all') return true;
@@ -821,7 +1558,9 @@ export const PartAStudio: React.FC = () => {
               <div className="font-mono-exam text-xl font-bold text-[#18181B] mt-0.5">{accuracy}%</div>
             </div>
             <div className="p-3.5 rounded-lg bg-emerald-50 border border-emerald-200">
-              <div className="text-[11px] text-emerald-800">Correct</div>
+              <div className="text-[11px] text-emerald-800">
+                Correct{droppedCount > 0 ? ` (incl. ${droppedCount} drop)` : ''}
+              </div>
               <div className="font-mono-exam text-xl font-bold text-emerald-800 mt-0.5">{correct}</div>
             </div>
             <div className="p-3.5 rounded-lg bg-rose-50 border border-rose-200">
@@ -863,7 +1602,7 @@ export const PartAStudio: React.FC = () => {
         </div>
 
         <div className="space-y-4">
-          {filteredReview.map(({ q, idx, userAns, status, delta }) => (
+          {filteredReview.map(({ q, idx, userAns, status, isDropped, delta }) => (
             <div key={q.id} className="bg-white border border-[#E4E1DA] rounded-xl p-5 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
@@ -879,11 +1618,13 @@ export const PartAStudio: React.FC = () => {
                 </div>
                 <span
                   className={`inline-flex items-center gap-1 text-xs font-bold px-2.5 py-0.5 rounded-full ${
-                    status === 'correct'
-                      ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                      : status === 'wrong'
-                        ? 'bg-rose-50 text-rose-800 border border-rose-200'
-                        : 'bg-stone-100 text-stone-700'
+                    isDropped
+                      ? 'bg-amber-50 text-amber-800 border border-amber-200'
+                      : status === 'correct'
+                        ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                        : status === 'wrong'
+                          ? 'bg-rose-50 text-rose-800 border border-rose-200'
+                          : 'bg-stone-100 text-stone-700'
                   }`}
                 >
                   {status === 'correct' ? (
@@ -893,21 +1634,38 @@ export const PartAStudio: React.FC = () => {
                   ) : (
                     <HelpCircle className="w-3.5 h-3.5" />
                   )}
-                  {status === 'correct' ? `+${delta} marks` : status === 'wrong' ? `${delta} marks` : 'Unattempted'}
+                  {isDropped
+                    ? `Dropped (+${delta} to all)`
+                    : status === 'correct'
+                      ? `+${delta} marks`
+                      : status === 'wrong'
+                        ? `${delta} marks`
+                        : 'Unattempted'}
                 </span>
               </div>
 
-              <p className="text-sm text-[#18181B] whitespace-pre-line leading-relaxed">{q.question_text}</p>
+              {q.image_url ? (
+                <div className="relative inline-block max-w-full">
+                  <img
+                    src={q.image_url}
+                    alt={`Question ${idx + 1} diagram`}
+                    onClick={() => openImageZoom(q.image_url!, `${q.exam} ${q.year} — Q${idx + 1}`)}
+                    className="max-w-full max-h-[380px] object-contain border border-[#E4E1DA] rounded-md cursor-zoom-in bg-white"
+                  />
+                  <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 px-2 py-0.5 rounded bg-black/65 text-white text-[10px]">
+                    <ZoomIn className="w-3 h-3" />
+                    Zoom
+                  </span>
+                </div>
+              ) : (
+                <p className="text-sm text-[#18181B] whitespace-pre-line leading-relaxed">{q.question_text}</p>
+              )}
 
-              {q.options.length > 0 && (
+              {!q.image_url && q.options.length > 0 && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                   {q.options.map((opt, oIdx) => {
                     const letter = String.fromCharCode(65 + oIdx);
-                    const officialLetters = q.correct_answer
-                      .replace(/[()]/g, '')
-                      .split(/\s*(?:,|or)\s*/i)
-                      .map((x) => x.trim().toUpperCase())
-                      .filter(Boolean);
+                    const officialLetters = getOfficialOptionLetters(q.correct_answer);
                     const isOfficial = officialLetters.includes(letter);
                     const isUser = userAns.split(',').includes(letter);
                     return (
@@ -946,6 +1704,8 @@ export const PartAStudio: React.FC = () => {
             </div>
           ))}
         </div>
+
+        {ZoomLightbox}
       </div>
     );
   }
@@ -958,14 +1718,14 @@ export const PartAStudio: React.FC = () => {
       <header className="border-b border-[#E4E1DA] pb-5 flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#78716C]">
-            NIFT GAT & CEED Part A • Real Past Papers
+            NIFT GAT &amp; CEED Part A • Real Past Papers
           </p>
           <h1 className="font-serif-editorial text-3xl font-medium text-[#18181B] mt-1">
-            Part A CBT Exam & Prep Studio
+            Part A CBT Exam &amp; Prep Studio
           </h1>
           <p className="text-sm text-[#57534E] mt-1 max-w-2xl">
-            Practise verified past IIT Bombay CEED Part A (NAT, MSQ, MCQ) and NIFT GAT papers inside a realistic
-            TCS iON-style computer-based exam interface, or drill individual topics with instant solutions.
+            Attempt official IIT Bombay CEED Part A papers with real cropped PDF diagrams inside a full-screen
+            TCS iON CBT interface, plus NIFT GAT past papers and topic drills.
           </p>
         </div>
 
@@ -989,63 +1749,124 @@ export const PartAStudio: React.FC = () => {
             }`}
           >
             <BookOpen className="w-3.5 h-3.5" />
-            Question Prep & Notes ({allQuestions.length})
+            Question Prep &amp; Notes ({allQuestions.length})
           </button>
         </div>
       </header>
 
       {loading ? (
-        <div className="py-12 text-center text-sm text-[#78716C]">Loading verified CEED & NIFT Part A papers...</div>
+        <div className="py-12 text-center text-sm text-[#78716C]">Loading verified CEED &amp; NIFT Part A papers...</div>
       ) : tab === 'cbt' ? (
         <div className="space-y-8">
-          {/* Available CBT Papers */}
-          <section className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            {papers.map((paper) => (
-              <div
-                key={paper.id}
-                className="bg-white border border-[#E4E1DA] hover:border-[#1E3A5F]/50 rounded-xl p-5 flex flex-col justify-between space-y-4 shadow-xs transition-all"
-              >
-                <div className="space-y-2.5">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span
-                      className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider border ${
-                        paper.exam === 'CEED'
-                          ? 'bg-amber-50 text-amber-900 border-amber-200'
-                          : 'bg-sky-50 text-sky-900 border-sky-200'
-                      }`}
-                    >
-                      <Sparkles className="w-3 h-3" />
-                      {paper.exam} Official CBT Format
-                    </span>
-                    <span className="font-mono-exam text-xs font-bold text-[#1E3A5F] px-2 py-0.5 rounded bg-[#1E3A5F]/10">
-                      {paper.duration_minutes}m • {paper.questions.length} Qs • {paper.total_marks} Marks
-                    </span>
-                  </div>
-
-                  <h2 className="font-serif-editorial text-xl font-semibold text-[#18181B]">
-                    {paper.title}
-                  </h2>
-                  <p className="text-xs text-[#57534E] leading-relaxed">{paper.description}</p>
-                  <p className="font-mono-exam text-[11px] text-[#78716C]">{paper.marking_summary}</p>
-                </div>
-
-                <div className="pt-3 border-t border-[#E4E1DA] flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-1.5 text-xs text-[#78716C]">
-                    <Layers className="w-3.5 h-3.5" />
-                    <span>{paper.sections.join(' • ')}</span>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => startCBTExam(paper)}
-                    className="inline-flex items-center gap-1.5 text-xs font-bold px-4 py-2 rounded-lg bg-[#1E3A5F] text-white hover:bg-[#162C49] cursor-pointer shrink-0"
-                  >
-                    <Play className="w-3.5 h-3.5" />
-                    Start CBT Exam
-                  </button>
-                </div>
+          {/* Official Visual Diagram Papers (CEED 2026 / 2024 / 2023) */}
+          {visualPapers.length > 0 && (
+            <section className="space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-xs font-bold uppercase tracking-[0.14em] text-[#1E3A5F] inline-flex items-center gap-1.5">
+                  <ImageIcon className="w-4 h-4" />
+                  Complete Official Visual Papers (With Original PDF Diagrams)
+                </h2>
+                <span className="text-[11px] font-medium text-[#57534E]">
+                  Full-screen TCS iON interface • Click-to-zoom diagrams
+                </span>
               </div>
-            ))}
+
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                {visualPapers.map((paper) => (
+                  <div
+                    key={paper.id}
+                    className="bg-white border-2 border-[#367fa9]/30 hover:border-[#2c5d8a] rounded-xl p-5 flex flex-col justify-between space-y-4 shadow-xs transition-all"
+                  >
+                    <div className="space-y-2.5">
+                      <div className="flex flex-wrap items-center justify-between gap-1.5">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#e8f2fa] text-[#1e4d78] border border-[#9fc3e3]">
+                          <ImageIcon className="w-3 h-3" />
+                          Official PDF Diagrams
+                        </span>
+                        <span className="font-mono-exam text-[11px] font-bold text-[#1E3A5F]">
+                          {paper.duration_minutes}m • {paper.questions.length}Q • {paper.total_marks}M
+                        </span>
+                      </div>
+                      <h3 className="font-serif-editorial text-lg font-semibold text-[#18181B] leading-snug">
+                        {paper.title}
+                      </h3>
+                      <p className="text-xs text-[#57534E] leading-relaxed">{paper.description}</p>
+                      <p className="font-mono-exam text-[11px] text-[#78716C]">{paper.marking_summary}</p>
+                    </div>
+
+                    <div className="pt-3 border-t border-[#E4E1DA] flex items-center justify-between gap-2">
+                      <span className="text-[11px] text-[#57534E] font-medium">
+                        {paper.sections.join(' • ')}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => startCBTExam(paper)}
+                        className="inline-flex items-center gap-1.5 text-xs font-bold px-3.5 py-2 rounded-lg bg-[#2c5d8a] text-white hover:bg-[#1f476b] cursor-pointer shrink-0"
+                      >
+                        <Play className="w-3.5 h-3.5" />
+                        Launch CBT
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* Archive & NIFT GAT Papers */}
+          <section className="space-y-3">
+            <h2 className="text-xs font-bold uppercase tracking-[0.14em] text-[#78716C] inline-flex items-center gap-1.5">
+              <Layers className="w-4 h-4" />
+              Past Paper Archives &amp; Speed Drills (NIFT GAT &amp; CEED)
+            </h2>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+              {archivePapers.map((paper) => (
+                <div
+                  key={paper.id}
+                  className="bg-white border border-[#E4E1DA] hover:border-[#1E3A5F]/50 rounded-xl p-5 flex flex-col justify-between space-y-4 shadow-xs transition-all"
+                >
+                  <div className="space-y-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span
+                        className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider border ${
+                          paper.exam === 'CEED'
+                            ? 'bg-amber-50 text-amber-900 border-amber-200'
+                            : 'bg-sky-50 text-sky-900 border-sky-200'
+                        }`}
+                      >
+                        <Sparkles className="w-3 h-3" />
+                        {paper.exam} Official CBT Format
+                      </span>
+                      <span className="font-mono-exam text-xs font-bold text-[#1E3A5F] px-2 py-0.5 rounded bg-[#1E3A5F]/10">
+                        {paper.duration_minutes}m • {paper.questions.length} Qs • {paper.total_marks} Marks
+                      </span>
+                    </div>
+
+                    <h2 className="font-serif-editorial text-xl font-semibold text-[#18181B]">
+                      {paper.title}
+                    </h2>
+                    <p className="text-xs text-[#57534E] leading-relaxed">{paper.description}</p>
+                    <p className="font-mono-exam text-[11px] text-[#78716C]">{paper.marking_summary}</p>
+                  </div>
+
+                  <div className="pt-3 border-t border-[#E4E1DA] flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-1.5 text-xs text-[#78716C]">
+                      <Layers className="w-3.5 h-3.5" />
+                      <span>{paper.sections.join(' • ')}</span>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => startCBTExam(paper)}
+                      className="inline-flex items-center gap-1.5 text-xs font-bold px-4 py-2 rounded-lg bg-[#1E3A5F] text-white hover:bg-[#162C49] cursor-pointer shrink-0"
+                    >
+                      <Play className="w-3.5 h-3.5" />
+                      Start CBT Exam
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
           </section>
 
           {/* Past CBT Attempts Log */}
@@ -1094,7 +1915,7 @@ export const PartAStudio: React.FC = () => {
             >
               <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#1E3A5F]">
                 <Award className="w-4 h-4" />
-                High-Yield Part A Formulas, Design History & Shortcut Notes ({studyNotes.length} Guides)
+                High-Yield Part A Formulas, Design History &amp; Shortcut Notes ({studyNotes.length} Guides)
               </span>
               <span className="inline-flex items-center gap-1 text-xs font-medium text-[#78716C]">
                 {notesOpen ? 'Hide' : 'Expand'}
@@ -1138,7 +1959,7 @@ export const PartAStudio: React.FC = () => {
               }}
               className="text-xs px-3 py-1.5 rounded-lg border border-[#D8D4CB] bg-white font-medium"
             >
-              <option value="ALL">All Exams (CEED & NIFT)</option>
+              <option value="ALL">All Exams (CEED &amp; NIFT)</option>
               <option value="CEED">CEED Part A Only</option>
               <option value="NIFT">NIFT GAT Only</option>
             </select>
@@ -1167,6 +1988,17 @@ export const PartAStudio: React.FC = () => {
               <option value="MCQ">MCQ (Single Choice)</option>
             </select>
 
+            <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1E3A5F] bg-[#eef4fa] border border-[#bfd5ea] px-2.5 py-1.5 rounded-lg cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={prepVisualOnly}
+                onChange={(e) => setPrepVisualOnly(e.target.checked)}
+                className="accent-[#2c5d8a] cursor-pointer"
+              />
+              <ImageIcon className="w-3.5 h-3.5" />
+              With Diagrams ({visualCount})
+            </label>
+
             <span className="ml-auto text-xs font-mono-exam text-[#78716C]">
               Showing {filteredPrepQuestions.length} real questions
             </span>
@@ -1178,6 +2010,11 @@ export const PartAStudio: React.FC = () => {
               const userAns = prepResponses[q.id] || '';
               const checked = Boolean(prepChecked[q.id]);
               const correct = checked && isAnswerCorrect(q, userAns);
+              const isImgOptOnly = Boolean(
+                q.image_url &&
+                  q.options.length > 0 &&
+                  q.options.every((opt) => /^[A-D]$/i.test(opt.trim()))
+              );
 
               return (
                 <div key={q.id} className="bg-white border border-[#E4E1DA] rounded-xl p-5 space-y-3.5">
@@ -1193,15 +2030,37 @@ export const PartAStudio: React.FC = () => {
                         {q.question_type}
                       </span>
                       <span className="text-xs text-[#78716C]">{q.section}</span>
+                      {q.image_url && (
+                        <span className="inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#e8f2fa] text-[#1e4d78] border border-[#b6d3ec]">
+                          <ImageIcon className="w-3 h-3" />
+                          Diagram
+                        </span>
+                      )}
                     </div>
                     <span className="font-mono-exam text-xs text-[#78716C]">
                       +{q.marks} / -{q.negative_marks}
                     </span>
                   </div>
 
-                  <p className="text-sm text-[#18181B] whitespace-pre-line leading-relaxed font-medium">
-                    {q.question_text}
-                  </p>
+                  {q.image_url ? (
+                    <div className="relative inline-block max-w-full">
+                      <img
+                        src={q.image_url}
+                        alt={`${q.exam} ${q.year} question diagram`}
+                        loading="lazy"
+                        onClick={() => openImageZoom(q.image_url!, `${q.exam} ${q.year} — #${idx + 1}`)}
+                        className="max-w-full max-h-[420px] object-contain border border-[#E4E1DA] rounded-md cursor-zoom-in bg-white"
+                      />
+                      <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 px-2 py-0.5 rounded bg-black/65 text-white text-[10px]">
+                        <ZoomIn className="w-3 h-3" />
+                        Zoom
+                      </span>
+                    </div>
+                  ) : (
+                    <p className="text-sm text-[#18181B] whitespace-pre-line leading-relaxed font-medium">
+                      {q.question_text}
+                    </p>
+                  )}
 
                   {q.question_type === 'NAT' ? (
                     <input
@@ -1218,9 +2077,15 @@ export const PartAStudio: React.FC = () => {
                       className="w-48 font-mono-exam text-sm px-3 py-2 rounded-lg border border-[#D8D4CB] bg-[#FAF9F6]"
                     />
                   ) : (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div
+                      className={
+                        isImgOptOnly ? 'flex flex-wrap gap-2' : 'grid grid-cols-1 sm:grid-cols-2 gap-2'
+                      }
+                    >
                       {q.options.map((opt, oIdx) => {
-                        const letter = String.fromCharCode(65 + oIdx);
+                        const letter = isImgOptOnly
+                          ? opt.trim().toUpperCase() || String.fromCharCode(65 + oIdx)
+                          : String.fromCharCode(65 + oIdx);
                         const isSelected =
                           q.question_type === 'MSQ'
                             ? userAns
@@ -1228,12 +2093,8 @@ export const PartAStudio: React.FC = () => {
                                 .map((x) => x.trim())
                                 .includes(letter)
                             : userAns === letter;
-                        const officialLetters = q.correct_answer
-                      .replace(/[()]/g, '')
-                      .split(/\s*(?:,|or)\s*/i)
-                      .map((x) => x.trim().toUpperCase())
-                      .filter(Boolean);
-                    const isOfficial = officialLetters.includes(letter);
+                        const officialLetters = getOfficialOptionLetters(q.correct_answer);
+                        const isOfficial = officialLetters.includes(letter);
 
                         return (
                           <button
@@ -1254,7 +2115,9 @@ export const PartAStudio: React.FC = () => {
                                 setPrepResponses((prev) => ({ ...prev, [q.id]: letter }));
                               }
                             }}
-                            className={`text-left p-2.5 rounded-lg border text-xs flex items-start gap-2 cursor-pointer transition-colors ${
+                            className={`text-left rounded-lg border text-xs flex items-start gap-2 cursor-pointer transition-colors ${
+                              isImgOptOnly ? 'px-4 py-2 font-bold' : 'p-2.5'
+                            } ${
                               checked && isOfficial
                                 ? 'bg-emerald-50 border-emerald-400 text-emerald-950 font-semibold'
                                 : checked && isSelected && !isOfficial
@@ -1264,8 +2127,14 @@ export const PartAStudio: React.FC = () => {
                                     : 'bg-[#FAF9F6] border-[#E4E1DA] hover:bg-stone-100'
                             }`}
                           >
-                            <span className="font-mono-exam font-bold text-[#1E3A5F]">({letter})</span>
-                            <span>{opt}</span>
+                            {isImgOptOnly ? (
+                              <span>{letter}</span>
+                            ) : (
+                              <>
+                                <span className="font-mono-exam font-bold text-[#1E3A5F]">({letter})</span>
+                                <span>{opt}</span>
+                              </>
+                            )}
                           </button>
                         );
                       })}
@@ -1280,18 +2149,26 @@ export const PartAStudio: React.FC = () => {
                         className="inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-1.5 rounded-lg bg-[#1E3A5F] text-white hover:bg-[#162C49] cursor-pointer"
                       >
                         <ClipboardCheck className="w-3.5 h-3.5" />
-                        Check Answer & View Explanation
+                        Check Answer &amp; View Explanation
                       </button>
                     ) : (
                       <div className="w-full rounded-lg border p-3.5 text-xs space-y-1.5 bg-[#FAF9F6] border-[#E4E1DA]">
                         <div className="flex items-center justify-between">
                           <span
                             className={`inline-flex items-center gap-1 font-bold ${
-                              correct ? 'text-emerald-700' : 'text-rose-700'
+                              q.is_dropped
+                                ? 'text-amber-800'
+                                : correct
+                                  ? 'text-emerald-700'
+                                  : 'text-rose-700'
                             }`}
                           >
                             {correct ? <CheckCircle2 className="w-4 h-4" /> : <XCircle className="w-4 h-4" />}
-                            {correct ? 'Correct!' : `Incorrect (Official Key: ${q.correct_answer})`}
+                            {q.is_dropped
+                              ? `Officially Dropped (+${q.marks} awarded to all)`
+                              : correct
+                                ? 'Correct!'
+                                : `Incorrect (Official Key: ${q.correct_answer})`}
                           </span>
                           <button
                             type="button"
@@ -1314,6 +2191,8 @@ export const PartAStudio: React.FC = () => {
           </div>
         </div>
       )}
+
+      {ZoomLightbox}
     </div>
   );
 };
