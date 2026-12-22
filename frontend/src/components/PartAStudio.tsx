@@ -266,6 +266,9 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory }
   const [notesOpen, setNotesOpen] = useState(false);
   const [generatingAI, setGeneratingAI] = useState(false);
   const [aiError, setAiError] = useState<string | null>(null);
+  const [launchingPredicted, setLaunchingPredicted] = useState<'CEED' | 'NIFT' | null>(null);
+  const [generatingSprint, setGeneratingSprint] = useState<'CEED' | 'NIFT' | null>(null);
+  const [predictedError, setPredictedError] = useState<string | null>(null);
 
   useEffect(() => {
     if (initialTopicCategory) {
@@ -514,6 +517,38 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory }
     () => allQuestions.filter((q) => Boolean(q.is_ai_generated)).length,
     [allQuestions]
   );
+
+  const launchInstantPredictedMock = async (exam: 'CEED' | 'NIFT') => {
+    setLaunchingPredicted(exam);
+    setPredictedError(null);
+    try {
+      const paper = await api.getPredictedPartAMock(exam);
+      startCBTExam(paper);
+    } catch (err) {
+      setPredictedError(err instanceof Error ? err.message : `Could not build ${exam} predicted mock.`);
+    } finally {
+      setLaunchingPredicted(null);
+    }
+  };
+
+  const launchFreshPredictedSprint = async (exam: 'CEED' | 'NIFT') => {
+    setGeneratingSprint(exam);
+    setPredictedError(null);
+    try {
+      const paper = await api.generatePredictedPartASprint(exam);
+      const [qList, cList] = await Promise.all([
+        api.getPartAQuestions(),
+        api.getPartACategories(),
+      ]);
+      setAllQuestions(qList);
+      setCategorySummaries(cList);
+      startCBTExam(paper);
+    } catch (err) {
+      setPredictedError(err instanceof Error ? err.message : `Could not generate fresh ${exam} predicted sprint.`);
+    } finally {
+      setGeneratingSprint(null);
+    }
+  };
 
   const handleGeneratePartA = async () => {
     setGeneratingAI(true);
@@ -1865,6 +1900,131 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory }
         <div className="py-12 text-center text-sm text-[#78716C]">Loading Part A papers...</div>
       ) : tab === 'cbt' ? (
         <div className="space-y-8">
+          {/* 2027 Predicted Practice Interface (CEED & NIFT) */}
+          <section className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-[#1E3A5F] inline-flex items-center gap-1.5">
+                <Sparkles className="w-4 h-4" />
+                2027 Predicted Practice Interface (CEED &amp; NIFT)
+              </h2>
+              <span className="text-[11px] text-[#78716C]">
+                Instant 1-Hr Hybrid Mock or Fresh 15-Q AI Sprint
+              </span>
+            </div>
+
+            {predictedError && (
+              <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs text-rose-900">
+                {predictedError}
+              </div>
+            )}
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {/* CEED 2027 Predicted */}
+              <div className="bg-white border border-[#bfd5ea] rounded-xl p-5 flex flex-col justify-between space-y-4 shadow-xs">
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between text-xs text-[#78716C]">
+                    <span className="font-mono-exam font-semibold text-[#1E3A5F]">
+                      60 min • 44 Qs • 150 Marks
+                    </span>
+                    <span>8 NAT • 10 MSQ • 26 MCQ</span>
+                  </div>
+                  <h3 className="font-serif-editorial text-xl font-medium text-[#18181B]">
+                    CEED 2027 Predicted Part A
+                  </h3>
+                  <p className="text-xs text-[#57534E]">
+                    Exact IIT Bombay blueprint blending AI-modeled &amp; 2019–2026 patterns.
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2 pt-1">
+                  <button
+                    type="button"
+                    disabled={launchingPredicted !== null || generatingSprint !== null}
+                    onClick={() => launchInstantPredictedMock('CEED')}
+                    className="flex-1 min-w-[160px] inline-flex items-center justify-center gap-1.5 text-xs font-bold px-3.5 py-2.5 rounded-lg bg-[#2c5d8a] text-white hover:bg-[#1f476b] disabled:opacity-60 cursor-pointer"
+                  >
+                    {launchingPredicted === 'CEED' ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <Play className="w-3.5 h-3.5" />
+                    )}
+                    Instant 1-Hr Mock
+                  </button>
+                  <button
+                    type="button"
+                    disabled={launchingPredicted !== null || generatingSprint !== null}
+                    onClick={() => launchFreshPredictedSprint('CEED')}
+                    className="inline-flex items-center justify-center gap-1.5 text-xs font-semibold px-3.5 py-2.5 rounded-lg border border-[#2c5d8a] text-[#2c5d8a] bg-white hover:bg-[#eef4fa] disabled:opacity-60 cursor-pointer"
+                  >
+                    {generatingSprint === 'CEED' ? (
+                      <>
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        Generating 15 Qs…
+                      </>
+                    ) : (
+                      <>
+                        <Sparkles className="w-3.5 h-3.5" />
+                        Fresh 15-Q AI Sprint
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
+
+              {/* NIFT 2027 Predicted */}
+              <div className="bg-white border border-[#bfd5ea] rounded-xl p-5 flex flex-col justify-between space-y-4 shadow-xs">
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between text-xs text-[#78716C]">
+                    <span className="font-mono-exam font-semibold text-[#1E3A5F]">
+                      60 min • 40 Qs • 40 Marks
+                    </span>
+                    <span>Quant • Analyt • Eng • GK</span>
+                  </div>
+                  <h3 className="font-serif-editorial text-xl font-medium text-[#18181B]">
+                    NIFT 2027 Predicted GAT
+                  </h3>
+                  <p className="text-xs text-[#57534E]">
+                    Balanced 4-section NTA NIFT GAT mock (+1 / -0.25) with fresh questions.
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2 pt-1">
+                  <button
+                    type="button"
+                    disabled={launchingPredicted !== null || generatingSprint !== null}
+                    onClick={() => launchInstantPredictedMock('NIFT')}
+                    className="flex-1 min-w-[160px] inline-flex items-center justify-center gap-1.5 text-xs font-bold px-3.5 py-2.5 rounded-lg bg-[#2c5d8a] text-white hover:bg-[#1f476b] disabled:opacity-60 cursor-pointer"
+                  >
+                    {launchingPredicted === 'NIFT' ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <Play className="w-3.5 h-3.5" />
+                    )}
+                    Instant 1-Hr Mock
+                  </button>
+                  <button
+                    type="button"
+                    disabled={launchingPredicted !== null || generatingSprint !== null}
+                    onClick={() => launchFreshPredictedSprint('NIFT')}
+                    className="inline-flex items-center justify-center gap-1.5 text-xs font-semibold px-3.5 py-2.5 rounded-lg border border-[#2c5d8a] text-[#2c5d8a] bg-white hover:bg-[#eef4fa] disabled:opacity-60 cursor-pointer"
+                  >
+                    {generatingSprint === 'NIFT' ? (
+                      <>
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        Generating 15 Qs…
+                      </>
+                    ) : (
+                      <>
+                        <Sparkles className="w-3.5 h-3.5" />
+                        Fresh 15-Q AI Sprint
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+
           {/* Official Visual Diagram Papers (CEED 2026 / 2024 / 2023) */}
           {visualPapers.length > 0 && (
             <section className="space-y-3">

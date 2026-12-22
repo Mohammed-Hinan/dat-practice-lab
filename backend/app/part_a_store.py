@@ -258,6 +258,198 @@ def build_part_a_generation_prompts(
     return system_prompt, user_prompt, chosen_category
 
 
+def build_predicted_part_a_mock(
+    exam: str = "CEED",
+    generated_questions: Optional[List[Dict[str, Any]]] = None,
+) -> Dict[str, Any]:
+    """Assemble an instant 1-Hour Predicted Mock matching the exact CEED or NIFT blueprint.
+    Prioritizes AI-Modeled questions first, then fills remaining slots from 2019-2026 real questions.
+    """
+    ex = "NIFT" if exam.upper() == "NIFT" else "CEED"
+    all_qs = filter_part_a_questions(include_visual=True, generated_questions=generated_questions)
+
+    if ex == "CEED":
+        # Exact IIT Bombay CEED Part A blueprint: 8 NAT + 10 MSQ + 26 MCQ = 44 Qs (150 Marks, 60 min)
+        targets = [("NAT", 8), ("MSQ", 10), ("MCQ", 26)]
+        selected: List[Dict[str, Any]] = []
+        used_ids = set()
+
+        for qt, needed in targets:
+            ai_pool = [
+                q for q in all_qs
+                if q.get("is_ai_generated") and q.get("question_type") == qt and q["id"] not in used_ids
+            ]
+            real_pool = [
+                q for q in all_qs
+                if not q.get("is_ai_generated") and q.get("exam") == "CEED" and q.get("question_type") == qt and q["id"] not in used_ids
+            ]
+            random.shuffle(ai_pool)
+            random.shuffle(real_pool)
+            picked = (ai_pool + real_pool)[:needed]
+            for q in picked:
+                used_ids.add(q["id"])
+                q_copy = dict(q)
+                q_copy["exam"] = "CEED"
+                if qt in ("NAT", "MSQ"):
+                    q_copy["marks"] = 4
+                    q_copy["negative_marks"] = 0 if qt == "NAT" else 1
+                else:
+                    q_copy["marks"] = 3
+                    q_copy["negative_marks"] = 0.5
+                selected.append(q_copy)
+
+        return {
+            "id": f"predicted-ceed-{random.randint(1000, 9999)}",
+            "title": "CEED 2027 Predicted Part A Mock (60m)",
+            "exam": "CEED",
+            "description": "Hybrid predicted mock following exact CEED Part A weights (8 NAT, 10 MSQ, 26 MCQ) blending AI-modeled and 2019–2026 patterns.",
+            "duration_minutes": 60,
+            "sections": ["NAT", "MSQ", "MCQ"],
+            "group_by": "question_type",
+            "marking_summary": "NAT: +4 / 0  •  MSQ: +4 / -1  •  MCQ: +3 / -0.5",
+            "has_diagrams": any(bool(q.get("image_url")) for q in selected),
+            "questions": selected,
+            "total_marks": sum(q["marks"] for q in selected),
+        }
+
+    # NIFT GAT Blueprint: 10 per section across 4 core sections = 40 Qs (40 Marks, 60 min)
+    nift_sections = [
+        ("Quantitative Ability", ["Quantitative & Mathematical Ability"]),
+        ("Analytical Ability", ["Analytical & Logical Reasoning", "Visualization & Spatial Ability", "Observation, Patterns & Visual Counting"]),
+        ("Communication & English", ["Language, Verbal & Comprehension"]),
+        ("GK & Textile Affairs", ["GK, Culture, Textiles & Current Affairs", "Art, Design, Color & Typography", "Materials, Manufacturing & Processes", "Environment, Society & Design Thinking"]),
+    ]
+    selected_nift: List[Dict[str, Any]] = []
+    used_ids = set()
+
+    for sec_name, mapped_cats in nift_sections:
+        ai_pool = [
+            q for q in all_qs
+            if q.get("is_ai_generated") and q.get("question_type") == "MCQ" and q.get("category") in mapped_cats and q["id"] not in used_ids
+        ]
+        real_pool = [
+            q for q in all_qs
+            if not q.get("is_ai_generated") and q.get("exam") == "NIFT" and q.get("section") == sec_name and q["id"] not in used_ids
+        ]
+        random.shuffle(ai_pool)
+        random.shuffle(real_pool)
+        picked = (ai_pool + real_pool)[:10]
+        for q in picked:
+            used_ids.add(q["id"])
+            q_copy = dict(q)
+            q_copy["exam"] = "NIFT"
+            q_copy["section"] = sec_name
+            q_copy["question_type"] = "MCQ"
+            q_copy["marks"] = 1
+            q_copy["negative_marks"] = 0.25
+            selected_nift.append(q_copy)
+
+    return {
+        "id": f"predicted-nift-{random.randint(1000, 9999)}",
+        "title": "NIFT 2027 Predicted GAT Mock (60m)",
+        "exam": "NIFT",
+        "description": "Hybrid predicted NIFT GAT mock across Quantitative, Analytical, Communication & English, and GK & Textile Affairs.",
+        "duration_minutes": 60,
+        "sections": [s[0] for s in nift_sections],
+        "group_by": "section",
+        "marking_summary": "MCQ: +1 / -0.25",
+        "has_diagrams": any(bool(q.get("image_url")) for q in selected_nift),
+        "questions": selected_nift,
+        "total_marks": sum(q["marks"] for q in selected_nift),
+    }
+
+
+def build_predicted_sprint_prompts(exam: str = "CEED") -> List[Dict[str, Any]]:
+    """Build 3 compact LLM batch specs for an on-demand 15-Q Predicted Sprint (~10k tokens total)."""
+    all_real = filter_part_a_questions(include_visual=False)
+    ex = "NIFT" if exam.upper() == "NIFT" else "CEED"
+
+    if ex == "CEED":
+        specs = [
+            {
+                "label": "NAT",
+                "exam": "CEED",
+                "qtype": "NAT",
+                "count": 3,
+                "section": "Section I (NAT)",
+                "categories": ["Visualization & Spatial Ability", "Observation, Patterns & Visual Counting", "Quantitative & Mathematical Ability", "Physics, Mechanics & Ergonomics"],
+            },
+            {
+                "label": "MSQ",
+                "exam": "CEED",
+                "qtype": "MSQ",
+                "count": 4,
+                "section": "Section II (MSQ)",
+                "categories": ["Visualization & Spatial Ability", "Materials, Manufacturing & Processes", "Environment, Society & Design Thinking", "Physics, Mechanics & Ergonomics"],
+            },
+            {
+                "label": "MCQ",
+                "exam": "CEED",
+                "qtype": "MCQ",
+                "count": 8,
+                "section": "Section III (MCQ)",
+                "categories": ["Art, Design, Color & Typography", "Analytical & Logical Reasoning", "Language, Verbal & Comprehension", "GK, Culture, Textiles & Current Affairs", "Observation, Patterns & Visual Counting"],
+            },
+        ]
+    else:
+        specs = [
+            {
+                "label": "Quantitative Ability",
+                "exam": "NIFT",
+                "qtype": "MCQ",
+                "count": 4,
+                "section": "Quantitative Ability",
+                "categories": ["Quantitative & Mathematical Ability"],
+            },
+            {
+                "label": "Analytical Ability",
+                "exam": "NIFT",
+                "qtype": "MCQ",
+                "count": 4,
+                "section": "Analytical Ability",
+                "categories": ["Analytical & Logical Reasoning"],
+            },
+            {
+                "label": "Communication & GK",
+                "exam": "NIFT",
+                "qtype": "MCQ",
+                "count": 7,
+                "section": "Communication & English",
+                "categories": ["Language, Verbal & Comprehension", "GK, Culture, Textiles & Current Affairs"],
+            },
+        ]
+
+    batches: List[Dict[str, Any]] = []
+    for sp in specs:
+        pool = [
+            q for q in all_real
+            if q.get("category") in sp["categories"]
+            and (q.get("question_type") == sp["qtype"] or ex == "CEED")
+        ]
+        if not pool:
+            pool = all_real
+        exemplars = random.sample(pool, min(4, len(pool)))
+        ex_txt = "\n".join(
+            f"- [{e['exam']} {e['year']} • {e.get('category', '')}]: {e['question_text'][:220]} (Key: {e['correct_answer']})"
+            for e in exemplars
+        )
+        sys_p = (
+            f"You are an expert {'IIT Bombay CEED Part A' if ex == 'CEED' else 'NTA NIFT GAT'} exam setter. "
+            f"Generate {sp['count']} brand-new, original {sp['qtype']} questions for 2027 modeled on the exemplars. "
+            "Include a crisp `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 260' style='background:#ffffff'>...</svg>` in `diagram_svg` for visual/spatial/geometry/mechanics questions, or `\"\"` for pure text/verbal/GK. "
+            f"All questions MUST have `question_type`: \"{sp['qtype']}\" and `exam`: \"{ex}\". "
+            "For MCQ: 4 options (no A) prefix) & single letter `correct_answer`. For MSQ: 4 options & comma-separated letters like 'A, C'. For NAT: `options: []` & numeric `correct_answer`. "
+            'Return ONLY JSON: `{"questions": [{"exam": "...", "section": "...", "subtopic": "...", "question_type": "...", "question_text": "...", "diagram_svg": "...", "options": [...], "correct_answer": "...", "explanation": "..."}]}`.'
+        )
+        usr_p = (
+            f"Target Section: {sp['section']} ({sp['count']} {sp['qtype']} questions)\n"
+            f"Categories: {', '.join(sp['categories'])}\n\n"
+            f"Real Past Exemplars:\n{ex_txt}\n\nGenerate {sp['count']} fresh, verified questions now."
+        )
+        batches.append({**sp, "system_prompt": sys_p, "user_prompt": usr_p})
+    return batches
+
+
 def build_part_a_cbt_papers() -> List[Dict[str, Any]]:
     """Assemble authentic timed CBT mock papers from real past CEED & NIFT Part A questions."""
     papers: List[Dict[str, Any]] = []

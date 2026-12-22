@@ -739,6 +739,129 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
 
         return db.save_part_a_generated_questions(normalized)
 
+    @app.get("/api/part-a/predicted-mock")
+    def get_predicted_part_a_mock(exam: str = "CEED") -> Dict[str, Any]:
+        from .part_a_store import build_predicted_part_a_mock
+        return build_predicted_part_a_mock(
+            exam=exam,
+            generated_questions=db.list_part_a_generated_questions(),
+        )
+
+    @app.post("/api/part-a/predicted-mock/generate")
+    async def generate_predicted_part_a_sprint(payload: Dict[str, Any]) -> Dict[str, Any]:
+        import asyncio as _asyncio
+        import json as _json
+        import re as _re
+        from urllib.parse import quote as _url_quote
+        from .part_a_store import (
+            PART_A_BATCH_JSON_SCHEMA,
+            build_predicted_sprint_prompts,
+        )
+
+        exam = "NIFT" if str(payload.get("exam") or "CEED").upper() == "NIFT" else "CEED"
+        settings = db.get_settings()
+        batches = build_predicted_sprint_prompts(exam=exam)
+
+        async def run_batch(b: Dict[str, Any]) -> List[Dict[str, Any]]:
+            for attempt in range(3):
+                try:
+                    data, raw_text, _ = await llm_service.generate_custom_json(
+                        settings=settings,
+                        system_prompt=b["system_prompt"],
+                        user_prompt=b["user_prompt"],
+                        json_schema=PART_A_BATCH_JSON_SCHEMA,
+                        max_tokens=2800,
+                    )
+                    raw_qs = data.get("questions") if isinstance(data, dict) else None
+                    if not isinstance(raw_qs, list) or not raw_qs:
+                        stripped = raw_text.strip().strip("`")
+                        if stripped.startswith("json"):
+                            stripped = stripped[4:].strip()
+                        pr = _json.loads(stripped)
+                        raw_qs = pr if isinstance(pr, list) else pr.get("questions", [])
+
+                    out: List[Dict[str, Any]] = []
+                    for q in (raw_qs or [])[: b["count"]]:
+                        qt = str(q.get("question_type") or b["qtype"]).upper()
+                        if qt not in ("NAT", "MSQ", "MCQ"):
+                            qt = b["qtype"]
+                        marks = 4 if (exam == "CEED" and qt in ("NAT", "MSQ")) else (3 if exam == "CEED" else 1)
+                        neg = 1 if (exam == "CEED" and qt == "MSQ") else (0.5 if (exam == "CEED" and qt == "MCQ") else (0.25 if exam == "NIFT" else 0))
+                        opts = [] if qt == "NAT" else [_re.sub(r"^\s*\(?[A-Da-d]\)?[\.\)\:]\s*", "", str(o)).strip() for o in (q.get("options") or [])]
+                        q_txt = str(q.get("question_text") or q.get("question") or "").strip()
+                        if not q_txt:
+                            continue
+                        raw_svg = str(q.get("diagram_svg") or "").strip()
+                        img_url = f"data:image/svg+xml;utf8,{_url_quote(raw_svg)}" if (raw_svg.startswith("<svg") and "</svg>" in raw_svg) else ""
+                        sec_val = str(q.get("section") or b["section"])
+                        if exam == "NIFT" and b["label"] == "Communication & GK":
+                            sub_l = str(q.get("subtopic") or "").lower()
+                            if any(k in sub_l for k in ("gk", "textile", "heritage", "craft", "culture", "award", "history")):
+                                sec_val = "GK & Textile Affairs"
+                            else:
+                                sec_val = "Communication & English"
+                        out.append({
+                            "exam": exam,
+                            "year": 2027,
+                            "section": sec_val,
+                            "category": b["categories"][0],
+                            "subtopic": str(q.get("subtopic") or "Predicted 2027"),
+                            "question_type": qt,
+                            "question_text": q_txt,
+                            "image_url": img_url,
+                            "options": opts,
+                            "correct_answer": str(q.get("correct_answer") or "").strip(),
+                            "marks": marks,
+                            "negative_marks": neg,
+                            "explanation": str(q.get("explanation") or "").strip(),
+                        })
+                    return out
+                except LLMProviderError:
+                    if attempt < 2:
+                        await _asyncio.sleep(2 * (attempt + 1))
+                    else:
+                        return []
+                except Exception:
+                    return []
+            return []
+
+        results = await _asyncio.gather(*(run_batch(b) for b in batches))
+        flat: List[Dict[str, Any]] = [q for grp in results for q in grp]
+        if not flat:
+            raise HTTPException(status_code=503, detail="AI service is temporarily busy. Please try the Instant Predicted Mock or retry in a moment.")
+
+        saved = db.save_part_a_generated_questions(flat)
+        if exam == "CEED":
+            sections = [s for s in ("NAT", "MSQ", "MCQ") if any(q["question_type"] == s for q in saved)]
+            return {
+                "id": f"predicted-sprint-ceed-{len(saved)}",
+                "title": f"CEED 2027 Fresh AI Predicted Sprint ({len(saved)} Qs)",
+                "exam": "CEED",
+                "description": "Brand-new on-demand predicted questions generated from 2019–2026 CEED Part A patterns.",
+                "duration_minutes": max(15, round(len(saved) * 1.5)),
+                "sections": sections or ["NAT", "MSQ", "MCQ"],
+                "group_by": "question_type",
+                "marking_summary": "NAT: +4 / 0  •  MSQ: +4 / -1  •  MCQ: +3 / -0.5",
+                "has_diagrams": any(bool(q.get("image_url")) for q in saved),
+                "questions": saved,
+                "total_marks": sum(q["marks"] for q in saved),
+            }
+
+        sections_nift = [s for s in ("Quantitative Ability", "Analytical Ability", "Communication & English", "GK & Textile Affairs") if any(q["section"] == s for q in saved)]
+        return {
+            "id": f"predicted-sprint-nift-{len(saved)}",
+            "title": f"NIFT 2027 Fresh AI Predicted Sprint ({len(saved)} Qs)",
+            "exam": "NIFT",
+            "description": "Brand-new on-demand predicted NIFT GAT questions modeled on past papers.",
+            "duration_minutes": max(15, len(saved)),
+            "sections": sections_nift or ["Quantitative Ability", "Analytical Ability", "Communication & English", "GK & Textile Affairs"],
+            "group_by": "section",
+            "marking_summary": "MCQ: +1 / -0.25",
+            "has_diagrams": any(bool(q.get("image_url")) for q in saved),
+            "questions": saved,
+            "total_marks": sum(q["marks"] for q in saved),
+        }
+
     @app.get("/api/part-a/papers")
     def list_part_a_papers() -> List[Dict[str, Any]]:
         from .part_a_store import build_part_a_cbt_papers

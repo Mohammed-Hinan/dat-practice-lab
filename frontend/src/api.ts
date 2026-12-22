@@ -291,6 +291,13 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
+  getPredictedPartAMock: (exam: 'CEED' | 'NIFT') =>
+    request<import('./types').PartACBTPaper>(`/part-a/predicted-mock?exam=${exam}`),
+  generatePredictedPartASprint: (exam: 'CEED' | 'NIFT') =>
+    request<import('./types').PartACBTPaper>('/part-a/predicted-mock/generate', {
+      method: 'POST',
+      body: JSON.stringify({ exam }),
+    }),
   getPartAPapers: () => request<import('./types').PartACBTPaper[]>('/part-a/papers'),
   getPartAStudyNotes: () => request<import('./types').PartAStudyNote[]>('/part-a/study-notes'),
   getPartAAttempts: () => request<import('./types').PartAAttemptRecord[]>('/part-a/attempts'),
