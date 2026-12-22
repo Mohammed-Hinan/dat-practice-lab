@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 265" width="620" height="265" style="background:#ffffff;font-family:Arial,Helvetica,sans-serif">
+
+        <rect x="190" y="170" width="240" height="45" fill="#93c5fd" stroke="#1e3a5f" stroke-width="2"/>
+        <rect x="230" y="125" width="160" height="45" fill="#60a5fa" stroke="#1e3a5f" stroke-width="2"/>
+        <rect x="270" y="80" width="80" height="45" fill="#2563eb" stroke="#1e3a5f" stroke-width="2"/>
+        <rect x="270" y="125" width="80" height="90" fill="#ffffff" fill-opacity="0.7" stroke="#dc2626" stroke-width="2" stroke-dasharray="5,3"/>
+        <text x="450" y="197" font-size="12" font-weight="bold">Layer 1: 6×6 (2×2 hollow)</text>
+        <text x="415" y="152" font-size="12" font-weight="bold">Layer 2: 4×4 (2×2 hollow)</text>
+        <text x="375" y="107" font-size="12" font-weight="bold" fill="#1e3a5f">Layer 3: Solid 2×2 Cap</text>
+        <text x="310" y="245" text-anchor="middle" font-size="12" fill="#4b5563">Cross-Section Elevation (Unit Cubes)</text>
+        
+</svg>

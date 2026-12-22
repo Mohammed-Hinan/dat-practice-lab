@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 205" width="620" height="205" style="background:#ffffff;font-family:Arial,Helvetica,sans-serif">
+
+        <rect x="85" y="55" width="450" height="80" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+        <text x="310" y="112" text-anchor="middle" font-size="56" font-weight="bold" letter-spacing="12" fill="#1e293b">A V A T A R</text>
+        <line x1="158" y1="62" x2="158" y2="126" stroke="#dc2626" stroke-width="1.2" stroke-dasharray="3,2"/>
+        <line x1="212" y1="62" x2="212" y2="126" stroke="#dc2626" stroke-width="1.2" stroke-dasharray="3,2"/>
+        <text x="310" y="175" text-anchor="middle" font-size="12" fill="#4b5563">Equal mathematical bounding-box gaps create uneven visual gaps between A–V–A–T</text>
+        
+</svg>

@@ -234,16 +234,19 @@ def build_part_a_generation_prompts(
 
     system_prompt = (
         "You are an expert IIT Bombay CEED & NTA NIFT GAT question setter. "
-        "Your job is to create brand-new, original, self-contained Part A practice questions "
-        "modeled strictly on the style, rigor, and traps of the provided real past exam exemplars. "
-        "CRITICAL RULES:\n"
-        "1. Every question MUST be solvable cleanly. For visual, spatial, geometry, counting, mechanics, or design questions, include a crisp, clean `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 260' style='background:#ffffff'>...</svg>` in `diagram_svg` illustrating the setup without giving away the answer; leave `diagram_svg` empty `\"\"` for pure verbal/GK questions.\n"
-        "2. Double-check every calculation and logical deduction so `correct_answer` is unambiguously right.\n"
-        "3. For MCQ: provide 4 options (text only, no 'A)' prefix) and `correct_answer` as a single letter ('A', 'B', 'C', or 'D').\n"
-        "4. For MSQ: provide 4 options and `correct_answer` as comma-separated letters like 'A, C'.\n"
-        "5. For NAT: provide `options: []` and `correct_answer` as a clean number or range like '14' or '12.5'.\n"
-        "6. Return ONLY a single JSON object with a top-level `questions` array: "
-        '`{"questions": [{"exam": "CEED"|"NIFT", "section": "...", "subtopic": "...", "question_type": "NAT"|"MSQ"|"MCQ", "question_text": "...", "options": [...], "correct_answer": "...", "explanation": "..."}]}`.'
+        "Your job is to create brand-new, original, design-grounded Part A practice questions "
+        "at the exact rigor, twist, and visual intelligence of real IIT Bombay CEED & NIFT papers.\n"
+        "STRICT QUALITY / ANTI-CLICHE RULES:\n"
+        "1. NEVER generate generic schoolbook problems (NO basic AP/GP nth-term, NO pipe-and-cistern, NO generic 10x10x10 painted cube, NO trivial 1-word synonym lookups like 'ephemeral').\n"
+        "2. CEED questions must test multi-step spatial folding/surface-counting/kinematics/compound gears/ergonomic percentiles/draft angles/optical kerning/biomimicry/visual logic.\n"
+        "3. NIFT questions must test design-retail shrinkage/costing, multi-constraint seating/coding, editorial reading inference, GI-tagged Indian textiles/crafts, or apparel science.\n"
+        "4. For visual, spatial, geometry, counting, mechanics, or design questions, include a crisp `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 260' style='background:#ffffff'>...</svg>` in `diagram_svg` illustrating the setup without giving away the answer; leave `diagram_svg` empty `\"\"` for pure verbal/GK questions.\n"
+        "5. Double-check every calculation and logical deduction so `correct_answer` is unambiguously right.\n"
+        "6. For MCQ: provide 4 options (text only, no 'A)' prefix) and `correct_answer` as a single letter ('A', 'B', 'C', or 'D').\n"
+        "7. For MSQ: provide 4 options and `correct_answer` as comma-separated letters like 'A, C'.\n"
+        "8. For NAT: provide `options: []` and `correct_answer` as a clean number or range like '14' or '8.6 to 8.7'.\n"
+        "9. Return ONLY a single JSON object with a top-level `questions` array: "
+        '`{"questions": [{"exam": "CEED"|"NIFT", "section": "...", "subtopic": "...", "question_type": "NAT"|"MSQ"|"MCQ", "question_text": "...", "diagram_svg": "...", "options": [...], "correct_answer": "...", "explanation": "..."}]}`.'
     )
 
     user_prompt = (
@@ -435,7 +438,9 @@ def build_predicted_sprint_prompts(exam: str = "CEED") -> List[Dict[str, Any]]:
         )
         sys_p = (
             f"You are an expert {'IIT Bombay CEED Part A' if ex == 'CEED' else 'NTA NIFT GAT'} exam setter. "
-            f"Generate {sp['count']} brand-new, original {sp['qtype']} questions for 2027 modeled on the exemplars. "
+            f"Generate {sp['count']} brand-new, original, high-rigor {sp['qtype']} questions for 2027 modeled on the exemplars. "
+            "NEVER generate generic textbook clichés (no simple AP/GP, no pipe-and-cistern, no generic painted cube, no trivial 1-word synonyms). "
+            "Every question must test real multi-step design, spatial, mechanical, ergonomic, textile, or visual reasoning. "
             "Include a crisp `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 260' style='background:#ffffff'>...</svg>` in `diagram_svg` for visual/spatial/geometry/mechanics questions, or `\"\"` for pure text/verbal/GK. "
             f"All questions MUST have `question_type`: \"{sp['qtype']}\" and `exam`: \"{ex}\". "
             "For MCQ: 4 options (no A) prefix) & single letter `correct_answer`. For MSQ: 4 options & comma-separated letters like 'A, C'. For NAT: `options: []` & numeric `correct_answer`. "

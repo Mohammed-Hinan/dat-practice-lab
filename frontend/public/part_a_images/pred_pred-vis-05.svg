@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 240" width="620" height="240" style="background:#ffffff;font-family:Arial,Helvetica,sans-serif">
+
+        <g transform="translate(55,60)">
+          <rect x="0" y="0" width="80" height="80" fill="#f8fafc" stroke="#1e293b" stroke-width="2"/>
+          <polygon points="0,0 40,0 0,40" fill="#1e3a5f"/>
+          <circle cx="60" cy="60" r="10" fill="#dc2626"/>
+          <text x="40" y="102" text-anchor="middle" font-size="12" font-weight="bold">Original</text>
+        </g>
+        <text x="165" y="105" font-size="16" font-weight="bold" fill="#64748b">→ 90° CW + Flip V →</text>
+        <!-- A: correct (90 CW puts TL->TR, BR->BL; vertical flip puts TR->BR, BL->TL) -->
+        <g transform="translate(335,45)">
+          <rect x="0" y="0" width="60" height="60" fill="#f8fafc" stroke="#1e293b" stroke-width="1.8"/>
+          <polygon points="60,60 30,60 60,30" fill="#1e3a5f"/>
+          <circle cx="15" cy="15" r="7" fill="#dc2626"/>
+          <text x="30" y="78" text-anchor="middle" font-size="12" font-weight="bold">A</text>
+        </g>
+        <!-- B -->
+        <g transform="translate(410,45)">
+          <rect x="0" y="0" width="60" height="60" fill="#f8fafc" stroke="#1e293b" stroke-width="1.8"/>
+          <polygon points="0,60 30,60 0,30" fill="#1e3a5f"/>
+          <circle cx="45" cy="15" r="7" fill="#dc2626"/>
+          <text x="30" y="78" text-anchor="middle" font-size="12" font-weight="bold">B</text>
+        </g>
+        <!-- C -->
+        <g transform="translate(485,45)">
+          <rect x="0" y="0" width="60" height="60" fill="#f8fafc" stroke="#1e293b" stroke-width="1.8"/>
+          <polygon points="60,0 30,0 60,30" fill="#1e3a5f"/>
+          <circle cx="15" cy="45" r="7" fill="#dc2626"/>
+          <text x="30" y="78" text-anchor="middle" font-size="12" font-weight="bold">C</text>
+        </g>
+        <!-- D -->
+        <g transform="translate(335,140)">
+          <rect x="0" y="0" width="60" height="60" fill="#f8fafc" stroke="#1e293b" stroke-width="1.8"/>
+          <polygon points="0,0 30,0 0,30" fill="#1e3a5f"/>
+          <circle cx="45" cy="45" r="7" fill="#dc2626"/>
+          <text x="30" y="78" text-anchor="middle" font-size="12" font-weight="bold">D</text>
+        </g>
+        
+</svg>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 275" width="620" height="275" style="background:#ffffff;font-family:Arial,Helvetica,sans-serif">
+
+        <polygon points="180,60 250,60 250,145 390,145 390,220 180,220" fill="#e2e8f0" stroke="#1e293b" stroke-width="2.2"/>
+        <polygon points="180,60 220,34 290,34 250,60" fill="#f8fafc" stroke="#1e293b" stroke-width="2"/>
+        <polygon points="250,60 290,34 290,119 250,145" fill="#cbd5e1" stroke="#1e293b" stroke-width="2"/>
+        <polygon points="250,145 290,119 430,119 390,145" fill="#f8fafc" stroke="#1e293b" stroke-width="2"/>
+        <polygon points="390,145 430,119 430,194 390,220" fill="#94a3b8" stroke="#1e293b" stroke-width="2"/>
+        <ellipse cx="215" cy="112" rx="14" ry="16" fill="#ffffff" stroke="#dc2626" stroke-width="2"/>
+        <text x="310" y="254" text-anchor="middle" font-size="12" fill="#374151">Stepped L-Prism with 1 Circular Through-Hole (Front-to-Back)</text>
+        
+</svg>
