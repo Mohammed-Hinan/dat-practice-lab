@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 265" width="620" height="265" style="background:#ffffff;font-family:Arial,Helvetica,sans-serif">
+
+        <line x1="70" y1="240" x2="550" y2="240" stroke="#334155" stroke-width="2"/>
+        <rect x="330" y="160" width="160" height="12" fill="#cbd5e1" stroke="#475569" stroke-width="1.5"/>
+        <rect x="415" y="70" width="14" height="82" fill="#1e3a5f"/>
+        <line x1="422" y1="152" x2="422" y2="160" stroke="#1e3a5f" stroke-width="4"/>
+        <circle cx="235" cy="82" r="16" fill="none" stroke="#1e3a5f" stroke-width="2.2"/>
+        <path d="M235,98 L235,165 L285,165 L285,240" fill="none" stroke="#1e3a5f" stroke-width="2.2"/>
+        <line x1="251" y1="82" x2="415" y2="82" stroke="#16a34a" stroke-width="1.6" stroke-dasharray="5,4"/>
+        <text x="335" y="68" text-anchor="middle" font-size="11" font-weight="bold" fill="#16a34a">Eye Level Line</text>
+        
+</svg>

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 280" width="620" height="280" style="background:#ffffff;font-family:Arial,Helvetica,sans-serif">
+<polygon points="405.0,140.0 357.5,222.3 262.5,222.3 215.0,140.0 262.5,57.7 357.5,57.7" fill="#f1f5f9" stroke="#1e3a5f" stroke-width="2.5"/>
+<circle cx="405.0" cy="140.0" r="7" fill="#1e3a5f" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="357.5" cy="222.3" r="7" fill="#1e3a5f" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="262.5" cy="222.3" r="7" fill="#1e3a5f" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="215.0" cy="140.0" r="7" fill="#1e3a5f" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="262.5" cy="57.7" r="7" fill="#1e3a5f" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="357.5" cy="57.7" r="7" fill="#1e3a5f" stroke="#ffffff" stroke-width="1.5"/>
+<text x="310" y="265" text-anchor="middle" font-size="12" fill="#4b5563">Regular Hexagon Exhibition Hall • 6 Vertex Pillars</text>
+</svg>

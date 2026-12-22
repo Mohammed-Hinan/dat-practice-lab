@@ -716,6 +716,11 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
             q_txt = str(q.get("question_text") or q.get("question") or "").strip()
             if not q_txt:
                 continue
+            from urllib.parse import quote as _url_quote
+            raw_svg = str(q.get("diagram_svg") or "").strip()
+            img_url = ""
+            if raw_svg.startswith("<svg") and "</svg>" in raw_svg:
+                img_url = f"data:image/svg+xml;utf8,{_url_quote(raw_svg)}"
             normalized.append({
                 "exam": ex,
                 "year": 2027,
@@ -724,6 +729,7 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
                 "subtopic": str(q.get("subtopic") or "AI Practice"),
                 "question_type": qt,
                 "question_text": q_txt,
+                "image_url": img_url,
                 "options": [str(o) for o in opts],
                 "correct_answer": str(q.get("correct_answer") or "").strip(),
                 "marks": marks,

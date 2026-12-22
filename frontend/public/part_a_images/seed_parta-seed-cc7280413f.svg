@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 190" width="620" height="190" style="background:#ffffff;font-family:Arial,Helvetica,sans-serif">
+
+        <g fill="#1e3a5f">
+          <circle cx="75" cy="85" r="7"/><circle cx="95" cy="85" r="7"/><circle cx="75" cy="105" r="7"/><circle cx="95" cy="105" r="7"/>
+          <circle cx="145" cy="85" r="7"/><circle cx="165" cy="85" r="7"/><circle cx="145" cy="105" r="7"/><circle cx="165" cy="105" r="7"/>
+        </g>
+        <text x="120" y="150" text-anchor="middle" font-size="12" font-weight="bold">Grouping A</text>
+        <g>
+          <circle cx="275" cy="85" r="7" fill="#1e3a5f"/><rect x="292" y="78" width="14" height="14" fill="#f59e0b"/>
+          <circle cx="325" cy="85" r="7" fill="#1e3a5f"/><rect x="342" y="78" width="14" height="14" fill="#f59e0b"/>
+        </g>
+        <text x="315" y="150" text-anchor="middle" font-size="12" font-weight="bold">Grouping B</text>
+        <path d="M470,70 A35,35 0 1,1 445,120" fill="none" stroke="#1e3a5f" stroke-width="5" stroke-dasharray="14,10"/>
+        <text x="480" y="150" text-anchor="middle" font-size="12" font-weight="bold">Grouping C</text>
+        
+</svg>

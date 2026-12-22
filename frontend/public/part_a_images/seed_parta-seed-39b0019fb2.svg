@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 260" width="620" height="260" style="background:#ffffff;font-family:Arial,Helvetica,sans-serif">
+
+        <line x1="70" y1="80" x2="550" y2="80" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="5,4"/>
+        <line x1="70" y1="190" x2="550" y2="190" stroke="#94a3b8" stroke-width="1.2"/>
+        <text x="545" y="75" text-anchor="end" font-size="11" fill="#64748b">Cap Height</text>
+        <text x="545" y="205" text-anchor="end" font-size="11" fill="#64748b">Baseline</text>
+        <text x="275" y="190" text-anchor="middle" font-size="150" font-family="Georgia,serif" fill="#1e293b">T</text>
+        <circle cx="275" cy="190" r="18" fill="none" stroke="#dc2626" stroke-width="2.2"/>
+        <line x1="292" y1="196" x2="365" y2="232" stroke="#dc2626" stroke-width="1.8"/>
+        <text x="372" y="238" font-size="13" font-weight="bold" fill="#dc2626">? (Decorative stroke)</text>
+        
+</svg>

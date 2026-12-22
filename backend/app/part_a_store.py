@@ -167,6 +167,7 @@ PART_A_BATCH_JSON_SCHEMA: Dict[str, object] = {
                     "subtopic": {"type": "string"},
                     "question_type": {"type": "string", "enum": ["NAT", "MSQ", "MCQ"]},
                     "question_text": {"type": "string", "minLength": 20},
+                    "diagram_svg": {"type": "string"},
                     "options": {
                         "type": "array",
                         "items": {"type": "string"},
@@ -236,7 +237,7 @@ def build_part_a_generation_prompts(
         "Your job is to create brand-new, original, self-contained Part A practice questions "
         "modeled strictly on the style, rigor, and traps of the provided real past exam exemplars. "
         "CRITICAL RULES:\n"
-        "1. Every question MUST be 100% solvable from text alone (do NOT refer to 'the image below' or missing figures).\n"
+        "1. Every question MUST be solvable cleanly. For visual, spatial, geometry, counting, mechanics, or design questions, include a crisp, clean `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 260' style='background:#ffffff'>...</svg>` in `diagram_svg` illustrating the setup without giving away the answer; leave `diagram_svg` empty `\"\"` for pure verbal/GK questions.\n"
         "2. Double-check every calculation and logical deduction so `correct_answer` is unambiguously right.\n"
         "3. For MCQ: provide 4 options (text only, no 'A)' prefix) and `correct_answer` as a single letter ('A', 'B', 'C', or 'D').\n"
         "4. For MSQ: provide 4 options and `correct_answer` as comma-separated letters like 'A, C'.\n"

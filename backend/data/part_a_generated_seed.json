@@ -14,7 +14,8 @@
     "negative_marks": 0,
     "explanation": "A cube cut into n x n x n pieces has (n-2)^2 small cubes with one face painted on each of the 6 faces. Here n=10, so 6 * (10-2)^2 = 6 * 64 = 384.",
     "is_ai_generated": true,
-    "created_at": "2026-12-21T14:56:43.298705+00:00"
+    "created_at": "2026-12-21T14:56:43.298705+00:00",
+    "image_url": "/part_a_images/seed_parta-seed-aa8b53eefc.svg"
   },
   {
     "id": "parta-seed-d0f22a728b",
@@ -36,7 +37,8 @@
     "negative_marks": 0.25,
     "explanation": "Folding a square twice diagonally creates 4 layers of paper meeting at the center. Punching through the center of the folded triangle creates a hole that appears as 4 distinct holes when unfolded, as the center point of the folded triangle corresponds to the center of each quadrant of the square.",
     "is_ai_generated": true,
-    "created_at": "2026-12-21T14:56:43.302842+00:00"
+    "created_at": "2026-12-21T14:56:43.302842+00:00",
+    "image_url": "/part_a_images/seed_parta-seed-d0f22a728b.svg"
   },
   {
     "id": "parta-seed-c1f46580af",
@@ -58,7 +60,8 @@
     "negative_marks": 1,
     "explanation": "A plane perpendicular to the axis creates a circle. A plane tilted but not intersecting the base/top creates an ellipse. A plane parallel to the axis creates a rectangle. A triangle cannot be formed by a single planar cut through a cylinder.",
     "is_ai_generated": true,
-    "created_at": "2026-12-21T14:56:43.302877+00:00"
+    "created_at": "2026-12-21T14:56:43.302877+00:00",
+    "image_url": "/part_a_images/seed_parta-seed-c1f46580af.svg"
   },
   {
     "id": "parta-seed-47f8f0047e",
@@ -75,7 +78,8 @@
     "negative_marks": 0,
     "explanation": "To contain a rectangular block of 8x6x4, the cube's side must be at least as long as the longest dimension of the block, which is 8 cm.",
     "is_ai_generated": true,
-    "created_at": "2026-12-21T14:56:43.302893+00:00"
+    "created_at": "2026-12-21T14:56:43.302893+00:00",
+    "image_url": "/part_a_images/seed_parta-seed-47f8f0047e.svg"
   },
   {
     "id": "parta-seed-9449527363",
@@ -97,7 +101,8 @@
     "negative_marks": 0.25,
     "explanation": "From the top, you see the base edges and the four triangular faces meeting at the apex (the lines from corners to the apex appear as diagonals). From the bottom, through the glass table, you see the same geometry reflected.",
     "is_ai_generated": true,
-    "created_at": "2026-12-21T14:56:43.302912+00:00"
+    "created_at": "2026-12-21T14:56:43.302912+00:00",
+    "image_url": "/part_a_images/seed_parta-seed-9449527363.svg"
   },
   {
     "id": "parta-seed-983f66e53e",
@@ -114,7 +119,8 @@
     "negative_marks": 0,
     "explanation": "The total number of squares on an n x n chessboard is given by the sum of squares from 1^2 to n^2. For an 8x8 board: 1^2 + 2^2 + 3^2 + 4^2 + 5^2 + 6^2 + 7^2 + 8^2 = 1 + 4 + 9 + 16 + 25 + 36 + 49 + 64 = 204.",
     "is_ai_generated": true,
-    "created_at": "2026-12-21T14:57:30.957737+00:00"
+    "created_at": "2026-12-21T14:57:30.957737+00:00",
+    "image_url": "/part_a_images/seed_parta-seed-983f66e53e.svg"
   },
   {
     "id": "parta-seed-e8fb6c440f",
@@ -136,7 +142,8 @@
     "negative_marks": 0.25,
     "explanation": "Cubes with exactly two faces painted red are located along the edges of the big cube, excluding the corner cubes. A cube of size 4 has 12 edges, and each edge has 2 interior cubes (since 4 - 2 = 2). Therefore, 12 edges * 2 cubes/edge = 24 cubes.",
     "is_ai_generated": true,
-    "created_at": "2026-12-21T14:57:30.957934+00:00"
+    "created_at": "2026-12-21T14:57:30.957934+00:00",
+    "image_url": "/part_a_images/seed_parta-seed-e8fb6c440f.svg"
   },
   {
     "id": "parta-seed-b52a9a4e14",
@@ -153,7 +160,8 @@
     "negative_marks": 0,
     "explanation": "A standard pentagram configuration contains 35 distinct triangles when systematically counting small acute triangles, obtuse triangles, and larger composite triangles formed by the intersecting lines.",
     "is_ai_generated": true,
-    "created_at": "2026-12-21T14:57:30.957985+00:00"
+    "created_at": "2026-12-21T14:57:30.957985+00:00",
+    "image_url": "/part_a_images/seed_parta-seed-b52a9a4e14.svg"
   },
   {
     "id": "parta-seed-688c1179ad",
@@ -175,7 +183,8 @@
     "negative_marks": 0.25,
     "explanation": "Regular triangles (interior angle 60°, 6 fit around a point), regular squares (90°, 4 fit around a point), and regular hexagons (120°, 3 fit around a point) can tile a plane individually. A regular pentagon has an interior angle of 108°, which does not divide 360 evenly, so it cannot tile a plane on its own.",
     "is_ai_generated": true,
-    "created_at": "2026-12-21T14:57:30.958018+00:00"
+    "created_at": "2026-12-21T14:57:30.958018+00:00",
+    "image_url": "/part_a_images/seed_parta-seed-688c1179ad.svg"
   },
   {
     "id": "parta-seed-4047b3b88c",
@@ -197,7 +206,8 @@
     "negative_marks": 0.5,
     "explanation": "A tetrahedron has 4 faces and 6 external edges. There are 4 vertices, and from each vertex, 1 internal line connects to the centroid of the opposite face. Thus, 4 internal lines + 6 external edges = 10 total wire segments.",
     "is_ai_generated": true,
-    "created_at": "2026-12-21T14:57:30.958031+00:00"
+    "created_at": "2026-12-21T14:57:30.958031+00:00",
+    "image_url": "/part_a_images/seed_parta-seed-4047b3b88c.svg"
   },
   {
     "id": "parta-seed-ab78558a05",
@@ -219,7 +229,8 @@
     "negative_marks": 0.25,
     "explanation": "Starting facing North. Turn right -> faces East. Turn 135° clockwise -> faces South-East. Walk 14 meters. Turn 45° anticlockwise -> South-East minus 45° counter-clockwise brings the direction directly to East.",
     "is_ai_generated": true,
-    "created_at": "2026-12-21T14:57:43.935014+00:00"
+    "created_at": "2026-12-21T14:57:43.935014+00:00",
+    "image_url": "/part_a_images/seed_parta-seed-ab78558a05.svg"
   },
   {
     "id": "parta-seed-f2dab0e05f",
@@ -236,7 +247,8 @@
     "negative_marks": 0,
     "explanation": "A regular hexagon has 6 vertices and 6 walls. Each camera at a vertex can monitor the 2 walls meeting at that vertex. If we place a camera at vertex 1, it monitors Wall 6 and Wall 1. If we place a second camera at vertex 4 (diametrically opposite), it monitors Wall 3 and Wall 4. However, walls 2 and 5 would remain unmonitored. Let's re-verify: A camera at vertex 1 monitors walls (6,1). A camera at vertex 2 monitors walls (1,2). A camera at vertex 3 monitors walls (2,3). Thus, cameras at alternating vertices (e.g., vertex 1, 3, and 5) cover all 6 walls. Wait, vertex 1 covers 6 and 1. Vertex 3 covers 2 and 3. Vertex 5 covers 4 and 5. This uses 3 cameras. Can it be done with 2? Vertex 1 covers {6,1}, Vertex 2 covers {1,2}, Vertex 3 covers {2,3}, Vertex 4 covers {3,4}, Vertex 5 covers {4,5}, Vertex 6 covers {5,6}. To cover all 6 distinct walls, choosing vertex 1 (covers 6,1) and vertex 4 (covers 3,4) leaves walls 2 and 5 uncovered. Choosing vertex 1 and 3 covers {6,1} and {2,3} (leaves 2,4,5,6). Actually, each vertex covers 2 walls, but adjacent vertices share a wall. Total wall slots to cover = 6 walls * 2 (since each wall touches 2 vertices) = 12 incidences. Each camera covers 2 incidences. Therefore, minimum cameras = 6 / 2 = 3. Wait, let's re-read carefully: each camera covers 2 walls connected to it. A vertex has 2 adjacent walls. So 1 camera covers 2 walls. Total walls = 6. Since each camera covers 2 distinct walls, mathematically 6 / 2 = 3 cameras are needed. Wait, can one camera cover overlapping walls? No, a vertex is connected to 2 edges. So 1 vertex covers 2 edges. To cover 6 edges, since max disjoint edges covered by 1 vertex is 2, we need 6 / 2 = 3 vertices. Thus the answer is 3.",
     "is_ai_generated": true,
-    "created_at": "2026-12-21T14:57:43.935067+00:00"
+    "created_at": "2026-12-21T14:57:43.935067+00:00",
+    "image_url": "/part_a_images/seed_parta-seed-f2dab0e05f.svg"
   },
   {
     "id": "parta-seed-fd310761ec",
@@ -407,7 +419,8 @@
     "negative_marks": 0,
     "explanation": "The surface area of the circular flat blank is given by the formula A = pi * (d^2) / 4. Substituting d = 100 mm, A = 3.14 * (100^2) / 4 = 3.14 * 10000 / 4 = 7850 sq mm.",
     "is_ai_generated": true,
-    "created_at": "2026-12-21T14:59:04.832853+00:00"
+    "created_at": "2026-12-21T14:59:04.832853+00:00",
+    "image_url": "/part_a_images/seed_parta-seed-6091f4059e.svg"
   },
   {
     "id": "parta-seed-9e0ef1571f",
@@ -429,7 +442,8 @@
     "negative_marks": 0.5,
     "explanation": "A split-complementary color scheme takes a base color and matches it with the two colors adjacent to its direct complement on the color wheel, offering high contrast with less tension than a direct complementary scheme.",
     "is_ai_generated": true,
-    "created_at": "2026-12-21T14:59:15.781884+00:00"
+    "created_at": "2026-12-21T14:59:15.781884+00:00",
+    "image_url": "/part_a_images/seed_parta-seed-9e0ef1571f.svg"
   },
   {
     "id": "parta-seed-39b0019fb2",
@@ -451,7 +465,8 @@
     "negative_marks": 0.25,
     "explanation": "A serif is a small line or stroke regularly attached to the end of a larger stroke in a letter or symbol within specific typographic styles.",
     "is_ai_generated": true,
-    "created_at": "2026-12-21T14:59:15.781929+00:00"
+    "created_at": "2026-12-21T14:59:15.781929+00:00",
+    "image_url": "/part_a_images/seed_parta-seed-39b0019fb2.svg"
   },
   {
     "id": "parta-seed-25789cc8fa",
@@ -495,7 +510,8 @@
     "negative_marks": 1,
     "explanation": "The main Gestalt principles of visual perception include Proximity, Similarity (not dissimilarity), Closure, Continuance, Figure-Ground, and Symmetry/Order.",
     "is_ai_generated": true,
-    "created_at": "2026-12-21T14:59:15.781976+00:00"
+    "created_at": "2026-12-21T14:59:15.781976+00:00",
+    "image_url": "/part_a_images/seed_parta-seed-cc7280413f.svg"
   },
   {
     "id": "parta-seed-cd218dbbf5",
@@ -512,7 +528,8 @@
     "negative_marks": 0.25,
     "explanation": "To find the pixel width of the image, multiply the physical width in inches by the resolution in pixels per inch (PPI). Width = 10 inches * 300 PPI = 3000 pixels.",
     "is_ai_generated": true,
-    "created_at": "2026-12-21T14:59:15.781988+00:00"
+    "created_at": "2026-12-21T14:59:15.781988+00:00",
+    "image_url": "/part_a_images/seed_parta-seed-cd218dbbf5.svg"
   },
   {
     "id": "parta-seed-06052ab9c5",
@@ -639,7 +656,8 @@
     "negative_marks": 0.25,
     "explanation": "Work done by Pipe A in 1 hour = 1/12. Work done by Pipe B in 1 hour = -1/18. Net work in 1 hour = (1/12 - 1/18) = (3-2)/36 = 1/36. Thus, the tank is filled in 36 hours.",
     "is_ai_generated": true,
-    "created_at": "2026-12-21T15:02:25.229382+00:00"
+    "created_at": "2026-12-21T15:02:25.229382+00:00",
+    "image_url": "/part_a_images/seed_parta-seed-4b6868a95e.svg"
   },
   {
     "id": "parta-seed-6c0e3dfcd1",
@@ -700,7 +718,8 @@
     "negative_marks": 1,
     "explanation": "Total = 100. Union (R U B) = n(R) + n(B) - n(R n B) = 60 + 50 - 30 = 80. Students who like neither = 100 - 80 = 20. Only Red = 60 - 30 = 30. Only Blue = 50 - 30 = 20.",
     "is_ai_generated": true,
-    "created_at": "2026-12-21T15:02:25.230979+00:00"
+    "created_at": "2026-12-21T15:02:25.230979+00:00",
+    "image_url": "/part_a_images/seed_parta-seed-e4b4018006.svg"
   },
   {
     "id": "parta-seed-22acc24898",
@@ -959,7 +978,8 @@
     "negative_marks": 0.5,
     "explanation": "To ensure that the maximum number of people (including shorter individuals) can reach the shelf, the design must accommodate the 5th percentile of the population's vertical reach.",
     "is_ai_generated": true,
-    "created_at": "2026-12-21T15:08:26.100932+00:00"
+    "created_at": "2026-12-21T15:08:26.100932+00:00",
+    "image_url": "/part_a_images/seed_parta-seed-fd0185a2f2.svg"
   },
   {
     "id": "parta-seed-f6b5915d72",
@@ -981,7 +1001,8 @@
     "negative_marks": 0.25,
     "explanation": "Stability is increased when the center of gravity is as low as possible and remains vertically above the base of support.",
     "is_ai_generated": true,
-    "created_at": "2026-12-21T15:08:26.101709+00:00"
+    "created_at": "2026-12-21T15:08:26.101709+00:00",
+    "image_url": "/part_a_images/seed_parta-seed-f6b5915d72.svg"
   },
   {
     "id": "parta-seed-8ac579bccd",
@@ -1003,7 +1024,8 @@
     "negative_marks": 1,
     "explanation": "For a concave mirror, as an object moves from beyond C to F, the real, inverted image grows larger and moves further away from the mirror. It becomes virtual only once the object is between F and the pole.",
     "is_ai_generated": true,
-    "created_at": "2026-12-21T15:08:26.101730+00:00"
+    "created_at": "2026-12-21T15:08:26.101730+00:00",
+    "image_url": "/part_a_images/seed_parta-seed-8ac579bccd.svg"
   },
   {
     "id": "parta-seed-6d0fecfb32",
@@ -1020,7 +1042,8 @@
     "negative_marks": 0.25,
     "explanation": "Using the principle of moments: Load × Load Arm = Effort × Effort Arm. 100 kg × 0.5 m = Effort × 2 m. Therefore, Effort = 50 / 2 = 25 kg.",
     "is_ai_generated": true,
-    "created_at": "2026-12-21T15:08:26.101739+00:00"
+    "created_at": "2026-12-21T15:08:26.101739+00:00",
+    "image_url": "/part_a_images/seed_parta-seed-6d0fecfb32.svg"
   },
   {
     "id": "parta-seed-f597395502",
@@ -1042,6 +1065,7 @@
     "negative_marks": 0.5,
     "explanation": "Ergonomic guidelines suggest that the top of the monitor should be at or slightly below eye level so that the user's gaze is directed slightly downward, which is the natural resting position for the eyes and reduces neck extension.",
     "is_ai_generated": true,
-    "created_at": "2026-12-21T15:08:26.101749+00:00"
+    "created_at": "2026-12-21T15:08:26.101749+00:00",
+    "image_url": "/part_a_images/seed_parta-seed-f597395502.svg"
   }
 ]

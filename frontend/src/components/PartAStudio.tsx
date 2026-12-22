@@ -944,20 +944,27 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory }
                       </div>
                     )}
 
-                    {/* Official Cropped Diagram Image OR Text */}
-                    {currentQ.image_url ? (
+                    {/* Question Text (always shown for text Qs & AI-modeled SVGs; hidden for PDF crops where text is already inside the image) */}
+                    {(!currentQ.image_url || currentQ.is_ai_generated || currentQ.image_url.endsWith('.svg') || currentQ.image_url.startsWith('data:image/svg+xml')) && (
+                      <p className="text-[14.5px] leading-[1.65] text-[#111111] whitespace-pre-line">
+                        {currentQ.question_text}
+                      </p>
+                    )}
+
+                    {/* Diagram Image */}
+                    {currentQ.image_url && (
                       <div className="space-y-1.5">
                         <div className="relative inline-block max-w-full group">
                           <img
                             src={currentQ.image_url}
-                            alt={`Question ${currentIdx + 1} official diagram`}
+                            alt={`Question ${currentIdx + 1} diagram`}
                             onClick={() =>
                               openImageZoom(
                                 currentQ.image_url!,
                                 `${activePaper.exam} ${currentQ.year} — Question No. ${currentIdx + 1}`
                               )
                             }
-                            className="block max-w-full max-h-[62vh] w-auto h-auto object-contain bg-white border border-[#e3e3e3] cursor-zoom-in"
+                            className="block max-w-full max-h-[54vh] w-auto h-auto object-contain bg-white border border-[#e3e3e3] cursor-zoom-in"
                           />
                           <button
                             type="button"
@@ -979,10 +986,6 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory }
                           </p>
                         )}
                       </div>
-                    ) : (
-                      <p className="text-[14.5px] leading-[1.65] text-[#111111] whitespace-pre-line">
-                        {currentQ.question_text}
-                      </p>
                     )}
                   </div>
 
@@ -2339,7 +2342,13 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory }
                     </span>
                   </div>
 
-                  {q.image_url ? (
+                  {(!q.image_url || q.is_ai_generated || q.image_url.endsWith('.svg') || q.image_url.startsWith('data:image/svg+xml')) && (
+                    <p className="text-sm text-[#18181B] whitespace-pre-line leading-relaxed font-medium">
+                      {q.question_text}
+                    </p>
+                  )}
+
+                  {q.image_url && (
                     <div className="relative inline-block max-w-full">
                       <img
                         src={q.image_url}
@@ -2353,10 +2362,6 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory }
                         Zoom
                       </span>
                     </div>
-                  ) : (
-                    <p className="text-sm text-[#18181B] whitespace-pre-line leading-relaxed font-medium">
-                      {q.question_text}
-                    </p>
                   )}
 
                   {q.question_type === 'NAT' ? (

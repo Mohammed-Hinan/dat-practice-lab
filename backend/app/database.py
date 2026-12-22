@@ -244,6 +244,7 @@ class Database:
                     subtopic TEXT NOT NULL DEFAULT '',
                     question_type TEXT NOT NULL,
                     question_text TEXT NOT NULL,
+                    image_url TEXT NOT NULL DEFAULT '',
                     options TEXT NOT NULL DEFAULT '[]',
                     correct_answer TEXT NOT NULL,
                     marks REAL NOT NULL,
@@ -255,6 +256,13 @@ class Database:
                 """
             )
             # Safe additive migration for existing SQLite databases
+            part_a_cols = {
+                r["name"] for r in conn.execute("PRAGMA table_info(part_a_generated_questions)").fetchall()
+            }
+            if "image_url" not in part_a_cols:
+                conn.execute(
+                    "ALTER TABLE part_a_generated_questions ADD COLUMN image_url TEXT NOT NULL DEFAULT ''"
+                )
             cols = {
                 r["name"] for r in conn.execute("PRAGMA table_info(generated_questions)").fetchall()
             }
@@ -1212,9 +1220,9 @@ class Database:
                     """
                     INSERT OR REPLACE INTO part_a_generated_questions (
                         id, exam, year, section, category, subtopic, question_type,
-                        question_text, options, correct_answer, marks, negative_marks,
+                        question_text, image_url, options, correct_answer, marks, negative_marks,
                         explanation, created_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
                     (
                         qid,
@@ -1225,6 +1233,7 @@ class Database:
                         q.get("subtopic", ""),
                         q["question_type"],
                         q["question_text"],
+                        q.get("image_url", ""),
                         json.dumps(q.get("options", [])),
                         str(q["correct_answer"]),
                         float(q.get("marks", 1)),
@@ -1251,6 +1260,7 @@ class Database:
                 "subtopic": r["subtopic"],
                 "question_type": r["question_type"],
                 "question_text": r["question_text"],
+                "image_url": r["image_url"] if "image_url" in r.keys() and r["image_url"] else None,
                 "options": json.loads(r["options"] or "[]"),
                 "correct_answer": r["correct_answer"],
                 "marks": r["marks"],
