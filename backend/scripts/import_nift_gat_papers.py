@@ -169,23 +169,78 @@ def is_valid_question(q_id: str, q_text: str, opts: List[str]) -> bool:
     return True
 
 
-def infer_section_and_category(q_text: str, q_num: int, programme: str) -> Tuple[str, str]:
-    tl = q_text.lower()
-    if any(k in tl for k in ["venn diagram", "missing number", "series", "odd one", "does not belong", "coded", "coding", "direction", "facing", "brother", "sister", "father", "mother", "syllogism", "statement", "conclusion", "mirror", "clock", "ranking", "sitting", "matrix", "cube", "target"]):
-        return "Analytical Ability", "Analytical & Logical Reasoning"
-    if any(k in tl for k in ["passage", "synonym", "antonym", "opposite", "best expresses", "idiom", "spelt", "grammatically", "fill in the blank", "preposition", "italicized", "nearest in meaning"]):
-        return "Communication & English", "Language, Verbal & Comprehension"
-    if any(k in tl for k in ["rs.", "percent", "%", "ratio", "average", "profit", "loss", "interest", "speed", "train", "km/hr", "days", "pumps", "age", "ages", "triangle", "circle", "area", "volume", "value of", "x =", "equation", "lcm", "hcf", "probability", "∠"]):
-        return "Quantitative Ability", "Quantitative & Mathematical Ability"
-    if any(k in tl for k in ["india", "minister", "award", "brand", "textile", "fabric", "cotton", "silk", "designer", "fashion", "constitution", "article", "river", "capital", "headquarters", "founded", "olympic", "nobel", "film", "author", "book", "tagore", "unesco", "gst", "rbi"]):
-        return "GK & Textile Affairs", "GK, Culture, Textiles & Current Affairs"
-    if q_num <= 30:
-        return "Communication & English", "Language, Verbal & Comprehension"
-    if q_num <= 60:
-        return "Quantitative Ability", "Quantitative & Mathematical Ability"
-    if q_num <= 90:
-        return "Analytical Ability", "Analytical & Logical Reasoning"
-    return "GK & Textile Affairs", "GK, Culture, Textiles & Current Affairs"
+SECTION_CAT_MAP: Dict[str, str] = {
+    "Communication & English": "Language, Verbal & Comprehension",
+    "Quantitative Ability": "Quantitative & Mathematical Ability",
+    "Analytical Ability": "Analytical & Logical Reasoning",
+    "GK & Textile Affairs": "GK, Culture, Textiles & Current Affairs",
+}
+
+PAPER_SECTION_RANGES: Dict[str, List[Tuple[int, int, str]]] = {
+    "cbt-nift-2023-mdes-gat": [
+        (1, 60, "Communication & English"),
+        (61, 80, "Quantitative Ability"),
+        (81, 105, "Analytical Ability"),
+        (106, 120, "GK & Textile Affairs"),
+    ],
+    "cbt-nift-2023-bdes-gat": [
+        (1, 50, "Communication & English"),
+        (51, 70, "Quantitative Ability"),
+        (71, 85, "Analytical Ability"),
+        (86, 100, "GK & Textile Affairs"),
+    ],
+    "cbt-nift-2022-mdes-gat": [
+        (1, 20, "Quantitative Ability"),
+        (21, 42, "Analytical Ability"),
+        (43, 57, "GK & Textile Affairs"),
+        (58, 60, "Quantitative Ability"),
+        (61, 120, "Communication & English"),
+    ],
+    "cbt-nift-2022-bdes-gat": [
+        (1, 20, "Quantitative Ability"),
+        (21, 35, "Analytical Ability"),
+        (36, 50, "GK & Textile Affairs"),
+        (51, 100, "Communication & English"),
+    ],
+    "cbt-nift-2021-bdes-gat": [
+        (1, 50, "Communication & English"),
+        (51, 70, "Quantitative Ability"),
+        (71, 85, "Analytical Ability"),
+        (86, 100, "GK & Textile Affairs"),
+    ],
+    "cbt-nift-2020-bdes-gat": [
+        (1, 50, "Communication & English"),
+        (51, 70, "Quantitative Ability"),
+        (71, 85, "Analytical Ability"),
+        (86, 100, "GK & Textile Affairs"),
+    ],
+    "cbt-nift-2018-bdes-gat": [
+        (1, 50, "Communication & English"),
+        (51, 65, "Analytical Ability"),
+        (66, 85, "Quantitative Ability"),
+        (86, 100, "GK & Textile Affairs"),
+    ],
+    "cbt-nift-2017-bdes-gat": [
+        (1, 15, "Analytical Ability"),
+        (16, 30, "GK & Textile Affairs"),
+        (31, 55, "Communication & English"),
+        (56, 75, "Quantitative Ability"),
+        (76, 100, "Communication & English"),
+    ],
+    "cbt-nift-2016-bdes-gat": [
+        (1, 20, "Quantitative Ability"),
+        (21, 65, "Communication & English"),
+        (66, 85, "Analytical Ability"),
+        (86, 100, "GK & Textile Affairs"),
+    ],
+}
+
+
+def infer_section_and_category(paper_id: str, q_num: int) -> Tuple[str, str]:
+    for lo, hi, sec in PAPER_SECTION_RANGES.get(paper_id, []):
+        if lo <= q_num <= hi:
+            return sec, SECTION_CAT_MAP[sec]
+    return "GK & Textile Affairs", SECTION_CAT_MAP["GK & Textile Affairs"]
 
 
 def build_q(meta: Dict[str, Any], q_num: int, q_text: str, opts: List[str], corr_letter: str) -> Optional[Dict[str, Any]]:
@@ -194,7 +249,7 @@ def build_q(meta: Dict[str, Any], q_num: int, q_text: str, opts: List[str], corr
     opts = [clean_text(o) for o in opts]
     if not is_valid_question(q_id, q_text, opts):
         return None
-    sec, cat = infer_section_and_category(q_text, q_num, meta["programme"])
+    sec, cat = infer_section_and_category(meta["id"], q_num)
     item: Dict[str, Any] = {
         "id": q_id,
         "exam": "NIFT",
@@ -375,8 +430,18 @@ def main() -> None:
                 "total_marks": sum(q["marks"] for q in qs),
             })
 
-    OUT_PATH.write_text(json.dumps(papers_out, indent=2, ensure_ascii=False))
-    print(f"\nSaved {len(papers_out)} complete NIFT GAT papers ({total_qs} total questions) -> {OUT_PATH}")
+    preserved: List[Dict[str, Any]] = []
+    if OUT_PATH.exists():
+        try:
+            existing = json.loads(OUT_PATH.read_text(encoding="utf-8"))
+            parsed_ids = {m["id"] for m in PAPERS_META}
+            preserved = [p for p in existing if p.get("id") not in parsed_ids]
+        except Exception:
+            preserved = []
+
+    merged = preserved + papers_out
+    OUT_PATH.write_text(json.dumps(merged, indent=2, ensure_ascii=False))
+    print(f"\nSaved {len(merged)} complete NIFT GAT papers ({sum(len(p['questions']) for p in merged)} total questions) -> {OUT_PATH}")
 
 
 if __name__ == "__main__":
