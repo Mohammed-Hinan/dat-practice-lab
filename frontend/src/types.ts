@@ -675,6 +675,32 @@ export interface PartAStudyNote {
   key_concepts: string[];
 }
 
+export interface PartATopicStats {
+  total: number;
+  attempted: number;
+  correct: number;
+  wrong: number;
+  unattempted: number;
+  score: number;
+  max_score: number;
+  negative_deducted: number;
+  marks_lost: number;
+}
+
+export interface PartAQuestionResult {
+  question_id: string;
+  question_no: number;
+  question_type: string;
+  category: string;
+  subtopic?: string;
+  user_answer: string;
+  correct_answer: string;
+  status: 'correct' | 'wrong' | 'unattempted' | 'dropped';
+  marks: number;
+  negative_marks: number;
+  delta: number;
+}
+
 export interface PartAAttemptRecord {
   id: string;
   paper_id: string;
@@ -688,6 +714,8 @@ export interface PartAAttemptRecord {
   max_score: number;
   time_spent_seconds: number;
   section_breakdown: Record<string, { total: number; correct: number; wrong: number; score: number }>;
+  topic_breakdown?: Record<string, PartATopicStats>;
+  question_results?: PartAQuestionResult[];
   created_at: string;
 }
 

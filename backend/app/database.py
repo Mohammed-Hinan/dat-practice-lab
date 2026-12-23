@@ -231,6 +231,8 @@ class Database:
                     max_score REAL NOT NULL,
                     time_spent_seconds INTEGER NOT NULL,
                     section_breakdown TEXT NOT NULL DEFAULT '{}',
+                    topic_breakdown TEXT NOT NULL DEFAULT '{}',
+                    question_results TEXT NOT NULL DEFAULT '[]',
                     created_at TEXT NOT NULL
                 );
                 CREATE INDEX IF NOT EXISTS idx_part_a_attempts_created ON part_a_attempts(created_at DESC);
@@ -262,6 +264,17 @@ class Database:
             if "image_url" not in part_a_cols:
                 conn.execute(
                     "ALTER TABLE part_a_generated_questions ADD COLUMN image_url TEXT NOT NULL DEFAULT ''"
+                )
+            attempt_cols = {
+                r["name"] for r in conn.execute("PRAGMA table_info(part_a_attempts)").fetchall()
+            }
+            if "topic_breakdown" not in attempt_cols:
+                conn.execute(
+                    "ALTER TABLE part_a_attempts ADD COLUMN topic_breakdown TEXT NOT NULL DEFAULT '{}'"
+                )
+            if "question_results" not in attempt_cols:
+                conn.execute(
+                    "ALTER TABLE part_a_attempts ADD COLUMN question_results TEXT NOT NULL DEFAULT '[]'"
                 )
             cols = {
                 r["name"] for r in conn.execute("PRAGMA table_info(generated_questions)").fetchall()
@@ -1165,8 +1178,9 @@ class Database:
                 INSERT INTO part_a_attempts (
                     id, paper_id, paper_title, exam, total_questions,
                     attempted_count, correct_count, wrong_count,
-                    score, max_score, time_spent_seconds, section_breakdown, created_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    score, max_score, time_spent_seconds, section_breakdown,
+                    topic_breakdown, question_results, created_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     attempt_id,
@@ -1181,6 +1195,8 @@ class Database:
                     attempt["max_score"],
                     attempt["time_spent_seconds"],
                     json.dumps(attempt.get("section_breakdown", {})),
+                    json.dumps(attempt.get("topic_breakdown", {})),
+                    json.dumps(attempt.get("question_results", [])),
                     created_at,
                 ),
             )
@@ -1205,6 +1221,8 @@ class Database:
                 "max_score": r["max_score"],
                 "time_spent_seconds": r["time_spent_seconds"],
                 "section_breakdown": json.loads(r["section_breakdown"] or "{}"),
+                "topic_breakdown": json.loads(r["topic_breakdown"] or "{}"),
+                "question_results": json.loads(r["question_results"] or "[]"),
                 "created_at": r["created_at"],
             }
             for r in rows

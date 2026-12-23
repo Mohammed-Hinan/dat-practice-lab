@@ -35,7 +35,9 @@ import type {
   PartACategorySummary,
   PartACBTPaper,
   PartAQuestion,
+  PartAQuestionResult,
   PartAStudyNote,
+  PartATopicStats,
 } from '../types';
 
 type StudioTab = 'cbt' | 'prep';
@@ -235,6 +237,8 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory }
   const [marked, setMarked] = useState<Record<string, boolean>>({});
   const [examSubmitted, setExamSubmitted] = useState(false);
   const [reviewFilter, setReviewFilter] = useState<'all' | 'wrong' | 'correct' | 'unattempted'>('all');
+  const [reviewTopicFilter, setReviewTopicFilter] = useState<string>('all');
+  const [expandedAttemptId, setExpandedAttemptId] = useState<string | null>(null);
 
   // TCS iON Shell State
   const [paletteOpen, setPaletteOpen] = useState(true);
@@ -364,6 +368,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory }
     setPaletteOpen(true);
     setShowAllPalette(false);
     setReviewFilter('all');
+    setReviewTopicFilter('all');
     const key = `part_a:${paper.id}`;
     const totalSec = paper.duration_minutes * 60;
     resetTimer(key, totalSec);
@@ -431,6 +436,126 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory }
     });
   };
 
+  const evaluatePaperAttempt = (paper: PartACBTPaper, currentResponses: Record<string, string>) => {
+    let attempted = 0;
+    let correct = 0;
+    let wrong = 0;
+    let unattempted = 0;
+    let droppedCount = 0;
+    let totalScore = 0;
+    let negDeducted = 0;
+    const sectionBreakdown: Record<string, { total: number; correct: number; wrong: number; score: number }> = {};
+    const topicBreakdown: Record<string, PartATopicStats> = {};
+    const questionResults: PartAQuestionResult[] = [];
+
+    const evaluated = paper.questions.map((q, idx) => {
+      const groupKey = paper.group_by === 'question_type' ? q.question_type : q.section;
+      if (!sectionBreakdown[groupKey]) {
+        sectionBreakdown[groupKey] = { total: 0, correct: 0, wrong: 0, score: 0 };
+      }
+      sectionBreakdown[groupKey].total += 1;
+
+      const topicKey = q.category || q.section || 'General';
+      if (!topicBreakdown[topicKey]) {
+        topicBreakdown[topicKey] = {
+          total: 0,
+          attempted: 0,
+          correct: 0,
+          wrong: 0,
+          unattempted: 0,
+          score: 0,
+          max_score: 0,
+          negative_deducted: 0,
+          marks_lost: 0,
+        };
+      }
+      const tb = topicBreakdown[topicKey];
+      tb.total += 1;
+      tb.max_score = Math.round((tb.max_score + q.marks) * 100) / 100;
+
+      const userAns = (currentResponses[q.id] || '').trim();
+      let status: 'correct' | 'wrong' | 'unattempted' = 'unattempted';
+      let resultStatus: PartAQuestionResult['status'] = 'unattempted';
+      let delta = 0;
+
+      if (q.is_dropped) {
+        droppedCount += 1;
+        correct += 1;
+        totalScore += q.marks;
+        delta = q.marks;
+        status = 'correct';
+        resultStatus = 'dropped';
+        sectionBreakdown[groupKey].correct += 1;
+        sectionBreakdown[groupKey].score = Math.round((sectionBreakdown[groupKey].score + q.marks) * 100) / 100;
+        tb.correct += 1;
+        tb.score = Math.round((tb.score + q.marks) * 100) / 100;
+      } else if (!userAns) {
+        unattempted += 1;
+        tb.unattempted += 1;
+      } else {
+        attempted += 1;
+        tb.attempted += 1;
+        if (isAnswerCorrect(q, userAns)) {
+          correct += 1;
+          totalScore += q.marks;
+          delta = q.marks;
+          status = 'correct';
+          resultStatus = 'correct';
+          sectionBreakdown[groupKey].correct += 1;
+          sectionBreakdown[groupKey].score = Math.round((sectionBreakdown[groupKey].score + q.marks) * 100) / 100;
+          tb.correct += 1;
+          tb.score = Math.round((tb.score + q.marks) * 100) / 100;
+        } else {
+          wrong += 1;
+          totalScore -= q.negative_marks;
+          negDeducted += q.negative_marks;
+          delta = -q.negative_marks;
+          status = 'wrong';
+          resultStatus = 'wrong';
+          sectionBreakdown[groupKey].wrong += 1;
+          sectionBreakdown[groupKey].score = Math.round((sectionBreakdown[groupKey].score - q.negative_marks) * 100) / 100;
+          tb.wrong += 1;
+          tb.negative_deducted = Math.round((tb.negative_deducted + q.negative_marks) * 100) / 100;
+          tb.score = Math.round((tb.score - q.negative_marks) * 100) / 100;
+        }
+      }
+
+      questionResults.push({
+        question_id: q.id,
+        question_no: idx + 1,
+        question_type: q.question_type,
+        category: topicKey,
+        subtopic: q.subtopic || '',
+        user_answer: userAns,
+        correct_answer: q.correct_answer,
+        status: resultStatus,
+        marks: q.marks,
+        negative_marks: q.negative_marks,
+        delta,
+      });
+
+      return { q, idx, userAns, status, isDropped: Boolean(q.is_dropped), delta };
+    });
+
+    for (const tb of Object.values(topicBreakdown)) {
+      tb.marks_lost = Math.round((tb.max_score - tb.score) * 100) / 100;
+    }
+
+    return {
+      attempted,
+      correct,
+      wrong,
+      unattempted,
+      droppedCount,
+      totalScore: Math.round(totalScore * 100) / 100,
+      negDeducted: Math.round(negDeducted * 100) / 100,
+      sectionBreakdown,
+      topicBreakdown,
+      questionResults,
+      evaluated,
+    };
+  };
+
   const handleSubmitExam = async () => {
     if (!activePaper) return;
     if (cbtTimerKey) {
@@ -441,45 +566,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory }
     setQuestionPaperModalOpen(false);
     setInstructionsModalOpen(false);
 
-    let attempted = 0;
-    let correct = 0;
-    let wrong = 0;
-    let totalScore = 0;
-    const breakdown: Record<string, { total: number; correct: number; wrong: number; score: number }> = {};
-
-    for (const q of activePaper.questions) {
-      const groupKey = activePaper.group_by === 'question_type' ? q.question_type : q.section;
-      if (!breakdown[groupKey]) {
-        breakdown[groupKey] = { total: 0, correct: 0, wrong: 0, score: 0 };
-      }
-      breakdown[groupKey].total += 1;
-
-      if (q.is_dropped) {
-        correct += 1;
-        totalScore += q.marks;
-        breakdown[groupKey].correct += 1;
-        breakdown[groupKey].score = Math.round((breakdown[groupKey].score + q.marks) * 100) / 100;
-        continue;
-      }
-
-      const userAns = (responses[q.id] || '').trim();
-      if (!userAns) continue;
-
-      attempted += 1;
-      if (isAnswerCorrect(q, userAns)) {
-        correct += 1;
-        totalScore += q.marks;
-        breakdown[groupKey].correct += 1;
-        breakdown[groupKey].score = Math.round((breakdown[groupKey].score + q.marks) * 100) / 100;
-      } else {
-        wrong += 1;
-        totalScore -= q.negative_marks;
-        breakdown[groupKey].wrong += 1;
-        breakdown[groupKey].score = Math.round((breakdown[groupKey].score - q.negative_marks) * 100) / 100;
-      }
-    }
-
-    totalScore = Math.round(totalScore * 100) / 100;
+    const summary = evaluatePaperAttempt(activePaper, responses);
 
     try {
       await api.savePartAAttempt({
@@ -487,13 +574,15 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory }
         paper_title: activePaper.title,
         exam: activePaper.exam,
         total_questions: activePaper.questions.length,
-        attempted_count: attempted,
-        correct_count: correct,
-        wrong_count: wrong,
-        score: totalScore,
+        attempted_count: summary.attempted,
+        correct_count: summary.correct,
+        wrong_count: summary.wrong,
+        score: summary.totalScore,
         max_score: activePaper.total_marks,
         time_spent_seconds: elapsedSeconds,
-        section_breakdown: breakdown,
+        section_breakdown: summary.sectionBreakdown,
+        topic_breakdown: summary.topicBreakdown,
+        question_results: summary.questionResults,
       });
       const updatedAttempts = await api.getPartAAttempts();
       setAttempts(updatedAttempts);
@@ -1615,43 +1704,29 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory }
   // POST-EXAM SCOREBOARD & SOLUTION REVIEW
   // ============================================================================
   if (activePaper && examSubmitted) {
-    let correct = 0;
-    let wrong = 0;
-    let unattempted = 0;
-    let droppedCount = 0;
-    let totalScore = 0;
-    let negDeducted = 0;
+    const {
+      correct,
+      wrong,
+      unattempted,
+      droppedCount,
+      totalScore,
+      negDeducted,
+      topicBreakdown,
+      evaluated,
+    } = evaluatePaperAttempt(activePaper, responses);
 
-    const evaluated = activePaper.questions.map((q, idx) => {
-      const userAns = (responses[q.id] || '').trim();
-      if (q.is_dropped) {
-        droppedCount += 1;
-        correct += 1;
-        totalScore += q.marks;
-        return { q, idx, userAns, status: 'correct' as const, isDropped: true, delta: q.marks };
-      }
-      if (!userAns) {
-        unattempted += 1;
-        return { q, idx, userAns: '', status: 'unattempted' as const, isDropped: false, delta: 0 };
-      }
-      if (isAnswerCorrect(q, userAns)) {
-        correct += 1;
-        totalScore += q.marks;
-        return { q, idx, userAns, status: 'correct' as const, isDropped: false, delta: q.marks };
-      }
-      wrong += 1;
-      totalScore -= q.negative_marks;
-      negDeducted += q.negative_marks;
-      return { q, idx, userAns, status: 'wrong' as const, isDropped: false, delta: -q.negative_marks };
-    });
-
-    totalScore = Math.round(totalScore * 100) / 100;
     const scoredCorrect = correct - droppedCount;
     const accuracy = scoredCorrect + wrong > 0 ? Math.round((scoredCorrect / (scoredCorrect + wrong)) * 100) : 0;
 
+    const sortedTopics = Object.entries(topicBreakdown).sort(
+      (a, b) => b[1].marks_lost - a[1].marks_lost
+    );
+
     const filteredReview = evaluated.filter((item) => {
-      if (reviewFilter === 'all') return true;
-      return item.status === reviewFilter;
+      const matchesStatus = reviewFilter === 'all' || item.status === reviewFilter;
+      const itemTopic = item.q.category || item.q.section || 'General';
+      const matchesTopic = reviewTopicFilter === 'all' || itemTopic === reviewTopicFilter;
+      return matchesStatus && matchesTopic;
     });
 
     return (
@@ -1719,9 +1794,97 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory }
           </div>
         </div>
 
+        {/* Topic-by-Topic Marks Lost Breakdown */}
+        {sortedTopics.length > 0 && (
+          <div className="bg-white border border-[#E4E1DA] rounded-xl p-5 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="font-serif-editorial text-lg font-medium text-[#18181B]">
+                  Marks Lost &amp; Accuracy by Topic
+                </h2>
+                <p className="text-xs text-[#78716C]">
+                  Sorted by total marks missed (wrong + negative + unattempted). Click any topic to filter questions below.
+                </p>
+              </div>
+              {reviewTopicFilter !== 'all' && (
+                <button
+                  type="button"
+                  onClick={() => setReviewTopicFilter('all')}
+                  className="text-xs font-semibold px-2.5 py-1 rounded-md bg-[#1E3A5F]/10 text-[#1E3A5F] hover:bg-[#1E3A5F]/15 cursor-pointer"
+                >
+                  Topic: {reviewTopicFilter} ✕
+                </button>
+              )}
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-xs border-collapse">
+                <thead>
+                  <tr className="border-b border-[#E4E1DA] text-left text-[11px] uppercase tracking-wider text-[#78716C]">
+                    <th className="py-2 pr-3 font-semibold">Topic / Category</th>
+                    <th className="py-2 px-2 font-semibold text-right">Attempted</th>
+                    <th className="py-2 px-2 font-semibold text-right">Correct</th>
+                    <th className="py-2 px-2 font-semibold text-right">Wrong</th>
+                    <th className="py-2 px-2 font-semibold text-right">Accuracy</th>
+                    <th className="py-2 px-2 font-semibold text-right">Score</th>
+                    <th className="py-2 pl-2 font-semibold text-right">Marks Lost</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#F0EDE6]">
+                  {sortedTopics.map(([topic, st]) => {
+                    const topicAcc = st.attempted > 0 ? Math.round((st.correct / st.attempted) * 100) : 0;
+                    const isSelected = reviewTopicFilter === topic;
+                    return (
+                      <tr
+                        key={topic}
+                        onClick={() => setReviewTopicFilter(isSelected ? 'all' : topic)}
+                        className={`cursor-pointer transition-colors ${
+                          isSelected ? 'bg-[#1E3A5F]/8' : 'hover:bg-[#FAF9F6]'
+                        }`}
+                      >
+                        <td className="py-2.5 pr-3 font-medium text-[#18181B]">{topic}</td>
+                        <td className="py-2.5 px-2 text-right font-mono-exam text-[#57534E]">
+                          {st.attempted}/{st.total}
+                        </td>
+                        <td className="py-2.5 px-2 text-right font-mono-exam text-emerald-700 font-semibold">
+                          {st.correct}
+                        </td>
+                        <td className="py-2.5 px-2 text-right font-mono-exam text-rose-700 font-semibold">
+                          {st.wrong}
+                        </td>
+                        <td className="py-2.5 px-2 text-right font-mono-exam text-[#18181B]">
+                          {st.attempted > 0 ? `${topicAcc}%` : '—'}
+                        </td>
+                        <td className="py-2.5 px-2 text-right font-mono-exam text-[#1E3A5F] font-semibold">
+                          {st.score}/{st.max_score}
+                        </td>
+                        <td className="py-2.5 pl-2 text-right font-mono-exam">
+                          <span className="font-bold text-rose-700">-{st.marks_lost}</span>
+                          {st.negative_deducted > 0 && (
+                            <span className="ml-1 text-[10px] text-rose-600">
+                              (-{st.negative_deducted} neg)
+                            </span>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+
         {/* Solution Review Filter */}
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-serif-editorial text-xl font-medium">Question-by-Question Solution Review</h2>
+          <h2 className="font-serif-editorial text-xl font-medium">
+            Question-by-Question Solution Review
+            {reviewTopicFilter !== 'all' && (
+              <span className="ml-2 text-xs font-sans font-semibold text-[#1E3A5F]">
+                • {reviewTopicFilter} ({filteredReview.length})
+              </span>
+            )}
+          </h2>
           <div className="flex gap-1.5">
             {(['all', 'wrong', 'correct', 'unattempted'] as const).map((f) => (
               <button
@@ -2125,32 +2288,143 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory }
                   ))}
                 </div>
 
-                {attempts.length > 0 && (
-                  <div className="space-y-2 pt-2 border-t border-[#ECEAE4]">
-                    <div className="flex items-center gap-2 text-xs font-semibold text-[#57534E]">
-                      <History className="w-3.5 h-3.5 text-[#1E3A5F]" />
-                      <span>Past CBT Attempts</span>
-                    </div>
-                    <div className="divide-y divide-[#ECEAE4]">
-                      {attempts.map((a) => (
-                        <div key={a.id} className="py-2.5 flex flex-wrap items-center justify-between gap-4 text-xs">
-                          <div>
-                            <div className="font-medium text-[#18181B]">{a.paper_title}</div>
-                            <div className="text-[#78716C]">
-                              {a.correct_count}/{a.total_questions} correct • {a.wrong_count} wrong
-                            </div>
+                {attempts.length > 0 && (() => {
+                  const aggTopics: Record<string, PartATopicStats> = {};
+                  for (const a of attempts) {
+                    if (!a.topic_breakdown) continue;
+                    for (const [topic, st] of Object.entries(a.topic_breakdown)) {
+                      if (!aggTopics[topic]) {
+                        aggTopics[topic] = {
+                          total: 0,
+                          attempted: 0,
+                          correct: 0,
+                          wrong: 0,
+                          unattempted: 0,
+                          score: 0,
+                          max_score: 0,
+                          negative_deducted: 0,
+                          marks_lost: 0,
+                        };
+                      }
+                      const t = aggTopics[topic];
+                      t.total += st.total;
+                      t.attempted += st.attempted;
+                      t.correct += st.correct;
+                      t.wrong += st.wrong;
+                      t.unattempted += st.unattempted;
+                      t.score = Math.round((t.score + st.score) * 100) / 100;
+                      t.max_score = Math.round((t.max_score + st.max_score) * 100) / 100;
+                      t.negative_deducted = Math.round((t.negative_deducted + st.negative_deducted) * 100) / 100;
+                      t.marks_lost = Math.round((t.marks_lost + st.marks_lost) * 100) / 100;
+                    }
+                  }
+                  const aggList = Object.entries(aggTopics).sort((a, b) => b[1].marks_lost - a[1].marks_lost);
+
+                  return (
+                    <div className="space-y-4 pt-3 border-t border-[#ECEAE4]">
+                      {aggList.length > 0 && (
+                        <div className="bg-[#FAF9F6] border border-[#E4E1DA] rounded-lg p-3.5 space-y-2.5">
+                          <div className="text-xs font-bold uppercase tracking-wider text-[#1E3A5F]">
+                            Topic-by-Topic Marks Lost (Across Logged Attempts)
                           </div>
-                          <div className="flex items-center gap-3 font-mono-exam">
-                            <span className="font-bold text-[#1E3A5F]">
-                              {a.score} / {a.max_score}
-                            </span>
-                            <span className="text-[#78716C]">{formatDuration(a.time_spent_seconds)}</span>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                            {aggList.map(([topic, st]) => {
+                              const acc = st.attempted > 0 ? Math.round((st.correct / st.attempted) * 100) : 0;
+                              return (
+                                <div
+                                  key={topic}
+                                  className="bg-white border border-[#E4E1DA] rounded-md p-2.5 text-xs space-y-1"
+                                >
+                                  <div className="font-semibold text-[#18181B] truncate" title={topic}>
+                                    {topic}
+                                  </div>
+                                  <div className="flex items-center justify-between font-mono-exam text-[11px]">
+                                    <span className="text-[#57534E]">
+                                      {st.correct}/{st.attempted} acc ({st.attempted > 0 ? `${acc}%` : '—'})
+                                    </span>
+                                    <span className="font-bold text-rose-700">
+                                      -{st.marks_lost} lost
+                                    </span>
+                                  </div>
+                                </div>
+                              );
+                            })}
                           </div>
                         </div>
-                      ))}
+                      )}
+
+                      <div className="space-y-2">
+                        <div className="flex items-center gap-2 text-xs font-semibold text-[#57534E]">
+                          <History className="w-3.5 h-3.5 text-[#1E3A5F]" />
+                          <span>Past CBT Attempts</span>
+                        </div>
+                        <div className="divide-y divide-[#ECEAE4]">
+                          {attempts.map((a) => {
+                            const isExp = expandedAttemptId === a.id;
+                            const topicEntries = a.topic_breakdown
+                              ? Object.entries(a.topic_breakdown).sort((x, y) => y[1].marks_lost - x[1].marks_lost)
+                              : [];
+                            return (
+                              <div key={a.id} className="py-2.5 space-y-2 text-xs">
+                                <button
+                                  type="button"
+                                  onClick={() => setExpandedAttemptId(isExp ? null : a.id)}
+                                  className="w-full flex flex-wrap items-center justify-between gap-4 text-left cursor-pointer"
+                                >
+                                  <div>
+                                    <div className="font-medium text-[#18181B]">{a.paper_title}</div>
+                                    <div className="text-[#78716C]">
+                                      {a.correct_count}/{a.total_questions} correct • {a.wrong_count} wrong
+                                      {topicEntries.length > 0 && ' • Click for topic breakdown'}
+                                    </div>
+                                  </div>
+                                  <div className="flex items-center gap-3 font-mono-exam">
+                                    <span className="font-bold text-[#1E3A5F]">
+                                      {a.score} / {a.max_score}
+                                    </span>
+                                    <span className="text-[#78716C]">{formatDuration(a.time_spent_seconds)}</span>
+                                    {isExp ? (
+                                      <ChevronDown className="w-3.5 h-3.5 text-[#78716C]" />
+                                    ) : (
+                                      <ChevronRight className="w-3.5 h-3.5 text-[#78716C]" />
+                                    )}
+                                  </div>
+                                </button>
+
+                                {isExp && (
+                                  <div className="pl-2 pr-1 pt-1">
+                                    {topicEntries.length > 0 ? (
+                                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 bg-[#FAF9F6] border border-[#E4E1DA] rounded-md p-2.5">
+                                        {topicEntries.map(([topic, st]) => (
+                                          <div key={topic} className="flex items-center justify-between gap-2 text-[11px]">
+                                            <span className="text-[#18181B] truncate">{topic}</span>
+                                            <span className="font-mono-exam shrink-0">
+                                              <span className="text-emerald-700">{st.correct}✓</span>{' '}
+                                              <span className="text-rose-700">{st.wrong}✗</span>{' '}
+                                              <span className="text-[#57534E]">({st.score}/{st.max_score})</span>
+                                            </span>
+                                          </div>
+                                        ))}
+                                      </div>
+                                    ) : (
+                                      <div className="text-[11px] text-[#78716C] bg-[#FAF9F6] border border-[#E4E1DA] rounded-md p-2.5">
+                                        Section summary:{' '}
+                                        {Object.entries(a.section_breakdown || {})
+                                          .map(([sec, s]) => `${sec}: ${s.correct}✓ / ${s.wrong}✗ (${s.score}m)`)
+                                          .join(' • ')}{' '}
+                                        (logged before per-topic tracking was enabled)
+                                      </div>
+                                    )}
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
                     </div>
-                  </div>
-                )}
+                  );
+                })()}
               </div>
             )}
           </section>
