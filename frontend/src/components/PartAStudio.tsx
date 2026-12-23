@@ -240,6 +240,17 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory }
   const [reviewTopicFilter, setReviewTopicFilter] = useState<string>('all');
   const [expandedAttemptId, setExpandedAttemptId] = useState<string | null>(null);
 
+  // Study Card Drill State (10-question bite-sized topic practice with instant solutions)
+  const [studyDrill, setStudyDrill] = useState<{
+    category: string;
+    offset: number;
+    totalInCategory: number;
+    questions: PartAQuestion[];
+    currentIdx: number;
+    answers: Record<string, string>;
+    checked: Record<string, boolean>;
+  } | null>(null);
+
   // TCS iON Shell State
   const [paletteOpen, setPaletteOpen] = useState(true);
   const [showAllPalette, setShowAllPalette] = useState(false);
@@ -667,6 +678,30 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory }
     }
   };
 
+  const startStudyDrill = (categoryName: string, requestedOffset = 0) => {
+    const typeOrder: Record<string, number> = { NAT: 0, MSQ: 1, MCQ: 2 };
+    const allInCat = allQuestions
+      .filter((q) => q.category === categoryName)
+      .sort((a, b) => {
+        const yDiff = (b.year ?? 0) - (a.year ?? 0);
+        if (yDiff !== 0) return yDiff;
+        return (typeOrder[a.question_type] ?? 3) - (typeOrder[b.question_type] ?? 3);
+      });
+    if (allInCat.length === 0) return;
+    const safeOffset = requestedOffset >= allInCat.length ? 0 : requestedOffset;
+    const slice = allInCat.slice(safeOffset, safeOffset + 10);
+    setActivePaper(null);
+    setStudyDrill({
+      category: categoryName,
+      offset: safeOffset,
+      totalInCategory: allInCat.length,
+      questions: slice,
+      currentIdx: 0,
+      answers: {},
+      checked: {},
+    });
+  };
+
   const startCategoryCBTDrill = (categoryName: string, limit?: number) => {
     const typeOrder: Record<string, number> = { NAT: 0, MSQ: 1, MCQ: 2 };
     let qs = allQuestions
@@ -797,6 +832,321 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory }
       </div>
     </div>
   ) : null;
+
+  // ============================================================================
+  // TOPIC STUDY DRILL (10-Question Bite-Sized Practice with Instant Solutions)
+  // ============================================================================
+  if (studyDrill) {
+    const q = studyDrill.questions[studyDrill.currentIdx];
+    const userAns = (studyDrill.answers[q.id] || '').trim();
+    const isChecked = Boolean(studyDrill.checked[q.id]);
+    const isCorrect = isChecked && userAns.length > 0 && isAnswerCorrect(q, userAns);
+    const checkedCount = studyDrill.questions.filter((item) => studyDrill.checked[item.id]).length;
+    const correctCount = studyDrill.questions.filter(
+      (item) => studyDrill.checked[item.id] && (studyDrill.answers[item.id] || '').trim().length > 0 && isAnswerCorrect(item, studyDrill.answers[item.id])
+    ).length;
+    const setNum = Math.floor(studyDrill.offset / 10) + 1;
+    const totalSets = Math.max(1, Math.ceil(studyDrill.totalInCategory / 10));
+    const hasNextSet = studyDrill.totalInCategory > 10;
+    const nextOffset = studyDrill.offset + 10 >= studyDrill.totalInCategory ? 0 : studyDrill.offset + 10;
+
+    const setDrillAnswer = (val: string) => {
+      if (isChecked) return;
+      setStudyDrill((prev) =>
+        prev ? { ...prev, answers: { ...prev.answers, [q.id]: val } } : null
+      );
+    };
+
+    const toggleDrillMSQ = (letter: string) => {
+      if (isChecked) return;
+      const cur = (studyDrill.answers[q.id] || '')
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const next = cur.includes(letter) ? cur.filter((x) => x !== letter) : [...cur, letter].sort();
+      setDrillAnswer(next.join(','));
+    };
+
+    const checkCurrentDrillQ = () => {
+      setStudyDrill((prev) =>
+        prev ? { ...prev, checked: { ...prev.checked, [q.id]: true } } : null
+      );
+    };
+
+    const showPromptText =
+      !q.image_url ||
+      q.is_ai_generated ||
+      q.image_url.endsWith('.svg') ||
+      q.image_url.startsWith('data:image/svg+xml') ||
+      q.image_url.includes('/nift_');
+
+    return (
+      <div className="space-y-5 max-w-4xl mx-auto">
+        {/* Top Bar */}
+        <div className="flex flex-wrap items-center justify-between gap-3 bg-white border border-[#E4E1DA] rounded-xl px-4 py-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setStudyDrill(null)}
+              className="text-xs font-semibold text-[#1E3A5F] hover:underline cursor-pointer"
+            >
+              ← Back to Topic Prep
+            </button>
+            <span className="text-[#D6D3CD]">|</span>
+            <div>
+              <div className="text-sm font-semibold text-[#18181B]">{studyDrill.category}</div>
+              <div className="text-[11px] text-[#78716C]">
+                Set {setNum} of {totalSets} • Questions {studyDrill.offset + 1}–{studyDrill.offset + studyDrill.questions.length} of {studyDrill.totalInCategory}
+              </div>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2.5">
+            <span className="text-xs font-mono-exam px-2.5 py-1 rounded-md bg-[#FAF9F6] border border-[#E4E1DA] text-[#18181B]">
+              Score: <strong className="text-[#1E3A5F]">{correctCount}</strong>/{checkedCount} checked
+            </span>
+            {hasNextSet && (
+              <button
+                type="button"
+                onClick={() => startStudyDrill(studyDrill.category, nextOffset)}
+                className="inline-flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-lg bg-[#1E3A5F] text-white hover:bg-[#162C49] cursor-pointer"
+              >
+                {nextOffset === 0 ? 'Restart Set 1' : 'Next 10 Qs →'}
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* 1..10 Progress Strip */}
+        <div className="flex flex-wrap items-center gap-1.5">
+          {studyDrill.questions.map((item, idx) => {
+            const itemChecked = Boolean(studyDrill.checked[item.id]);
+            const itemAns = (studyDrill.answers[item.id] || '').trim();
+            const itemOk = itemChecked && itemAns.length > 0 && isAnswerCorrect(item, itemAns);
+            const isCur = idx === studyDrill.currentIdx;
+            let cls = 'bg-white border-[#E4E1DA] text-[#57534E] hover:border-[#1E3A5F]';
+            if (itemChecked) {
+              cls = itemOk
+                ? 'bg-emerald-50 border-emerald-400 text-emerald-800'
+                : itemAns
+                  ? 'bg-rose-50 border-rose-400 text-rose-800'
+                  : 'bg-amber-50 border-amber-400 text-amber-800';
+            }
+            if (isCur) {
+              cls += ' ring-2 ring-[#1E3A5F] font-bold';
+            }
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() =>
+                  setStudyDrill((prev) => (prev ? { ...prev, currentIdx: idx } : null))
+                }
+                className={`w-8 h-8 rounded-lg border text-xs font-mono-exam cursor-pointer transition-all ${cls}`}
+              >
+                {idx + 1}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Active Study Question Card */}
+        <div className="bg-white border border-[#E4E1DA] rounded-xl p-5 sm:p-6 space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#F0EDE6]">
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <span className="font-bold px-2 py-0.5 rounded bg-[#1E3A5F]/10 text-[#1E3A5F]">
+                Q{studyDrill.currentIdx + 1} / {studyDrill.questions.length}
+              </span>
+              <span className="font-semibold px-2 py-0.5 rounded bg-stone-100 text-stone-700">
+                {q.exam} {q.year} • {q.question_type}
+              </span>
+              {q.subtopic && <span className="text-[#78716C]">{q.subtopic}</span>}
+            </div>
+            <span className="text-[11px] font-mono-exam text-[#57534E]">
+              +{q.marks} / -{q.negative_marks}
+            </span>
+          </div>
+
+          {showPromptText && (
+            <p className="text-[15px] leading-relaxed text-[#18181B] whitespace-pre-line">
+              {q.question_text}
+            </p>
+          )}
+
+          {q.image_url && (
+            <div className="relative inline-block max-w-full">
+              <img
+                src={q.image_url}
+                alt={`Question ${studyDrill.currentIdx + 1}`}
+                onClick={() => openImageZoom(q.image_url!, `Question ${studyDrill.currentIdx + 1}`)}
+                className="max-w-full max-h-[420px] object-contain border border-[#E4E1DA] rounded-lg cursor-zoom-in"
+              />
+              <button
+                type="button"
+                onClick={() => openImageZoom(q.image_url!, `Question ${studyDrill.currentIdx + 1}`)}
+                className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-semibold text-[#1E3A5F] hover:underline cursor-pointer"
+              >
+                <ZoomIn className="w-3.5 h-3.5" />
+                Zoom diagram
+              </button>
+            </div>
+          )}
+
+          {/* Answer Input */}
+          {q.question_type === 'NAT' ? (
+            <div className="space-y-1.5 max-w-xs">
+              <label className="text-xs font-semibold text-[#57534E]">Your Numerical Answer</label>
+              <input
+                type="text"
+                value={userAns}
+                disabled={isChecked}
+                onChange={(e) => setDrillAnswer(e.target.value)}
+                placeholder="Type number..."
+                className="w-full px-3 py-2 rounded-lg border border-[#D6D3CD] font-mono-exam text-sm bg-white disabled:bg-[#FAF9F6]"
+              />
+            </div>
+          ) : (
+            <div className="space-y-2">
+              {q.options.map((opt, oIdx) => {
+                const letter = ['A', 'B', 'C', 'D'][oIdx];
+                const selected =
+                  q.question_type === 'MSQ'
+                    ? userAns.split(',').map((s) => s.trim()).includes(letter)
+                    : userAns === letter;
+                const corrLetters = q.correct_answer.split(',').map((s) => s.trim().toUpperCase());
+                const isRightOpt = corrLetters.includes(letter);
+
+                let optCls = selected
+                  ? 'border-[#1E3A5F] bg-[#1E3A5F]/5'
+                  : 'border-[#E4E1DA] hover:border-[#BDB8AE]';
+                if (isChecked) {
+                  if (isRightOpt) {
+                    optCls = 'border-emerald-500 bg-emerald-50 text-emerald-950';
+                  } else if (selected && !isRightOpt) {
+                    optCls = 'border-rose-500 bg-rose-50 text-rose-950';
+                  }
+                }
+
+                return (
+                  <button
+                    key={letter}
+                    type="button"
+                    disabled={isChecked}
+                    onClick={() =>
+                      q.question_type === 'MSQ' ? toggleDrillMSQ(letter) : setDrillAnswer(letter)
+                    }
+                    className={`w-full flex items-start gap-3 p-3 rounded-lg border text-left text-sm transition-colors cursor-pointer disabled:cursor-default ${optCls}`}
+                  >
+                    <span className="font-mono-exam font-bold text-xs px-1.5 py-0.5 rounded bg-white border border-[#D6D3CD] shrink-0 mt-0.5">
+                      {letter}
+                    </span>
+                    <span className="flex-1">{opt}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          {/* Action Bar: Check Answer & Solution */}
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#F0EDE6]">
+            <div className="flex items-center gap-2">
+              {!isChecked ? (
+                <button
+                  type="button"
+                  onClick={checkCurrentDrillQ}
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold px-4 py-2 rounded-lg bg-[#1E3A5F] text-white hover:bg-[#162C49] cursor-pointer"
+                >
+                  <CheckCircle2 className="w-4 h-4" />
+                  Check Answer &amp; Solution
+                </button>
+              ) : (
+                <span
+                  className={`inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-lg ${
+                    isCorrect
+                      ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                      : userAns
+                        ? 'bg-rose-50 text-rose-800 border border-rose-200'
+                        : 'bg-amber-50 text-amber-800 border border-amber-200'
+                  }`}
+                >
+                  {isCorrect ? (
+                    <>
+                      <CheckCircle2 className="w-4 h-4" /> Correct!
+                    </>
+                  ) : userAns ? (
+                    <>
+                      <XCircle className="w-4 h-4" /> Incorrect • Answer: {q.correct_answer}
+                    </>
+                  ) : (
+                    <>
+                      <Info className="w-4 h-4" /> Answer: {q.correct_answer}
+                    </>
+                  )}
+                </span>
+              )}
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                disabled={studyDrill.currentIdx === 0}
+                onClick={() =>
+                  setStudyDrill((prev) =>
+                    prev ? { ...prev, currentIdx: Math.max(0, prev.currentIdx - 1) } : null
+                  )
+                }
+                className="inline-flex items-center gap-1 text-xs font-semibold px-3 py-2 rounded-lg border border-[#E4E1DA] bg-white hover:bg-[#FAF9F6] disabled:opacity-40 cursor-pointer"
+              >
+                <ChevronLeft className="w-3.5 h-3.5" />
+                Previous
+              </button>
+              {studyDrill.currentIdx < studyDrill.questions.length - 1 ? (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setStudyDrill((prev) =>
+                      prev
+                        ? { ...prev, currentIdx: Math.min(prev.questions.length - 1, prev.currentIdx + 1) }
+                        : null
+                    )
+                  }
+                  className="inline-flex items-center gap-1 text-xs font-semibold px-3.5 py-2 rounded-lg bg-[#18181B] text-white hover:bg-[#27272A] cursor-pointer"
+                >
+                  Next
+                  <ChevronRight className="w-3.5 h-3.5" />
+                </button>
+              ) : (
+                hasNextSet && (
+                  <button
+                    type="button"
+                    onClick={() => startStudyDrill(studyDrill.category, nextOffset)}
+                    className="inline-flex items-center gap-1 text-xs font-semibold px-3.5 py-2 rounded-lg bg-[#1E3A5F] text-white hover:bg-[#162C49] cursor-pointer"
+                  >
+                    {nextOffset === 0 ? 'Restart Set 1' : 'Next 10 Qs →'}
+                  </button>
+                )
+              )}
+            </div>
+          </div>
+
+          {/* Step-by-Step Solution Box */}
+          {isChecked && (
+            <div className="bg-[#FAF9F6] border border-[#E4E1DA] rounded-lg p-4 space-y-1.5">
+              <div className="flex items-center justify-between text-xs font-bold text-[#1E3A5F]">
+                <span>Step-by-Step Solution</span>
+                <span className="font-mono-exam">Correct Answer: {q.correct_answer}</span>
+              </div>
+              <p className="text-xs leading-relaxed text-[#27272A] whitespace-pre-line">
+                {q.explanation || `Official Answer Key: ${q.correct_answer}`}
+              </p>
+            </div>
+          )}
+        </div>
+
+        {ZoomLightbox}
+      </div>
+    );
+  }
 
   // ============================================================================
   // LIVE CBT EXAM INTERFACE — EXACT TCS iON / IIT BOMBAY GATE-CEED LAYOUT
@@ -2537,19 +2887,20 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory }
                       <div className="pt-2 border-t border-[#ECEAE4] flex items-center justify-between gap-1.5">
                         <button
                           type="button"
-                          onClick={() => startCategoryCBTDrill(cs.category, 10)}
-                          className="text-[11px] font-semibold text-[#1E3A5F] hover:underline cursor-pointer"
-                          title="10 questions, 15 min"
+                          onClick={() => startStudyDrill(cs.category, 0)}
+                          className="inline-flex items-center gap-1 text-[10.5px] font-bold px-2.5 py-1 rounded bg-[#1E3A5F] text-white hover:bg-[#162C49] cursor-pointer"
+                          title="Practice 10 questions with instant step-by-step solutions"
                         >
-                          15m Drill
+                          <BookOpen className="w-3 h-3" />
+                          Practice 10 Qs
                         </button>
                         <button
                           type="button"
-                          onClick={() => startCategoryCBTDrill(cs.category)}
-                          className="inline-flex items-center gap-1 text-[10.5px] font-bold px-2 py-1 rounded bg-[#2c5d8a] text-white hover:bg-[#1f476b] cursor-pointer"
+                          onClick={() => startCategoryCBTDrill(cs.category, 10)}
+                          className="text-[11px] font-semibold text-[#57534E] hover:text-[#1E3A5F] hover:underline cursor-pointer"
+                          title="10 questions, 15 min timed CBT"
                         >
-                          <Play className="w-2.5 h-2.5" />
-                          CBT
+                          15m Timed
                         </button>
                       </div>
                     </div>
