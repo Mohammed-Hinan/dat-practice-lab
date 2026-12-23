@@ -556,6 +556,15 @@ def build_part_a_cbt_papers() -> List[Dict[str, Any]]:
                 "total_marks": sum(q["marks"] for q in nift_sprint),
             })
 
+    nift_full_path = Path(__file__).resolve().parents[1] / "data" / "nift_full_papers.json"
+    if nift_full_path.exists():
+        try:
+            full_nift_papers = json.loads(nift_full_path.read_text(encoding="utf-8"))
+            if isinstance(full_nift_papers, list):
+                papers.extend(full_nift_papers)
+        except Exception:
+            pass
+
     return papers
 
 
