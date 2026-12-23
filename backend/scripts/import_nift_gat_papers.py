@@ -1,9 +1,8 @@
-"""Parse complete NIFT GAT past question papers (2016-2023) + answer keys into backend/data/nift_full_papers.json."""
+"""Parse complete NIFT GAT past question papers (2016-2023) + answer keys + diagrams into backend/data/nift_full_papers.json."""
 
 from __future__ import annotations
 
 import json
-import os
 import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -14,6 +13,24 @@ PDF_DIR = Path("/Users/mohammedhinanak/.gemini/antigravity/brain/25fefecb-5d86-4
 OUT_PATH = Path(__file__).resolve().parents[1] / "data" / "nift_full_papers.json"
 
 LETTER_MAP = {"1": "A", "2": "B", "3": "C", "4": "D", "A": "A", "B": "B", "C": "C", "D": "D"}
+
+IMAGE_MAP: Dict[str, str] = {
+    "nift-2023-mdes-079": "/part_a_images/nift_2023_mdes_q79.png",
+    "nift-2023-mdes-086": "/part_a_images/nift_2023_mdes_q86.png",
+    "nift-2023-mdes-089": "/part_a_images/nift_2023_mdes_q89.png",
+    "nift-2023-mdes-091": "/part_a_images/nift_2023_mdes_q91.png",
+    "nift-2023-mdes-105": "/part_a_images/nift_2023_mdes_q105.png",
+    "nift-2023-bdes-067": "/part_a_images/nift_2023_bdes_q67.png",
+    "nift-2023-bdes-075": "/part_a_images/nift_2023_bdes_q75.png",
+}
+
+UNSOLVABLE_WITHOUT_IMAGE_RE = re.compile(
+    r"(\bvenn diagram\b|\badjoining figure\b|\bgiven figure\b|\bfigure given below\b|\bfigure below\b|\bfollowing figure\b|\babove figure\b|"
+    r"\bfrom the third target\b|\bshaded region\b|\bshaded area\b|\bfollowing graph\b|\bgiven graph\b|\bbar graph\b|\bpie chart\b|"
+    r"\btable given below\b|\bfollowing table\b|\bmirror image\b|\bwater image\b|\bpaper folding\b|"
+    r"^find the missing number\??$|^what is the number missing)",
+    re.I,
+)
 
 PAPERS_META = [
     {
@@ -131,23 +148,37 @@ def clean_text(s: str) -> str:
     s = re.sub(r"www\.prepp\.in", "", s, flags=re.I)
     s = re.sub(r"\(1 mark,\s*negative marking\)", "", s, flags=re.I)
     s = re.sub(r"\bPage\s+\d+\b", "", s, flags=re.I)
+    # Strip Devanagari/Hindi & Private Use Area PDF glyphs
+    s = re.sub(r"[\u0900-\u097F]+", "", s)
+    s = re.sub(r"[\uf000-\uf8ff]+", "", s)
     s = s.replace("\xa0", " ")
     s = re.sub(r"[ \t]+", " ", s)
     s = re.sub(r"\n{3,}", "\n\n", s)
     return s.strip()
 
 
+def is_valid_question(q_id: str, q_text: str, opts: List[str]) -> bool:
+    if len(q_text) < 8:
+        return False
+    if q_text.lower().rstrip(":").endswith(("find the value of", "simplify", "solve", "equal to")):
+        return False
+    if any(len(o) == 0 for o in opts):
+        return False
+    if q_id not in IMAGE_MAP and UNSOLVABLE_WITHOUT_IMAGE_RE.search(q_text):
+        return False
+    return True
+
+
 def infer_section_and_category(q_text: str, q_num: int, programme: str) -> Tuple[str, str]:
     tl = q_text.lower()
+    if any(k in tl for k in ["venn diagram", "missing number", "series", "odd one", "does not belong", "coded", "coding", "direction", "facing", "brother", "sister", "father", "mother", "syllogism", "statement", "conclusion", "mirror", "clock", "ranking", "sitting", "matrix", "cube", "target"]):
+        return "Analytical Ability", "Analytical & Logical Reasoning"
     if any(k in tl for k in ["passage", "synonym", "antonym", "opposite", "best expresses", "idiom", "spelt", "grammatically", "fill in the blank", "preposition", "italicized", "nearest in meaning"]):
         return "Communication & English", "Language, Verbal & Comprehension"
-    if any(k in tl for k in ["series", "odd one", "does not belong", "coded", "coding", "direction", "facing", "brother", "sister", "father", "mother", "syllogism", "statement", "conclusion", "mirror", "clock", "ranking", "sitting"]):
-        return "Analytical Ability", "Analytical & Logical Reasoning"
-    if any(k in tl for k in ["rs.", "percent", "%", "ratio", "average", "profit", "loss", "interest", "speed", "train", "km/hr", "days", "pumps", "age", "ages", "triangle", "circle", "area", "volume", "value of", "x =", "equation", "lcm", "hcf", "probability"]):
+    if any(k in tl for k in ["rs.", "percent", "%", "ratio", "average", "profit", "loss", "interest", "speed", "train", "km/hr", "days", "pumps", "age", "ages", "triangle", "circle", "area", "volume", "value of", "x =", "equation", "lcm", "hcf", "probability", "∠"]):
         return "Quantitative Ability", "Quantitative & Mathematical Ability"
     if any(k in tl for k in ["india", "minister", "award", "brand", "textile", "fabric", "cotton", "silk", "designer", "fashion", "constitution", "article", "river", "capital", "headquarters", "founded", "olympic", "nobel", "film", "author", "book", "tagore", "unesco", "gst", "rbi"]):
         return "GK & Textile Affairs", "GK, Culture, Textiles & Current Affairs"
-    # Fallback by typical NIFT GAT ordering
     if q_num <= 30:
         return "Communication & English", "Language, Verbal & Comprehension"
     if q_num <= 60:
@@ -157,8 +188,34 @@ def infer_section_and_category(q_text: str, q_num: int, programme: str) -> Tuple
     return "GK & Textile Affairs", "GK, Culture, Textiles & Current Affairs"
 
 
+def build_q(meta: Dict[str, Any], q_num: int, q_text: str, opts: List[str], corr_letter: str) -> Optional[Dict[str, Any]]:
+    q_id = f"nift-{meta['year']}-{meta['programme'].lower().replace('.', '')}-{q_num:03d}"
+    q_text = clean_text(q_text)
+    opts = [clean_text(o) for o in opts]
+    if not is_valid_question(q_id, q_text, opts):
+        return None
+    sec, cat = infer_section_and_category(q_text, q_num, meta["programme"])
+    item: Dict[str, Any] = {
+        "id": q_id,
+        "exam": "NIFT",
+        "year": meta["year"],
+        "section": sec,
+        "category": cat,
+        "subtopic": f"NIFT {meta['programme']} {meta['year']} GAT",
+        "question_type": "MCQ",
+        "question_text": q_text,
+        "options": opts,
+        "correct_answer": corr_letter,
+        "marks": 1,
+        "negative_marks": 0.25,
+        "explanation": f"Official NIFT {meta['programme']} {meta['year']} GAT Answer Key: Option {corr_letter} ({opts['ABCD'.index(corr_letter)]}).",
+    }
+    if q_id in IMAGE_MAP:
+        item["image_url"] = IMAGE_MAP[q_id]
+    return item
+
+
 def parse_2023(txt: str, keys: Dict[int, str], meta: Dict[str, Any]) -> List[Dict[str, Any]]:
-    # Format: Q1. ... \n opt1 \n opt2 \n opt3 \n opt4 \n Answer of above question: ...
     blocks = re.split(r"(?m)^Q(\d+)\.\s*", txt)
     questions: List[Dict[str, Any]] = []
     for i in range(1, len(blocks), 2):
@@ -171,8 +228,6 @@ def parse_2023(txt: str, keys: Dict[int, str], meta: Dict[str, Any]) -> List[Dic
             continue
         opts = lines[-4:]
         q_text = " ".join(lines[:-4]).strip()
-        if not q_text or any(len(o) == 0 for o in opts):
-            continue
         corr_letter = keys.get(q_num, "")
         if not corr_letter and ans_m:
             ans_txt = ans_m.group(1).strip().lower()
@@ -182,27 +237,13 @@ def parse_2023(txt: str, keys: Dict[int, str], meta: Dict[str, Any]) -> List[Dic
                     break
         if corr_letter not in ("A", "B", "C", "D"):
             continue
-        sec, cat = infer_section_and_category(q_text, q_num, meta["programme"])
-        questions.append({
-            "id": f"nift-{meta['year']}-{meta['programme'].lower().replace('.', '')}-{q_num:03d}",
-            "exam": "NIFT",
-            "year": meta["year"],
-            "section": sec,
-            "category": cat,
-            "subtopic": f"NIFT {meta['programme']} {meta['year']} GAT",
-            "question_type": "MCQ",
-            "question_text": q_text,
-            "options": opts,
-            "correct_answer": corr_letter,
-            "marks": 1,
-            "negative_marks": 0.25,
-            "explanation": f"Official NIFT {meta['programme']} {meta['year']} GAT Answer Key: Option {corr_letter} ({opts['ABCD'.index(corr_letter)]}).",
-        })
+        item = build_q(meta, q_num, q_text, opts, corr_letter)
+        if item:
+            questions.append(item)
     return questions
 
 
 def parse_2022(txt: str, keys: Dict[int, str], meta: Dict[str, Any]) -> List[Dict[str, Any]]:
-    # Format: 1. ... \n opt1 \n opt2 \n opt3 \n opt4 \n (1 mark, negative marking)
     txt = re.sub(r"Master of Design \(GAT\) - SA|Bachelor of Design \(GAT\) - SA", "", txt)
     blocks = re.split(r"(?m)^(\d{1,3})\.\s*", txt)
     questions: List[Dict[str, Any]] = []
@@ -218,83 +259,73 @@ def parse_2022(txt: str, keys: Dict[int, str], meta: Dict[str, Any]) -> List[Dic
             continue
         opts = lines[-4:]
         q_text = " ".join(lines[:-4]).strip()
-        if len(q_text) < 8 or q_text.lower().rstrip(":").endswith(("find the value of", "simplify", "solve")) or any(len(o) == 0 for o in opts):
-            continue
         corr_letter = keys.get(q_num, "")
         if corr_letter not in ("A", "B", "C", "D"):
             continue
-        sec, cat = infer_section_and_category(q_text, q_num, meta["programme"])
-        questions.append({
-            "id": f"nift-{meta['year']}-{meta['programme'].lower().replace('.', '')}-{q_num:03d}",
-            "exam": "NIFT",
-            "year": meta["year"],
-            "section": sec,
-            "category": cat,
-            "subtopic": f"NIFT {meta['programme']} {meta['year']} GAT",
-            "question_type": "MCQ",
-            "question_text": q_text,
-            "options": opts,
-            "correct_answer": corr_letter,
-            "marks": 1,
-            "negative_marks": 0.25,
-            "explanation": f"Official NIFT {meta['programme']} {meta['year']} GAT Answer Key: Option {corr_letter} ({opts['ABCD'.index(corr_letter)]}).",
-        })
+        item = build_q(meta, q_num, q_text, opts, corr_letter)
+        if item:
+            questions.append(item)
     return questions
 
 
+def extract_passages(cleaned_txt: str) -> List[Tuple[int, str]]:
+    """Find (char_pos, passage_text) pairs for Passage blocks in 2016-2021 PDFs."""
+    passages: List[Tuple[int, str]] = []
+    for m in re.finditer(r"(?:Passage\s*[-–:]?\s*[IVX0-9]*\s*[:\n])(.+?)(?=\n\s*\d{1,3}\.\s+)", cleaned_txt, flags=re.S | re.I):
+        p_txt = re.sub(r"\s+", " ", m.group(1)).strip()
+        if len(p_txt) >= 120:
+            passages.append((m.start(), p_txt[:1600]))
+    return passages
+
+
 def parse_numbered(txt: str, keys: Dict[int, str], meta: Dict[str, Any]) -> List[Dict[str, Any]]:
-    # Format: 1. question text ... a) ... b) ... c) ... d) ... OR (a)/(1)
     cleaned = clean_text(txt)
-    # Split on question start: newline + 1..100 + .
-    blocks = re.split(r"(?m)^(\d{1,3})\.\s+", cleaned)
+    passages = extract_passages(cleaned)
     questions: List[Dict[str, Any]] = []
     seen = set()
-    for i in range(1, len(blocks), 2):
-        q_num = int(blocks[i])
+
+    matches = list(re.finditer(r"(?m)^(\d{1,3})\.\s+", cleaned))
+    for idx, m in enumerate(matches):
+        q_num = int(m.group(1))
         if q_num in seen or q_num < 1 or q_num > 105:
             continue
         seen.add(q_num)
-        body = blocks[i + 1].strip()
-        # Trim trailing Section headers or next Directions/Passage/Instructions headers
+        start = m.end()
+        end = matches[idx + 1].start() if idx + 1 < len(matches) else len(cleaned)
+        body = cleaned[start:end].strip()
         body = re.split(r"(?m)^(?:SECTION\s+\d+|Directions?\s*[\(:]|Instructions?\s*[\(:]|Passage\s*[-–:])", body)[0].strip()
         body = re.split(r"\s+(?:Instructions?\s*[:\(]|Directions?\s*[:\(])", body)[0].strip()
 
-        # Try (a)/(b)/(c)/(d) or a)/b)/c)/d) or (1)/(2)/(3)/(4)
         opt_match = None
         for pat in [
             r"\(a\)\s*(.+?)\s*\(b\)\s*(.+?)\s*\(c\)\s*(.+?)\s*\(d\)\s*(.+)$",
             r"(?:^|\s)a\)\s*(.+?)\s+b\)\s*(.+?)\s+c\)\s*(.+?)\s+d\)\s*(.+)$",
             r"\(1\)\s*(.+?)\s*\(2\)\s*(.+?)\s*\(3\)\s*(.+?)\s*\(4\)\s*(.+)$",
         ]:
-            m = re.search(pat, body, flags=re.S | re.I)
-            if m:
-                opt_match = m
+            om = re.search(pat, body, flags=re.S | re.I)
+            if om:
+                opt_match = om
                 break
         if not opt_match:
             continue
         q_text = re.sub(r"\s+", " ", body[:opt_match.start()]).strip()
         opts = [re.sub(r"\s+", " ", opt_match.group(k)).strip() for k in range(1, 5)]
-        if len(q_text) < 5 or any(len(o) == 0 for o in opts):
-            continue
+
+        # Attach nearest preceding Passage if this question is in the comprehension range (Q1-Q25) or mentions passage/author
+        if q_num <= 25 or any(w in q_text.lower() for w in ["passage", "author", "writer", "paragraph"]):
+            nearest_p = None
+            for p_pos, p_txt in passages:
+                if p_pos < m.start():
+                    nearest_p = p_txt
+            if nearest_p:
+                q_text = f"[Passage] {nearest_p}\n\n{q_text}"
+
         corr_letter = keys.get(q_num, "")
         if corr_letter not in ("A", "B", "C", "D"):
             continue
-        sec, cat = infer_section_and_category(q_text, q_num, meta["programme"])
-        questions.append({
-            "id": f"nift-{meta['year']}-{meta['programme'].lower().replace('.', '')}-{q_num:03d}",
-            "exam": "NIFT",
-            "year": meta["year"],
-            "section": sec,
-            "category": cat,
-            "subtopic": f"NIFT {meta['programme']} {meta['year']} GAT",
-            "question_type": "MCQ",
-            "question_text": q_text,
-            "options": opts,
-            "correct_answer": corr_letter,
-            "marks": 1,
-            "negative_marks": 0.25,
-            "explanation": f"Official NIFT {meta['programme']} {meta['year']} GAT Answer Key: Option {corr_letter} ({opts['ABCD'.index(corr_letter)]}).",
-        })
+        item = build_q(meta, q_num, q_text, opts, corr_letter)
+        if item:
+            questions.append(item)
     return questions
 
 
@@ -305,7 +336,6 @@ def main() -> None:
         pdf_path = PDF_DIR / meta["pdf"]
         key_path = PDF_DIR / meta["key"]
         if not pdf_path.exists() or not key_path.exists():
-            print(f"SKIP {meta['id']}: missing file")
             continue
         r = pypdf.PdfReader(str(pdf_path))
         full_txt = "\n".join((p.extract_text() or "") for p in r.pages)
@@ -319,7 +349,8 @@ def main() -> None:
             qs = parse_numbered(full_txt, keys, meta)
 
         total_qs += len(qs)
-        print(f"{meta['id']:26s} | extracted={len(qs):3d} / keys={len(keys):3d}")
+        with_img = sum(1 for q in qs if q.get("image_url"))
+        print(f"{meta['id']:26s} | clean={len(qs):3d} | with_img={with_img}")
         if qs:
             papers_out.append({
                 "id": meta["id"],

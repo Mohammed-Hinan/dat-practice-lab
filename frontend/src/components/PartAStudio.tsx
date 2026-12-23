@@ -946,8 +946,8 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory }
           {/* LEFT: Sections + Sub-bar + Question Canvas + Footer */}
           <div className="flex-1 flex flex-col min-w-0 bg-white relative">
             {/* Section Tabs + Time Left Strip */}
-            <div className="shrink-0 bg-[#f4f4f4] border-b border-[#c5c5c5] px-2 pt-1.5 flex items-end justify-between gap-2 overflow-x-auto">
-              <div className="flex items-end gap-1 min-w-0">
+            <div className="shrink-0 bg-[#f4f4f4] border-b border-[#c5c5c5] px-2 pt-1.5 flex items-end justify-between gap-2">
+              <div className="flex items-end gap-1 min-w-0 flex-1 overflow-x-auto">
                 <span className="text-[11px] font-bold text-[#444] pb-1.5 pr-1.5 hidden md:inline shrink-0">
                   Sections
                 </span>
