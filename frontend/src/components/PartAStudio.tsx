@@ -1068,8 +1068,8 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory }
                       </div>
                     )}
 
-                    {/* Question Text (always shown for text Qs & AI-modeled SVGs; hidden for PDF crops where text is already inside the image) */}
-                    {(!currentQ.image_url || currentQ.is_ai_generated || currentQ.image_url.endsWith('.svg') || currentQ.image_url.startsWith('data:image/svg+xml')) && (
+                    {/* Question Text (always shown for text Qs, AI SVGs, and NIFT diagram PNGs; hidden for CEED PDF crops where text is already inside the image) */}
+                    {(!currentQ.image_url || currentQ.is_ai_generated || currentQ.image_url.endsWith('.svg') || currentQ.image_url.startsWith('data:image/svg+xml') || currentQ.image_url.includes('/nift_')) && (
                       <p className="text-[14.5px] leading-[1.65] text-[#111111] whitespace-pre-line">
                         {currentQ.question_text}
                       </p>
@@ -2776,7 +2776,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory }
                     </span>
                   </div>
 
-                  {(!q.image_url || q.is_ai_generated || q.image_url.endsWith('.svg') || q.image_url.startsWith('data:image/svg+xml')) && (
+                  {(!q.image_url || q.is_ai_generated || q.image_url.endsWith('.svg') || q.image_url.startsWith('data:image/svg+xml') || q.image_url.includes('/nift_')) && (
                     <p className="text-sm text-[#18181B] whitespace-pre-line leading-relaxed font-medium">
                       {q.question_text}
                     </p>
