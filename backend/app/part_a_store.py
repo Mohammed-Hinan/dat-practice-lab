@@ -10,6 +10,7 @@ from typing import Any, Dict, List, Optional, Tuple
 DATA_PATH = Path(__file__).resolve().parents[1] / "data" / "part_a_questions.json"
 VISUAL_PAPERS_PATH = Path(__file__).resolve().parents[1] / "data" / "ceed_visual_papers.json"
 SEED_GEN_PATH = Path(__file__).resolve().parents[1] / "data" / "part_a_generated_seed.json"
+NIFT_FULL_PAPERS_PATH = Path(__file__).resolve().parents[1] / "data" / "nift_full_papers.json"
 
 PART_A_CATEGORIES: List[str] = [
     "Visualization & Spatial Ability",
@@ -44,6 +45,14 @@ def load_ceed_visual_papers() -> List[Dict[str, Any]]:
     return papers
 
 
+def load_nift_full_papers() -> List[Dict[str, Any]]:
+    if not NIFT_FULL_PAPERS_PATH.exists():
+        return []
+    with open(NIFT_FULL_PAPERS_PATH, "r", encoding="utf-8") as f:
+        papers = json.load(f)
+    return papers if isinstance(papers, list) else []
+
+
 def load_part_a_generated_seed() -> List[Dict[str, Any]]:
     if not SEED_GEN_PATH.exists():
         return []
@@ -70,6 +79,8 @@ def filter_part_a_questions(
     if include_visual:
         for paper in load_ceed_visual_papers():
             qs.extend(paper.get("questions", []))
+    for paper in load_nift_full_papers():
+        qs.extend(paper.get("questions", []))
     qs.extend(load_part_a_questions())
 
     if exam and exam.upper() != "ALL":
@@ -556,14 +567,7 @@ def build_part_a_cbt_papers() -> List[Dict[str, Any]]:
                 "total_marks": sum(q["marks"] for q in nift_sprint),
             })
 
-    nift_full_path = Path(__file__).resolve().parents[1] / "data" / "nift_full_papers.json"
-    if nift_full_path.exists():
-        try:
-            full_nift_papers = json.loads(nift_full_path.read_text(encoding="utf-8"))
-            if isinstance(full_nift_papers, list):
-                papers.extend(full_nift_papers)
-        except Exception:
-            pass
+    papers.extend(load_nift_full_papers())
 
     return papers
 
