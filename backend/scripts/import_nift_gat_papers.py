@@ -349,7 +349,7 @@ def parse_numbered(txt: str, keys: Dict[int, str], meta: Dict[str, Any]) -> List
         end = matches[idx + 1].start() if idx + 1 < len(matches) else len(cleaned)
         body = cleaned[start:end].strip()
         body = re.split(r"(?m)^(?:SECTION\s+\d+|Directions?\s*[\(:]|Instructions?\s*[\(:]|Passage\s*[-–:])", body)[0].strip()
-        body = re.split(r"\s+(?:Instructions?\s*[:\(]|Directions?\s*[:\(])", body)[0].strip()
+        body = re.split(r"\s+(?:Instructions?\s*[:\(]|Directions?\s*[:\(]|Passage\s*\d*\s*[:\(]|\bPassage\s+\d+\b)", body)[0].strip()
 
         opt_match = None
         for pat in [

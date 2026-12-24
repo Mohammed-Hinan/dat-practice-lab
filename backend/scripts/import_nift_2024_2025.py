@@ -16,7 +16,20 @@ PDF_DIR = Path("/Users/mohammedhinanak/.gemini/antigravity/brain/25fefecb-5d86-4
 IMG_OUT = Path(__file__).resolve().parents[2] / "frontend" / "public" / "part_a_images"
 FULL_PAPERS_JSON = Path(__file__).resolve().parents[1] / "data" / "nift_full_papers.json"
 
+NTA_2024_KEY_PDF = PDF_DIR / "2024_official_nta_final_key.pdf"
 LETTER_MAP = {"1": "A", "2": "B", "3": "C", "4": "D", "A": "A", "B": "B", "C": "C", "D": "D"}
+
+
+def load_official_2024_keys(section_name: str) -> Dict[str, str]:
+    """Load exact Question ID -> answer string from NTA's official 2024 Final Answer Key PDF."""
+    doc = pymupdf.open(str(NTA_2024_KEY_PDF))
+    full = "\n".join(p.get_text() for p in doc)
+    m = re.search(rf"\b{section_name}\b(.*?)(?=\b(?:BDES|BFTECH|MDES|MFM|MFTECH)\b|\Z)", full, re.S)
+    block = m.group(1) if m else ""
+    out: Dict[str, str] = {}
+    for qid, raw_ans in re.findall(r"(405859\d{4})\s+([^\n]+)", block):
+        out[qid.strip()] = raw_ans.strip()
+    return out
 
 
 def load_key(path: Path) -> Dict[int, str]:
@@ -106,10 +119,10 @@ def stitch_question_png(
 
 
 def extract_2024_nta(
-    pdf_path: Path, key_path: Path, paper_id: str, title: str, programme: str
+    pdf_path: Path, nta_section: str, paper_id: str, title: str, programme: str
 ) -> Dict[str, Any]:
     doc = pymupdf.open(str(pdf_path))
-    keys = load_key(key_path)
+    official_keys = load_official_2024_keys(nta_section)
 
     xref_counts: Counter[int] = Counter()
     for p in doc:
@@ -132,9 +145,10 @@ def extract_2024_nta(
 
     current_sec = ""
     current_q: Optional[int] = None
+    current_qid: Optional[str] = None
     in_comprehension = False
     passage_xref: Optional[int] = None
-    collected_imgs: Dict[int, Tuple[List[int], Optional[int], str]] = {}
+    collected_imgs: Dict[int, Tuple[List[int], Optional[int], str, str]] = {}
     q_imgs: List[int] = []
 
     for _, _, kind, val in events:
@@ -145,23 +159,22 @@ def extract_2024_nta(
             if "Question Type : COMPREHENSION" in val:
                 in_comprehension = True
                 passage_xref = None
-                if current_q is not None and len(q_imgs) >= 5:
-                    collected_imgs[current_q] = (q_imgs[:5], None, current_sec)
+                if current_q is not None and current_qid and len(q_imgs) >= 5:
+                    collected_imgs[current_q] = (q_imgs[:5], None, current_sec, current_qid)
                 current_q = None
+                current_qid = None
                 q_imgs = []
                 continue
             if "Sub questions" in val:
                 in_comprehension = False
                 continue
-            qm = re.search(r"Question Number\s*:\s*(\d+)", val)
+            qm = re.search(r"Question Number\s*:\s*(\d+)\s+Question Id\s*:\s*(\d+)", val)
             if qm:
-                if current_q is not None and len(q_imgs) >= 5:
-                    collected_imgs[current_q] = (q_imgs[:5], passage_xref, current_sec)
+                if current_q is not None and current_qid and len(q_imgs) >= 5:
+                    collected_imgs[current_q] = (q_imgs[:5], passage_xref, current_sec, current_qid)
                 current_q = int(qm.group(1))
+                current_qid = qm.group(2)
                 q_imgs = []
-                if not in_comprehension and passage_xref is not None and current_q > 10:
-                    # keep passage only for comprehension block
-                    pass
                 continue
         elif kind == "IMG":
             if in_comprehension and current_q is None:
@@ -170,23 +183,31 @@ def extract_2024_nta(
                 if val not in q_imgs:
                     q_imgs.append(val)
 
-    if current_q is not None and len(q_imgs) >= 5:
-        collected_imgs[current_q] = (q_imgs[:5], passage_xref, current_sec)
+    if current_q is not None and current_qid and len(q_imgs) >= 5:
+        collected_imgs[current_q] = (q_imgs[:5], passage_xref, current_sec, current_qid)
 
-    # Clear passage_xref on non-comprehension sections if accidentally carried over
     questions: List[Dict[str, Any]] = []
     for q_num in sorted(collected_imgs.keys()):
-        imgs, p_xr, raw_sec = collected_imgs[q_num]
+        imgs, p_xr, raw_sec, qid = collected_imgs[q_num]
         if q_num > 15:
             p_xr = None
-        corr = keys.get(q_num, "")
-        if corr not in ("A", "B", "C", "D"):
+        raw_ans = official_keys.get(qid, "")
+        if not raw_ans:
             continue
+        is_dropped = "drop" in raw_ans.lower()
+        if is_dropped:
+            corr = "A"
+        else:
+            nums = [LETTER_MAP[n] for n in re.findall(r"[1-4]", raw_ans) if n in LETTER_MAP]
+            if not nums:
+                continue
+            corr = " or ".join(nums)
+
         q_id = f"nift-2024-{programme.lower().replace('.', '')}-{q_num:03d}"
         out_png = IMG_OUT / f"{q_id}.png"
         stitch_question_png(doc, imgs[0], imgs[1:5], out_png, passage_xref=p_xr)
         sec, cat = map_section(raw_sec, q_num, programme)
-        questions.append({
+        q_item: Dict[str, Any] = {
             "id": q_id,
             "exam": "NIFT",
             "year": 2024,
@@ -194,7 +215,7 @@ def extract_2024_nta(
             "category": cat,
             "subtopic": f"NIFT {programme} 2024 Official GAT",
             "question_type": "MCQ",
-            "question_text": f"NIFT {programme} 2024 GAT — Question {q_num}. Refer to the official NTA question & options image below and select A, B, C, or D.",
+            "question_text": f"NIFT {programme} 2024 GAT — Question {q_num} (NTA Question ID {qid}). Refer to the official NTA question & options image below and select A, B, C, or D.",
             "image_url": f"/part_a_images/{q_id}.png",
             "options": [
                 "Option A (1 in image)",
@@ -205,8 +226,14 @@ def extract_2024_nta(
             "correct_answer": corr,
             "marks": 1,
             "negative_marks": 0.25,
-            "explanation": f"Official NTA NIFT {programme} 2024 Answer Key: Option {corr}.",
-        })
+            "explanation": (
+                f"Official NTA NIFT {programme} 2024 Final Answer Key (Question ID {qid}): "
+                + ("Dropped by NTA (+1 awarded)." if is_dropped else f"Option {corr}.")
+            ),
+        }
+        if is_dropped:
+            q_item["is_dropped"] = True
+        questions.append(q_item)
 
     return {
         "id": paper_id,
@@ -294,7 +321,7 @@ def extract_2025_bdes(pdf_path: Path, key_path: Path) -> Dict[str, Any]:
                     in_comp = False
         elif kind == "IMG":
             xr, w, h = val
-            if in_comp and current_q is None and w >= 600 and h >= 200:
+            if in_comp and current_q is None and w >= 600 and h >= 320:
                 comp_xref = xr
             elif current_q is not None:
                 if xr not in q_imgs:
@@ -364,14 +391,14 @@ def main() -> None:
     p25 = extract_2025_bdes(PDF_DIR / "2025_bdes_gat.pdf", PDF_DIR / "2025_bdes_key.pdf")
     p24m = extract_2024_nta(
         PDF_DIR / "2024_mdes_gat.pdf",
-        PDF_DIR / "2024_mdes_key.pdf",
+        "MDES",
         "cbt-nift-2024-mdes-gat",
         "NIFT M.Des 2024 — Complete Official GAT Paper",
         "M.Des",
     )
     p24b = extract_2024_nta(
         PDF_DIR / "2024_bdes_gat.pdf",
-        PDF_DIR / "2024_bdes_key.pdf",
+        "BDES",
         "cbt-nift-2024-bdes-gat",
         "NIFT B.Des 2024 — Complete Official GAT Paper",
         "B.Des",
