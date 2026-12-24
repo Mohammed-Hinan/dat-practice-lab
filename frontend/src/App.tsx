@@ -599,7 +599,7 @@ function AppShell() {
                   type="text"
                   value={profileDraft}
                   onChange={(e) => setProfileDraft(e.target.value.toUpperCase())}
-                  placeholder="e.g. FRIEND-27 or ANANYA-27"
+                  placeholder="e.g. DIYA-27"
                   className="flex-1 px-3 py-2 rounded-lg border border-[#D6D3CD] font-mono-exam text-sm uppercase"
                 />
                 <button
@@ -637,7 +637,7 @@ function AppShell() {
                       : 'border-[#E4E1DA] hover:bg-[#FAF9F6]'
                   }`}
                 >
-                  Friend ({FRIEND_INVITE_CODE})
+                  Diya ({FRIEND_INVITE_CODE})
                 </button>
                 <button
                   type="button"
@@ -655,7 +655,7 @@ function AppShell() {
                 {copiedInvite ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                 {copiedInvite
                   ? 'Invite link copied!'
-                  : `Copy Friend Invite Link (?code=${profileCode === DEFAULT_PROFILE_CODE ? FRIEND_INVITE_CODE : profileCode})`}
+                  : `Copy Diya Invite Link (?code=${profileCode === DEFAULT_PROFILE_CODE ? FRIEND_INVITE_CODE : profileCode})`}
               </button>
             </div>
           </div>

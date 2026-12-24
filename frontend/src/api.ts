@@ -42,7 +42,7 @@ export const API_BASE =
     : `${cleanUrl.replace(/\/$/, '')}/api`;
 
 export const DEFAULT_PROFILE_CODE = 'HINAN-27';
-export const FRIEND_INVITE_CODE = 'FRIEND-27';
+export const FRIEND_INVITE_CODE = 'DIYA-27';
 const PROFILE_STORAGE_KEY = 'dat_profile_code';
 
 export function normalizeProfileCode(raw?: string | null): string {
