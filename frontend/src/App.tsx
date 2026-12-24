@@ -2,17 +2,29 @@ import React, { useEffect, useState } from 'react';
 import {
   Archive,
   BookOpen,
+  Check,
   ChevronDown,
   ChevronRight,
   ClipboardList,
   Compass,
+  Copy,
+  KeyRound,
   Menu,
   MonitorCheck,
   Sparkles,
   Target,
+  Users,
   X,
 } from 'lucide-react';
-import { api, API_BASE } from './api';
+import {
+  api,
+  API_BASE,
+  DEFAULT_PROFILE_CODE,
+  FRIEND_INVITE_CODE,
+  getActiveProfileCode,
+  normalizeProfileCode,
+  setActiveProfileCode,
+} from './api';
 import { ExamSimulator } from './components/ExamSimulator';
 import { Forecast2027 } from './components/Forecast2027';
 import { PartAStudio } from './components/PartAStudio';
@@ -65,6 +77,10 @@ function AppShell() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [moreNavOpen, setMoreNavOpen] = useState(false);
   const [partAInitialCategory, setPartAInitialCategory] = useState<string | null>(null);
+  const [profileCode, setProfileCode] = useState<string>(() => getActiveProfileCode());
+  const [profileModalOpen, setProfileModalOpen] = useState(false);
+  const [profileDraft, setProfileDraft] = useState('');
+  const [copiedInvite, setCopiedInvite] = useState(false);
 
   const [taxonomy, setTaxonomy] = useState<TaxonomyData | null>(null);
   const [settings, setSettings] = useState<AppSettings | null>(null);
@@ -154,6 +170,38 @@ function AppShell() {
     setSection(target);
     setMobileMenuOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleSwitchProfile = (rawCode: string) => {
+    const next = setActiveProfileCode(rawCode);
+    setProfileCode(next);
+    setProfileDraft('');
+    setProfileModalOpen(false);
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href);
+      url.searchParams.set('code', next);
+      window.history.replaceState({}, '', url.toString());
+    }
+  };
+
+  const generateFriendCode = () => {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let suffix = '';
+    for (let i = 0; i < 4; i++) suffix += chars[Math.floor(Math.random() * chars.length)];
+    handleSwitchProfile(`PEER-${suffix}`);
+  };
+
+  const copyShareLink = async (codeToShare: string) => {
+    if (typeof window === 'undefined') return;
+    const url = new URL(window.location.href);
+    url.searchParams.set('code', normalizeProfileCode(codeToShare));
+    try {
+      await navigator.clipboard.writeText(url.toString());
+      setCopiedInvite(true);
+      setTimeout(() => setCopiedInvite(false), 2000);
+    } catch {
+      // clipboard fallback ignored
+    }
   };
 
   if (bootError) {
@@ -270,6 +318,27 @@ function AppShell() {
               NID M.Des Exam Studio
             </div>
           </div>
+        </div>
+
+        {/* Active Study Profile Code Strip */}
+        <div className="mt-3 pt-2.5 border-t border-[#F0EDE6] flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <div className="text-[10px] uppercase tracking-wider text-[#78716C]">Study Code</div>
+            <div className="text-xs font-mono-exam font-bold text-[#1E3A5F] truncate">
+              {profileCode}
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setProfileDraft(profileCode);
+              setProfileModalOpen(true);
+            }}
+            className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-1 rounded-md border border-[#E4E1DA] bg-[#FAF9F6] hover:border-[#1E3A5F] text-[#1E3A5F] cursor-pointer shrink-0"
+          >
+            <Users className="w-3 h-3" />
+            Switch / Invite
+          </button>
         </div>
       </div>
 
@@ -430,6 +499,7 @@ function AppShell() {
           {visitedSections.has('generate') && (
             <div className={section === 'generate' ? 'block' : 'hidden'}>
               <QuestionGenerator
+                key={`gen-${profileCode}`}
                 taxonomy={taxonomy}
                 settings={settings}
                 llmConnected={Boolean(llmStatus?.connected)}
@@ -463,6 +533,7 @@ function AppShell() {
           {visitedSections.has('simulator') && (
             <div className={section === 'simulator' ? 'block' : 'hidden'}>
               <ExamSimulator
+                key={`sim-${profileCode}`}
                 taxonomy={taxonomy}
                 settings={settings}
                 llmConnected={Boolean(llmStatus?.connected)}
@@ -471,7 +542,11 @@ function AppShell() {
           )}
           {visitedSections.has('part_a') && (
             <div className={section === 'part_a' ? 'block' : 'hidden'}>
-              <PartAStudio initialTopicCategory={partAInitialCategory} />
+              <PartAStudio
+                key={`parta-${profileCode}`}
+                initialTopicCategory={partAInitialCategory}
+                profileCode={profileCode}
+              />
             </div>
           )}
           {visitedSections.has('bank') && (
@@ -481,6 +556,111 @@ function AppShell() {
           )}
         </div>
       </main>
+
+      {/* Study Profile & Friend Invite Modal */}
+      {profileModalOpen && (
+        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
+          <div className="bg-white border border-[#E4E1DA] rounded-xl max-w-md w-full p-5 sm:p-6 space-y-4 shadow-xl">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#1E3A5F]">
+                  <KeyRound className="w-3.5 h-3.5" />
+                  Study Profile &amp; Progress Isolation
+                </div>
+                <h2 className="font-serif-editorial text-xl font-medium text-[#18181B] mt-0.5">
+                  Switch or Share Study Code
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setProfileModalOpen(false)}
+                className="p-1.5 rounded-lg hover:bg-[#FAF9F6] text-[#57534E] cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <p className="text-xs text-[#57534E] leading-relaxed">
+              Each study code keeps its own separate <strong>Mock CBT history</strong>,{' '}
+              <strong>Topic Practice progress (Correct / Incorrect / Unattempted)</strong>, and{' '}
+              <strong>Drawing logs</strong>. Your existing progress is saved under{' '}
+              <code className="font-mono-exam bg-[#FAF9F6] px-1 py-0.5 rounded border border-[#E4E1DA]">
+                {DEFAULT_PROFILE_CODE}
+              </code>
+              .
+            </p>
+
+            <div className="space-y-2">
+              <label className="text-xs font-semibold text-[#18181B] block">
+                Enter or Create a Study Code
+              </label>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={profileDraft}
+                  onChange={(e) => setProfileDraft(e.target.value.toUpperCase())}
+                  placeholder="e.g. FRIEND-27 or ANANYA-27"
+                  className="flex-1 px-3 py-2 rounded-lg border border-[#D6D3CD] font-mono-exam text-sm uppercase"
+                />
+                <button
+                  type="button"
+                  onClick={() => handleSwitchProfile(profileDraft || DEFAULT_PROFILE_CODE)}
+                  className="px-4 py-2 rounded-lg bg-[#1E3A5F] text-white text-xs font-semibold hover:bg-[#162C49] cursor-pointer"
+                >
+                  Apply
+                </button>
+              </div>
+            </div>
+
+            <div className="pt-2 border-t border-[#ECEAE4] space-y-2">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-[#78716C]">
+                Quick Actions for Your Friend
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => handleSwitchProfile(DEFAULT_PROFILE_CODE)}
+                  className={`text-xs px-3 py-1.5 rounded-lg border cursor-pointer font-mono-exam ${
+                    profileCode === DEFAULT_PROFILE_CODE
+                      ? 'bg-[#1E3A5F]/10 border-[#1E3A5F] text-[#1E3A5F] font-bold'
+                      : 'border-[#E4E1DA] hover:bg-[#FAF9F6]'
+                  }`}
+                >
+                  Your Profile ({DEFAULT_PROFILE_CODE})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleSwitchProfile(FRIEND_INVITE_CODE)}
+                  className={`text-xs px-3 py-1.5 rounded-lg border cursor-pointer font-mono-exam ${
+                    profileCode === FRIEND_INVITE_CODE
+                      ? 'bg-[#1E3A5F]/10 border-[#1E3A5F] text-[#1E3A5F] font-bold'
+                      : 'border-[#E4E1DA] hover:bg-[#FAF9F6]'
+                  }`}
+                >
+                  Friend ({FRIEND_INVITE_CODE})
+                </button>
+                <button
+                  type="button"
+                  onClick={generateFriendCode}
+                  className="text-xs px-3 py-1.5 rounded-lg border border-[#E4E1DA] bg-[#FAF9F6] hover:border-[#1E3A5F] font-semibold text-[#18181B] cursor-pointer"
+                >
+                  + New Random Code
+                </button>
+              </div>
+              <button
+                type="button"
+                onClick={() => copyShareLink(profileCode === DEFAULT_PROFILE_CODE ? FRIEND_INVITE_CODE : profileCode)}
+                className="w-full mt-1 inline-flex items-center justify-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-lg border border-[#1E3A5F]/30 bg-[#1E3A5F]/5 text-[#1E3A5F] hover:bg-[#1E3A5F]/10 cursor-pointer"
+              >
+                {copiedInvite ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                {copiedInvite
+                  ? 'Invite link copied!'
+                  : `Copy Friend Invite Link (?code=${profileCode === DEFAULT_PROFILE_CODE ? FRIEND_INVITE_CODE : profileCode})`}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

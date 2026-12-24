@@ -41,10 +41,90 @@ export const API_BASE =
     ? 'http://127.0.0.1:8000/api'
     : `${cleanUrl.replace(/\/$/, '')}/api`;
 
+export const DEFAULT_PROFILE_CODE = 'HINAN-27';
+export const FRIEND_INVITE_CODE = 'FRIEND-27';
+const PROFILE_STORAGE_KEY = 'dat_profile_code';
+
+export function normalizeProfileCode(raw?: string | null): string {
+  const cleaned = String(raw || '')
+    .trim()
+    .toUpperCase()
+    .replace(/[^A-Z0-9_-]/g, '')
+    .slice(0, 24);
+  if (!cleaned || cleaned === 'DEFAULT') return DEFAULT_PROFILE_CODE;
+  return cleaned;
+}
+
+export function getActiveProfileCode(): string {
+  if (typeof window === 'undefined') return DEFAULT_PROFILE_CODE;
+  try {
+    const urlCode = new URLSearchParams(window.location.search).get('code');
+    if (urlCode && urlCode.trim()) {
+      const normalized = normalizeProfileCode(urlCode);
+      window.localStorage.setItem(PROFILE_STORAGE_KEY, normalized);
+      return normalized;
+    }
+    const stored = window.localStorage.getItem(PROFILE_STORAGE_KEY);
+    return normalizeProfileCode(stored);
+  } catch {
+    return DEFAULT_PROFILE_CODE;
+  }
+}
+
+export function setActiveProfileCode(code: string): string {
+  const normalized = normalizeProfileCode(code);
+  if (typeof window !== 'undefined') {
+    try {
+      window.localStorage.setItem(PROFILE_STORAGE_KEY, normalized);
+    } catch {
+      // ignore storage quota errors
+    }
+  }
+  return normalized;
+}
+
+export interface LocalProfileCache {
+  progressItems: import('./types').PartAQuestionProgressItem[];
+  attempts: import('./types').PartAAttemptRecord[];
+}
+
+export function loadLocalProfileCache(code: string): LocalProfileCache {
+  if (typeof window === 'undefined') return { progressItems: [], attempts: [] };
+  try {
+    const raw = window.localStorage.getItem(`dat_progress_cache:${normalizeProfileCode(code)}`);
+    if (!raw) return { progressItems: [], attempts: [] };
+    const parsed = JSON.parse(raw);
+    return {
+      progressItems: Array.isArray(parsed?.progressItems) ? parsed.progressItems : [],
+      attempts: Array.isArray(parsed?.attempts) ? parsed.attempts : [],
+    };
+  } catch {
+    return { progressItems: [], attempts: [] };
+  }
+}
+
+export function saveLocalProfileCache(
+  code: string,
+  progressItems: import('./types').PartAQuestionProgressItem[],
+  attempts: import('./types').PartAAttemptRecord[]
+): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(
+      `dat_progress_cache:${normalizeProfileCode(code)}`,
+      JSON.stringify({ progressItems, attempts })
+    );
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
+  const profileCode = getActiveProfileCode();
   const resp = await fetch(`${API_BASE}${path}`, {
     headers: {
       'Content-Type': 'application/json',
+      'X-Profile-Code': profileCode,
       ...(options?.headers || {}),
     },
     ...options,
@@ -305,6 +385,24 @@ export const api = {
     request<import('./types').PartAAttemptRecord>('/part-a/attempts', {
       method: 'POST',
       body: JSON.stringify(payload),
+    }),
+  getPartAProgress: () => request<import('./types').PartAProgressResponse>('/part-a/progress'),
+  savePartAProgress: (items: import('./types').PartAQuestionProgressItem[]) =>
+    request<import('./types').PartAProgressResponse>('/part-a/progress', {
+      method: 'POST',
+      body: JSON.stringify({ items }),
+    }),
+  syncPartAProgress: (
+    progressItems: import('./types').PartAQuestionProgressItem[],
+    attempts: import('./types').PartAAttemptRecord[]
+  ) =>
+    request<{
+      profile_code: string;
+      progress: import('./types').PartAProgressResponse;
+      attempts: import('./types').PartAAttemptRecord[];
+    }>('/part-a/progress/sync', {
+      method: 'POST',
+      body: JSON.stringify({ progress_items: progressItems, attempts }),
     }),
 };
 

@@ -719,3 +719,25 @@ export interface PartAAttemptRecord {
   created_at: string;
 }
 
+export interface PartAQuestionProgressItem {
+  question_id: string;
+  category: string;
+  status: 'correct' | 'wrong' | 'revealed';
+  last_answer: string;
+  attempts_count?: number;
+  updated_at?: string;
+}
+
+export interface PartACategoryProgress {
+  practiced: number;
+  correct: number;
+  wrong: number;
+  revealed: number;
+}
+
+export interface PartAProgressResponse {
+  profile_code: string;
+  by_question: Record<string, PartAQuestionProgressItem>;
+  by_category: Record<string, PartACategoryProgress>;
+}
+

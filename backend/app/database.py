@@ -56,6 +56,18 @@ def _default_db_path() -> Path:
     return data_dir / "dat_practice_lab.db"
 
 
+DEFAULT_PROFILE_CODE = "HINAN-27"
+
+
+def normalize_profile_code(raw: Optional[str]) -> str:
+    cleaned = "".join(
+        ch for ch in str(raw or "").strip().upper() if ch.isalnum() or ch in ("-", "_")
+    )[:24]
+    if not cleaned or cleaned == "DEFAULT":
+        return DEFAULT_PROFILE_CODE
+    return cleaned
+
+
 def utc_now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
 
@@ -220,6 +232,7 @@ class Database:
 
                 CREATE TABLE IF NOT EXISTS part_a_attempts (
                     id TEXT PRIMARY KEY,
+                    profile_code TEXT NOT NULL DEFAULT 'HINAN-27',
                     paper_id TEXT NOT NULL,
                     paper_title TEXT NOT NULL,
                     exam TEXT NOT NULL,
@@ -236,6 +249,18 @@ class Database:
                     created_at TEXT NOT NULL
                 );
                 CREATE INDEX IF NOT EXISTS idx_part_a_attempts_created ON part_a_attempts(created_at DESC);
+
+                CREATE TABLE IF NOT EXISTS part_a_question_progress (
+                    profile_code TEXT NOT NULL,
+                    question_id TEXT NOT NULL,
+                    category TEXT NOT NULL DEFAULT '',
+                    status TEXT NOT NULL,
+                    last_answer TEXT NOT NULL DEFAULT '',
+                    attempts_count INTEGER NOT NULL DEFAULT 1,
+                    updated_at TEXT NOT NULL,
+                    PRIMARY KEY (profile_code, question_id)
+                );
+                CREATE INDEX IF NOT EXISTS idx_part_a_qprog_profile ON part_a_question_progress(profile_code, category);
 
                 CREATE TABLE IF NOT EXISTS part_a_generated_questions (
                     id TEXT PRIMARY KEY,
@@ -275,6 +300,20 @@ class Database:
             if "question_results" not in attempt_cols:
                 conn.execute(
                     "ALTER TABLE part_a_attempts ADD COLUMN question_results TEXT NOT NULL DEFAULT '[]'"
+                )
+            if "profile_code" not in attempt_cols:
+                conn.execute(
+                    "ALTER TABLE part_a_attempts ADD COLUMN profile_code TEXT NOT NULL DEFAULT 'HINAN-27'"
+                )
+            conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_part_a_attempts_profile ON part_a_attempts(profile_code, created_at DESC)"
+            )
+            pa_cols = {
+                r["name"] for r in conn.execute("PRAGMA table_info(practice_attempts)").fetchall()
+            }
+            if "profile_code" not in pa_cols:
+                conn.execute(
+                    "ALTER TABLE practice_attempts ADD COLUMN profile_code TEXT NOT NULL DEFAULT 'HINAN-27'"
                 )
             cols = {
                 r["name"] for r in conn.execute("PRAGMA table_info(generated_questions)").fetchall()
@@ -761,20 +800,24 @@ class Database:
             attempted_at=row["attempted_at"],
         )
 
-    def create_practice_attempt(self, item: PracticeAttemptCreate) -> PracticeAttemptRecord:
+    def create_practice_attempt(
+        self, item: PracticeAttemptCreate, profile_code: Optional[str] = None
+    ) -> PracticeAttemptRecord:
         aid = str(uuid.uuid4())
         now = utc_now_iso()
+        pcode = normalize_profile_code(profile_code)
         with self.connect() as conn:
             conn.execute(
                 """
                 INSERT INTO practice_attempts (
-                    id, question_id, question_title, category, programme_tags,
+                    id, profile_code, question_id, question_title, category, programme_tags,
                     exam_paper_id, time_allocated_minutes, time_spent_seconds,
                     self_difficulty, status, notes, rubric_revealed, attempted_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     aid,
+                    pcode,
                     item.question_id,
                     item.question_title,
                     item.category,
@@ -793,17 +836,21 @@ class Database:
         return self._row_to_attempt(row)
 
     def list_practice_attempts(
-        self, category: Optional[str] = None, status: Optional[str] = None, limit: int = 200
+        self,
+        category: Optional[str] = None,
+        status: Optional[str] = None,
+        limit: int = 200,
+        profile_code: Optional[str] = None,
     ) -> List[PracticeAttemptRecord]:
-        clauses: List[str] = []
-        params: List[Any] = []
+        clauses: List[str] = ["profile_code = ?"]
+        params: List[Any] = [normalize_profile_code(profile_code)]
         if category:
             clauses.append("category = ?")
             params.append(category)
         if status:
             clauses.append("status = ?")
             params.append(status)
-        where = f"WHERE {' AND '.join(clauses)}" if clauses else ""
+        where = f"WHERE {' AND '.join(clauses)}"
         params.append(limit)
         with self.connect() as conn:
             rows = conn.execute(
@@ -1169,21 +1216,108 @@ class Database:
     # Part A (CEED & NIFT GAT) CBT Attempts
     # ------------------------------------------------------------------
 
-    def save_part_a_attempt(self, attempt: Dict[str, Any]) -> Dict[str, Any]:
+    def _upsert_progress_in_conn(
+        self,
+        conn: sqlite3.Connection,
+        pcode: str,
+        items: List[Dict[str, Any]],
+    ) -> int:
+        count = 0
+        now = utc_now_iso()
+        for it in items:
+            qid = str(it.get("question_id") or "").strip()
+            if not qid:
+                continue
+            status = str(it.get("status") or "revealed").strip().lower()
+            if status not in ("correct", "wrong", "revealed"):
+                status = "revealed"
+            category = str(it.get("category") or "").strip()
+            last_answer = str(it.get("last_answer") or "").strip()
+            updated_at = str(it.get("updated_at") or now)
+            conn.execute(
+                """
+                INSERT INTO part_a_question_progress (
+                    profile_code, question_id, category, status, last_answer, attempts_count, updated_at
+                ) VALUES (?, ?, ?, ?, ?, 1, ?)
+                ON CONFLICT(profile_code, question_id) DO UPDATE SET
+                    category = CASE WHEN excluded.category != '' THEN excluded.category ELSE part_a_question_progress.category END,
+                    status = excluded.status,
+                    last_answer = excluded.last_answer,
+                    attempts_count = part_a_question_progress.attempts_count + 1,
+                    updated_at = excluded.updated_at
+                """,
+                (pcode, qid, category, status, last_answer, updated_at),
+            )
+            count += 1
+        return count
+
+    def upsert_part_a_progress(
+        self, items: List[Dict[str, Any]], profile_code: Optional[str] = None
+    ) -> Dict[str, Any]:
+        pcode = normalize_profile_code(profile_code)
+        with self.connect() as conn:
+            self._upsert_progress_in_conn(conn, pcode, items)
+        return self.list_part_a_progress(profile_code=pcode)
+
+    def list_part_a_progress(self, profile_code: Optional[str] = None) -> Dict[str, Any]:
+        pcode = normalize_profile_code(profile_code)
+        with self.connect() as conn:
+            rows = conn.execute(
+                """
+                SELECT question_id, category, status, last_answer, attempts_count, updated_at
+                FROM part_a_question_progress
+                WHERE profile_code = ?
+                """,
+                (pcode,),
+            ).fetchall()
+        by_question: Dict[str, Dict[str, Any]] = {}
+        by_category: Dict[str, Dict[str, int]] = {}
+        for r in rows:
+            st = r["status"]
+            cat = r["category"] or "General"
+            by_question[r["question_id"]] = {
+                "question_id": r["question_id"],
+                "category": cat,
+                "status": st,
+                "last_answer": r["last_answer"],
+                "attempts_count": r["attempts_count"],
+                "updated_at": r["updated_at"],
+            }
+            if cat not in by_category:
+                by_category[cat] = {"practiced": 0, "correct": 0, "wrong": 0, "revealed": 0}
+            by_category[cat]["practiced"] += 1
+            if st == "correct":
+                by_category[cat]["correct"] += 1
+            elif st == "wrong":
+                by_category[cat]["wrong"] += 1
+            else:
+                by_category[cat]["revealed"] += 1
+        return {
+            "profile_code": pcode,
+            "by_question": by_question,
+            "by_category": by_category,
+        }
+
+    def save_part_a_attempt(
+        self, attempt: Dict[str, Any], profile_code: Optional[str] = None
+    ) -> Dict[str, Any]:
+        pcode = normalize_profile_code(profile_code or attempt.get("profile_code"))
         attempt_id = attempt.get("id") or str(uuid.uuid4())
         created_at = attempt.get("created_at") or utc_now_iso()
+        q_results = attempt.get("question_results", []) or []
         with self.connect() as conn:
             conn.execute(
                 """
-                INSERT INTO part_a_attempts (
-                    id, paper_id, paper_title, exam, total_questions,
+                INSERT OR IGNORE INTO part_a_attempts (
+                    id, profile_code, paper_id, paper_title, exam, total_questions,
                     attempted_count, correct_count, wrong_count,
                     score, max_score, time_spent_seconds, section_breakdown,
                     topic_breakdown, question_results, created_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     attempt_id,
+                    pcode,
                     attempt["paper_id"],
                     attempt["paper_title"],
                     attempt["exam"],
@@ -1196,20 +1330,37 @@ class Database:
                     attempt["time_spent_seconds"],
                     json.dumps(attempt.get("section_breakdown", {})),
                     json.dumps(attempt.get("topic_breakdown", {})),
-                    json.dumps(attempt.get("question_results", [])),
+                    json.dumps(q_results),
                     created_at,
                 ),
             )
-        return {**attempt, "id": attempt_id, "created_at": created_at}
+            progress_batch: List[Dict[str, Any]] = []
+            for qr in q_results:
+                st = str(qr.get("status") or "").lower()
+                if st in ("correct", "wrong"):
+                    progress_batch.append({
+                        "question_id": qr.get("question_id"),
+                        "category": qr.get("category") or "",
+                        "status": st,
+                        "last_answer": qr.get("user_answer") or "",
+                    })
+            if progress_batch:
+                self._upsert_progress_in_conn(conn, pcode, progress_batch)
+        return {**attempt, "id": attempt_id, "profile_code": pcode, "created_at": created_at}
 
-    def list_part_a_attempts(self, limit: int = 30) -> List[Dict[str, Any]]:
+    def list_part_a_attempts(
+        self, limit: int = 30, profile_code: Optional[str] = None
+    ) -> List[Dict[str, Any]]:
+        pcode = normalize_profile_code(profile_code)
         with self.connect() as conn:
             rows = conn.execute(
-                "SELECT * FROM part_a_attempts ORDER BY created_at DESC LIMIT ?", (limit,)
+                "SELECT * FROM part_a_attempts WHERE profile_code = ? ORDER BY created_at DESC LIMIT ?",
+                (pcode, limit),
             ).fetchall()
         return [
             {
                 "id": r["id"],
+                "profile_code": r["profile_code"] if "profile_code" in r.keys() else pcode,
                 "paper_id": r["paper_id"],
                 "paper_title": r["paper_title"],
                 "exam": r["exam"],
@@ -1227,6 +1378,24 @@ class Database:
             }
             for r in rows
         ]
+
+    def sync_profile_data(
+        self,
+        profile_code: Optional[str],
+        progress_items: List[Dict[str, Any]],
+        attempts: List[Dict[str, Any]],
+    ) -> Dict[str, Any]:
+        pcode = normalize_profile_code(profile_code)
+        for a in attempts:
+            if a.get("id") and a.get("paper_id"):
+                self.save_part_a_attempt(a, profile_code=pcode)
+        if progress_items:
+            self.upsert_part_a_progress(progress_items, profile_code=pcode)
+        return {
+            "profile_code": pcode,
+            "progress": self.list_part_a_progress(profile_code=pcode),
+            "attempts": self.list_part_a_attempts(profile_code=pcode),
+        }
 
     def save_part_a_generated_questions(self, questions: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
         saved: List[Dict[str, Any]] = []

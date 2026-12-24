@@ -10,7 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, PlainTextResponse
 from pydantic import BaseModel
 
-from .database import Database
+from .database import Database, normalize_profile_code
 from .drawthings_service import DrawThingsService
 from .historical_analyser import classify_question_text
 from .llm_service import LLMService
@@ -101,6 +101,10 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
     app.state.drawthings_service = drawthings_service
     app.state.generator = generator
     app.state.forecast_2027 = forecast_2027
+
+    def _profile_code(request: Request) -> str:
+        raw = request.headers.get("x-profile-code") or request.query_params.get("profile_code")
+        return normalize_profile_code(raw)
 
     # ------------------------------------------------------------------
     # Health & Taxonomy
@@ -260,10 +264,10 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
     # ------------------------------------------------------------------
 
     @app.get("/api/dashboard")
-    def get_dashboard() -> Dict[str, Any]:
+    def get_dashboard(request: Request) -> Dict[str, Any]:
         settings = db.get_settings()
         historical = db.list_historical_questions()
-        attempts = db.list_practice_attempts(limit=500)
+        attempts = db.list_practice_attempts(limit=500, profile_code=_profile_code(request))
         weak_areas = db.list_weak_areas()
         recent_questions = db.list_generated_questions(limit=8)
         saved_questions_count = len(db.list_generated_questions(saved_only=True, limit=500))
@@ -556,11 +560,11 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
     # ------------------------------------------------------------------
 
     @app.get("/api/analytics/overview", response_model=AnalyticsOverviewResponse)
-    def analytics_overview() -> AnalyticsOverviewResponse:
+    def analytics_overview(request: Request) -> AnalyticsOverviewResponse:
         settings = db.get_settings()
         return compute_analytics_and_predictions(
             historical_records=db.list_historical_questions(),
-            attempts=db.list_practice_attempts(limit=500),
+            attempts=db.list_practice_attempts(limit=500, profile_code=_profile_code(request)),
             weak_areas=db.list_weak_areas(),
             settings=settings,
         )
@@ -571,14 +575,15 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
 
     @app.get("/api/attempts", response_model=List[PracticeAttemptRecord])
     def list_attempts(
+        request: Request,
         category: Optional[str] = None,
         status: Optional[str] = None,
     ) -> List[PracticeAttemptRecord]:
-        return db.list_practice_attempts(category=category, status=status)
+        return db.list_practice_attempts(category=category, status=status, profile_code=_profile_code(request))
 
     @app.post("/api/attempts", response_model=PracticeAttemptRecord)
-    def create_attempt(item: PracticeAttemptCreate) -> PracticeAttemptRecord:
-        return db.create_practice_attempt(item)
+    def create_attempt(item: PracticeAttemptCreate, request: Request) -> PracticeAttemptRecord:
+        return db.create_practice_attempt(item, profile_code=_profile_code(request))
 
     @app.patch("/api/attempts/{attempt_id}", response_model=PracticeAttemptRecord)
     def update_attempt(attempt_id: str, patch: PracticeAttemptUpdate) -> PracticeAttemptRecord:
@@ -873,12 +878,29 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
         return STUDY_PREP_GUIDES
 
     @app.get("/api/part-a/attempts")
-    def list_part_a_attempts() -> List[Dict[str, Any]]:
-        return db.list_part_a_attempts()
+    def list_part_a_attempts(request: Request) -> List[Dict[str, Any]]:
+        return db.list_part_a_attempts(profile_code=_profile_code(request))
 
     @app.post("/api/part-a/attempts")
-    def create_part_a_attempt(payload: Dict[str, Any]) -> Dict[str, Any]:
-        return db.save_part_a_attempt(payload)
+    def create_part_a_attempt(payload: Dict[str, Any], request: Request) -> Dict[str, Any]:
+        return db.save_part_a_attempt(payload, profile_code=_profile_code(request))
+
+    @app.get("/api/part-a/progress")
+    def get_part_a_progress(request: Request) -> Dict[str, Any]:
+        return db.list_part_a_progress(profile_code=_profile_code(request))
+
+    @app.post("/api/part-a/progress")
+    def save_part_a_progress(payload: Dict[str, Any], request: Request) -> Dict[str, Any]:
+        items = payload.get("items") if isinstance(payload, dict) else None
+        if not isinstance(items, list):
+            items = [payload] if isinstance(payload, dict) and payload.get("question_id") else []
+        return db.upsert_part_a_progress(items, profile_code=_profile_code(request))
+
+    @app.post("/api/part-a/progress/sync")
+    def sync_part_a_progress(payload: Dict[str, Any], request: Request) -> Dict[str, Any]:
+        p_items = payload.get("progress_items") if isinstance(payload.get("progress_items"), list) else []
+        attempts = payload.get("attempts") if isinstance(payload.get("attempts"), list) else []
+        return db.sync_profile_data(_profile_code(request), p_items, attempts)
 
     @app.get("/api/visual-library/daily-workout")
     def get_visual_library_daily_workout() -> List[Dict[str, Any]]:

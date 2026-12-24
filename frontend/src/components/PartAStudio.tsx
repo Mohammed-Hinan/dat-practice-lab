@@ -28,13 +28,20 @@ import {
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
-import { api, formatDuration } from '../api';
+import {
+  api,
+  formatDuration,
+  getActiveProfileCode,
+  loadLocalProfileCache,
+  saveLocalProfileCache,
+} from '../api';
 import { useActiveTimer } from '../context/ActiveTimerContext';
 import type {
   PartAAttemptRecord,
   PartACategorySummary,
   PartACBTPaper,
   PartAQuestion,
+  PartAQuestionProgressItem,
   PartAQuestionResult,
   PartAStudyNote,
   PartATopicStats,
@@ -206,9 +213,11 @@ const TcsIonBadge: React.FC<{
 
 interface PartAStudioProps {
   initialTopicCategory?: string | null;
+  profileCode?: string;
 }
 
-export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory }) => {
+export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, profileCode }) => {
+  const activeProfileCode = profileCode || getActiveProfileCode();
   const [tab, setTab] = useState<StudioTab>('cbt');
   const [archivesOpen, setArchivesOpen] = useState(false);
   const [papers, setPapers] = useState<PartACBTPaper[]>([]);
@@ -216,6 +225,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory }
   const [categorySummaries, setCategorySummaries] = useState<PartACategorySummary[]>([]);
   const [studyNotes, setStudyNotes] = useState<PartAStudyNote[]>([]);
   const [attempts, setAttempts] = useState<PartAAttemptRecord[]>([]);
+  const [questionProgress, setQuestionProgress] = useState<Record<string, PartAQuestionProgressItem>>({});
   const [loading, setLoading] = useState(true);
 
   const {
@@ -272,6 +282,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory }
   const [prepCategory, setPrepCategory] = useState<string>('ALL');
   const [prepSection, setPrepSection] = useState<string>('ALL');
   const [prepType, setPrepType] = useState<string>('ALL');
+  const [prepStatusFilter, setPrepStatusFilter] = useState<'ALL' | 'UNATTEMPTED' | 'WRONG' | 'CORRECT'>('ALL');
   const [prepVisualOnly, setPrepVisualOnly] = useState(false);
   const [prepAIOnly, setPrepAIOnly] = useState(false);
   const [prepFocusMode, setPrepFocusMode] = useState(true);
@@ -296,20 +307,48 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory }
   const loadData = async () => {
     setLoading(true);
     try {
-      const [pList, qList, cList, nList, aList] = await Promise.all([
+      const localCache = loadLocalProfileCache(activeProfileCode);
+      const [pList, qList, cList, nList, aList, progRes] = await Promise.all([
         api.getPartAPapers(),
         api.getPartAQuestions(),
         api.getPartACategories(),
         api.getPartAStudyNotes(),
         api.getPartAAttempts(),
+        api.getPartAProgress(),
       ]);
       setPapers(pList);
       setAllQuestions(qList);
       setCategorySummaries(cList);
       setStudyNotes(nList);
-      setAttempts(aList);
+
+      let finalAttempts = aList;
+      let finalProg = progRes.by_question || {};
+
+      // Restore/merge any locally retained items if cloud SQLite restarted
+      const serverAttemptIds = new Set(aList.map((a) => a.id));
+      const hasMissingLocalAttempts = localCache.attempts.some((a) => !serverAttemptIds.has(a.id));
+      const hasMissingLocalProg = localCache.progressItems.some((it) => !finalProg[it.question_id]);
+
+      if (hasMissingLocalAttempts || hasMissingLocalProg) {
+        try {
+          const synced = await api.syncPartAProgress(localCache.progressItems, localCache.attempts);
+          finalAttempts = synced.attempts;
+          finalProg = synced.progress.by_question || {};
+        } catch {
+          // keep server data if sync fails
+        }
+      }
+
+      setAttempts(finalAttempts);
+      setQuestionProgress(finalProg);
+      saveLocalProfileCache(activeProfileCode, Object.values(finalProg), finalAttempts);
     } catch {
-      // ignore quietly
+      // Fallback to local retention cache if offline
+      const localCache = loadLocalProfileCache(activeProfileCode);
+      const map: Record<string, PartAQuestionProgressItem> = {};
+      for (const it of localCache.progressItems) map[it.question_id] = it;
+      setQuestionProgress(map);
+      setAttempts(localCache.attempts);
     } finally {
       setLoading(false);
     }
@@ -317,7 +356,22 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory }
 
   useEffect(() => {
     loadData();
-  }, []);
+  }, [activeProfileCode]);
+
+  const recordQuestionProgress = async (item: PartAQuestionProgressItem) => {
+    const nextMap = { ...questionProgress, [item.question_id]: item };
+    setQuestionProgress(nextMap);
+    saveLocalProfileCache(activeProfileCode, Object.values(nextMap), attempts);
+    try {
+      const res = await api.savePartAProgress([item]);
+      if (res?.by_question) {
+        setQuestionProgress(res.by_question);
+        saveLocalProfileCache(activeProfileCode, Object.values(res.by_question), attempts);
+      }
+    } catch {
+      // local cache already retains it
+    }
+  };
 
   // Keep CBT timer label updated in Side Menu Panel
   useEffect(() => {
@@ -595,8 +649,14 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory }
         topic_breakdown: summary.topicBreakdown,
         question_results: summary.questionResults,
       });
-      const updatedAttempts = await api.getPartAAttempts();
+      const [updatedAttempts, updatedProg] = await Promise.all([
+        api.getPartAAttempts(),
+        api.getPartAProgress(),
+      ]);
       setAttempts(updatedAttempts);
+      const nextProg = updatedProg.by_question || {};
+      setQuestionProgress(nextProg);
+      saveLocalProfileCache(activeProfileCode, Object.values(nextProg), updatedAttempts);
     } catch {
       // non-fatal
     }
@@ -680,9 +740,18 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory }
 
   const startStudyDrill = (categoryName: string, requestedOffset = 0) => {
     const typeOrder: Record<string, number> = { NAT: 0, MSQ: 1, MCQ: 2 };
+    const statusPriority = (qid: string) => {
+      const st = questionProgress[qid]?.status;
+      if (!st) return 0; // Unattempted first!
+      if (st === 'wrong') return 1; // Wrong second!
+      if (st === 'revealed') return 2;
+      return 3; // Already correct last
+    };
     const allInCat = allQuestions
       .filter((q) => q.category === categoryName)
       .sort((a, b) => {
+        const sDiff = statusPriority(a.id) - statusPriority(b.id);
+        if (sDiff !== 0) return sDiff;
         const yDiff = (b.year ?? 0) - (a.year ?? 0);
         if (yDiff !== 0) return yDiff;
         return (typeOrder[a.question_type] ?? 3) - (typeOrder[b.question_type] ?? 3);
@@ -738,15 +807,21 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory }
       if (prepCategory !== 'ALL' && q.category !== prepCategory) return false;
       if (prepSection !== 'ALL' && q.section !== prepSection) return false;
       if (prepType !== 'ALL' && q.question_type !== prepType) return false;
+      if (prepStatusFilter !== 'ALL') {
+        const st = questionProgress[q.id]?.status;
+        if (prepStatusFilter === 'UNATTEMPTED' && st) return false;
+        if (prepStatusFilter === 'WRONG' && st !== 'wrong') return false;
+        if (prepStatusFilter === 'CORRECT' && st !== 'correct') return false;
+      }
       if (prepVisualOnly && !q.image_url) return false;
       if (prepAIOnly && !q.is_ai_generated) return false;
       return true;
     });
-  }, [allQuestions, prepExam, prepCategory, prepSection, prepType, prepVisualOnly, prepAIOnly]);
+  }, [allQuestions, prepExam, prepCategory, prepSection, prepType, prepStatusFilter, prepVisualOnly, prepAIOnly, questionProgress]);
 
   useEffect(() => {
     setPrepFocusIdx(0);
-  }, [prepExam, prepCategory, prepSection, prepType, prepVisualOnly, prepAIOnly]);
+  }, [prepExam, prepCategory, prepSection, prepType, prepStatusFilter, prepVisualOnly, prepAIOnly]);
 
   const visualPapers = useMemo(() => papers.filter((p) => p.has_diagrams), [papers]);
   const archivePapers = useMemo(() => papers.filter((p) => !p.has_diagrams), [papers]);
@@ -871,6 +946,14 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory }
       setStudyDrill((prev) =>
         prev ? { ...prev, checked: { ...prev.checked, [q.id]: true } } : null
       );
+      const st: 'correct' | 'wrong' | 'revealed' =
+        userAns.length > 0 ? (isAnswerCorrect(q, userAns) ? 'correct' : 'wrong') : 'revealed';
+      void recordQuestionProgress({
+        question_id: q.id,
+        category: q.category || studyDrill.category,
+        status: st,
+        last_answer: userAns,
+      });
     };
 
     const showPromptText =
@@ -961,6 +1044,23 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory }
                 {q.exam} {q.year} • {q.question_type}
               </span>
               {q.subtopic && <span className="text-[#78716C]">{q.subtopic}</span>}
+              {questionProgress[q.id] && (
+                <span
+                  className={`text-[10px] font-bold px-1.5 py-0.5 rounded border ${
+                    questionProgress[q.id].status === 'correct'
+                      ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                      : questionProgress[q.id].status === 'wrong'
+                        ? 'bg-rose-50 text-rose-800 border-rose-200'
+                        : 'bg-stone-100 text-stone-700 border-stone-200'
+                  }`}
+                >
+                  {questionProgress[q.id].status === 'correct'
+                    ? '✓ Previously Correct'
+                    : questionProgress[q.id].status === 'wrong'
+                      ? '✗ Previously Incorrect'
+                      : '👁 Solution Viewed'}
+                </span>
+              )}
             </div>
             <span className="text-[11px] font-mono-exam text-[#57534E]">
               +{q.marks} / -{q.negative_marks}
@@ -2842,6 +2942,21 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory }
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
                 {categorySummaries.map((cs) => {
                   const isSelected = prepCategory === cs.category;
+                  let catCorrect = 0;
+                  let catWrong = 0;
+                  let catRevealed = 0;
+                  for (const item of allQuestions) {
+                    if (item.category !== cs.category) continue;
+                    const p = questionProgress[item.id];
+                    if (p?.status === 'correct') catCorrect += 1;
+                    else if (p?.status === 'wrong') catWrong += 1;
+                    else if (p?.status === 'revealed') catRevealed += 1;
+                  }
+                  const catPracticed = catCorrect + catWrong + catRevealed;
+                  const catUnattempted = Math.max(0, cs.total - catPracticed);
+                  const pctCorrect = cs.total > 0 ? (catCorrect / cs.total) * 100 : 0;
+                  const pctWrong = cs.total > 0 ? (catWrong / cs.total) * 100 : 0;
+
                   return (
                     <div
                       key={cs.category}
@@ -2881,6 +2996,23 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory }
                               {cs.with_diagrams}
                             </span>
                           )}
+                        </div>
+
+                        {/* Correct / Incorrect / Unattempted Retention Bar */}
+                        <div className="pt-1 space-y-1">
+                          <div className="h-1.5 w-full rounded-full bg-stone-100 overflow-hidden flex">
+                            {pctCorrect > 0 && (
+                              <div className="bg-emerald-500 h-full" style={{ width: `${pctCorrect}%` }} />
+                            )}
+                            {pctWrong > 0 && (
+                              <div className="bg-rose-500 h-full" style={{ width: `${pctWrong}%` }} />
+                            )}
+                          </div>
+                          <div className="flex items-center justify-between gap-1 text-[10px] font-mono-exam">
+                            <span className="text-emerald-700 font-semibold">{catCorrect}✓</span>
+                            <span className="text-rose-700 font-semibold">{catWrong}✗</span>
+                            <span className="text-[#78716C]">{catUnattempted} left</span>
+                          </div>
                         </div>
                       </button>
 
@@ -2965,6 +3097,17 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory }
               <option value="NAT">NAT (Numerical)</option>
               <option value="MSQ">MSQ (Multiple Select)</option>
               <option value="MCQ">MCQ (Single Choice)</option>
+            </select>
+
+            <select
+              value={prepStatusFilter}
+              onChange={(e) => setPrepStatusFilter(e.target.value as 'ALL' | 'UNATTEMPTED' | 'WRONG' | 'CORRECT')}
+              className="text-xs px-3 py-1.5 rounded-lg border border-[#D8D4CB] bg-white font-medium"
+            >
+              <option value="ALL">All Progress Status</option>
+              <option value="UNATTEMPTED">Unattempted Only</option>
+              <option value="WRONG">Incorrect Only</option>
+              <option value="CORRECT">Correct Only</option>
             </select>
 
             <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1E3A5F] bg-[#eef4fa] border border-[#bfd5ea] px-2.5 py-1.5 rounded-lg cursor-pointer select-none">
@@ -3121,6 +3264,23 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory }
                           Diagram
                         </span>
                       )}
+                      {questionProgress[q.id] && (
+                        <span
+                          className={`inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded border ${
+                            questionProgress[q.id].status === 'correct'
+                              ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                              : questionProgress[q.id].status === 'wrong'
+                                ? 'bg-rose-50 text-rose-800 border-rose-200'
+                                : 'bg-stone-100 text-stone-700 border-stone-200'
+                          }`}
+                        >
+                          {questionProgress[q.id].status === 'correct'
+                            ? '✓ Practiced (Correct)'
+                            : questionProgress[q.id].status === 'wrong'
+                              ? '✗ Practiced (Wrong)'
+                              : '👁 Practiced'}
+                        </span>
+                      )}
                     </div>
                     <span className="font-mono-exam text-xs text-[#78716C]">
                       +{q.marks} / -{q.negative_marks}
@@ -3232,7 +3392,21 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory }
                     {!checked ? (
                       <button
                         type="button"
-                        onClick={() => setPrepChecked((prev) => ({ ...prev, [q.id]: true }))}
+                        onClick={() => {
+                          setPrepChecked((prev) => ({ ...prev, [q.id]: true }));
+                          const st: 'correct' | 'wrong' | 'revealed' =
+                            userAns.trim().length > 0
+                              ? isAnswerCorrect(q, userAns)
+                                ? 'correct'
+                                : 'wrong'
+                              : 'revealed';
+                          void recordQuestionProgress({
+                            question_id: q.id,
+                            category: q.category || 'General',
+                            status: st,
+                            last_answer: userAns,
+                          });
+                        }}
                         className="inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-1.5 rounded-lg bg-[#1E3A5F] text-white hover:bg-[#162C49] cursor-pointer"
                       >
                         <ClipboardCheck className="w-3.5 h-3.5" />
