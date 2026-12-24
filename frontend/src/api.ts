@@ -42,8 +42,7 @@ export const API_BASE =
     : `${cleanUrl.replace(/\/$/, '')}/api`;
 
 export const DEFAULT_PROFILE_CODE = 'HINAN-27';
-export const FRIEND_INVITE_CODE = 'DIYA-27';
-const PROFILE_STORAGE_KEY = 'dat_profile_code';
+const PROFILE_SESSION_KEY = 'dat_session_profile_code';
 
 export function normalizeProfileCode(raw?: string | null): string {
   const cleaned = String(raw || '')
@@ -55,32 +54,41 @@ export function normalizeProfileCode(raw?: string | null): string {
   return cleaned;
 }
 
-export function getActiveProfileCode(): string {
-  if (typeof window === 'undefined') return DEFAULT_PROFILE_CODE;
+export function getSessionProfileCode(): string | null {
+  if (typeof window === 'undefined') return null;
   try {
-    const urlCode = new URLSearchParams(window.location.search).get('code');
-    if (urlCode && urlCode.trim()) {
-      const normalized = normalizeProfileCode(urlCode);
-      window.localStorage.setItem(PROFILE_STORAGE_KEY, normalized);
-      return normalized;
-    }
-    const stored = window.localStorage.getItem(PROFILE_STORAGE_KEY);
+    const stored = window.sessionStorage.getItem(PROFILE_SESSION_KEY);
+    if (!stored || !stored.trim()) return null;
     return normalizeProfileCode(stored);
   } catch {
-    return DEFAULT_PROFILE_CODE;
+    return null;
   }
+}
+
+export function getActiveProfileCode(): string {
+  return getSessionProfileCode() || DEFAULT_PROFILE_CODE;
 }
 
 export function setActiveProfileCode(code: string): string {
   const normalized = normalizeProfileCode(code);
   if (typeof window !== 'undefined') {
     try {
-      window.localStorage.setItem(PROFILE_STORAGE_KEY, normalized);
+      window.sessionStorage.setItem(PROFILE_SESSION_KEY, normalized);
     } catch {
       // ignore storage quota errors
     }
   }
   return normalized;
+}
+
+export function clearActiveProfileCode(): void {
+  if (typeof window !== 'undefined') {
+    try {
+      window.sessionStorage.removeItem(PROFILE_SESSION_KEY);
+    } catch {
+      // ignore
+    }
+  }
 }
 
 export interface LocalProfileCache {
