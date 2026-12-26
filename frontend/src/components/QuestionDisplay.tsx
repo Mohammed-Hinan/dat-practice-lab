@@ -166,6 +166,17 @@ export const QuestionDisplay: React.FC<QuestionDisplayProps> = ({
             Q{questionNumber}
             {totalInBatch ? ` / ${totalInBatch}` : ''}
           </span>
+          {question.exam_tag && (
+            <span
+              className={`text-[11px] font-bold px-2.5 py-0.5 rounded border ${
+                question.source_type === 'past_paper'
+                  ? 'bg-amber-50 text-amber-900 border-amber-200'
+                  : 'bg-violet-50 text-violet-900 border-violet-200'
+              }`}
+            >
+              {question.exam_tag}
+            </span>
+          )}
           <span className="text-xs font-medium text-[#57534E]">
             {question.category}
           </span>
@@ -316,6 +327,16 @@ export const QuestionDisplay: React.FC<QuestionDisplayProps> = ({
           </section>
         )}
 
+        {/* 2027 Exam Essence / Past Paper Anchor */}
+        {!question.forecast_meta && question.essence_note && (
+          <section className="rounded-lg border border-[#1E3A5F]/15 bg-[#F7F9FC] px-4 py-2.5 text-xs text-[#44403C] leading-relaxed">
+            <span className="font-semibold text-[#1E3A5F] uppercase tracking-wider text-[10px] mr-2">
+              {question.source_type === 'past_paper' ? 'Official Past Benchmark' : '2027 Core Essence'}
+            </span>
+            {question.essence_note}
+          </section>
+        )}
+
         {/* Scenario */}
         <section className="space-y-2">
           <h3 className="text-[11px] font-semibold uppercase tracking-widest text-[#78716C]">
@@ -324,6 +345,20 @@ export const QuestionDisplay: React.FC<QuestionDisplayProps> = ({
           <p className="text-[15px] leading-relaxed text-[#27272A] whitespace-pre-line">
             {question.scenario}
           </p>
+          {question.image_url && (
+            <div className="pt-2">
+              <div className="inline-block rounded-lg border border-[#E4E1DA] bg-white p-3 space-y-1.5 max-w-full">
+                <div className="text-[10px] font-semibold uppercase tracking-widest text-[#78716C]">
+                  Official Reference Stimulus
+                </div>
+                <img
+                  src={question.image_url}
+                  alt={question.title}
+                  className="max-w-full max-h-[360px] object-contain rounded"
+                />
+              </div>
+            </div>
+          )}
         </section>
 
         {/* Subquestions / Tasks */}

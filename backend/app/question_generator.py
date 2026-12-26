@@ -18,6 +18,13 @@ from .drawthings_service import (
 from .nid_sketch_knowledge import CATEGORY_SKETCH_KNOWLEDGE
 from .historical_analyser import classify_question_text
 from .llm_service import LLMService
+from .part_b_tracks import (
+    CEED_SKILLS,
+    NIFT_SKILLS,
+    build_2027_track_prompt,
+    pick_past_part_b_question,
+    resolve_track_skills,
+)
 from .prediction_engine import (
     allocate_categories_mode_a,
     allocate_categories_mode_b,
@@ -756,6 +763,241 @@ class QuestionGenerator:
         recent_fingerprints.insert(0, f"{stored.title}: {stored.scenario[:110]}")
         return stored
 
+    async def _generate_track_2027_single(
+        self,
+        settings: AppSettings,
+        skill_exam: str,
+        skill_name: str,
+        category: str,
+        difficulty: str,
+        time_minutes: int,
+        mode: str,
+        analytics: AnalyticsOverviewResponse,
+        historical_records: List[HistoricalQuestionRecord],
+        recent_gen: List[StoredGeneratedQuestion],
+        recent_titles: List[str],
+        question_order: int,
+    ) -> StoredGeneratedQuestion:
+        user_prompt, defaults = build_2027_track_prompt(
+            skill_exam=skill_exam,
+            skill_name=skill_name,
+            category=category,
+            difficulty=difficulty,
+            time_minutes=time_minutes,
+            recent_titles=recent_titles,
+        )
+        payload, raw_response, model_used = await self.llm.generate_structured_question(
+            settings=settings,
+            system_prompt=SYSTEM_PROMPT,
+            user_prompt=user_prompt,
+            expected_category=category,
+            expected_time_minutes=time_minutes,
+            expected_difficulty=difficulty,
+            hydration_defaults=defaults,
+        )
+        if settings.strict_originality_check:
+            dup_reason = self._check_duplication(payload, recent_gen, historical_records)
+            if dup_reason:
+                retry_prompt, retry_defaults = build_2027_track_prompt(
+                    skill_exam=skill_exam,
+                    skill_name=skill_name,
+                    category=category,
+                    difficulty=difficulty,
+                    time_minutes=time_minutes,
+                    recent_titles=recent_titles + [payload.title],
+                    avoid_note=f"Draft rejected ({dup_reason}); invent a completely fresh scene, object, or user setting.",
+                )
+                payload, raw_response, model_used = await self.llm.generate_structured_question(
+                    settings=settings,
+                    system_prompt=SYSTEM_PROMPT,
+                    user_prompt=retry_prompt,
+                    expected_category=category,
+                    expected_time_minutes=time_minutes,
+                    expected_difficulty=difficulty,
+                    hydration_defaults=retry_defaults,
+                )
+
+        payload.scenario = sanitize_complete_sentence(payload.scenario)
+        for sq in payload.subquestions:
+            sq.instruction = sanitize_complete_sentence(sq.instruction)
+            sq.deliverables = [
+                sanitize_complete_sentence(re.sub(r"\s+", " ", d).strip()).rstrip(".")
+                for d in sq.deliverables if len(d.strip()) > 3
+            ][:3] or (["Concept analysis & framing"] if sq.label == "A" else ["Finished exam-style sketch"])
+        payload.constraints = [
+            sanitize_complete_sentence(c) for c in payload.constraints if len(c.strip()) > 8
+        ] or ["Follow standard exam medium and clean presentation discipline."]
+        payload.sketching_requirements = [
+            sanitize_complete_sentence(s) for s in payload.sketching_requirements if len(s.strip()) > 8
+        ] or ["Present clear perspective, proportions, and clean callouts."]
+
+        raw_vsp = sanitize_subject_for_diffusion(payload.visual_sketch_prompt or "")
+        fb_pos, fb_neg = build_fallback_visual_prompts(
+            title=payload.title,
+            scenario=payload.scenario,
+            category=payload.category,
+            time_minutes=payload.time_minutes,
+            subquestions=[sq.instruction for sq in payload.subquestions],
+            constraints=payload.constraints,
+            sketching_requirements=payload.sketching_requirements,
+        )
+        payload.visual_sketch_prompt = raw_vsp if len(raw_vsp) >= 20 else fb_pos
+        if not payload.visual_negative_prompt or len(payload.visual_negative_prompt.strip()) < 20:
+            payload.visual_negative_prompt = default_negative_for_category(payload.category) or fb_neg
+
+        stored = StoredGeneratedQuestion(
+            **payload.model_dump(),
+            id=str(uuid.uuid4()),
+            generation_mode=mode,  # type: ignore[arg-type]
+            exam_paper_id=None,
+            question_order=question_order,
+            is_saved=False,
+            model_used=model_used,
+            provider_used=settings.provider,
+            practice_priority_score=92.0,
+            historical_evidence=defaults["historical_evidence"],
+            model_interpretation=defaults["essence_note"],
+            low_confidence_warning=analytics.low_confidence_warning,
+            image_url="",
+            exam_tag=defaults["exam_tag"],
+            source_type="predicted_2027",
+            essence_note=defaults["essence_note"],
+            raw_llm_response=raw_response,
+            created_at=utc_now_iso(),
+        )
+        self.db.save_generated_question(stored)
+        recent_gen.insert(0, stored)
+        recent_titles.insert(0, stored.title)
+        return stored
+
+    async def _generate_exam_track_questions(
+        self,
+        req: GenerateQuestionsRequest,
+        settings: AppSettings,
+        analytics: AnalyticsOverviewResponse,
+        historical_records: List[HistoricalQuestionRecord],
+        recent_gen: List[StoredGeneratedQuestion],
+        recent_fingerprints: List[str],
+    ) -> GenerateQuestionsResponse:
+        eligible = resolve_track_skills(req.exam_track, req.focus_skills, req.categories)
+        if not eligible:
+            eligible = [("CEED", s["skill"], s["category"]) for s in CEED_SKILLS]
+
+        shuffled_skills = list(eligible)
+        random.shuffle(shuffled_skills)
+
+        # Build slot list of (skill_exam, skill_name, category)
+        slot_skills: List[Tuple[str, str, str]] = []
+        if req.exam_track == "both" and not req.focus_skills:
+            ceed_pool = [s for s in shuffled_skills if s[0] == "CEED"]
+            nift_pool = [s for s in shuffled_skills if s[0] == "NIFT"]
+            start_with_nift = (len(req.exclude_titles) % 2 == 1)
+            for i in range(req.count):
+                use_nift = (i % 2 == 0) if start_with_nift else (i % 2 == 1)
+                p = nift_pool if (use_nift and nift_pool) else (ceed_pool or shuffled_skills)
+                slot_skills.append(p[(i // 2) % len(p)])
+        else:
+            for i in range(req.count):
+                slot_skills.append(shuffled_skills[i % len(shuffled_skills)])
+
+        # Decide past_paper vs predicted_2027 per slot
+        slot_sources: List[str] = []
+        if req.question_source == "past_papers":
+            slot_sources = ["past_paper"] * req.count
+        elif req.question_source == "predicted_2027":
+            slot_sources = ["predicted_2027"] * req.count
+        else:
+            # 'mix': alternate past papers and 2027 predicted (and alternate across single-Q sessions via exclude_titles parity)
+            start_past = (len(req.exclude_titles) % 2 == 1)
+            for i in range(req.count):
+                pick_past = (i % 2 == 0) if start_past else (i % 2 == 1)
+                slot_sources.append("past_paper" if pick_past else "predicted_2027")
+
+        warnings: List[str] = []
+        batch_excludes = list(req.exclude_titles)
+        results_by_order: Dict[int, StoredGeneratedQuestion] = {}
+        ai_tasks: List[Tuple[int, str, str, str, str]] = []
+
+        for idx, ((sk_exam, sk_name, sk_cat), src) in enumerate(zip(slot_skills, slot_sources), start=1):
+            target_diff = req.difficulty
+            if target_diff in ("Random", "Mixed"):
+                target_diff = random.choice(["Easy", "Medium", "Hard"])
+            if src == "past_paper":
+                past_q = pick_past_part_b_question(
+                    exam_track=req.exam_track,
+                    eligible_skills=[(sk_exam, sk_name, sk_cat)] if req.exam_track != "both" else eligible,
+                    difficulty=target_diff,
+                    time_minutes=req.time_minutes,
+                    exclude_titles=batch_excludes,
+                    preferred_exam=sk_exam if req.exam_track == "both" else None,
+                )
+                if past_q is not None:
+                    past_q.question_order = idx
+                    self.db.save_generated_question(past_q)
+                    batch_excludes.append(past_q.title)
+                    results_by_order[idx] = past_q
+                    continue
+            ai_tasks.append((idx, sk_exam, sk_name, sk_cat, target_diff))
+
+        if ai_tasks:
+            is_cloud = settings.provider in ("gemini", "groq", "openai", "custom")
+            sem = asyncio.Semaphore(8 if is_cloud else 1)
+
+            async def _run_ai_slot(idx: int, sk_exam: str, sk_name: str, sk_cat: str, diff: str) -> Tuple[int, StoredGeneratedQuestion]:
+                async with sem:
+                    q = await self._generate_track_2027_single(
+                        settings=settings,
+                        skill_exam=sk_exam,
+                        skill_name=sk_name,
+                        category=sk_cat,
+                        difficulty=diff,
+                        time_minutes=req.time_minutes,
+                        mode=req.mode,
+                        analytics=analytics,
+                        historical_records=historical_records,
+                        recent_gen=recent_gen,
+                        recent_titles=list(batch_excludes),
+                        question_order=idx,
+                    )
+                    return idx, q
+
+            if req.question_source == "mix":
+                # In Mix mode, gracefully fall back to a past paper if the LLM provider fails on a predicted slot
+                try:
+                    done = await asyncio.gather(*[_run_ai_slot(*t) for t in ai_tasks])
+                    for idx, q in done:
+                        results_by_order[idx] = q
+                except Exception as exc:
+                    warnings.append(f"AI 2027 synthesis unavailable ({exc}); substituted from official past-paper bank.")
+                    for idx, sk_exam, sk_name, sk_cat, diff in ai_tasks:
+                        past_q = pick_past_part_b_question(
+                            exam_track=req.exam_track,
+                            eligible_skills=[(sk_exam, sk_name, sk_cat)],
+                            difficulty=diff,
+                            time_minutes=req.time_minutes,
+                            exclude_titles=batch_excludes,
+                            preferred_exam=sk_exam if req.exam_track == "both" else None,
+                        )
+                        if past_q:
+                            past_q.question_order = idx
+                            self.db.save_generated_question(past_q)
+                            batch_excludes.append(past_q.title)
+                            results_by_order[idx] = past_q
+            else:
+                done = await asyncio.gather(*[_run_ai_slot(*t) for t in ai_tasks])
+                for idx, q in done:
+                    results_by_order[idx] = q
+
+        ordered = [results_by_order[i] for i in sorted(results_by_order.keys())]
+        distribution: Dict[str, int] = {}
+        for q in ordered:
+            distribution[q.category] = distribution.get(q.category, 0) + 1
+        return GenerateQuestionsResponse(
+            questions=ordered,
+            warnings=warnings,
+            distribution_summary=distribution,
+        )
+
     async def generate_questions(self, req: GenerateQuestionsRequest) -> GenerateQuestionsResponse:
         settings = self.db.get_settings()
         # When no optional programme focus is picked, strictly lock to the authentic 2026 NID M.Des Common Paper model ("general_nid_mdes")
@@ -776,6 +1018,16 @@ class QuestionGenerator:
             settings=settings,
             override_profiles=active_profiles,
         )
+
+        if req.exam_track in ("ceed", "nift", "both"):
+            return await self._generate_exam_track_questions(
+                req=req,
+                settings=settings,
+                analytics=analytics,
+                historical_records=historical_records,
+                recent_gen=recent_gen,
+                recent_fingerprints=recent_fingerprints,
+            )
 
         warnings: List[str] = []
         if analytics.low_confidence_warning and req.mode == "likely_exam":

@@ -170,6 +170,10 @@ class Database:
                     model_interpretation TEXT NOT NULL DEFAULT '',
                     low_confidence_warning TEXT,
                     forecast_meta TEXT NOT NULL DEFAULT '',
+                    image_url TEXT NOT NULL DEFAULT '',
+                    exam_tag TEXT NOT NULL DEFAULT '',
+                    source_type TEXT NOT NULL DEFAULT '',
+                    essence_note TEXT NOT NULL DEFAULT '',
                     raw_llm_response TEXT NOT NULL DEFAULT '',
                     created_at TEXT NOT NULL,
                     FOREIGN KEY (exam_paper_id) REFERENCES exam_papers(id) ON DELETE SET NULL
@@ -329,6 +333,22 @@ class Database:
             if "forecast_meta" not in cols:
                 conn.execute(
                     "ALTER TABLE generated_questions ADD COLUMN forecast_meta TEXT NOT NULL DEFAULT ''"
+                )
+            if "image_url" not in cols:
+                conn.execute(
+                    "ALTER TABLE generated_questions ADD COLUMN image_url TEXT NOT NULL DEFAULT ''"
+                )
+            if "exam_tag" not in cols:
+                conn.execute(
+                    "ALTER TABLE generated_questions ADD COLUMN exam_tag TEXT NOT NULL DEFAULT ''"
+                )
+            if "source_type" not in cols:
+                conn.execute(
+                    "ALTER TABLE generated_questions ADD COLUMN source_type TEXT NOT NULL DEFAULT ''"
+                )
+            if "essence_note" not in cols:
+                conn.execute(
+                    "ALTER TABLE generated_questions ADD COLUMN essence_note TEXT NOT NULL DEFAULT ''"
                 )
 
     # ------------------------------------------------------------------
@@ -565,6 +585,10 @@ class Database:
                 if "forecast_meta" in row.keys() and row["forecast_meta"]
                 else None
             ),
+            image_url=row["image_url"] if "image_url" in row.keys() else "",
+            exam_tag=row["exam_tag"] if "exam_tag" in row.keys() else "",
+            source_type=row["source_type"] if "source_type" in row.keys() else "",
+            essence_note=row["essence_note"] if "essence_note" in row.keys() else "",
             raw_llm_response=row["raw_llm_response"],
             created_at=row["created_at"],
         )
@@ -582,8 +606,9 @@ class Database:
                     generation_mode, exam_paper_id, question_order, is_saved,
                     model_used, provider_used, practice_priority_score,
                     historical_evidence, model_interpretation, low_confidence_warning,
-                    forecast_meta, raw_llm_response, created_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    forecast_meta, image_url, exam_tag, source_type, essence_note,
+                    raw_llm_response, created_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     q.id,
@@ -618,6 +643,10 @@ class Database:
                     q.model_interpretation,
                     q.low_confidence_warning,
                     q.forecast_meta.model_dump_json() if q.forecast_meta else "",
+                    q.image_url,
+                    q.exam_tag,
+                    q.source_type,
+                    q.essence_note,
                     q.raw_llm_response,
                     q.created_at,
                 ),

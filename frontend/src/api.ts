@@ -17,6 +17,7 @@ import type {
   HistoricalQuestion,
   LLMConnectionStatus,
   ParsedQuestionDraft,
+  PartBTrackInfo,
   PracticeAttempt,
   ProviderType,
   SketchStylePreset,
@@ -227,6 +228,7 @@ export const api = {
       body: JSON.stringify(payload),
       signal,
     }),
+  getTrackInfo: () => request<PartBTrackInfo>('/questions/track-info'),
   listGeneratedQuestions: (params?: { saved_only?: boolean; category?: string; limit?: number }) => {
     const sp = new URLSearchParams();
     if (params?.saved_only) sp.set('saved_only', 'true');

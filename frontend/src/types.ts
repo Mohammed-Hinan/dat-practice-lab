@@ -2,6 +2,8 @@ export type DifficultyLevel = 'Easy' | 'Medium' | 'Hard' | 'Random';
 export type ConfidenceLevel = 'Low' | 'Medium' | 'High';
 export type ProviderType = 'gemini' | 'groq' | 'ollama' | 'lmstudio' | 'custom_openai';
 export type GenerationMode = 'category' | 'balanced_random' | 'likely_exam' | 'exam_simulator' | 'forecast_2027';
+export type ExamTrack = 'nid' | 'ceed' | 'nift' | 'both';
+export type QuestionSource = 'mix' | 'past_papers' | 'predicted_2027';
 export type RandomStrategy = 'completely_balanced' | 'weighted';
 export type AttemptStatus = 'completed' | 'skipped' | 'in_progress';
 export type SelfDifficulty = 'Easy' | 'Medium' | 'Hard' | 'Very Hard';
@@ -99,8 +101,28 @@ export interface GeneratedQuestion {
   model_interpretation: string;
   low_confidence_warning?: string | null;
   forecast_meta?: ForecastMetadata | null;
+  image_url?: string;
+  exam_tag?: string;
+  source_type?: string;
+  essence_note?: string;
   raw_llm_response: string;
   created_at: string;
+}
+
+export interface PartBTrackSkill {
+  skill: string;
+  exam: 'CEED' | 'NIFT';
+  category: string;
+  default_marks: number;
+  summary: string;
+  past_count: number;
+}
+
+export interface PartBTrackInfo {
+  ceed_skills: PartBTrackSkill[];
+  nift_skills: PartBTrackSkill[];
+  total_past_ceed: number;
+  total_past_nift: number;
 }
 
 export interface Benchmark2026Item {
@@ -335,6 +357,9 @@ export interface LLMConnectionStatus {
 
 export interface GenerateQuestionsRequest {
   mode: GenerationMode;
+  exam_track?: ExamTrack;
+  question_source?: QuestionSource;
+  focus_skills?: string[];
   categories: string[];
   programme_tags: string[];
   active_profiles?: string[];

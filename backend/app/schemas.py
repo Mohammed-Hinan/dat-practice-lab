@@ -12,6 +12,8 @@ DifficultyLevel = Literal["Easy", "Medium", "Hard", "Random"]
 ConfidenceLevel = Literal["Low", "Medium", "High"]
 ProviderType = Literal["gemini", "groq", "ollama", "lmstudio", "custom_openai"]
 GenerationMode = Literal["category", "balanced_random", "likely_exam", "exam_simulator", "forecast_2027"]
+ExamTrack = Literal["nid", "ceed", "nift", "both"]
+QuestionSource = Literal["mix", "past_papers", "predicted_2027"]
 RandomStrategy = Literal["completely_balanced", "weighted"]
 AttemptStatus = Literal["completed", "skipped", "in_progress"]
 SelfDifficulty = Literal["Easy", "Medium", "Hard", "Very Hard"]
@@ -155,6 +157,10 @@ class StoredGeneratedQuestion(GeneratedQuestionPayload):
     model_interpretation: str = ""
     low_confidence_warning: Optional[str] = None
     forecast_meta: Optional[ForecastMetadata] = None
+    image_url: str = ""
+    exam_tag: str = ""
+    source_type: str = ""
+    essence_note: str = ""
     raw_llm_response: str = ""
     created_at: str
 
@@ -371,6 +377,9 @@ class LLMConnectionStatus(BaseModel):
 
 class GenerateQuestionsRequest(BaseModel):
     mode: GenerationMode = "balanced_random"
+    exam_track: ExamTrack = "nid"
+    question_source: QuestionSource = "predicted_2027"
+    focus_skills: List[str] = Field(default_factory=list)
     categories: List[str] = Field(default_factory=list)
     programme_tags: List[str] = Field(default_factory=list)
     active_profiles: Optional[List[str]] = None

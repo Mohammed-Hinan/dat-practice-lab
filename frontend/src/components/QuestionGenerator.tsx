@@ -19,10 +19,14 @@ import { api } from '../api';
 import type {
   AppSettings,
   DifficultyLevel,
+  ExamTrack,
   GeneratedQuestion,
   GenerationMode,
   NavSection,
   PartACategorySummary,
+  PartBTrackInfo,
+  PartBTrackSkill,
+  QuestionSource,
   TaxonomyData,
 } from '../types';
 import { QuestionDisplay } from './QuestionDisplay';
@@ -35,6 +39,22 @@ interface QuestionGeneratorProps {
   onNavigate?: (target: NavSection) => void;
   onStartPartATopic?: (category: string) => void;
 }
+
+const DEFAULT_CEED_SKILLS: PartBTrackSkill[] = [
+  { skill: 'Sketching', exam: 'CEED', category: 'Drawing', default_marks: 20, summary: 'Unusual POV scenes, expressions & HB pencil work', past_count: 7 },
+  { skill: 'Creativity', exam: 'CEED', category: 'Creativity', default_marks: 20, summary: '4-frame symbol story & surreal twists', past_count: 7 },
+  { skill: 'Visual Sensitivity', exam: 'CEED', category: 'Logos, Symbols & Signs', default_marks: 20, summary: '4 B&W wordless icons, logos & type', past_count: 7 },
+  { skill: 'Form Sensitivity', exam: 'CEED', category: 'Product sketch', default_marks: 20, summary: '3D primitive/form transformation & shading', past_count: 7 },
+  { skill: 'Problem Identification', exam: 'CEED', category: 'Problem identification', default_marks: 20, summary: 'How-can-we framing & stakeholder pain audit', past_count: 7 },
+];
+
+const DEFAULT_NIFT_SKILLS: PartBTrackSkill[] = [
+  { skill: 'Product & Ergonomics', exam: 'NIFT', category: 'Product sketch', default_marks: 35, summary: 'Object × User matrix, tools & dry colour callouts', past_count: 7 },
+  { skill: 'Shape & Typography', exam: 'NIFT', category: 'Creativity', default_marks: 30, summary: 'Geometric shape kits & action typography', past_count: 4 },
+  { skill: 'Scene & Perspective', exam: 'NIFT', category: 'Drawing', default_marks: 30, summary: 'Framed Indian street/transit scenes in colour', past_count: 5 },
+  { skill: 'Poster & Surface Design', exam: 'NIFT', category: 'Composition', default_marks: 30, summary: 'Metaphor posters, trophies & repeat patterns', past_count: 5 },
+  { skill: 'Sequential Storytelling', exam: 'NIFT', category: 'Storyboard', default_marks: 30, summary: '4-stage transformations, comics & idioms', past_count: 4 },
+];
 
 const COUNT_PRESETS = [1, 2, 3, 4, 5, 6];
 
@@ -49,12 +69,14 @@ export const QuestionGenerator: React.FC<QuestionGeneratorProps> = ({
   const [activeTab, setActiveTab] = useState<'generate' | 'saved'>('generate');
   const [customOpen, setCustomOpen] = useState(false);
 
-  // Common-paper equal practice settings
-  const [selectedCategories, setSelectedCategories] = useState<string[]>(
-    initialPreset?.categories && initialPreset.categories.length > 0
-      ? initialPreset.categories
-      : [...taxonomy.categories]
-  );
+  // Exam track & mix settings (NIFT CAT / CEED Part B / Both)
+  const [examTrack, setExamTrack] = useState<'nift' | 'ceed' | 'both'>('both');
+  const [questionSource, setQuestionSource] = useState<QuestionSource>('mix');
+  const [trackInfo, setTrackInfo] = useState<PartBTrackInfo | null>(null);
+  const [selectedSkills, setSelectedSkills] = useState<string[]>([
+    ...DEFAULT_CEED_SKILLS.map((s) => s.skill),
+    ...DEFAULT_NIFT_SKILLS.map((s) => s.skill),
+  ]);
   const [difficulty, setDifficulty] = useState<DifficultyLevel>('Medium');
   const [timeMinutes, setTimeMinutes] = useState<number>(15);
   const [count, setCount] = useState<number>(1);
@@ -78,12 +100,25 @@ export const QuestionGenerator: React.FC<QuestionGeneratorProps> = ({
   const [savedFilterCat, setSavedFilterCat] = useState('');
   const [viewingSaved, setViewingSaved] = useState<GeneratedQuestion | null>(null);
 
-  const allCategoriesSelected = selectedCategories.length === taxonomy.categories.length;
+  const ceedSkills = trackInfo?.ceed_skills?.length ? trackInfo.ceed_skills : DEFAULT_CEED_SKILLS;
+  const niftSkills = trackInfo?.nift_skills?.length ? trackInfo.nift_skills : DEFAULT_NIFT_SKILLS;
+  const availableSkills: PartBTrackSkill[] =
+    examTrack === 'ceed'
+      ? ceedSkills
+      : examTrack === 'nift'
+        ? niftSkills
+        : [...ceedSkills, ...niftSkills];
+
+  const allSkillsSelected = availableSkills.every((s) => selectedSkills.includes(s.skill));
 
   useEffect(() => {
     api
       .getPartACategories()
       .then(setPartACategories)
+      .catch(() => {});
+    api
+      .getTrackInfo()
+      .then(setTrackInfo)
       .catch(() => {});
   }, []);
 
@@ -98,10 +133,24 @@ export const QuestionGenerator: React.FC<QuestionGeneratorProps> = ({
 
   useEffect(() => {
     if (initialPreset?.categories && initialPreset.categories.length > 0) {
-      setSelectedCategories(initialPreset.categories);
+      const mapped = availableSkills
+        .filter((s) => initialPreset.categories!.includes(s.category))
+        .map((s) => s.skill);
+      if (mapped.length > 0) setSelectedSkills(mapped);
       setCustomOpen(true);
     }
   }, [initialPreset]);
+
+  const handleSelectExamTrack = (nextTrack: 'nift' | 'ceed' | 'both') => {
+    setExamTrack(nextTrack);
+    const nextPool =
+      nextTrack === 'ceed'
+        ? ceedSkills
+        : nextTrack === 'nift'
+          ? niftSkills
+          : [...ceedSkills, ...niftSkills];
+    setSelectedSkills(nextPool.map((s) => s.skill));
+  };
 
   const loadSaved = async () => {
     setLoadingSaved(true);
@@ -124,14 +173,18 @@ export const QuestionGenerator: React.FC<QuestionGeneratorProps> = ({
     }
   }, [activeTab, savedFilterCat]);
 
-  const toggleCategory = (cat: string) => {
-    setSelectedCategories((prev) =>
-      prev.includes(cat) ? (prev.length > 1 ? prev.filter((c) => c !== cat) : prev) : [...prev, cat]
-    );
+  const toggleSkill = (skillName: string) => {
+    setSelectedSkills((prev) => {
+      const activeInTrack = prev.filter((s) => availableSkills.some((a) => a.skill === s));
+      if (activeInTrack.includes(skillName)) {
+        return activeInTrack.length > 1 ? activeInTrack.filter((s) => s !== skillName) : activeInTrack;
+      }
+      return [...activeInTrack, skillName];
+    });
   };
 
   const selectAllEqual = () => {
-    setSelectedCategories([...taxonomy.categories]);
+    setSelectedSkills(availableSkills.map((s) => s.skill));
   };
 
   const handleGenerate = async (
@@ -141,7 +194,15 @@ export const QuestionGenerator: React.FC<QuestionGeneratorProps> = ({
   ) => {
     const targetCount = overrideCount ?? count;
     const targetTime = overrideTime ?? timeMinutes;
-    const isAllEqual = selectedCategories.length === taxonomy.categories.length;
+    const activeSkills = selectedSkills.filter((s) => availableSkills.some((a) => a.skill === s));
+    const effectiveSkills = activeSkills.length > 0 ? activeSkills : availableSkills.map((s) => s.skill);
+    const derivedCategories = Array.from(
+      new Set(
+        availableSkills
+          .filter((s) => effectiveSkills.includes(s.skill))
+          .map((s) => s.category)
+      )
+    );
 
     setError(null);
     setWarnings([]);
@@ -149,8 +210,11 @@ export const QuestionGenerator: React.FC<QuestionGeneratorProps> = ({
     try {
       const mergedExcludes = [...seenTitlesRef.current, ...excludeTitles].slice(-12);
       const res = await api.generateQuestions({
-        mode: (isAllEqual ? 'balanced_random' : 'category') as GenerationMode,
-        categories: isAllEqual ? [] : selectedCategories,
+        mode: (allSkillsSelected ? 'balanced_random' : 'category') as GenerationMode,
+        exam_track: examTrack as ExamTrack,
+        question_source: questionSource,
+        focus_skills: effectiveSkills,
+        categories: derivedCategories,
         programme_tags: [],
         active_profiles: ['general_nid_mdes'],
         difficulty,
@@ -183,8 +247,15 @@ export const QuestionGenerator: React.FC<QuestionGeneratorProps> = ({
     setGenerating(true);
     setError(null);
     try {
+      const currentSkill = current.archetypes?.[0];
+      const skillInTrack = availableSkills.some((s) => s.skill === currentSkill)
+        ? [currentSkill]
+        : selectedSkills.filter((s) => availableSkills.some((a) => a.skill === s));
       const res = await api.generateQuestions({
         mode: 'category',
+        exam_track: examTrack as ExamTrack,
+        question_source: questionSource,
+        focus_skills: skillInTrack,
         categories: [current.category],
         programme_tags: [],
         active_profiles: ['general_nid_mdes'],
@@ -357,6 +428,7 @@ export const QuestionGenerator: React.FC<QuestionGeneratorProps> = ({
                     }`}
                   >
                     Q{i + 1}
+                    {q.exam_tag ? ` • ${q.exam_tag.split(' ')[0]}` : ''}
                   </button>
                 ))}
               </div>
@@ -403,12 +475,12 @@ export const QuestionGenerator: React.FC<QuestionGeneratorProps> = ({
           {/* 3 Hero Session Cards */}
           <section className="grid grid-cols-1 md:grid-cols-3 gap-5">
             {/* Card 1: 15-Min Sketch Sprint */}
-            <div className="bg-white border border-[#E4E1DA] rounded-xl p-6 flex flex-col justify-between space-y-6 shadow-xs">
-              <div className="space-y-2">
+            <div className="bg-white border border-[#E4E1DA] rounded-xl p-6 flex flex-col justify-between space-y-5 shadow-xs">
+              <div className="space-y-3">
                 <div className="flex items-center justify-between text-xs text-[#78716C]">
                   <span className="inline-flex items-center gap-1.5 font-semibold text-[#1E3A5F]">
                     <PenTool className="w-3.5 h-3.5" />
-                    Sketching
+                    {examTrack === 'nift' ? 'NIFT CAT' : examTrack === 'ceed' ? 'CEED Part B' : 'NIFT & CEED'}
                   </span>
                   <span className="font-mono-exam">15 min • 1 Q</span>
                 </div>
@@ -416,8 +488,30 @@ export const QuestionGenerator: React.FC<QuestionGeneratorProps> = ({
                   15-Min Sketch Sprint
                 </h2>
                 <p className="text-xs text-[#57534E] leading-relaxed">
-                  One focused drawing prompt with a calm timer. Great for daily warm-ups.
+                  Draws from past papers &amp; 2027 predictions matched to your active exam track.
                 </p>
+                <div className="inline-flex rounded-lg border border-[#D8D4CB] bg-[#FAF9F6] p-0.5">
+                  {(
+                    [
+                      { id: 'nift', label: 'NIFT' },
+                      { id: 'ceed', label: 'CEED' },
+                      { id: 'both', label: 'Both' },
+                    ] as const
+                  ).map((t) => (
+                    <button
+                      key={t.id}
+                      type="button"
+                      onClick={() => handleSelectExamTrack(t.id)}
+                      className={`text-[11px] font-semibold px-2.5 py-1 rounded-md cursor-pointer transition-colors ${
+                        examTrack === t.id
+                          ? 'bg-[#1E3A5F] text-white'
+                          : 'text-[#57534E] hover:text-[#18181B]'
+                      }`}
+                    >
+                      {t.label}
+                    </button>
+                  ))}
+                </div>
               </div>
 
               <button
@@ -535,13 +629,23 @@ export const QuestionGenerator: React.FC<QuestionGeneratorProps> = ({
               onClick={() => setCustomOpen((o) => !o)}
               className="w-full px-5 py-4 flex items-center justify-between text-left cursor-pointer hover:bg-[#FAF9F6]"
             >
-              <div className="flex items-center gap-2.5">
+              <div className="flex flex-wrap items-center gap-2.5">
                 <Sparkles className="w-4 h-4 text-[#1E3A5F]" />
                 <span className="text-sm font-medium text-[#18181B]">
                   Custom Sketch Session
                 </span>
                 <span className="text-xs text-[#78716C]">
-                  Choose specific categories, timer &amp; question count
+                  {examTrack === 'nift'
+                    ? 'NIFT CAT'
+                    : examTrack === 'ceed'
+                      ? 'CEED Part B'
+                      : 'NIFT CAT & CEED Part B'}{' '}
+                  •{' '}
+                  {questionSource === 'past_papers'
+                    ? 'Past Papers'
+                    : questionSource === 'predicted_2027'
+                      ? '2027 Essence'
+                      : 'Past + 2027 Mix'}
                 </span>
               </div>
               {customOpen ? (
@@ -552,8 +656,67 @@ export const QuestionGenerator: React.FC<QuestionGeneratorProps> = ({
             </button>
 
             {customOpen && (
-              <div className="p-5 sm:p-6 pt-2 space-y-5 border-t border-[#E4E1DA]">
-                <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+              <div className="p-5 sm:p-6 pt-4 space-y-5 border-t border-[#E4E1DA]">
+                {/* Exam Track & Question Source Controls */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-1.5">
+                    <label className="block text-[11px] font-semibold uppercase tracking-widest text-[#78716C]">
+                      Exam Track
+                    </label>
+                    <div className="inline-flex flex-wrap rounded-lg border border-[#D8D4CB] bg-[#FAF9F6] p-1 gap-1">
+                      {(
+                        [
+                          { id: 'nift', label: `NIFT CAT (${trackInfo?.total_past_nift ?? 25} past)` },
+                          { id: 'ceed', label: `CEED Part B (${trackInfo?.total_past_ceed ?? 35} past)` },
+                          { id: 'both', label: 'Both (NIFT + CEED)' },
+                        ] as const
+                      ).map((opt) => (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => handleSelectExamTrack(opt.id)}
+                          className={`text-xs font-semibold px-3 py-1.5 rounded-md cursor-pointer transition-colors ${
+                            examTrack === opt.id
+                              ? 'bg-[#1E3A5F] text-white'
+                              : 'text-[#44403C] hover:text-[#18181B] hover:bg-white'
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label className="block text-[11px] font-semibold uppercase tracking-widest text-[#78716C]">
+                      Question Source
+                    </label>
+                    <div className="inline-flex flex-wrap rounded-lg border border-[#D8D4CB] bg-[#FAF9F6] p-1 gap-1">
+                      {(
+                        [
+                          { id: 'mix', label: 'Past + 2027 Mix' },
+                          { id: 'past_papers', label: 'Past Papers (2019–26)' },
+                          { id: 'predicted_2027', label: '2027 Predicted (Essence)' },
+                        ] as const
+                      ).map((opt) => (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => setQuestionSource(opt.id)}
+                          className={`text-xs font-semibold px-3 py-1.5 rounded-md cursor-pointer transition-colors ${
+                            questionSource === opt.id
+                              ? 'bg-[#1E3A5F] text-white'
+                              : 'text-[#44403C] hover:text-[#18181B] hover:bg-white'
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end border-t border-[#ECEAE4] pt-4">
                   <div className="md:col-span-6 space-y-1.5">
                     <div className="flex items-center justify-between">
                       <label className="text-[11px] font-semibold uppercase tracking-widest text-[#78716C]">
@@ -621,9 +784,18 @@ export const QuestionGenerator: React.FC<QuestionGeneratorProps> = ({
                 <div className="space-y-2 border-t border-[#ECEAE4] pt-4">
                   <div className="flex items-center justify-between">
                     <label className="text-[11px] font-semibold uppercase tracking-widest text-[#78716C]">
-                      Categories ({allCategoriesSelected ? 'All Equal' : `${selectedCategories.length} selected`})
+                      {examTrack === 'ceed'
+                        ? 'CEED Part B Pillars'
+                        : examTrack === 'nift'
+                          ? 'NIFT CAT Pillars'
+                          : 'NIFT & CEED Pillars'}{' '}
+                      (
+                      {allSkillsSelected
+                        ? 'All Equal'
+                        : `${selectedSkills.filter((s) => availableSkills.some((a) => a.skill === s)).length} selected`}
+                      )
                     </label>
-                    {!allCategoriesSelected && (
+                    {!allSkillsSelected && (
                       <button
                         type="button"
                         onClick={selectAllEqual}
@@ -634,13 +806,14 @@ export const QuestionGenerator: React.FC<QuestionGeneratorProps> = ({
                     )}
                   </div>
                   <div className="flex flex-wrap gap-1.5">
-                    {taxonomy.categories.map((cat) => {
-                      const selected = selectedCategories.includes(cat);
+                    {availableSkills.map((item) => {
+                      const selected = selectedSkills.includes(item.skill);
                       return (
                         <button
-                          key={cat}
+                          key={`${item.exam}-${item.skill}`}
                           type="button"
-                          onClick={() => toggleCategory(cat)}
+                          onClick={() => toggleSkill(item.skill)}
+                          title={item.summary}
                           className={`inline-flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-lg border cursor-pointer ${
                             selected
                               ? 'bg-[#1E3A5F] text-white border-[#1E3A5F] font-medium'
@@ -648,7 +821,20 @@ export const QuestionGenerator: React.FC<QuestionGeneratorProps> = ({
                           }`}
                         >
                           {selected && <Check className="w-3 h-3" />}
-                          {cat}
+                          {examTrack === 'both' && (
+                            <span
+                              className={`text-[10px] font-bold px-1 py-0.2 rounded ${
+                                selected
+                                  ? 'bg-white/20 text-white'
+                                  : item.exam === 'CEED'
+                                    ? 'bg-amber-50 text-amber-900'
+                                    : 'bg-sky-50 text-sky-900'
+                              }`}
+                            >
+                              {item.exam}
+                            </span>
+                          )}
+                          <span>{item.skill}</span>
                         </button>
                       );
                     })}
@@ -665,7 +851,9 @@ export const QuestionGenerator: React.FC<QuestionGeneratorProps> = ({
                     {generating ? (
                       <>
                         <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                        Drafting ({settings.model || 'AI'})… {genElapsedSec}s
+                        {questionSource === 'past_papers'
+                          ? 'Loading past prompt…'
+                          : `Drafting (${settings.model || 'AI'})… ${genElapsedSec}s`}
                       </>
                     ) : (
                       <>
@@ -674,7 +862,7 @@ export const QuestionGenerator: React.FC<QuestionGeneratorProps> = ({
                       </>
                     )}
                   </button>
-                  {!llmConnected && (
+                  {!llmConnected && questionSource === 'predicted_2027' && (
                     <span className="text-xs text-amber-800">AI engine is reconnecting…</span>
                   )}
                 </div>

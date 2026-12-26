@@ -357,6 +357,26 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
             traceback.print_exc()
             raise HTTPException(status_code=503, detail=str(exc)) from exc
 
+    @app.get("/api/questions/track-info")
+    def get_track_info() -> Dict[str, Any]:
+        from .part_b_tracks import CEED_SKILLS, NIFT_SKILLS, load_part_b_past_papers
+
+        past = load_part_b_past_papers()
+        ceed_counts: Dict[str, int] = {}
+        nift_counts: Dict[str, int] = {}
+        for q in past:
+            sk = str(q.get("skill", ""))
+            if q.get("exam") == "CEED":
+                ceed_counts[sk] = ceed_counts.get(sk, 0) + 1
+            elif q.get("exam") == "NIFT":
+                nift_counts[sk] = nift_counts.get(sk, 0) + 1
+        return {
+            "ceed_skills": [{**s, "past_count": ceed_counts.get(s["skill"], 0)} for s in CEED_SKILLS],
+            "nift_skills": [{**s, "past_count": nift_counts.get(s["skill"], 0)} for s in NIFT_SKILLS],
+            "total_past_ceed": sum(ceed_counts.values()),
+            "total_past_nift": sum(nift_counts.values()),
+        }
+
     @app.get("/api/questions", response_model=List[StoredGeneratedQuestion])
     def list_generated_questions(
         saved_only: bool = False,

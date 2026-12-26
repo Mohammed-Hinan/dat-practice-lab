@@ -1,0 +1,4860 @@
+[
+  {
+    "id": "ceed-2026-pb-q1",
+    "exam": "CEED",
+    "year": 2026,
+    "paper_ref": "CEED 2026 Part B • Q1",
+    "skill": "Sketching",
+    "category": "Drawing",
+    "title": "Chinu & Pet Dog Kitchen Snack — Chair POV",
+    "scenario": "One afternoon, seven years old Chinu and her pet dog are enjoying snacks in their kitchen. Chinu’s father suddenly enters the kitchen and sees this pleasant moment with a smile.",
+    "subquestions": [
+      {
+        "label": "Q1",
+        "instruction": "Sketch the whole scene from the point of view of a chair kept nearby.",
+        "marks": 20,
+        "deliverables": [
+          "Chair POV perspective kitchen scene",
+          "HB pencil linework & tonal values"
+        ]
+      }
+    ],
+    "constraints": [
+      "Use only black/HB-series pencils.",
+      "Do not use other colours.",
+      "Draw only in the given space."
+    ],
+    "sketching_requirements": [
+      "Low-height perspective looking from the nearby chair.",
+      "Expressive joyful/surprised reactions across Chinu, the dog, and father at the doorway."
+    ],
+    "evaluation_rubric": [
+      {
+        "criterion": "Character and Expressions",
+        "marks": 5
+      },
+      {
+        "criterion": "Proportion and Composition",
+        "marks": 5
+      },
+      {
+        "criterion": "Quality of Sketching",
+        "marks": 5
+      },
+      {
+        "criterion": "Environment and Props",
+        "marks": 5
+      }
+    ],
+    "total_marks": 20,
+    "time_minutes": 24,
+    "difficulty": "Hard",
+    "programme_tags": [
+      "Communication Design",
+      "Product Design"
+    ],
+    "archetypes": [
+      "Sketching"
+    ],
+    "competencies": [
+      "Perspective",
+      "Point-of-view sketching",
+      "Character expression"
+    ],
+    "practice_priority": 5,
+    "priority_reason": "Authentic CEED 2026 past examination prompt.",
+    "prediction_confidence": "High",
+    "historical_pattern_references": [
+      "CEED 2026 Part B • Q1"
+    ],
+    "suggested_time_split": [
+      {
+        "activity": "Observation, rough thumbnail & composition plan",
+        "minutes": 5
+      },
+      {
+        "activity": "Primary drawing / form & perspective execution",
+        "minutes": 13
+      },
+      {
+        "activity": "Shading, details, annotations & final clean-up",
+        "minutes": 6
+      }
+    ],
+    "visual_sketch_prompt": "interior kitchen perspective from a low wooden chair, young girl smiling feeding snack to pet dog on floor, father smiling at kitchen doorway, HB graphite pencil sketch",
+    "visual_negative_prompt": "photorealistic photo, glossy 3d cgi render, blurry, distorted anatomy, messy dark background",
+    "image_url": ""
+  },
+  {
+    "id": "ceed-2026-pb-q2",
+    "exam": "CEED",
+    "year": 2026,
+    "paper_ref": "CEED 2026 Part B • Q2",
+    "skill": "Creativity",
+    "category": "Creativity",
+    "title": "Four-Frame Symbol Story with Twist & Title",
+    "scenario": "Shown in the official stimulus are twelve abstract graphic symbols. You must build a 4-frame sequential visual story combining them.",
+    "subquestions": [
+      {
+        "label": "Q2",
+        "instruction": "In four numbered frames (1, 2, 3, 4 in the bottom-left corner), sketch a continuous story by incorporating ANY TWO given symbols in each frame and using each symbol ONLY ONCE across the whole story. Give the story an appropriate title.",
+        "marks": 20,
+        "deliverables": [
+          "4 numbered storyboard panels",
+          "Story title",
+          "Exact symbol reuse rules followed"
+        ]
+      }
+    ],
+    "constraints": [
+      "Symbols cannot be modified, only rotated, flipped, or scaled proportionately.",
+      "Use any two symbols per frame; each symbol only once overall.",
+      "Add extra backgrounds, props, or characters freely."
+    ],
+    "sketching_requirements": [
+      "Clear 4-panel sequence labeled 1–4 with humorous surprise or visual punchline."
+    ],
+    "evaluation_rubric": [
+      {
+        "criterion": "Originality",
+        "marks": 5
+      },
+      {
+        "criterion": "Graphical Narrative (Story Communication)",
+        "marks": 5
+      },
+      {
+        "criterion": "Humour and Surprise",
+        "marks": 5
+      },
+      {
+        "criterion": "Clarity and Neatness of Sketches",
+        "marks": 5
+      }
+    ],
+    "total_marks": 20,
+    "time_minutes": 24,
+    "difficulty": "Hard",
+    "programme_tags": [
+      "Film and Video Communication",
+      "Communication Design"
+    ],
+    "archetypes": [
+      "Creativity"
+    ],
+    "competencies": [
+      "Lateral thinking",
+      "Visual storytelling",
+      "Constraint ideation"
+    ],
+    "practice_priority": 5,
+    "priority_reason": "Authentic CEED 2026 past examination prompt.",
+    "prediction_confidence": "High",
+    "historical_pattern_references": [
+      "CEED 2026 Part B • Q2"
+    ],
+    "suggested_time_split": [
+      {
+        "activity": "Observation, rough thumbnail & composition plan",
+        "minutes": 5
+      },
+      {
+        "activity": "Primary drawing / form & perspective execution",
+        "minutes": 13
+      },
+      {
+        "activity": "Shading, details, annotations & final clean-up",
+        "minutes": 6
+      }
+    ],
+    "visual_sketch_prompt": "4-panel black ink comic strip storyboard telling a funny visual story using bold black geometric symbols transformed into everyday props, clean boxes",
+    "visual_negative_prompt": "photorealistic photo, glossy 3d cgi render, blurry, distorted anatomy, messy dark background",
+    "image_url": "/part_b_images/ceed_2026_q02.jpg"
+  },
+  {
+    "id": "ceed-2026-pb-q3",
+    "exam": "CEED",
+    "year": 2026,
+    "paper_ref": "CEED 2026 Part B • Q3",
+    "skill": "Visual Sensitivity",
+    "category": "Logos, Symbols & Signs",
+    "title": "Four Wordless Icons — Indian Museum of Science",
+    "scenario": "A new museum with the theme “Indian Museum of Science” is being set up, catering primarily to Indian visitors.",
+    "subquestions": [
+      {
+        "label": "Q3",
+        "instruction": "Create four wordless black-and-white icons to communicate these museum sections: (1) Robotics, (2) Energy Science, (3) Ocean Science, and (4) Food Technology.",
+        "marks": 20,
+        "deliverables": [
+          "4 uniform B&W wordless pictograms in square frames"
+        ]
+      }
+    ],
+    "constraints": [
+      "All icons must share a consistent visual language.",
+      "Visuals only — DO NOT use any text or letters.",
+      "Only BLACK & WHITE colours should be used."
+    ],
+    "sketching_requirements": [
+      "Four square high-contrast pictograms with uniform stroke weight and corner geometry."
+    ],
+    "evaluation_rubric": [
+      {
+        "criterion": "Consistency of visual language",
+        "marks": 5
+      },
+      {
+        "criterion": "Thematic appropriateness",
+        "marks": 5
+      },
+      {
+        "criterion": "Effective communication",
+        "marks": 5
+      },
+      {
+        "criterion": "Composition, Clarity and Neatness",
+        "marks": 5
+      }
+    ],
+    "total_marks": 20,
+    "time_minutes": 24,
+    "difficulty": "Medium",
+    "programme_tags": [
+      "Communication Design"
+    ],
+    "archetypes": [
+      "Visual Sensitivity"
+    ],
+    "competencies": [
+      "Iconography",
+      "Visual language consistency",
+      "Zero-text clarity"
+    ],
+    "practice_priority": 5,
+    "priority_reason": "Authentic CEED 2026 past examination prompt.",
+    "prediction_confidence": "High",
+    "historical_pattern_references": [
+      "CEED 2026 Part B • Q3"
+    ],
+    "suggested_time_split": [
+      {
+        "activity": "Observation, rough thumbnail & composition plan",
+        "minutes": 5
+      },
+      {
+        "activity": "Primary drawing / form & perspective execution",
+        "minutes": 13
+      },
+      {
+        "activity": "Shading, details, annotations & final clean-up",
+        "minutes": 6
+      }
+    ],
+    "visual_sketch_prompt": "four minimalist high-contrast black and white square museum icons in matching bold geometric style for robotics, energy science, ocean science, and food technology",
+    "visual_negative_prompt": "photorealistic photo, glossy 3d cgi render, blurry, distorted anatomy, messy dark background",
+    "image_url": ""
+  },
+  {
+    "id": "ceed-2026-pb-q4",
+    "exam": "CEED",
+    "year": 2026,
+    "paper_ref": "CEED 2026 Part B • Q4",
+    "skill": "Form Sensitivity",
+    "category": "Product sketch",
+    "title": "Spherical Living-Room Single-Seat Furniture",
+    "scenario": "Take the pure geometric volume of a SPHERE as your starting sculptural primitive for living-room seating.",
+    "subquestions": [
+      {
+        "label": "Q4",
+        "instruction": "Conceptualise and render a usable single-seat furniture piece inspired by a sphere for a living room. Retain the unmistakable essence of the sphere.",
+        "marks": 20,
+        "deliverables": [
+          "3/4 rendered single-seat spherical chair",
+          "Construction & material detailing"
+        ]
+      }
+    ],
+    "constraints": [
+      "Modify the sphere only by cutting, adding, subtracting, deforming, or repeating.",
+      "Retain clear essence of the spherical geometry while ensuring real seating usability."
+    ],
+    "sketching_requirements": [
+      "Rendered 3/4 perspective hero sketch with seat cushion/support logic, base stability detail, and tonal surface shading."
+    ],
+    "evaluation_rubric": [
+      {
+        "criterion": "Uniqueness of the form",
+        "marks": 5
+      },
+      {
+        "criterion": "Form-Function relevance and relationship",
+        "marks": 5
+      },
+      {
+        "criterion": "Detailing",
+        "marks": 5
+      },
+      {
+        "criterion": "Rendering quality",
+        "marks": 5
+      }
+    ],
+    "total_marks": 20,
+    "time_minutes": 24,
+    "difficulty": "Hard",
+    "programme_tags": [
+      "Product Design",
+      "Furniture and Interior Design"
+    ],
+    "archetypes": [
+      "Form Sensitivity"
+    ],
+    "competencies": [
+      "Form sensitivity",
+      "3D transformation",
+      "Surface rendering"
+    ],
+    "practice_priority": 5,
+    "priority_reason": "Authentic CEED 2026 past examination prompt.",
+    "prediction_confidence": "High",
+    "historical_pattern_references": [
+      "CEED 2026 Part B • Q4"
+    ],
+    "suggested_time_split": [
+      {
+        "activity": "Observation, rough thumbnail & composition plan",
+        "minutes": 5
+      },
+      {
+        "activity": "Primary drawing / form & perspective execution",
+        "minutes": 13
+      },
+      {
+        "activity": "Shading, details, annotations & final clean-up",
+        "minutes": 6
+      }
+    ],
+    "visual_sketch_prompt": "industrial design sketch of an innovative single-seat lounge chair sculpted by slicing and hollowing a sphere with cushioned interior and subtle base ring, crisp ink and grey shading",
+    "visual_negative_prompt": "photorealistic photo, glossy 3d cgi render, blurry, distorted anatomy, messy dark background",
+    "image_url": ""
+  },
+  {
+    "id": "ceed-2026-pb-q5",
+    "exam": "CEED",
+    "year": 2026,
+    "paper_ref": "CEED 2026 Part B • Q5",
+    "skill": "Problem Identification",
+    "category": "Problem identification",
+    "title": "Elderly Couple Medical Journey (Srinagar → Chennai) & 'How Can We' Solutions",
+    "scenario": "An elderly couple from Srinagar is travelling to Chennai for medical treatment. They will travel by train for most of their journey and take buses and auto rickshaws for local commutes.",
+    "subquestions": [
+      {
+        "label": "Q5",
+        "instruction": "(A) Imagine their journey and write FOUR distinct design problem statements starting with 'How can we…' (8 marks). (B) Pick any ONE problem statement and draw TWO titled potential design solutions (12 marks).",
+        "marks": 20,
+        "deliverables": [
+          "4 'How can we...' statements",
+          "2 titled solution sketches for 1 problem"
+        ]
+      }
+    ],
+    "constraints": [
+      "All 4 statements must start with exact words 'How can we…'.",
+      "Select only 1 problem to sketch 2 distinct titled practical solutions."
+    ],
+    "sketching_requirements": [
+      "Concise annotated sketches illustrating 2 practical solutions solving luggage, boarding, language, medicine storage, or boarding access."
+    ],
+    "evaluation_rubric": [
+      {
+        "criterion": "Variety and uniqueness of problems",
+        "marks": 5
+      },
+      {
+        "criterion": "Relevance of problems",
+        "marks": 5
+      },
+      {
+        "criterion": "Practical feasibility of design solutions",
+        "marks": 5
+      },
+      {
+        "criterion": "Clarity in communication",
+        "marks": 5
+      }
+    ],
+    "total_marks": 20,
+    "time_minutes": 24,
+    "difficulty": "Hard",
+    "programme_tags": [
+      "Product Design",
+      "Interaction Design"
+    ],
+    "archetypes": [
+      "Problem Identification"
+    ],
+    "competencies": [
+      "User empathy",
+      "Problem framing",
+      "Multi-modal transit"
+    ],
+    "practice_priority": 5,
+    "priority_reason": "Authentic CEED 2026 past examination prompt.",
+    "prediction_confidence": "High",
+    "historical_pattern_references": [
+      "CEED 2026 Part B • Q5"
+    ],
+    "suggested_time_split": [
+      {
+        "activity": "Observation, rough thumbnail & composition plan",
+        "minutes": 5
+      },
+      {
+        "activity": "Primary drawing / form & perspective execution",
+        "minutes": 13
+      },
+      {
+        "activity": "Shading, details, annotations & final clean-up",
+        "minutes": 6
+      }
+    ],
+    "visual_sketch_prompt": "two annotated design solution sketches for elderly travellers boarding a train and auto rickshaw with medical kit and fold-out step aid, clean sketchbook layout",
+    "visual_negative_prompt": "photorealistic photo, glossy 3d cgi render, blurry, distorted anatomy, messy dark background",
+    "image_url": ""
+  },
+  {
+    "id": "ceed-2025-pb-q1",
+    "exam": "CEED",
+    "year": 2025,
+    "paper_ref": "CEED 2025 Part B • Q1",
+    "skill": "Sketching",
+    "category": "Drawing",
+    "title": "Kaa & Kii Chased by Bear — Fox's Point of View",
+    "scenario": "Two kids, Kaa and Kii, are on an adventure trip in a forest. Suddenly a bear emerges and chases them. The kids run in panic through the forest while a fox watches the whole scene.",
+    "subquestions": [
+      {
+        "label": "Q1",
+        "instruction": "Sketch this scene from the fox’s point of view, keeping characters, motion, and forest depth clear.",
+        "marks": 20,
+        "deliverables": [
+          "Fox POV forest chase composition",
+          "Dynamic panic expressions & running anatomy"
+        ]
+      }
+    ],
+    "constraints": [
+      "Use only black/HB-series pencils.",
+      "Do not use other colours.",
+      "Draw only in the given space."
+    ],
+    "sketching_requirements": [
+      "Optional subtle foreground hint of the fox's ears/bush framing two panicked kids fleeing a chasing bear in deep forest perspective."
+    ],
+    "evaluation_rubric": [
+      {
+        "criterion": "Character and expressions",
+        "marks": 5
+      },
+      {
+        "criterion": "Proportion and composition",
+        "marks": 5
+      },
+      {
+        "criterion": "Quality of sketching",
+        "marks": 5
+      },
+      {
+        "criterion": "Environment and props",
+        "marks": 5
+      }
+    ],
+    "total_marks": 20,
+    "time_minutes": 24,
+    "difficulty": "Hard",
+    "programme_tags": [
+      "Film and Video Communication",
+      "Communication Design"
+    ],
+    "archetypes": [
+      "Sketching"
+    ],
+    "competencies": [
+      "Foreshortening",
+      "Dynamic motion",
+      "POV framing"
+    ],
+    "practice_priority": 5,
+    "priority_reason": "Authentic CEED 2025 past examination prompt.",
+    "prediction_confidence": "High",
+    "historical_pattern_references": [
+      "CEED 2025 Part B • Q1"
+    ],
+    "suggested_time_split": [
+      {
+        "activity": "Observation, rough thumbnail & composition plan",
+        "minutes": 5
+      },
+      {
+        "activity": "Primary drawing / form & perspective execution",
+        "minutes": 13
+      },
+      {
+        "activity": "Shading, details, annotations & final clean-up",
+        "minutes": 6
+      }
+    ],
+    "visual_sketch_prompt": "dramatic perspective sketch from low bushes showing two scared kids running past tree trunks while an angry bear chases behind them, HB pencil shading",
+    "visual_negative_prompt": "photorealistic photo, glossy 3d cgi render, blurry, distorted anatomy, messy dark background",
+    "image_url": ""
+  },
+  {
+    "id": "ceed-2025-pb-q2",
+    "exam": "CEED",
+    "year": 2025,
+    "paper_ref": "CEED 2025 Part B • Q2",
+    "skill": "Creativity",
+    "category": "Creativity",
+    "title": "Four-Frame Continuity Sequence from Pre-Filled Elements",
+    "scenario": "Shown below is a four-frame canvas already containing fixed visual elements in each box.",
+    "subquestions": [
+      {
+        "label": "Q2",
+        "instruction": "Create a meaningful continuous visual sequence using the given elements in the four frames. Maintain continuity with extra props or characters, mark reading direction with an arrow (L→R or R→L), and give an appropriate title.",
+        "marks": 20,
+        "deliverables": [
+          "4-panel visual sequence + direction arrow + title"
+        ]
+      }
+    ],
+    "constraints": [
+      "Do not erase or ignore the printed box elements.",
+      "Indicate reading direction clearly with an arrow."
+    ],
+    "sketching_requirements": [
+      "Cohesive cause-and-effect story linking all 4 frames smoothly."
+    ],
+    "evaluation_rubric": [
+      {
+        "criterion": "Imagination and Creative ideas",
+        "marks": 5
+      },
+      {
+        "criterion": "Composition",
+        "marks": 5
+      },
+      {
+        "criterion": "Drawing quality and clarity",
+        "marks": 5
+      },
+      {
+        "criterion": "Continuity in the sequence",
+        "marks": 5
+      }
+    ],
+    "total_marks": 20,
+    "time_minutes": 24,
+    "difficulty": "Medium",
+    "programme_tags": [
+      "Film and Video Communication",
+      "Communication Design"
+    ],
+    "archetypes": [
+      "Creativity"
+    ],
+    "competencies": [
+      "Visual continuity",
+      "Lateral association",
+      "Storyboarding"
+    ],
+    "practice_priority": 5,
+    "priority_reason": "Authentic CEED 2025 past examination prompt.",
+    "prediction_confidence": "High",
+    "historical_pattern_references": [
+      "CEED 2025 Part B • Q2"
+    ],
+    "suggested_time_split": [
+      {
+        "activity": "Observation, rough thumbnail & composition plan",
+        "minutes": 5
+      },
+      {
+        "activity": "Primary drawing / form & perspective execution",
+        "minutes": 13
+      },
+      {
+        "activity": "Shading, details, annotations & final clean-up",
+        "minutes": 6
+      }
+    ],
+    "visual_sketch_prompt": "4-panel black ink narrative sketch seamlessly connecting given curved and dot elements across all frames into one continuous gag story",
+    "visual_negative_prompt": "photorealistic photo, glossy 3d cgi render, blurry, distorted anatomy, messy dark background",
+    "image_url": "/part_b_images/ceed_2025_q02.jpg"
+  },
+  {
+    "id": "ceed-2025-pb-q3",
+    "exam": "CEED",
+    "year": 2025,
+    "paper_ref": "CEED 2025 Part B • Q3",
+    "skill": "Visual Sensitivity",
+    "category": "Logos, Symbols & Signs",
+    "title": "Indian Zoo Enclosure Signage — Four Rare Animals",
+    "scenario": "An Indian Zoo has acquired four animals shown in the reference photos: (A) Indian Grey Mongoose, (B) Honey Badger, (C) Indian Bison, and (D) Indian Pangolin.",
+    "subquestions": [
+      {
+        "label": "Q3",
+        "instruction": "Create four black-only enclosure signage icons representing these four animals in one strictly consistent visual language.",
+        "marks": 20,
+        "deliverables": [
+          "4 uniform black zoo enclosure icons (A–D)"
+        ]
+      }
+    ],
+    "constraints": [
+      "Use ONLY BLACK colour.",
+      "Match the anatomical silhouettes accurately while keeping all 4 icons in one unified graphic system."
+    ],
+    "sketching_requirements": [
+      "4 clean square black pictograms highlighting each species' signature silhouette (bushy tail, stripe, horns, scales)."
+    ],
+    "evaluation_rubric": [
+      {
+        "criterion": "Consistency in the visual language",
+        "marks": 5
+      },
+      {
+        "criterion": "Representation of the animals",
+        "marks": 5
+      },
+      {
+        "criterion": "Visual composition",
+        "marks": 5
+      },
+      {
+        "criterion": "Clarity and neatness",
+        "marks": 5
+      }
+    ],
+    "total_marks": 20,
+    "time_minutes": 24,
+    "difficulty": "Medium",
+    "programme_tags": [
+      "Communication Design"
+    ],
+    "archetypes": [
+      "Visual Sensitivity"
+    ],
+    "competencies": [
+      "Silhouette abstraction",
+      "Signage systems",
+      "Iconic consistency"
+    ],
+    "practice_priority": 5,
+    "priority_reason": "Authentic CEED 2025 past examination prompt.",
+    "prediction_confidence": "High",
+    "historical_pattern_references": [
+      "CEED 2025 Part B • Q3"
+    ],
+    "suggested_time_split": [
+      {
+        "activity": "Observation, rough thumbnail & composition plan",
+        "minutes": 5
+      },
+      {
+        "activity": "Primary drawing / form & perspective execution",
+        "minutes": 13
+      },
+      {
+        "activity": "Shading, details, annotations & final clean-up",
+        "minutes": 6
+      }
+    ],
+    "visual_sketch_prompt": "four bold black-and-white vector-style wildlife signage icons for mongoose, honey badger, Indian bison, and pangolin with identical stroke style",
+    "visual_negative_prompt": "photorealistic photo, glossy 3d cgi render, blurry, distorted anatomy, messy dark background",
+    "image_url": "/part_b_images/ceed_2025_q03.jpg"
+  },
+  {
+    "id": "ceed-2025-pb-q4",
+    "exam": "CEED",
+    "year": 2025,
+    "paper_ref": "CEED 2025 Part B • Q4",
+    "skill": "Form Sensitivity",
+    "category": "Product sketch",
+    "title": "Character-Inspired Tea Flask Redesign",
+    "scenario": "Shown on the left of the reference image is a character-based design of a cute bird/character product, and on the right is a conventional cylindrical tea flask.",
+    "subquestions": [
+      {
+        "label": "Q4",
+        "instruction": "Inspired from the character product on the left, re-imagine, conceptualise, and render the tea flask shown on the right.",
+        "marks": 20,
+        "deliverables": [
+          "Shaded 3/4 character tea flask concept + lid/handle detail"
+        ]
+      }
+    ],
+    "constraints": [
+      "Preserve character personality without sacrificing spout/lid pouring ergonomics or thermal stability."
+    ],
+    "sketching_requirements": [
+      "Full 3/4 shaded rendering of the character-inspired tea flask showing lid mechanism, handle, and base proportions."
+    ],
+    "evaluation_rubric": [
+      {
+        "criterion": "Characterization of the product",
+        "marks": 5
+      },
+      {
+        "criterion": "Relevant details and usability",
+        "marks": 5
+      },
+      {
+        "criterion": "Quality of sketching",
+        "marks": 5
+      },
+      {
+        "criterion": "Surface shading/rendering",
+        "marks": 5
+      }
+    ],
+    "total_marks": 20,
+    "time_minutes": 24,
+    "difficulty": "Hard",
+    "programme_tags": [
+      "Product Design"
+    ],
+    "archetypes": [
+      "Form Sensitivity"
+    ],
+    "competencies": [
+      "Form semantics",
+      "Product character",
+      "Rendering"
+    ],
+    "practice_priority": 5,
+    "priority_reason": "Authentic CEED 2025 past examination prompt.",
+    "prediction_confidence": "High",
+    "historical_pattern_references": [
+      "CEED 2025 Part B • Q4"
+    ],
+    "suggested_time_split": [
+      {
+        "activity": "Observation, rough thumbnail & composition plan",
+        "minutes": 5
+      },
+      {
+        "activity": "Primary drawing / form & perspective execution",
+        "minutes": 13
+      },
+      {
+        "activity": "Shading, details, annotations & final clean-up",
+        "minutes": 6
+      }
+    ],
+    "visual_sketch_prompt": "product design sketch of a whimsical character-inspired insulated tea flask mirroring playful rounded proportions, ergonomic handle and spill-proof beak spout",
+    "visual_negative_prompt": "photorealistic photo, glossy 3d cgi render, blurry, distorted anatomy, messy dark background",
+    "image_url": "/part_b_images/ceed_2025_q04.jpg"
+  },
+  {
+    "id": "ceed-2025-pb-q5",
+    "exam": "CEED",
+    "year": 2025,
+    "paper_ref": "CEED 2025 Part B • Q5",
+    "skill": "Problem Identification",
+    "category": "Problem identification",
+    "title": "Indian Vegetable Cart — 5 Buyer + 5 Seller Problems",
+    "scenario": "Observe the typical Indian street vegetable pushcart shown in the reference photograph.",
+    "subquestions": [
+      {
+        "label": "Q5",
+        "instruction": "(A) List FIVE distinct problems from a buyer’s point of view and FIVE distinct problems from a seller’s point of view (10 marks). (B) Draw and visually explain ONE buyer problem and ONE seller problem (10 marks).",
+        "marks": 20,
+        "deliverables": [
+          "5 Buyer + 5 Seller listed problems",
+          "2 illustrated problem diagrams"
+        ]
+      }
+    ],
+    "constraints": [
+      "Do not limit observations only to the two people visible in the photograph.",
+      "Focus on explaining severe, distinct real-world problems rather than generic complaints."
+    ],
+    "sketching_requirements": [
+      "2 clear visual explanation frames (1 Buyer issue, 1 Seller issue) with concise leader-line callouts."
+    ],
+    "evaluation_rubric": [
+      {
+        "criterion": "Unique and relevant problems",
+        "marks": 5
+      },
+      {
+        "criterion": "Severity of problems identified",
+        "marks": 5
+      },
+      {
+        "criterion": "Visual communication of problems",
+        "marks": 5
+      },
+      {
+        "criterion": "Presentation, clarity and neatness",
+        "marks": 5
+      }
+    ],
+    "total_marks": 20,
+    "time_minutes": 24,
+    "difficulty": "Medium",
+    "programme_tags": [
+      "Product Design",
+      "Interaction Design"
+    ],
+    "archetypes": [
+      "Problem Identification"
+    ],
+    "competencies": [
+      "Dual-stakeholder empathy",
+      "Street ergonomics",
+      "Problem spotting"
+    ],
+    "practice_priority": 5,
+    "priority_reason": "Authentic CEED 2025 past examination prompt.",
+    "prediction_confidence": "High",
+    "historical_pattern_references": [
+      "CEED 2025 Part B • Q5"
+    ],
+    "suggested_time_split": [
+      {
+        "activity": "Observation, rough thumbnail & composition plan",
+        "minutes": 5
+      },
+      {
+        "activity": "Primary drawing / form & perspective execution",
+        "minutes": 13
+      },
+      {
+        "activity": "Shading, details, annotations & final clean-up",
+        "minutes": 6
+      }
+    ],
+    "visual_sketch_prompt": "clean analytical sketchbook page illustrating ergonomic back strain of a street vegetable seller and hygiene/reaching difficulty for a buyer at a wooden pushcart",
+    "visual_negative_prompt": "photorealistic photo, glossy 3d cgi render, blurry, distorted anatomy, messy dark background",
+    "image_url": "/part_b_images/ceed_2025_q05.jpg"
+  },
+  {
+    "id": "ceed-2024-pb-q1",
+    "exam": "CEED",
+    "year": 2024,
+    "paper_ref": "CEED 2024 Part B • Q1",
+    "skill": "Sketching",
+    "category": "Drawing",
+    "title": "Chinnu Lifting 2 kg Toy Carton to Top Shelf (4 Frames)",
+    "scenario": "7-year-old Chinnu has collected all her old toys in a carton weighing around 2 kg.",
+    "subquestions": [
+      {
+        "label": "Q1",
+        "instruction": "Draw Chinnu lifting the 2 kg box and keeping it on the top shelf of her cupboard across four sequential action frames showing effort, anticipation, exaggeration, and humour.",
+        "marks": 20,
+        "deliverables": [
+          "4 sequential pencil frames showing weight, anticipation & expression"
+        ]
+      }
+    ],
+    "constraints": [
+      "Use only pencils.",
+      "Do not use colours."
+    ],
+    "sketching_requirements": [
+      "4 clear keyframes showing bend/grip anticipation, heavy heave, tip-toe stretch, and comic relief/balance."
+    ],
+    "evaluation_rubric": [
+      {
+        "criterion": "Humour",
+        "marks": 5
+      },
+      {
+        "criterion": "Expressions",
+        "marks": 5
+      },
+      {
+        "criterion": "Body Language",
+        "marks": 5
+      },
+      {
+        "criterion": "Anticipation and exaggeration",
+        "marks": 5
+      }
+    ],
+    "total_marks": 20,
+    "time_minutes": 24,
+    "difficulty": "Hard",
+    "programme_tags": [
+      "Film and Video Communication"
+    ],
+    "archetypes": [
+      "Sketching"
+    ],
+    "competencies": [
+      "Weight & anticipation",
+      "Character acting",
+      "Keyframing"
+    ],
+    "practice_priority": 5,
+    "priority_reason": "Authentic CEED 2024 past examination prompt.",
+    "prediction_confidence": "High",
+    "historical_pattern_references": [
+      "CEED 2024 Part B • Q1"
+    ],
+    "suggested_time_split": [
+      {
+        "activity": "Observation, rough thumbnail & composition plan",
+        "minutes": 5
+      },
+      {
+        "activity": "Primary drawing / form & perspective execution",
+        "minutes": 13
+      },
+      {
+        "activity": "Shading, details, annotations & final clean-up",
+        "minutes": 6
+      }
+    ],
+    "visual_sketch_prompt": "4-frame character animation pencil study of a 7-year-old girl squatting to lift a heavy toy cardboard box and straining on tiptoes to push it onto a high cupboard shelf",
+    "visual_negative_prompt": "photorealistic photo, glossy 3d cgi render, blurry, distorted anatomy, messy dark background",
+    "image_url": ""
+  },
+  {
+    "id": "ceed-2024-pb-q2",
+    "exam": "CEED",
+    "year": 2024,
+    "paper_ref": "CEED 2024 Part B • Q2",
+    "skill": "Creativity",
+    "category": "Creativity",
+    "title": "Cube-Head Human — Four Everyday Interactions",
+    "scenario": "Imagine a surreal world where every human head is a rigid geometric cube.",
+    "subquestions": [
+      {
+        "label": "Q2",
+        "instruction": "Illustrate four titled interactions in separate boxes in order: (1) Human-human, (2) Human-animal, (3) Human-environment, and (4) Human-object.",
+        "marks": 20,
+        "deliverables": [
+          "4 titled black-ink vignettes exploring cube-head constraints"
+        ]
+      }
+    ],
+    "constraints": [
+      "Use only BLACK pencil/pen.",
+      "Write titles below all four boxes.",
+      "Show diversity, wit, and cube-specific consequences."
+    ],
+    "sketching_requirements": [
+      "4 varied humorous black-ink vignettes exploiting flat corners, stacking, sliding, or boxy silhouettes."
+    ],
+    "evaluation_rubric": [
+      {
+        "criterion": "Uniqueness",
+        "marks": 5
+      },
+      {
+        "criterion": "Diversity",
+        "marks": 5
+      },
+      {
+        "criterion": "Clarity of visuals and titles",
+        "marks": 5
+      },
+      {
+        "criterion": "Fun (humour and surprise)",
+        "marks": 5
+      }
+    ],
+    "total_marks": 20,
+    "time_minutes": 24,
+    "difficulty": "Medium",
+    "programme_tags": [
+      "Communication Design",
+      "Film and Video Communication"
+    ],
+    "archetypes": [
+      "Creativity"
+    ],
+    "competencies": [
+      "Conceptual rules",
+      "Visual wit",
+      "Sideways thinking"
+    ],
+    "practice_priority": 5,
+    "priority_reason": "Authentic CEED 2024 past examination prompt.",
+    "prediction_confidence": "High",
+    "historical_pattern_references": [
+      "CEED 2024 Part B • Q2"
+    ],
+    "suggested_time_split": [
+      {
+        "activity": "Observation, rough thumbnail & composition plan",
+        "minutes": 5
+      },
+      {
+        "activity": "Primary drawing / form & perspective execution",
+        "minutes": 13
+      },
+      {
+        "activity": "Shading, details, annotations & final clean-up",
+        "minutes": 6
+      }
+    ],
+    "visual_sketch_prompt": "4 clever black ink comic panels showing people with cube-shaped heads wearing awkward headphones, bumping corners kissing, sheltering birds on flat head tops",
+    "visual_negative_prompt": "photorealistic photo, glossy 3d cgi render, blurry, distorted anatomy, messy dark background",
+    "image_url": ""
+  },
+  {
+    "id": "ceed-2024-pb-q3",
+    "exam": "CEED",
+    "year": 2024,
+    "paper_ref": "CEED 2024 Part B • Q3",
+    "skill": "Visual Sensitivity",
+    "category": "Logos, Symbols & Signs",
+    "title": "Ornamental Display Word 'Forest' Matching A & B",
+    "scenario": "Shown below are uppercase letters A and B of an ornamental, stepped geometric display typeface.",
+    "subquestions": [
+      {
+        "label": "Q3",
+        "instruction": "Using the exact same typographic rules, strokes, serifs, and decorative cutouts, draw and render the word 'Forest' (first letter uppercase, remaining five lowercase).",
+        "marks": 20,
+        "deliverables": [
+          "Rendered word 'Forest' matching reference A & B grammar"
+        ]
+      }
+    ],
+    "constraints": [
+      "Follow strict baseline, x-height, cap-height, stroke contrast, and ornamental motifs from A & B."
+    ],
+    "sketching_requirements": [
+      "Cleanly constructed word 'Forest' with crisp letterspacing (kerning) and faithful geometric detailing."
+    ],
+    "evaluation_rubric": [
+      {
+        "criterion": "Consistency in visual characteristics",
+        "marks": 5
+      },
+      {
+        "criterion": "Font anatomy",
+        "marks": 5
+      },
+      {
+        "criterion": "Proportion",
+        "marks": 5
+      },
+      {
+        "criterion": "Rendering skills",
+        "marks": 5
+      }
+    ],
+    "total_marks": 20,
+    "time_minutes": 24,
+    "difficulty": "Hard",
+    "programme_tags": [
+      "Communication Design"
+    ],
+    "archetypes": [
+      "Visual Sensitivity"
+    ],
+    "competencies": [
+      "Type anatomy",
+      "Modular lettering",
+      "Pattern fidelity"
+    ],
+    "practice_priority": 5,
+    "priority_reason": "Authentic CEED 2024 past examination prompt.",
+    "prediction_confidence": "High",
+    "historical_pattern_references": [
+      "CEED 2024 Part B • Q3"
+    ],
+    "suggested_time_split": [
+      {
+        "activity": "Observation, rough thumbnail & composition plan",
+        "minutes": 5
+      },
+      {
+        "activity": "Primary drawing / form & perspective execution",
+        "minutes": 13
+      },
+      {
+        "activity": "Shading, details, annotations & final clean-up",
+        "minutes": 6
+      }
+    ],
+    "visual_sketch_prompt": "clean black and grey typographic lettering sheet displaying the word Forest rendered in a decorative stepped geometric serif style matching sample letters A and B",
+    "visual_negative_prompt": "photorealistic photo, glossy 3d cgi render, blurry, distorted anatomy, messy dark background",
+    "image_url": "/part_b_images/ceed_2024_q03.jpg"
+  },
+  {
+    "id": "ceed-2024-pb-q4",
+    "exam": "CEED",
+    "year": 2024,
+    "paper_ref": "CEED 2024 Part B • Q4",
+    "skill": "Form Sensitivity",
+    "category": "Product sketch",
+    "title": "Toroidal 3D Form → Living-Room Single Seater",
+    "scenario": "Study the smooth matte 3D torus/ring form shown in the reference figure.",
+    "subquestions": [
+      {
+        "label": "Q4",
+        "instruction": "Inspired from the given three-dimensional form, conceptualise, sketch, and render a usable single-seater furniture piece for a living room.",
+        "marks": 20,
+        "deliverables": [
+          "Rendered single-seat sculptural lounge chair"
+        ]
+      }
+    ],
+    "constraints": [
+      "Match the sweeping concave shell curves and rhythm faithfully.",
+      "Include realistic seat height, lumbar curve, and floor stability."
+    ],
+    "sketching_requirements": [
+      "3/4 perspective rendering with smooth cross-contour shading and small ergonomic side elevation."
+    ],
+    "evaluation_rubric": [
+      {
+        "criterion": "Consistency with form language",
+        "marks": 4
+      },
+      {
+        "criterion": "Form complements function",
+        "marks": 4
+      },
+      {
+        "criterion": "Relevant product details",
+        "marks": 4
+      },
+      {
+        "criterion": "Surface shading",
+        "marks": 4
+      },
+      {
+        "criterion": "Line quality",
+        "marks": 4
+      }
+    ],
+    "total_marks": 20,
+    "time_minutes": 24,
+    "difficulty": "Hard",
+    "programme_tags": [
+      "Furniture and Interior Design",
+      "Product Design"
+    ],
+    "archetypes": [
+      "Form Sensitivity"
+    ],
+    "competencies": [
+      "Form translation",
+      "Surface continuity",
+      "Ergonomic seating"
+    ],
+    "practice_priority": 5,
+    "priority_reason": "Authentic CEED 2024 past examination prompt.",
+    "prediction_confidence": "High",
+    "historical_pattern_references": [
+      "CEED 2024 Part B • Q4"
+    ],
+    "suggested_time_split": [
+      {
+        "activity": "Observation, rough thumbnail & composition plan",
+        "minutes": 5
+      },
+      {
+        "activity": "Primary drawing / form & perspective execution",
+        "minutes": 13
+      },
+      {
+        "activity": "Shading, details, annotations & final clean-up",
+        "minutes": 6
+      }
+    ],
+    "visual_sketch_prompt": "industrial design sketch of a sleek sculptural living room armchair sweeping upward in a continuous curved spiral ribbon shell with dark upholstered seat pad",
+    "visual_negative_prompt": "photorealistic photo, glossy 3d cgi render, blurry, distorted anatomy, messy dark background",
+    "image_url": "/part_b_images/ceed_2024_q04.jpg"
+  },
+  {
+    "id": "ceed-2024-pb-q5",
+    "exam": "CEED",
+    "year": 2024,
+    "paper_ref": "CEED 2024 Part B • Q5",
+    "skill": "Problem Identification",
+    "category": "Problem identification",
+    "title": "Rural Kitchen — Five Annotated Design Problems",
+    "scenario": "Observe the rural floor-level kitchen photograph provided.",
+    "subquestions": [
+      {
+        "label": "Q5",
+        "instruction": "Draw and annotate FIVE distinct design problems faced while cooking and performing related activities in such a setup (one crisp visual per problem).",
+        "marks": 20,
+        "deliverables": [
+          "5 annotated problem vignettes (1 visual each)"
+        ]
+      }
+    ],
+    "constraints": [
+      "Adhere strictly to 5 distinct problems.",
+      "Use one clear visual per problem; focus on posture, smoke, storage, burn hazards, and hygiene."
+    ],
+    "sketching_requirements": [
+      "5 compact framed diagrams highlighting smoke inhalation, crouching strain, utensil access, instability, and lighting."
+    ],
+    "evaluation_rubric": [
+      {
+        "criterion": "Significance of identified problems",
+        "marks": 7
+      },
+      {
+        "criterion": "Uniqueness of observations",
+        "marks": 6
+      },
+      {
+        "criterion": "Visual explanation clarity",
+        "marks": 7
+      }
+    ],
+    "total_marks": 20,
+    "time_minutes": 24,
+    "difficulty": "Medium",
+    "programme_tags": [
+      "Product Design",
+      "Interaction Design"
+    ],
+    "archetypes": [
+      "Problem Identification"
+    ],
+    "competencies": [
+      "Observational audit",
+      "Contextual empathy",
+      "Visual annotation"
+    ],
+    "practice_priority": 5,
+    "priority_reason": "Authentic CEED 2024 past examination prompt.",
+    "prediction_confidence": "High",
+    "historical_pattern_references": [
+      "CEED 2024 Part B • Q5"
+    ],
+    "suggested_time_split": [
+      {
+        "activity": "Observation, rough thumbnail & composition plan",
+        "minutes": 5
+      },
+      {
+        "activity": "Primary drawing / form & perspective execution",
+        "minutes": 13
+      },
+      {
+        "activity": "Shading, details, annotations & final clean-up",
+        "minutes": 6
+      }
+    ],
+    "visual_sketch_prompt": "five clean sketchbook diagnostic boxes annotating posture strain, wood-smoke eye irritation, unstable pot balance, and wet floor clutter in a rural kitchen",
+    "visual_negative_prompt": "photorealistic photo, glossy 3d cgi render, blurry, distorted anatomy, messy dark background",
+    "image_url": "/part_b_images/ceed_2024_q05.jpg"
+  },
+  {
+    "id": "ceed-2023-pb-q1",
+    "exam": "CEED",
+    "year": 2023,
+    "paper_ref": "CEED 2023 Part B • Q1",
+    "skill": "Sketching",
+    "category": "Drawing",
+    "title": "Singh Family Vertical Selfie — Top-Corner Room Camera POV",
+    "scenario": "Mr. Singh (5'11\") captures a vertical mobile selfie with his wife (5'0\") on his left and two mischievous kids (Pinky and Bablu) making funny faces. A security camera is mounted in the top corner of their 12×12×12 ft room looking down at them.",
+    "subquestions": [
+      {
+        "label": "Q1",
+        "instruction": "Draw the family from the point of view of the high top-corner digital camera. Draw ONLY the family members (do not illustrate surroundings).",
+        "marks": 20,
+        "deliverables": [
+          "Top-corner camera high-angle foreshortened family group"
+        ]
+      }
+    ],
+    "constraints": [
+      "Use only pencils.",
+      "Do not illustrate room surroundings or furniture.",
+      "Maintain realistic height difference (5'11\" vs 5'0\" vs children) in high-angle foreshortening."
+    ],
+    "sketching_requirements": [
+      "Dramatic top-down 3-point foreshortening showing heads, shoulders, raised phone arm, and playful upward gazes."
+    ],
+    "evaluation_rubric": [
+      {
+        "criterion": "Imagination & composition",
+        "marks": 6
+      },
+      {
+        "criterion": "Quality of lines",
+        "marks": 4
+      },
+      {
+        "criterion": "Attention to details",
+        "marks": 5
+      },
+      {
+        "criterion": "Anatomy and perspective",
+        "marks": 5
+      }
+    ],
+    "total_marks": 20,
+    "time_minutes": 24,
+    "difficulty": "Hard",
+    "programme_tags": [
+      "Communication Design",
+      "Film and Video Communication"
+    ],
+    "archetypes": [
+      "Sketching"
+    ],
+    "competencies": [
+      "Extreme high-angle anatomy",
+      "Relative scale",
+      "Foreshortening"
+    ],
+    "practice_priority": 4,
+    "priority_reason": "Authentic CEED 2023 past examination prompt.",
+    "prediction_confidence": "High",
+    "historical_pattern_references": [
+      "CEED 2023 Part B • Q1"
+    ],
+    "suggested_time_split": [
+      {
+        "activity": "Observation, rough thumbnail & composition plan",
+        "minutes": 5
+      },
+      {
+        "activity": "Primary drawing / form & perspective execution",
+        "minutes": 13
+      },
+      {
+        "activity": "Shading, details, annotations & final clean-up",
+        "minutes": 6
+      }
+    ],
+    "visual_sketch_prompt": "high-angle bird-eye pencil sketch of an Indian family of four huddled closely looking into a vertically held smartphone, tall father and shorter mother and two laughing kids",
+    "visual_negative_prompt": "photorealistic photo, glossy 3d cgi render, blurry, distorted anatomy, messy dark background",
+    "image_url": ""
+  },
+  {
+    "id": "ceed-2023-pb-q2",
+    "exam": "CEED",
+    "year": 2023,
+    "paper_ref": "CEED 2023 Part B • Q2",
+    "skill": "Creativity",
+    "category": "Creativity",
+    "title": "Visual Element Completions with Given First Title Words",
+    "scenario": "Each of the four boxes in the official booklet shows partial abstract strokes alongside the required FIRST WORD of its title.",
+    "subquestions": [
+      {
+        "label": "Q2",
+        "instruction": "Draw recognizable, witty, diverse illustrations inside each box building upon those exact elements, and complete a clever title starting with each box's given first word.",
+        "marks": 20,
+        "deliverables": [
+          "4 completed boxed drawings with matching starting-word titles"
+        ]
+      }
+    ],
+    "constraints": [
+      "Use only BLACK pencil/pen.",
+      "Keep drawings strictly inside the boxes.",
+      "Every title must start with its given starting word."
+    ],
+    "sketching_requirements": [
+      "High-contrast graphic silhouettes turning abstract shapes into unexpected objects/scenes."
+    ],
+    "evaluation_rubric": [
+      {
+        "criterion": "Uniqueness",
+        "marks": 5
+      },
+      {
+        "criterion": "Diversity",
+        "marks": 5
+      },
+      {
+        "criterion": "Clarity of visuals and title",
+        "marks": 5
+      },
+      {
+        "criterion": "Fun (humour and surprise)",
+        "marks": 5
+      }
+    ],
+    "total_marks": 20,
+    "time_minutes": 24,
+    "difficulty": "Medium",
+    "programme_tags": [
+      "Communication Design"
+    ],
+    "archetypes": [
+      "Creativity"
+    ],
+    "competencies": [
+      "Divergent thinking",
+      "Visual completion",
+      "Wordplay"
+    ],
+    "practice_priority": 4,
+    "priority_reason": "Authentic CEED 2023 past examination prompt.",
+    "prediction_confidence": "High",
+    "historical_pattern_references": [
+      "CEED 2023 Part B • Q2"
+    ],
+    "suggested_time_split": [
+      {
+        "activity": "Observation, rough thumbnail & composition plan",
+        "minutes": 5
+      },
+      {
+        "activity": "Primary drawing / form & perspective execution",
+        "minutes": 13
+      },
+      {
+        "activity": "Shading, details, annotations & final clean-up",
+        "minutes": 6
+      }
+    ],
+    "visual_sketch_prompt": "4 creative black ink boxed sketches turning curved geometric fragments into witty visual puns with neat hand-written titles below each frame",
+    "visual_negative_prompt": "photorealistic photo, glossy 3d cgi render, blurry, distorted anatomy, messy dark background",
+    "image_url": "/part_b_images/ceed_2023_q02.jpg"
+  },
+  {
+    "id": "ceed-2023-pb-q3",
+    "exam": "CEED",
+    "year": 2023,
+    "paper_ref": "CEED 2023 Part B • Q3",
+    "skill": "Visual Sensitivity",
+    "category": "Logos, Symbols & Signs",
+    "title": "Original Visual Identity — Indian Women's Hockey Association (IWHA)",
+    "scenario": "The Indian Women’s Hockey Association needs a fresh, original visual identity system.",
+    "subquestions": [
+      {
+        "label": "Q3",
+        "instruction": "Create a new logo/identity design that incorporates the abbreviation 'IWHA' as an integrated part of the mark. Explain the concept briefly.",
+        "marks": 20,
+        "deliverables": [
+          "Primary IWHA emblem + brief concept note"
+        ]
+      }
+    ],
+    "constraints": [
+      "Do not copy any existing federation logos.",
+      "Abbreviation 'IWHA' must be clearly legible and integrated."
+    ],
+    "sketching_requirements": [
+      "Scalable emblem fusing hockey stick/ball motion, dynamism, or Indian identity with clean 'IWHA' letterforms."
+    ],
+    "evaluation_rubric": [
+      {
+        "criterion": "Creative visual representation",
+        "marks": 5
+      },
+      {
+        "criterion": "Effective concept communication",
+        "marks": 5
+      },
+      {
+        "criterion": "Visual Aesthetics",
+        "marks": 5
+      },
+      {
+        "criterion": "Composition",
+        "marks": 5
+      }
+    ],
+    "total_marks": 20,
+    "time_minutes": 24,
+    "difficulty": "Medium",
+    "programme_tags": [
+      "Communication Design"
+    ],
+    "archetypes": [
+      "Visual Sensitivity"
+    ],
+    "competencies": [
+      "Brand identity",
+      "Monogram integration",
+      "Scalability"
+    ],
+    "practice_priority": 4,
+    "priority_reason": "Authentic CEED 2023 past examination prompt.",
+    "prediction_confidence": "High",
+    "historical_pattern_references": [
+      "CEED 2023 Part B • Q3"
+    ],
+    "suggested_time_split": [
+      {
+        "activity": "Observation, rough thumbnail & composition plan",
+        "minutes": 5
+      },
+      {
+        "activity": "Primary drawing / form & perspective execution",
+        "minutes": 13
+      },
+      {
+        "activity": "Shading, details, annotations & final clean-up",
+        "minutes": 6
+      }
+    ],
+    "visual_sketch_prompt": "crisp minimalist vector-style sports logo emblem combining curved hockey stick motion and stylized letters IWHA with dynamic geometric balance",
+    "visual_negative_prompt": "photorealistic photo, glossy 3d cgi render, blurry, distorted anatomy, messy dark background",
+    "image_url": ""
+  },
+  {
+    "id": "ceed-2023-pb-q4",
+    "exam": "CEED",
+    "year": 2023,
+    "paper_ref": "CEED 2023 Part B • Q4",
+    "skill": "Form Sensitivity",
+    "category": "Product sketch",
+    "title": "Abstract 3D Form → Toddler Cutlery Set (Fork, Bowl & Glass)",
+    "scenario": "Study the sweeping abstract 3D form shown in the reference figure.",
+    "subquestions": [
+      {
+        "label": "Q4",
+        "instruction": "Visualise, sketch, and render a cohesive kids' cutlery set (fork, bowl, and glass) for 3–6 year olds following the exact design language of the given form.",
+        "marks": 20,
+        "deliverables": [
+          "3-piece toddler cutlery family render (fork, bowl, glass)"
+        ]
+      }
+    ],
+    "constraints": [
+      "Ensure child-safe rounded tines/edges, easy-grip proportions, and visual family cohesion across all 3 items."
+    ],
+    "sketching_requirements": [
+      "3/4 group shot of fork, bowl, and tumbler showing tactile grips, safe curves, and smooth form shading."
+    ],
+    "evaluation_rubric": [
+      {
+        "criterion": "Visual language consistency",
+        "marks": 4
+      },
+      {
+        "criterion": "Form complements function",
+        "marks": 4
+      },
+      {
+        "criterion": "Child-safe product details",
+        "marks": 4
+      },
+      {
+        "criterion": "Surface shading",
+        "marks": 4
+      },
+      {
+        "criterion": "Line quality",
+        "marks": 4
+      }
+    ],
+    "total_marks": 20,
+    "time_minutes": 24,
+    "difficulty": "Hard",
+    "programme_tags": [
+      "Product Design"
+    ],
+    "archetypes": [
+      "Form Sensitivity"
+    ],
+    "competencies": [
+      "Product family coherence",
+      "Child ergonomics",
+      "3D rendering"
+    ],
+    "practice_priority": 4,
+    "priority_reason": "Authentic CEED 2023 past examination prompt.",
+    "prediction_confidence": "High",
+    "historical_pattern_references": [
+      "CEED 2023 Part B • Q4"
+    ],
+    "suggested_time_split": [
+      {
+        "activity": "Observation, rough thumbnail & composition plan",
+        "minutes": 5
+      },
+      {
+        "activity": "Primary drawing / form & perspective execution",
+        "minutes": 13
+      },
+      {
+        "activity": "Shading, details, annotations & final clean-up",
+        "minutes": 6
+      }
+    ],
+    "visual_sketch_prompt": "industrial design sketch of a cohesive toddler tableware set with matching organic flowing handles on a rounded safety fork, wide-base bowl, and easy-grip cup",
+    "visual_negative_prompt": "photorealistic photo, glossy 3d cgi render, blurry, distorted anatomy, messy dark background",
+    "image_url": "/part_b_images/ceed_2023_q04.jpg"
+  },
+  {
+    "id": "ceed-2023-pb-q5",
+    "exam": "CEED",
+    "year": 2023,
+    "paper_ref": "CEED 2023 Part B • Q5",
+    "skill": "Problem Identification",
+    "category": "Problem identification",
+    "title": "Crowded Indian Bus-Stop — Five Annotated Problems",
+    "scenario": "Examine the busy-hour Indian bus stop photograph shown below.",
+    "subquestions": [
+      {
+        "label": "Q5",
+        "instruction": "Draw and annotate FIVE distinct user and accessibility design problems present in this bus-stop environment (one visual per problem).",
+        "marks": 20,
+        "deliverables": [
+          "5 annotated problem boxes"
+        ]
+      }
+    ],
+    "constraints": [
+      "Focus strictly on identifying and explaining problems, not proposing solutions.",
+      "One visual vignette per problem."
+    ],
+    "sketching_requirements": [
+      "5 sharp analytical sketches showing boarding gap, route-info invisibility, seating/shelter failure, queue chaos, and accessibility barriers."
+    ],
+    "evaluation_rubric": [
+      {
+        "criterion": "Severity of identified problem",
+        "marks": 7
+      },
+      {
+        "criterion": "Ability to make distinct observations",
+        "marks": 6
+      },
+      {
+        "criterion": "Visual communication clarity",
+        "marks": 7
+      }
+    ],
+    "total_marks": 20,
+    "time_minutes": 24,
+    "difficulty": "Medium",
+    "programme_tags": [
+      "Interaction Design",
+      "Product Design"
+    ],
+    "archetypes": [
+      "Problem Identification"
+    ],
+    "competencies": [
+      "Public infrastructure audit",
+      "Observation",
+      "Problem annotation"
+    ],
+    "practice_priority": 4,
+    "priority_reason": "Authentic CEED 2023 past examination prompt.",
+    "prediction_confidence": "High",
+    "historical_pattern_references": [
+      "CEED 2023 Part B • Q5"
+    ],
+    "suggested_time_split": [
+      {
+        "activity": "Observation, rough thumbnail & composition plan",
+        "minutes": 5
+      },
+      {
+        "activity": "Primary drawing / form & perspective execution",
+        "minutes": 13
+      },
+      {
+        "activity": "Shading, details, annotations & final clean-up",
+        "minutes": 6
+      }
+    ],
+    "visual_sketch_prompt": "five clean diagnostic sketchbook frames depicting high kerb gap for elderly bus boarding, sun glare blocking route board, and crowd bottleneck at a city bus shelter",
+    "visual_negative_prompt": "photorealistic photo, glossy 3d cgi render, blurry, distorted anatomy, messy dark background",
+    "image_url": "/part_b_images/ceed_2023_q05.jpg"
+  },
+  {
+    "id": "ceed-2022-pb-q1",
+    "exam": "CEED",
+    "year": 2022,
+    "paper_ref": "CEED 2022 Part B • Q1",
+    "skill": "Sketching",
+    "category": "Drawing",
+    "title": "COVID-19 Nasal Swab Test in PPE Suit",
+    "scenario": "A man in a full protective PPE suit stands collecting a nasal swab sample from a lady sitting on a chair in front of him. She shows visible uneasiness as the swab enters her nose.",
+    "subquestions": [
+      {
+        "label": "Q1",
+        "instruction": "Draw a free-hand pencil sketch of this moment capturing scale, posture, PPE folds, and her uneasy facial expression. Background surroundings are not necessary.",
+        "marks": 20,
+        "deliverables": [
+          "Freehand shaded pencil sketch of two figures"
+        ]
+      }
+    ],
+    "constraints": [
+      "No surroundings required; focus cleanly on the two interacting figures and chair.",
+      "Capture realistic facial grimace and clinical hand posture."
+    ],
+    "sketching_requirements": [
+      "Strong diagonal interaction line from technician's gloved hand/swab to seated patient tilting back subtly."
+    ],
+    "evaluation_rubric": [
+      {
+        "criterion": "Quality of composition",
+        "marks": 4
+      },
+      {
+        "criterion": "Observation & drawing skills",
+        "marks": 4
+      },
+      {
+        "criterion": "Expression of tested person",
+        "marks": 4
+      },
+      {
+        "criterion": "Scale & proportions",
+        "marks": 4
+      },
+      {
+        "criterion": "Light and shade",
+        "marks": 4
+      }
+    ],
+    "total_marks": 20,
+    "time_minutes": 24,
+    "difficulty": "Hard",
+    "programme_tags": [
+      "Communication Design",
+      "Film and Video Communication"
+    ],
+    "archetypes": [
+      "Sketching"
+    ],
+    "competencies": [
+      "Facial micro-expression",
+      "Clothing folds",
+      "Two-figure scale"
+    ],
+    "practice_priority": 4,
+    "priority_reason": "Authentic CEED 2022 past examination prompt.",
+    "prediction_confidence": "High",
+    "historical_pattern_references": [
+      "CEED 2022 Part B • Q1"
+    ],
+    "suggested_time_split": [
+      {
+        "activity": "Observation, rough thumbnail & composition plan",
+        "minutes": 5
+      },
+      {
+        "activity": "Primary drawing / form & perspective execution",
+        "minutes": 13
+      },
+      {
+        "activity": "Shading, details, annotations & final clean-up",
+        "minutes": 6
+      }
+    ],
+    "visual_sketch_prompt": "observational pencil sketch of a healthcare technician in PPE suit and face shield leaning forward taking a nasal swab from a seated woman tilting head back with wincing eyes",
+    "visual_negative_prompt": "photorealistic photo, glossy 3d cgi render, blurry, distorted anatomy, messy dark background",
+    "image_url": ""
+  },
+  {
+    "id": "ceed-2022-pb-q2",
+    "exam": "CEED",
+    "year": 2022,
+    "paper_ref": "CEED 2022 Part B • Q2",
+    "skill": "Creativity",
+    "category": "Creativity",
+    "title": "Transform Given Forms into 5 Witty Titled Images",
+    "scenario": "Think of five simple recurring visual elements (diagonal slash, crescent arc, twin circles, zig-zag notch, floating rectangle) inside enclosed frames.",
+    "subquestions": [
+      {
+        "label": "Q2",
+        "instruction": "Draw five distinct recognizable, humorous, or surprising black-ink images using one core element per frame and give each a sharp title.",
+        "marks": 20,
+        "deliverables": [
+          "5 titled black-ink conceptual frames"
+        ]
+      }
+    ],
+    "constraints": [
+      "Use only BLACK pencil/pen.",
+      "Each image must feel visually rich, expressive, and distinct from the others."
+    ],
+    "sketching_requirements": [
+      "5 expressive graphic spot illustrations balancing stark silhouette and humour."
+    ],
+    "evaluation_rubric": [
+      {
+        "criterion": "Originality",
+        "marks": 5
+      },
+      {
+        "criterion": "Emotional expressiveness",
+        "marks": 5
+      },
+      {
+        "criterion": "Humour / surprise",
+        "marks": 5
+      },
+      {
+        "criterion": "Richness & clarity",
+        "marks": 5
+      }
+    ],
+    "total_marks": 20,
+    "time_minutes": 24,
+    "difficulty": "Medium",
+    "programme_tags": [
+      "Communication Design"
+    ],
+    "archetypes": [
+      "Creativity"
+    ],
+    "competencies": [
+      "Visual metaphor",
+      "Humour",
+      "Minimalist storytelling"
+    ],
+    "practice_priority": 4,
+    "priority_reason": "Authentic CEED 2022 past examination prompt.",
+    "prediction_confidence": "High",
+    "historical_pattern_references": [
+      "CEED 2022 Part B • Q2"
+    ],
+    "suggested_time_split": [
+      {
+        "activity": "Observation, rough thumbnail & composition plan",
+        "minutes": 5
+      },
+      {
+        "activity": "Primary drawing / form & perspective execution",
+        "minutes": 13
+      },
+      {
+        "activity": "Shading, details, annotations & final clean-up",
+        "minutes": 6
+      }
+    ],
+    "visual_sketch_prompt": "5 witty black ink spot illustrations inside square panels transforming minimalist geometric shapes into funny everyday scenes",
+    "visual_negative_prompt": "photorealistic photo, glossy 3d cgi render, blurry, distorted anatomy, messy dark background",
+    "image_url": ""
+  },
+  {
+    "id": "ceed-2022-pb-q3",
+    "exam": "CEED",
+    "year": 2022,
+    "paper_ref": "CEED 2022 Part B • Q3",
+    "skill": "Visual Sensitivity",
+    "category": "Logos, Symbols & Signs",
+    "title": "Indian Mela (Fair) Wayfinding — Four Zone Icons",
+    "scenario": "Design clean directional signage icons for an Indian mela (traditional craft & cultural fair) covering: (1) Information Desk, (2) Craft Zone, (3) Children Zone, and (4) Game Zone.",
+    "subquestions": [
+      {
+        "label": "Q3",
+        "instruction": "Create four black-and-white 2D graphic icons in one cohesive Indian cultural-contemporary visual language.",
+        "marks": 20,
+        "deliverables": [
+          "4 cohesive Indian Mela zone icons"
+        ]
+      }
+    ],
+    "constraints": [
+      "Keep visual language strictly consistent across all 4 squares.",
+      "Communicate meaning effortlessly to diverse Indian fairgoers."
+    ],
+    "sketching_requirements": [
+      "4 bold 2D signage icons balancing instant recognition with subtle craft/festive cues."
+    ],
+    "evaluation_rubric": [
+      {
+        "criterion": "Aesthetics of 2D form",
+        "marks": 5
+      },
+      {
+        "criterion": "Effectiveness to convey meaning",
+        "marks": 5
+      },
+      {
+        "criterion": "Consistency of style",
+        "marks": 5
+      },
+      {
+        "criterion": "Composition",
+        "marks": 5
+      }
+    ],
+    "total_marks": 20,
+    "time_minutes": 24,
+    "difficulty": "Medium",
+    "programme_tags": [
+      "Communication Design"
+    ],
+    "archetypes": [
+      "Visual Sensitivity"
+    ],
+    "competencies": [
+      "Wayfinding",
+      "Cultural visual language",
+      "2D form"
+    ],
+    "practice_priority": 4,
+    "priority_reason": "Authentic CEED 2022 past examination prompt.",
+    "prediction_confidence": "High",
+    "historical_pattern_references": [
+      "CEED 2022 Part B • Q3"
+    ],
+    "suggested_time_split": [
+      {
+        "activity": "Observation, rough thumbnail & composition plan",
+        "minutes": 5
+      },
+      {
+        "activity": "Primary drawing / form & perspective execution",
+        "minutes": 13
+      },
+      {
+        "activity": "Shading, details, annotations & final clean-up",
+        "minutes": 6
+      }
+    ],
+    "visual_sketch_prompt": "four bold black and white square wayfinding icons in matching Indian decorative geometry style for information desk, craft zone, children zone, and game zone",
+    "visual_negative_prompt": "photorealistic photo, glossy 3d cgi render, blurry, distorted anatomy, messy dark background",
+    "image_url": ""
+  },
+  {
+    "id": "ceed-2022-pb-q4",
+    "exam": "CEED",
+    "year": 2022,
+    "paper_ref": "CEED 2022 Part B • Q4",
+    "skill": "Form Sensitivity",
+    "category": "Product sketch",
+    "title": "Architectural Building Form → Electric Iron",
+    "scenario": "Three views of an iconic modern sculptural building are shown in the reference figure.",
+    "subquestions": [
+      {
+        "label": "Q4",
+        "instruction": "Visualise, sketch, and render the form of an electric iron (for ironing clothes) whose silhouette, chamfers, cutouts, and material rhythm match the given building's design language.",
+        "marks": 20,
+        "deliverables": [
+          "Rendered architectural-form electric iron"
+        ]
+      }
+    ],
+    "constraints": [
+      "Transfer exact architectural proportions/lines into a realistic, safe, ergonomic handheld electric iron."
+    ],
+    "sketching_requirements": [
+      "Clean 3/4 product render showing handle bridge, temperature dial, soleplate edge, and crisp tonal shading."
+    ],
+    "evaluation_rubric": [
+      {
+        "criterion": "Sensitivity towards form",
+        "marks": 4
+      },
+      {
+        "criterion": "Consistency with reference form",
+        "marks": 4
+      },
+      {
+        "criterion": "Relevant iron details",
+        "marks": 4
+      },
+      {
+        "criterion": "Surface shading",
+        "marks": 4
+      },
+      {
+        "criterion": "Line quality",
+        "marks": 4
+      }
+    ],
+    "total_marks": 20,
+    "time_minutes": 24,
+    "difficulty": "Hard",
+    "programme_tags": [
+      "Product Design"
+    ],
+    "archetypes": [
+      "Form Sensitivity"
+    ],
+    "competencies": [
+      "Form inspiration transfer",
+      "Appliance detailing",
+      "Shading"
+    ],
+    "practice_priority": 4,
+    "priority_reason": "Authentic CEED 2022 past examination prompt.",
+    "prediction_confidence": "High",
+    "historical_pattern_references": [
+      "CEED 2022 Part B • Q4"
+    ],
+    "suggested_time_split": [
+      {
+        "activity": "Observation, rough thumbnail & composition plan",
+        "minutes": 5
+      },
+      {
+        "activity": "Primary drawing / form & perspective execution",
+        "minutes": 13
+      },
+      {
+        "activity": "Shading, details, annotations & final clean-up",
+        "minutes": 6
+      }
+    ],
+    "visual_sketch_prompt": "industrial design sketch of a sleek cantilevered electric clothes iron inspired by faceted modern architectural curves, ergonomic handle and soleplate detail",
+    "visual_negative_prompt": "photorealistic photo, glossy 3d cgi render, blurry, distorted anatomy, messy dark background",
+    "image_url": "/part_b_images/ceed_2022_q04.jpg"
+  },
+  {
+    "id": "ceed-2022-pb-q5",
+    "exam": "CEED",
+    "year": 2022,
+    "paper_ref": "CEED 2022 Part B • Q5",
+    "skill": "Problem Identification",
+    "category": "Problem identification",
+    "title": "General Train Compartment — 10 Opportunities + 2 Illustrated Problems",
+    "scenario": "Observe the crowded general railway compartment photograph. Boarding and riding is especially tough for women, children, elderly, and disabled passengers.",
+    "subquestions": [
+      {
+        "label": "Q5",
+        "instruction": "(A) List TEN unique actionable design problems or opportunities (not vague complaints like 'too crowded') (10 marks). (B) Clearly illustrate TWO of the most important problems without proposing solutions (10 marks).",
+        "marks": 20,
+        "deliverables": [
+          "10 specific listed problems",
+          "2 illustrated problem callouts"
+        ]
+      }
+    ],
+    "constraints": [
+      "Do NOT depict solutions; depict ONLY problems/opportunities cleanly.",
+      "Avoid generic points like 'less seats'."
+    ],
+    "sketching_requirements": [
+      "2 crystal-clear illustrated problem scenes showing pinch points, unsafe footing, bag obstruction, or reach barriers."
+    ],
+    "evaluation_rubric": [
+      {
+        "criterion": "Severity of identified problems",
+        "marks": 5
+      },
+      {
+        "criterion": "Diversity of observations",
+        "marks": 5
+      },
+      {
+        "criterion": "Analytical skills",
+        "marks": 5
+      },
+      {
+        "criterion": "Communication",
+        "marks": 5
+      }
+    ],
+    "total_marks": 20,
+    "time_minutes": 24,
+    "difficulty": "Hard",
+    "programme_tags": [
+      "Product Design",
+      "Interaction Design"
+    ],
+    "archetypes": [
+      "Problem Identification"
+    ],
+    "competencies": [
+      "Systemic breakdown",
+      "Observational precision",
+      "Inclusive ergonomics"
+    ],
+    "practice_priority": 4,
+    "priority_reason": "Authentic CEED 2022 past examination prompt.",
+    "prediction_confidence": "High",
+    "historical_pattern_references": [
+      "CEED 2022 Part B • Q5"
+    ],
+    "suggested_time_split": [
+      {
+        "activity": "Observation, rough thumbnail & composition plan",
+        "minutes": 5
+      },
+      {
+        "activity": "Primary drawing / form & perspective execution",
+        "minutes": 13
+      },
+      {
+        "activity": "Shading, details, annotations & final clean-up",
+        "minutes": 6
+      }
+    ],
+    "visual_sketch_prompt": "two clean analytical sketchbook illustrations highlighting narrow doorway crush and unsafe overhead luggage climb inside a crowded Indian general train coach",
+    "visual_negative_prompt": "photorealistic photo, glossy 3d cgi render, blurry, distorted anatomy, messy dark background",
+    "image_url": "/part_b_images/ceed_2022_q05.jpg"
+  },
+  {
+    "id": "ceed-2021-pb-q1",
+    "exam": "CEED",
+    "year": 2021,
+    "paper_ref": "CEED 2021 Part B • Q1",
+    "skill": "Sketching",
+    "category": "Drawing",
+    "title": "Consistent Character 'Rohan' — Catapult Mango & Rainy Football",
+    "scenario": "Study the character design of playful young schoolboy Rohan shown in the reference figure.",
+    "subquestions": [
+      {
+        "label": "Q1",
+        "instruction": "Create two separate pencil line drawings of Rohan (dishevelled after school): (1) Shooting mangoes out of a tree using a catapult (10 marks), and (2) Kicking a football oblivious of muddy puddles after rain (10 marks). Do not draw surrounding trees/fields.",
+        "marks": 20,
+        "deliverables": [
+          "2 character-consistent action poses without backgrounds"
+        ]
+      }
+    ],
+    "constraints": [
+      "Pencil line drawings only — no colour.",
+      "Do not illustrate surroundings/trees/ground beyond catapult and immediate splash."
+    ],
+    "sketching_requirements": [
+      "Two lively, unmistakable character-consistent dynamic poses of Rohan showing facial mischief and momentum."
+    ],
+    "evaluation_rubric": [
+      {
+        "criterion": "Character consistency",
+        "marks": 7
+      },
+      {
+        "criterion": "Expression and body gesture",
+        "marks": 7
+      },
+      {
+        "criterion": "Line quality and finish",
+        "marks": 6
+      }
+    ],
+    "total_marks": 20,
+    "time_minutes": 24,
+    "difficulty": "Hard",
+    "programme_tags": [
+      "Film and Video Communication",
+      "Communication Design"
+    ],
+    "archetypes": [
+      "Sketching"
+    ],
+    "competencies": [
+      "Character turn/model consistency",
+      "Line-of-action",
+      "Expression"
+    ],
+    "practice_priority": 4,
+    "priority_reason": "Authentic CEED 2021 past examination prompt.",
+    "prediction_confidence": "High",
+    "historical_pattern_references": [
+      "CEED 2021 Part B • Q1"
+    ],
+    "suggested_time_split": [
+      {
+        "activity": "Observation, rough thumbnail & composition plan",
+        "minutes": 5
+      },
+      {
+        "activity": "Primary drawing / form & perspective execution",
+        "minutes": 13
+      },
+      {
+        "activity": "Shading, details, annotations & final clean-up",
+        "minutes": 6
+      }
+    ],
+    "visual_sketch_prompt": "two clean pencil line drawings of a scruffy Indian schoolboy aiming a wooden catapult upward in one pose and lunging joyfully to kick a football into a puddle in the second",
+    "visual_negative_prompt": "photorealistic photo, glossy 3d cgi render, blurry, distorted anatomy, messy dark background",
+    "image_url": "/part_b_images/ceed_2021_q01.jpg"
+  },
+  {
+    "id": "ceed-2021-pb-q2",
+    "exam": "CEED",
+    "year": 2021,
+    "paper_ref": "CEED 2021 Part B • Q2",
+    "skill": "Creativity",
+    "category": "Creativity",
+    "title": "Ten Visual Elements → Recognizable Titled Objects",
+    "scenario": "Ten frames each contain a distinct partial geometric dot/line motif shown in the reference sheet.",
+    "subquestions": [
+      {
+        "label": "Q2",
+        "instruction": "Transform each of the 10 box elements into clever, unexpected, recognizable black-ink concepts and write a crisp title below every frame.",
+        "marks": 20,
+        "deliverables": [
+          "10 diverse boxed visual interpretations + titles"
+        ]
+      }
+    ],
+    "constraints": [
+      "Use only BLACK pencil/pen inside the given box boundaries.",
+      "Avoid repeating similar metaphors across boxes."
+    ],
+    "sketching_requirements": [
+      "10 crisp diverse thumbnails turning identical dots/curves into completely varied concepts."
+    ],
+    "evaluation_rubric": [
+      {
+        "criterion": "Originality",
+        "marks": 7
+      },
+      {
+        "criterion": "Diversity of ideas",
+        "marks": 7
+      },
+      {
+        "criterion": "Clarity and neatness",
+        "marks": 6
+      }
+    ],
+    "total_marks": 20,
+    "time_minutes": 24,
+    "difficulty": "Medium",
+    "programme_tags": [
+      "Communication Design"
+    ],
+    "archetypes": [
+      "Creativity"
+    ],
+    "competencies": [
+      "Visual fluency",
+      "Ideation speed",
+      "Diversity"
+    ],
+    "practice_priority": 4,
+    "priority_reason": "Authentic CEED 2021 past examination prompt.",
+    "prediction_confidence": "High",
+    "historical_pattern_references": [
+      "CEED 2021 Part B • Q2"
+    ],
+    "suggested_time_split": [
+      {
+        "activity": "Observation, rough thumbnail & composition plan",
+        "minutes": 5
+      },
+      {
+        "activity": "Primary drawing / form & perspective execution",
+        "minutes": 13
+      },
+      {
+        "activity": "Shading, details, annotations & final clean-up",
+        "minutes": 6
+      }
+    ],
+    "visual_sketch_prompt": "grid of 10 small black-ink creative concept doodles inside neat squares transforming curved lines and dots into witty everyday scenes",
+    "visual_negative_prompt": "photorealistic photo, glossy 3d cgi render, blurry, distorted anatomy, messy dark background",
+    "image_url": "/part_b_images/ceed_2021_q02.jpg"
+  },
+  {
+    "id": "ceed-2021-pb-q3",
+    "exam": "CEED",
+    "year": 2021,
+    "paper_ref": "CEED 2021 Part B • Q3",
+    "skill": "Visual Sensitivity",
+    "category": "Logos, Symbols & Signs",
+    "title": "Rural Hospital Expansion — Four Matching Ward Icons",
+    "scenario": "Study the existing rural hospital icon system (Male, Female, Cardiology, Casualty, Ophthalmology, Neurology) shown in the reference sheet.",
+    "subquestions": [
+      {
+        "label": "Q3",
+        "instruction": "Extend the exact visual language to create four matching BLACK-only icons for: (1) COVID-19 Isolation Ward, (2) Cancer Ward, (3) Paediatric Ward, and (4) Maternity Ward.",
+        "marks": 20,
+        "deliverables": [
+          "4 style-matched black hospital ward icons"
+        ]
+      }
+    ],
+    "constraints": [
+      "Strictly match silhouette fills, rounded terminal language, and simplicity of the reference icons.",
+      "Only BLACK colour."
+    ],
+    "sketching_requirements": [
+      "4 clear square icons maintaining identical positive/negative balance as the reference hospital set."
+    ],
+    "evaluation_rubric": [
+      {
+        "criterion": "Consistency with given examples",
+        "marks": 8
+      },
+      {
+        "criterion": "Composition",
+        "marks": 6
+      },
+      {
+        "criterion": "Clarity of communication",
+        "marks": 6
+      }
+    ],
+    "total_marks": 20,
+    "time_minutes": 24,
+    "difficulty": "Medium",
+    "programme_tags": [
+      "Communication Design"
+    ],
+    "archetypes": [
+      "Visual Sensitivity"
+    ],
+    "competencies": [
+      "Design system extension",
+      "Cross-cultural iconography",
+      "Visual harmony"
+    ],
+    "practice_priority": 4,
+    "priority_reason": "Authentic CEED 2021 past examination prompt.",
+    "prediction_confidence": "High",
+    "historical_pattern_references": [
+      "CEED 2021 Part B • Q3"
+    ],
+    "suggested_time_split": [
+      {
+        "activity": "Observation, rough thumbnail & composition plan",
+        "minutes": 5
+      },
+      {
+        "activity": "Primary drawing / form & perspective execution",
+        "minutes": 13
+      },
+      {
+        "activity": "Shading, details, annotations & final clean-up",
+        "minutes": 6
+      }
+    ],
+    "visual_sketch_prompt": "four solid black minimalist healthcare pictogram icons inside white squares matching smooth rounded human and medical icon language for isolation, oncology, children, and maternity",
+    "visual_negative_prompt": "photorealistic photo, glossy 3d cgi render, blurry, distorted anatomy, messy dark background",
+    "image_url": "/part_b_images/ceed_2021_q03.jpg"
+  },
+  {
+    "id": "ceed-2021-pb-q4",
+    "exam": "CEED",
+    "year": 2021,
+    "paper_ref": "CEED 2021 Part B • Q4",
+    "skill": "Form Sensitivity",
+    "category": "Product sketch",
+    "title": "Kid's Water Bottle → Matching Paired Lunch Box",
+    "scenario": "Study the cheerful styled kid’s water bottle shown in the reference image.",
+    "subquestions": [
+      {
+        "label": "Q4",
+        "instruction": "Visualise a matching kid's lunch box that pairs effortlessly with this bottle. Sketch and render BOTH the bottle and your new lunch box together with matching surface graphics and latching details.",
+        "marks": 20,
+        "deliverables": [
+          "Rendered paired bottle + lunch box family sketch"
+        ]
+      }
+    ],
+    "constraints": [
+      "Maintain authentic proportional relationship between bottle and lunch box.",
+      "Include child-friendly latch, compartmental cue, and cohesive graphics."
+    ],
+    "sketching_requirements": [
+      "Paired 3/4 shaded product family composition showing texture contrast and easy-open clip."
+    ],
+    "evaluation_rubric": [
+      {
+        "criterion": "Originality & proportion",
+        "marks": 4
+      },
+      {
+        "criterion": "Visual consistency with bottle",
+        "marks": 4
+      },
+      {
+        "criterion": "Relevant lunch box details",
+        "marks": 4
+      },
+      {
+        "criterion": "Surface shading",
+        "marks": 4
+      },
+      {
+        "criterion": "Line strokes",
+        "marks": 4
+      }
+    ],
+    "total_marks": 20,
+    "time_minutes": 24,
+    "difficulty": "Hard",
+    "programme_tags": [
+      "Product Design"
+    ],
+    "archetypes": [
+      "Form Sensitivity"
+    ],
+    "competencies": [
+      "Product pairing",
+      "Surface graphics",
+      "Latches & proportions"
+    ],
+    "practice_priority": 4,
+    "priority_reason": "Authentic CEED 2021 past examination prompt.",
+    "prediction_confidence": "High",
+    "historical_pattern_references": [
+      "CEED 2021 Part B • Q4"
+    ],
+    "suggested_time_split": [
+      {
+        "activity": "Observation, rough thumbnail & composition plan",
+        "minutes": 5
+      },
+      {
+        "activity": "Primary drawing / form & perspective execution",
+        "minutes": 13
+      },
+      {
+        "activity": "Shading, details, annotations & final clean-up",
+        "minutes": 6
+      }
+    ],
+    "visual_sketch_prompt": "product design sketch showing a playful kid water bottle sitting beside a matching rounded bento lunch box with easy-snap side latches and coordinated graphics",
+    "visual_negative_prompt": "photorealistic photo, glossy 3d cgi render, blurry, distorted anatomy, messy dark background",
+    "image_url": "/part_b_images/ceed_2021_q04.jpg"
+  },
+  {
+    "id": "ceed-2021-pb-q5",
+    "exam": "CEED",
+    "year": 2021,
+    "paper_ref": "CEED 2021 Part B • Q5",
+    "skill": "Problem Identification",
+    "category": "Problem identification",
+    "title": "Primary School Wash Basin — Hygiene & Infection Audit",
+    "scenario": "Observe the primary school communal wash basin photograph.",
+    "subquestions": [
+      {
+        "label": "Q5",
+        "instruction": "(A) List 10 problems creating viral infection spread or poor hygiene risks for primary school children (5 marks). (B) Clearly illustrate the 3 most critical problems visually (15 marks).",
+        "marks": 20,
+        "deliverables": [
+          "10 listed hygiene risks",
+          "3 annotated illustrations"
+        ]
+      }
+    ],
+    "constraints": [
+      "Keep focus on physical touchpoints, height/reach, splashback, soap access, and drainage.",
+      "Illustrate 3 clearest systemic hazards."
+    ],
+    "sketching_requirements": [
+      "3 clear annotated diagrams demonstrating child height mismatch, cross-contamination at taps, and slippery/stagnant drainage."
+    ],
+    "evaluation_rubric": [
+      {
+        "criterion": "Observation diversity",
+        "marks": 7
+      },
+      {
+        "criterion": "Analytical skills",
+        "marks": 6
+      },
+      {
+        "criterion": "Visual communication",
+        "marks": 7
+      }
+    ],
+    "total_marks": 20,
+    "time_minutes": 24,
+    "difficulty": "Medium",
+    "programme_tags": [
+      "Product Design",
+      "Interaction Design"
+    ],
+    "archetypes": [
+      "Problem Identification"
+    ],
+    "competencies": [
+      "Anthropometry (children)",
+      "Infection vectors",
+      "Visual audit"
+    ],
+    "practice_priority": 4,
+    "priority_reason": "Authentic CEED 2021 past examination prompt.",
+    "prediction_confidence": "High",
+    "historical_pattern_references": [
+      "CEED 2021 Part B • Q5"
+    ],
+    "suggested_time_split": [
+      {
+        "activity": "Observation, rough thumbnail & composition plan",
+        "minutes": 5
+      },
+      {
+        "activity": "Primary drawing / form & perspective execution",
+        "minutes": 13
+      },
+      {
+        "activity": "Shading, details, annotations & final clean-up",
+        "minutes": 6
+      }
+    ],
+    "visual_sketch_prompt": "three clean diagnostic sketchbook drawings showing short primary schoolchildren straining to reach high communal metal taps, touching dirty soap bars, and wet floor splashing",
+    "visual_negative_prompt": "photorealistic photo, glossy 3d cgi render, blurry, distorted anatomy, messy dark background",
+    "image_url": "/part_b_images/ceed_2021_q05.jpg"
+  },
+  {
+    "id": "ceed-2020-pb-q1",
+    "exam": "CEED",
+    "year": 2020,
+    "paper_ref": "CEED 2020 Part B • Q1",
+    "skill": "Sketching",
+    "category": "Drawing",
+    "title": "Gouri Fisherwoman of Versova — Swatting Flies & Angry Reaction",
+    "scenario": "Gouri is a fisherwoman from Versova, Mumbai who sells fish daily on a dusty pavement and gets upset if someone takes her spot or bargains unfairly.",
+    "subquestions": [
+      {
+        "label": "Q1",
+        "instruction": "Sketch Gouri keeping the given character traits strictly consistent in two freehand pencil views (no background/rulers): (1) Sitting impatiently waving a towel to chase flies off fish (10 marks); (2) Very angry at a bargaining customer—do not draw the customer (10 marks).",
+        "marks": 20,
+        "deliverables": [
+          "2 uncoloured character-consistent freehand sketches"
+        ]
+      }
+    ],
+    "constraints": [
+      "Freehand pencil lines ONLY — no colour, no ruler/compass, no background surroundings.",
+      "Do NOT draw the customer in Part 2."
+    ],
+    "sketching_requirements": [
+      "2 character-consistent lively poses displaying authentic posture, saree/towel motion, fish basket, and intense expression."
+    ],
+    "evaluation_rubric": [
+      {
+        "criterion": "Character consistency",
+        "marks": 7
+      },
+      {
+        "criterion": "Expression & body gesture",
+        "marks": 7
+      },
+      {
+        "criterion": "Final line quality",
+        "marks": 6
+      }
+    ],
+    "total_marks": 20,
+    "time_minutes": 24,
+    "difficulty": "Hard",
+    "programme_tags": [
+      "Communication Design",
+      "Film and Video Communication"
+    ],
+    "archetypes": [
+      "Sketching"
+    ],
+    "competencies": [
+      "Character acting",
+      "Freehand confidence",
+      "No-background composition"
+    ],
+    "practice_priority": 4,
+    "priority_reason": "Authentic CEED 2020 past examination prompt.",
+    "prediction_confidence": "High",
+    "historical_pattern_references": [
+      "CEED 2020 Part B • Q1"
+    ],
+    "suggested_time_split": [
+      {
+        "activity": "Observation, rough thumbnail & composition plan",
+        "minutes": 5
+      },
+      {
+        "activity": "Primary drawing / form & perspective execution",
+        "minutes": 13
+      },
+      {
+        "activity": "Shading, details, annotations & final clean-up",
+        "minutes": 6
+      }
+    ],
+    "visual_sketch_prompt": "two expressive HB pencil character sketches of an Indian fisherwoman sitting cross-legged swatting flies over a fish basket in one, and leaning forward shouting furiously in the second",
+    "visual_negative_prompt": "photorealistic photo, glossy 3d cgi render, blurry, distorted anatomy, messy dark background",
+    "image_url": "/part_b_images/ceed_2020_q01.jpg"
+  },
+  {
+    "id": "ceed-2020-pb-q2",
+    "exam": "CEED",
+    "year": 2020,
+    "paper_ref": "CEED 2020 Part B • Q2",
+    "skill": "Creativity",
+    "category": "Creativity",
+    "title": "Ten Visual Forms → Original Titled Concepts",
+    "scenario": "Observe the ten visual boxes containing starting geometric segments in the reference figure.",
+    "subquestions": [
+      {
+        "label": "Q2",
+        "instruction": "Build upon each box's shape to draw ten unmistakable recognizable objects/scenarios in black ink and write an apt title for each.",
+        "marks": 20,
+        "deliverables": [
+          "10 titled black-ink object inventions"
+        ]
+      }
+    ],
+    "constraints": [
+      "Use BLACK pencil/pen only.",
+      "Keep drawings strictly inside the 10 box frames."
+    ],
+    "sketching_requirements": [
+      "10 crisp high-contrast black doodles maximizing surprise and graphic clarity."
+    ],
+    "evaluation_rubric": [
+      {
+        "criterion": "Originality of ideas",
+        "marks": 7
+      },
+      {
+        "criterion": "Diversity across boxes",
+        "marks": 7
+      },
+      {
+        "criterion": "Clarity & neatness",
+        "marks": 6
+      }
+    ],
+    "total_marks": 20,
+    "time_minutes": 24,
+    "difficulty": "Medium",
+    "programme_tags": [
+      "Communication Design"
+    ],
+    "archetypes": [
+      "Creativity"
+    ],
+    "competencies": [
+      "Fluency",
+      "Geometric reinterpretation",
+      "Visual punning"
+    ],
+    "practice_priority": 4,
+    "priority_reason": "Authentic CEED 2020 past examination prompt.",
+    "prediction_confidence": "High",
+    "historical_pattern_references": [
+      "CEED 2020 Part B • Q2"
+    ],
+    "suggested_time_split": [
+      {
+        "activity": "Observation, rough thumbnail & composition plan",
+        "minutes": 5
+      },
+      {
+        "activity": "Primary drawing / form & perspective execution",
+        "minutes": 13
+      },
+      {
+        "activity": "Shading, details, annotations & final clean-up",
+        "minutes": 6
+      }
+    ],
+    "visual_sketch_prompt": "grid of 10 minimalist black ink visual puzzles turned into imaginative recognizable objects with crisp captions",
+    "visual_negative_prompt": "photorealistic photo, glossy 3d cgi render, blurry, distorted anatomy, messy dark background",
+    "image_url": "/part_b_images/ceed_2020_q02.jpg"
+  },
+  {
+    "id": "ceed-2020-pb-q3",
+    "exam": "CEED",
+    "year": 2020,
+    "paper_ref": "CEED 2020 Part B • Q3",
+    "skill": "Visual Sensitivity",
+    "category": "Logos, Symbols & Signs",
+    "title": "Four Real-Life Objects → Cohesive 2D Black Icons",
+    "scenario": "Shown below are four distinct real-world objects/scenes in photographic form.",
+    "subquestions": [
+      {
+        "label": "Q3",
+        "instruction": "Create 2D graphic icons in purely BLACK colour representing each of these four objects, ensuring every icon belongs strictly to the same visual style.",
+        "marks": 20,
+        "deliverables": [
+          "4 cohesive black 2D object icons"
+        ]
+      }
+    ],
+    "constraints": [
+      "Only BLACK colour.",
+      "Strict stylistic unity (line weight, negative cutouts, geometry) across all 4 icons."
+    ],
+    "sketching_requirements": [
+      "4 bold simplified 2D pictograms stripped down to essential recognizable silhouettes."
+    ],
+    "evaluation_rubric": [
+      {
+        "criterion": "Consistency",
+        "marks": 7
+      },
+      {
+        "criterion": "Composition",
+        "marks": 7
+      },
+      {
+        "criterion": "2D form",
+        "marks": 6
+      }
+    ],
+    "total_marks": 20,
+    "time_minutes": 24,
+    "difficulty": "Medium",
+    "programme_tags": [
+      "Communication Design"
+    ],
+    "archetypes": [
+      "Visual Sensitivity"
+    ],
+    "competencies": [
+      "Icon reduction",
+      "2D abstraction",
+      "Style unity"
+    ],
+    "practice_priority": 4,
+    "priority_reason": "Authentic CEED 2020 past examination prompt.",
+    "prediction_confidence": "High",
+    "historical_pattern_references": [
+      "CEED 2020 Part B • Q3"
+    ],
+    "suggested_time_split": [
+      {
+        "activity": "Observation, rough thumbnail & composition plan",
+        "minutes": 5
+      },
+      {
+        "activity": "Primary drawing / form & perspective execution",
+        "minutes": 13
+      },
+      {
+        "activity": "Shading, details, annotations & final clean-up",
+        "minutes": 6
+      }
+    ],
+    "visual_sketch_prompt": "four simplified black and white 2D icon translations from real objects using unified rounded corners and crisp negative cuts",
+    "visual_negative_prompt": "photorealistic photo, glossy 3d cgi render, blurry, distorted anatomy, messy dark background",
+    "image_url": "/part_b_images/ceed_2020_q03.jpg"
+  },
+  {
+    "id": "ceed-2020-pb-q4",
+    "exam": "CEED",
+    "year": 2020,
+    "paper_ref": "CEED 2020 Part B • Q4",
+    "skill": "Form Sensitivity",
+    "category": "Product sketch",
+    "title": "Mixer-Grinder Body Matching the Given Jar",
+    "scenario": "Study the angular/contoured mixer-grinder jar pictured in the reference figure.",
+    "subquestions": [
+      {
+        "label": "Q4",
+        "instruction": "Visualise, sketch, and render an ergonomic mixer-grinder base body matching the exact perspective and formal design language of the given jar (including speed dial, buttons, cord/vent cues, and surface shading).",
+        "marks": 20,
+        "deliverables": [
+          "Integrated jar + mixer-grinder body perspective render"
+        ]
+      }
+    ],
+    "constraints": [
+      "Draw the complete assembly (jar + new base body) in the exact perspective of the reference jar."
+    ],
+    "sketching_requirements": [
+      "Cohesive perspective assembly showing rotary speed knob, indicator LED, base feet, and glossy/matte tonal rendering."
+    ],
+    "evaluation_rubric": [
+      {
+        "criterion": "Originality & proportion",
+        "marks": 4
+      },
+      {
+        "criterion": "Consistency with jar form",
+        "marks": 4
+      },
+      {
+        "criterion": "Buttons, knobs & indicators",
+        "marks": 4
+      },
+      {
+        "criterion": "Surface shading",
+        "marks": 4
+      },
+      {
+        "criterion": "Line quality",
+        "marks": 4
+      }
+    ],
+    "total_marks": 20,
+    "time_minutes": 24,
+    "difficulty": "Hard",
+    "programme_tags": [
+      "Product Design"
+    ],
+    "archetypes": [
+      "Form Sensitivity"
+    ],
+    "competencies": [
+      "Form continuation",
+      "UI controls integration",
+      "Perspective matching"
+    ],
+    "practice_priority": 4,
+    "priority_reason": "Authentic CEED 2020 past examination prompt.",
+    "prediction_confidence": "High",
+    "historical_pattern_references": [
+      "CEED 2020 Part B • Q4"
+    ],
+    "suggested_time_split": [
+      {
+        "activity": "Observation, rough thumbnail & composition plan",
+        "minutes": 5
+      },
+      {
+        "activity": "Primary drawing / form & perspective execution",
+        "minutes": 13
+      },
+      {
+        "activity": "Shading, details, annotations & final clean-up",
+        "minutes": 6
+      }
+    ],
+    "visual_sketch_prompt": "industrial design sketch of a sleek kitchen mixer-grinder motor base directly continuing the faceted bevel lines and perspective of the top blending jar with recessed rotary dial",
+    "visual_negative_prompt": "photorealistic photo, glossy 3d cgi render, blurry, distorted anatomy, messy dark background",
+    "image_url": "/part_b_images/ceed_2020_q04.jpg"
+  },
+  {
+    "id": "ceed-2020-pb-q5",
+    "exam": "CEED",
+    "year": 2020,
+    "paper_ref": "CEED 2020 Part B • Q5",
+    "skill": "Problem Identification",
+    "category": "Problem identification",
+    "title": "Manual Toothbrush — Six Usability Problems (No Solutions)",
+    "scenario": "Observe the manual toothbrush photograph shown below.",
+    "subquestions": [
+      {
+        "label": "Q5",
+        "instruction": "Identify the 6 most important problems users face while using, cleaning, or storing such a toothbrush. Illustrate and annotate each problem visually and describe each in one concise sentence. Do NOT suggest solutions.",
+        "marks": 20,
+        "deliverables": [
+          "6 illustrated toothbrush problem boxes + 1-sentence captions"
+        ]
+      }
+    ],
+    "constraints": [
+      "Exactly 6 distinct problems.",
+      "Describe each in ONE sentence.",
+      "Do NOT suggest solutions."
+    ],
+    "sketching_requirements": [
+      "6 compact annotated callout vignettes (bristle splay, wet grip slip, blind-spot gum poke, neck mold, tumbler water puddle, cap hygiene)."
+    ],
+    "evaluation_rubric": [
+      {
+        "criterion": "Quality and diversity of observation",
+        "marks": 7
+      },
+      {
+        "criterion": "Analytical skills",
+        "marks": 7
+      },
+      {
+        "criterion": "Visual communication",
+        "marks": 6
+      }
+    ],
+    "total_marks": 20,
+    "time_minutes": 24,
+    "difficulty": "Medium",
+    "programme_tags": [
+      "Product Design"
+    ],
+    "archetypes": [
+      "Problem Identification"
+    ],
+    "competencies": [
+      "Micro-ergonomics",
+      "Daily-object critique",
+      "Zero-solution restraint"
+    ],
+    "practice_priority": 4,
+    "priority_reason": "Authentic CEED 2020 past examination prompt.",
+    "prediction_confidence": "High",
+    "historical_pattern_references": [
+      "CEED 2020 Part B • Q5"
+    ],
+    "suggested_time_split": [
+      {
+        "activity": "Observation, rough thumbnail & composition plan",
+        "minutes": 5
+      },
+      {
+        "activity": "Primary drawing / form & perspective execution",
+        "minutes": 13
+      },
+      {
+        "activity": "Shading, details, annotations & final clean-up",
+        "minutes": 6
+      }
+    ],
+    "visual_sketch_prompt": "six clean analytical sketchbook vignettes illustrating slippery wet toothbrush handle, frayed outer bristles, toothpaste buildup at neck, and cup water stagnation",
+    "visual_negative_prompt": "photorealistic photo, glossy 3d cgi render, blurry, distorted anatomy, messy dark background",
+    "image_url": "/part_b_images/ceed_2020_q05.jpg"
+  },
+  {
+    "id": "nift-2026-cat-q1",
+    "exam": "NIFT",
+    "year": 2026,
+    "paper_ref": "NIFT 2026 CAT • Q1 (Memory-Based)",
+    "skill": "Shape & Typography",
+    "category": "Creativity",
+    "title": "Five-Shape Geometric Birdfeeder Design",
+    "scenario": "Design a functional outdoor birdfeeder utilizing a mandatory kit of five given geometric shapes: a rounded rectangle, a circle, a triangle, a hexagon, and a curved water-drop shape.",
+    "subquestions": [
+      {
+        "label": "Q1",
+        "instruction": "Compose, sketch, and render a cohesive birdfeeder in dry colours where ALL five shapes appear at least once. You may scale, rotate, or adjust proportions, but do not distort any shape beyond recognition. Label how each shape functions.",
+        "marks": 35,
+        "deliverables": [
+          "Coloured 3/4 birdfeeder sketch + shape-to-function callouts"
+        ]
+      }
+    ],
+    "constraints": [
+      "Use ALL 5 shapes: rounded rectangle, circle, triangle, hexagon, curved drop.",
+      "Scaling/rotation allowed; distorting base geometry is prohibited.",
+      "Render neatly in dry colours with callout labels."
+    ],
+    "sketching_requirements": [
+      "3/4 hero colour render showing roof, seed chamber, perch, and water tray with callouts mapping each required geometric shape."
+    ],
+    "evaluation_rubric": [
+      {
+        "criterion": "Creative integration of all 5 geometric shapes",
+        "marks": 10
+      },
+      {
+        "criterion": "Functional birdfeeder practicality & weather protection",
+        "marks": 10
+      },
+      {
+        "criterion": "Dry colour rendering, material cues & neatness",
+        "marks": 15
+      }
+    ],
+    "total_marks": 35,
+    "time_minutes": 45,
+    "difficulty": "Hard",
+    "programme_tags": [
+      "Product Design",
+      "Accessory Design"
+    ],
+    "archetypes": [
+      "Shape & Typography"
+    ],
+    "competencies": [
+      "Geometric form constraints",
+      "Functional abstraction",
+      "Dry color rendering"
+    ],
+    "practice_priority": 5,
+    "priority_reason": "Authentic NIFT 2026 past examination prompt.",
+    "prediction_confidence": "High",
+    "historical_pattern_references": [
+      "NIFT 2026 CAT • Q1 (Memory-Based)"
+    ],
+    "suggested_time_split": [
+      {
+        "activity": "Observation, rough thumbnail & composition plan",
+        "minutes": 9
+      },
+      {
+        "activity": "Primary drawing / form & perspective execution",
+        "minutes": 25
+      },
+      {
+        "activity": "Shading, details, annotations & final clean-up",
+        "minutes": 11
+      }
+    ],
+    "visual_sketch_prompt": "colour pencil industrial design sketch of a cheerful hanging garden birdfeeder constructed visibly from a rounded-rectangle roof, hexagonal seed chamber, triangular brackets, circular perch, and teardrop water bowl",
+    "visual_negative_prompt": "photorealistic photo, glossy 3d cgi render, blurry, distorted anatomy, messy dark background",
+    "image_url": ""
+  },
+  {
+    "id": "nift-2026-cat-q2",
+    "exam": "NIFT",
+    "year": 2026,
+    "paper_ref": "NIFT 2026 CAT • Q2 (Memory-Based)",
+    "skill": "Product & Ergonomics",
+    "category": "Product sketch",
+    "title": "Inspiration × User Matrix Redesign (Stool / Water Tap / Bicycle)",
+    "scenario": "Choose ONE everyday inspiration element (Stool, Water Tap, OR Bicycle) and pair it with ONE specialized user group (Traffic Police Officer / Office Professional, Street Vendor, OR Elderly Person).",
+    "subquestions": [
+      {
+        "label": "Q2",
+        "instruction": "Identify a pressing daily pain point faced by your chosen user and conceptualize an innovative, practical product inspired by your selected object. Present a shaded colour hero sketch, exploded mechanism/usage view, and a brief 4–5 line rationale.",
+        "marks": 35,
+        "deliverables": [
+          "Inspiration × User pairing",
+          "Coloured hero render + usage vignette + rationale"
+        ]
+      }
+    ],
+    "constraints": [
+      "Pick strictly ONE object inspiration + ONE target user.",
+      "Explain pain point and key ergonomic improvement briefly."
+    ],
+    "sketching_requirements": [
+      "3/4 colour product render + small exploded detail + human interaction vignette."
+    ],
+    "evaluation_rubric": [
+      {
+        "criterion": "Empathy & relevance to selected user pain point",
+        "marks": 10
+      },
+      {
+        "criterion": "Clever translation of inspiration object features",
+        "marks": 10
+      },
+      {
+        "criterion": "Ergonomics, detailing & dry colour presentation",
+        "marks": 15
+      }
+    ],
+    "total_marks": 35,
+    "time_minutes": 45,
+    "difficulty": "Hard",
+    "programme_tags": [
+      "Product Design",
+      "Lifestyle Accessory Design"
+    ],
+    "archetypes": [
+      "Product & Ergonomics"
+    ],
+    "competencies": [
+      "Combinatorial ideation",
+      "User empathy",
+      "Ergonomic detailing"
+    ],
+    "practice_priority": 5,
+    "priority_reason": "Authentic NIFT 2026 past examination prompt.",
+    "prediction_confidence": "High",
+    "historical_pattern_references": [
+      "NIFT 2026 CAT • Q2 (Memory-Based)"
+    ],
+    "suggested_time_split": [
+      {
+        "activity": "Observation, rough thumbnail & composition plan",
+        "minutes": 9
+      },
+      {
+        "activity": "Primary drawing / form & perspective execution",
+        "minutes": 25
+      },
+      {
+        "activity": "Shading, details, annotations & final clean-up",
+        "minutes": 11
+      }
+    ],
+    "visual_sketch_prompt": "colour pencil product design presentation sheet showing a lightweight foldable tripod rest-stool with umbrella mount inspired by bicycle joints designed for an Indian traffic police officer",
+    "visual_negative_prompt": "photorealistic photo, glossy 3d cgi render, blurry, distorted anatomy, messy dark background",
+    "image_url": ""
+  },
+  {
+    "id": "nift-2026-cat-q3",
+    "exam": "NIFT",
+    "year": 2026,
+    "paper_ref": "NIFT 2026 CAT • Q3 (Memory-Based)",
+    "skill": "Scene & Perspective",
+    "category": "Drawing",
+    "title": "Bustling Indian Commuter / Market Scene with Material Textures",
+    "scenario": "Everyday Indian transit hubs and local markets come alive through layered human activity, diverse postures, dappled light, and rich surface textures.",
+    "subquestions": [
+      {
+        "label": "Q3",
+        "instruction": "Draw and colour a dynamic perspective scene of a bustling Indian street market or commuter stand showing at least 4 human figures in active motion/interaction, clear foreground-midground-background depth, and distinct material textures.",
+        "marks": 30,
+        "deliverables": [
+          "Full coloured dynamic Indian market/commuter scene"
+        ]
+      }
+    ],
+    "constraints": [
+      "Include active human gestures/postures in proper scale.",
+      "Use dry colours thoughtfully to establish atmospheric depth and light direction."
+    ],
+    "sketching_requirements": [
+      "Two-point or eye-level street scene showing vendor, commuter, vehicle/cart, and crisp foreground textures."
+    ],
+    "evaluation_rubric": [
+      {
+        "criterion": "Perspective & foreground-background depth",
+        "marks": 10
+      },
+      {
+        "criterion": "Human figure proportions & active poses",
+        "marks": 10
+      },
+      {
+        "criterion": "Colour harmony, lighting & surface texture",
+        "marks": 10
+      }
+    ],
+    "total_marks": 30,
+    "time_minutes": 40,
+    "difficulty": "Medium",
+    "programme_tags": [
+      "Fashion Communication",
+      "Communication Design"
+    ],
+    "archetypes": [
+      "Scene & Perspective"
+    ],
+    "competencies": [
+      "Scene perspective",
+      "Human figures in motion",
+      "Colour atmosphere"
+    ],
+    "practice_priority": 5,
+    "priority_reason": "Authentic NIFT 2026 past examination prompt.",
+    "prediction_confidence": "High",
+    "historical_pattern_references": [
+      "NIFT 2026 CAT • Q3 (Memory-Based)"
+    ],
+    "suggested_time_split": [
+      {
+        "activity": "Observation, rough thumbnail & composition plan",
+        "minutes": 8
+      },
+      {
+        "activity": "Primary drawing / form & perspective execution",
+        "minutes": 22
+      },
+      {
+        "activity": "Shading, details, annotations & final clean-up",
+        "minutes": 10
+      }
+    ],
+    "visual_sketch_prompt": "vibrant colour pencil illustration of an Indian morning vegetable and tea corner outside a railway gate with a vendor pouring chai, commuters hurrying with bags, cycle rickshaw, and dappled sunlight",
+    "visual_negative_prompt": "photorealistic photo, glossy 3d cgi render, blurry, distorted anatomy, messy dark background",
+    "image_url": ""
+  },
+  {
+    "id": "nift-2025-cat-q1",
+    "exam": "NIFT",
+    "year": 2025,
+    "paper_ref": "NIFT 2025 CAT • Q1 (Memory-Based)",
+    "skill": "Product & Ergonomics",
+    "category": "Product sketch",
+    "title": "Specialized Task Lighting for Embroiderer / Bed Reader / Makeup Artist",
+    "scenario": "Lighting transforms precision craft, comfort, and safety across varied Indian workspaces.",
+    "subquestions": [
+      {
+        "label": "Q1",
+        "instruction": "Design innovative portable or adjustable lighting equipment for ONE user: (a) A fine hand-embroiderer needing shadow-free close-up task light; OR (b) A late-night bed-reader wanting focused illumination without disturbing a sleeping partner; OR (c) A travelling makeup artist needing glare-free colour-accurate light. Add a concise written feature note.",
+        "marks": 35,
+        "deliverables": [
+          "Coloured lighting product render + usage inset + feature note"
+        ]
+      }
+    ],
+    "constraints": [
+      "Select ONE user persona only.",
+      "Address glare, heat, power/portability, and adjustment angle explicitly."
+    ],
+    "sketching_requirements": [
+      "Rendered 3/4 view + close-up articulation/clip mechanism + in-use human silhouette + 40-word feature note."
+    ],
+    "evaluation_rubric": [
+      {
+        "criterion": "User-specific ergonomic insight (shadow/glare/heat control)",
+        "marks": 12
+      },
+      {
+        "criterion": "Ingenuity & portability of mechanism",
+        "marks": 13
+      },
+      {
+        "criterion": "Colour rendering & presentation clarity",
+        "marks": 10
+      }
+    ],
+    "total_marks": 35,
+    "time_minutes": 45,
+    "difficulty": "Hard",
+    "programme_tags": [
+      "Product Design",
+      "Accessory Design"
+    ],
+    "archetypes": [
+      "Product & Ergonomics"
+    ],
+    "competencies": [
+      "Task lighting ergonomics",
+      "Human factors",
+      "User-centric design"
+    ],
+    "practice_priority": 5,
+    "priority_reason": "Authentic NIFT 2025 past examination prompt.",
+    "prediction_confidence": "High",
+    "historical_pattern_references": [
+      "NIFT 2025 CAT • Q1 (Memory-Based)"
+    ],
+    "suggested_time_split": [
+      {
+        "activity": "Observation, rough thumbnail & composition plan",
+        "minutes": 9
+      },
+      {
+        "activity": "Primary drawing / form & perspective execution",
+        "minutes": 25
+      },
+      {
+        "activity": "Shading, details, annotations & final clean-up",
+        "minutes": 11
+      }
+    ],
+    "visual_sketch_prompt": "colour pencil industrial design sheet for a wearable warm-halo neck and embroidery-hoop clip LED light with diffused anti-glare shade designed for a traditional Indian hand embroiderer",
+    "visual_negative_prompt": "photorealistic photo, glossy 3d cgi render, blurry, distorted anatomy, messy dark background",
+    "image_url": ""
+  },
+  {
+    "id": "nift-2025-cat-q2",
+    "exam": "NIFT",
+    "year": 2025,
+    "paper_ref": "NIFT 2025 CAT • Q2 (Memory-Based)",
+    "skill": "Shape & Typography",
+    "category": "Creativity",
+    "title": "Expressive Word-Action Visual Morphing",
+    "scenario": "Graphic designers communicate physical forces and sensory states purely through typographic form before adding long text.",
+    "subquestions": [
+      {
+        "label": "Q2",
+        "instruction": "Pick ONE physical action/state word — 'COMPRESS', 'UNFOLD', 'RIPPLE', or 'BALANCE' — and draw the word inside a crisp rectangular frame so the letterforms visually dramatize the word's physical behaviour using dry colours.",
+        "marks": 30,
+        "deliverables": [
+          "Framed expressive typographic composition"
+        ]
+      }
+    ],
+    "constraints": [
+      "Keep the entire word clearly legible at a glance.",
+      "Manipulate perspective, weight, spacing, and environment interaction of letters."
+    ],
+    "sketching_requirements": [
+      "High-impact graphic typography composition using clean ink outlines and deliberate accent colours."
+    ],
+    "evaluation_rubric": [
+      {
+        "criterion": "Conceptual cleverness & visual drama",
+        "marks": 10
+      },
+      {
+        "criterion": "Letterform consistency & legibility",
+        "marks": 10
+      },
+      {
+        "criterion": "Graphic finish & colour contrast",
+        "marks": 10
+      }
+    ],
+    "total_marks": 30,
+    "time_minutes": 35,
+    "difficulty": "Medium",
+    "programme_tags": [
+      "Fashion Communication",
+      "Communication Design"
+    ],
+    "archetypes": [
+      "Shape & Typography"
+    ],
+    "competencies": [
+      "Visual semantics",
+      "Typographic expression",
+      "Graphic contrast"
+    ],
+    "practice_priority": 5,
+    "priority_reason": "Authentic NIFT 2025 past examination prompt.",
+    "prediction_confidence": "High",
+    "historical_pattern_references": [
+      "NIFT 2025 CAT • Q2 (Memory-Based)"
+    ],
+    "suggested_time_split": [
+      {
+        "activity": "Observation, rough thumbnail & composition plan",
+        "minutes": 7
+      },
+      {
+        "activity": "Primary drawing / form & perspective execution",
+        "minutes": 19
+      },
+      {
+        "activity": "Shading, details, annotations & final clean-up",
+        "minutes": 9
+      }
+    ],
+    "visual_sketch_prompt": "creative graphic typography poster showing the word UNFOLD with flat origami-creased 3D paper letters opening outward like a crisp accordion pop-up book in teal and warm ochre",
+    "visual_negative_prompt": "photorealistic photo, glossy 3d cgi render, blurry, distorted anatomy, messy dark background",
+    "image_url": ""
+  },
+  {
+    "id": "nift-2024-cat-q1",
+    "exam": "NIFT",
+    "year": 2024,
+    "paper_ref": "NIFT 2024 CAT • Q1 (Memory-Based)",
+    "skill": "Shape & Typography",
+    "category": "Creativity",
+    "title": "Integrate Digits 3, 5, and 7 into a Public Utility Space",
+    "scenario": "Public urban infrastructure becomes memorable when sculptural geometry merges seamlessly with civic function.",
+    "subquestions": [
+      {
+        "label": "Q1",
+        "instruction": "Creatively integrate the exact English numeric digits 3, 5, and 7 into one cohesive conceptual coloured design of a public utility space (such as a modern bus shelter, metro seating/charging zone, or pocket park rest kiosk).",
+        "marks": 35,
+        "deliverables": [
+          "Coloured public utility perspective with humans + numeral callouts"
+        ]
+      }
+    ],
+    "constraints": [
+      "All three numerals (3, 5, 7) must be unmistakably recognizable inside the physical structure.",
+      "Show scale using at least two human commuters interacting with the utility."
+    ],
+    "sketching_requirements": [
+      "3/4 architectural/product perspective in colour showing human scale and clever ergonomic integration of each digit."
+    ],
+    "evaluation_rubric": [
+      {
+        "criterion": "Seamless integration of numerals 3, 5 & 7",
+        "marks": 12
+      },
+      {
+        "criterion": "Civic utility, shelter & human comfort",
+        "marks": 11
+      },
+      {
+        "criterion": "Perspective, human scale & rendering",
+        "marks": 12
+      }
+    ],
+    "total_marks": 35,
+    "time_minutes": 45,
+    "difficulty": "Hard",
+    "programme_tags": [
+      "Product Design",
+      "Furniture and Interior Design"
+    ],
+    "archetypes": [
+      "Shape & Typography"
+    ],
+    "competencies": [
+      "Number-to-space abstraction",
+      "Public utility",
+      "Human scale"
+    ],
+    "practice_priority": 5,
+    "priority_reason": "Authentic NIFT 2024 past examination prompt.",
+    "prediction_confidence": "High",
+    "historical_pattern_references": [
+      "NIFT 2024 CAT • Q1 (Memory-Based)"
+    ],
+    "suggested_time_split": [
+      {
+        "activity": "Observation, rough thumbnail & composition plan",
+        "minutes": 9
+      },
+      {
+        "activity": "Primary drawing / form & perspective execution",
+        "minutes": 25
+      },
+      {
+        "activity": "Shading, details, annotations & final clean-up",
+        "minutes": 11
+      }
+    ],
+    "visual_sketch_prompt": "colour pencil architectural product sketch of a modern Indian bus-stop canopy and contoured seating bench where digits 3, 5, and 7 form the arched shade pillar, curved seat backrest, and standing lean bar",
+    "visual_negative_prompt": "photorealistic photo, glossy 3d cgi render, blurry, distorted anatomy, messy dark background",
+    "image_url": ""
+  },
+  {
+    "id": "nift-2024-cat-q2",
+    "exam": "NIFT",
+    "year": 2024,
+    "paper_ref": "NIFT 2024 CAT • Q2 (Memory-Based)",
+    "skill": "Poster & Visual Communication",
+    "category": "Composition",
+    "title": "Awareness Poster — Digital Addiction / E-Waste / Water Conservation",
+    "scenario": "Contemporary urban habits create silent ecological and mental-wellbeing strains that require clear, memorable public visual campaigns.",
+    "subquestions": [
+      {
+        "label": "Q2",
+        "instruction": "Design an impactful awareness poster in colour addressing ONE theme: (a) Smartphone/Digital Addiction, (b) Urban E-Waste Recycling, OR (c) Everyday Water Conservation. Include an original punchy slogan and strong visual metaphor.",
+        "marks": 30,
+        "deliverables": [
+          "Coloured awareness poster with integrated typography"
+        ]
+      }
+    ],
+    "constraints": [
+      "Original slogan (4–7 words max) — avoid clichéd clip-art drops/phones.",
+      "Keep layout balanced with clear focal hierarchy."
+    ],
+    "sketching_requirements": [
+      "Poster composition with bold hand-lettered headline, dual-meaning central visual metaphor, and disciplined 3–4 colour palette."
+    ],
+    "evaluation_rubric": [
+      {
+        "criterion": "Originality of visual metaphor & slogan",
+        "marks": 12
+      },
+      {
+        "criterion": "Typographic hierarchy & composition",
+        "marks": 10
+      },
+      {
+        "criterion": "Colour discipline & finish",
+        "marks": 8
+      }
+    ],
+    "total_marks": 30,
+    "time_minutes": 40,
+    "difficulty": "Medium",
+    "programme_tags": [
+      "Fashion Communication",
+      "Communication Design"
+    ],
+    "archetypes": [
+      "Poster & Visual Communication"
+    ],
+    "competencies": [
+      "Visual metaphor",
+      "Poster hierarchy",
+      "Slogan craft"
+    ],
+    "practice_priority": 5,
+    "priority_reason": "Authentic NIFT 2024 past examination prompt.",
+    "prediction_confidence": "High",
+    "historical_pattern_references": [
+      "NIFT 2024 CAT • Q2 (Memory-Based)"
+    ],
+    "suggested_time_split": [
+      {
+        "activity": "Observation, rough thumbnail & composition plan",
+        "minutes": 8
+      },
+      {
+        "activity": "Primary drawing / form & perspective execution",
+        "minutes": 22
+      },
+      {
+        "activity": "Shading, details, annotations & final clean-up",
+        "minutes": 10
+      }
+    ],
+    "visual_sketch_prompt": "bold editorial awareness poster illustration showing a glowing smartphone screen morphing into a spiderweb trapping a distracted commuter's shadow, limited indigo and coral palette, crisp slogan",
+    "visual_negative_prompt": "photorealistic photo, glossy 3d cgi render, blurry, distorted anatomy, messy dark background",
+    "image_url": ""
+  },
+  {
+    "id": "nift-2024-cat-q3",
+    "exam": "NIFT",
+    "year": 2024,
+    "paper_ref": "NIFT 2024 CAT • Q3 (Memory-Based)",
+    "skill": "Product & Ergonomics",
+    "category": "Product sketch",
+    "title": "Redesigned Elderly Walking Stick or Ergonomic Tiffin",
+    "scenario": "Everyday household aids often overlook Indian road conditions, wet floors, fatigue, or clumsy latches.",
+    "subquestions": [
+      {
+        "label": "Q3",
+        "instruction": "Redesign ONE everyday item — (a) Walking stick for elderly users on uneven wet Indian streets, OR (b) Multi-tier office/school tiffin box — adding genuine usability, comfort, and safety improvements. Show 3/4 view + 2–3 zoom callouts.",
+        "marks": 35,
+        "deliverables": [
+          "Hero render + 2–3 detail callouts"
+        ]
+      }
+    ],
+    "constraints": [
+      "Avoid sci-fi electronics; prioritize dependable mechanical/ergonomic usability.",
+      "Show 2–3 clear zoom bubbles explaining latches, grip, base, or stability."
+    ],
+    "sketching_requirements": [
+      "Hero colour render + zoomed grip/base mechanism details + short written notes."
+    ],
+    "evaluation_rubric": [
+      {
+        "criterion": "Ergonomic & safety insight",
+        "marks": 12
+      },
+      {
+        "criterion": "Mechanisms & material realism",
+        "marks": 11
+      },
+      {
+        "criterion": "Callout clarity & colour finish",
+        "marks": 12
+      }
+    ],
+    "total_marks": 35,
+    "time_minutes": 45,
+    "difficulty": "Hard",
+    "programme_tags": [
+      "Product Design"
+    ],
+    "archetypes": [
+      "Product & Ergonomics"
+    ],
+    "competencies": [
+      "Accessibility redesign",
+      "Mechanical callouts",
+      "Everyday usability"
+    ],
+    "practice_priority": 5,
+    "priority_reason": "Authentic NIFT 2024 past examination prompt.",
+    "prediction_confidence": "High",
+    "historical_pattern_references": [
+      "NIFT 2024 CAT • Q3 (Memory-Based)"
+    ],
+    "suggested_time_split": [
+      {
+        "activity": "Observation, rough thumbnail & composition plan",
+        "minutes": 9
+      },
+      {
+        "activity": "Primary drawing / form & perspective execution",
+        "minutes": 25
+      },
+      {
+        "activity": "Shading, details, annotations & final clean-up",
+        "minutes": 11
+      }
+    ],
+    "visual_sketch_prompt": "colour pencil industrial design sheet of an ergonomic walking cane for Indian seniors featuring a shock-absorbing 3-pod pivot rubber base, foldable resting seat flap, and reflective umbrella hook",
+    "visual_negative_prompt": "photorealistic photo, glossy 3d cgi render, blurry, distorted anatomy, messy dark background",
+    "image_url": ""
+  },
+  {
+    "id": "nift-2024-cat-q4",
+    "exam": "NIFT",
+    "year": 2024,
+    "paper_ref": "NIFT 2024 CAT • Q4 (Memory-Based)",
+    "skill": "Scene & Perspective",
+    "category": "Drawing",
+    "title": "Rush-Hour Metro Platform Seen from Mezzanine Bridge",
+    "scenario": "Elevated walkways reveal sweeping crowd rhythm, directional flow, and contrasting passenger urgency.",
+    "subquestions": [
+      {
+        "label": "Q4",
+        "instruction": "Sketch and colour a busy rush-hour Indian metro station platform as seen from the upper mezzanine bridge, highlighting depth, train alignment, distinct passenger groups, and overhead signage.",
+        "marks": 30,
+        "deliverables": [
+          "Coloured elevated metro platform scene"
+        ]
+      }
+    ],
+    "constraints": [
+      "Strong elevated high-angle perspective.",
+      "Clear crowd variation (rushing office goer, family with luggage, elderly waiting)."
+    ],
+    "sketching_requirements": [
+      "Elevated multi-figure interior scene with crisp platform lines, directional light, and layered colour contrast."
+    ],
+    "evaluation_rubric": [
+      {
+        "criterion": "High-angle perspective & structural accuracy",
+        "marks": 10
+      },
+      {
+        "criterion": "Crowd composition & figure diversity",
+        "marks": 10
+      },
+      {
+        "criterion": "Atmospheric rendering & colour depth",
+        "marks": 10
+      }
+    ],
+    "total_marks": 30,
+    "time_minutes": 40,
+    "difficulty": "Hard",
+    "programme_tags": [
+      "Communication Design",
+      "Fashion Communication"
+    ],
+    "archetypes": [
+      "Scene & Perspective"
+    ],
+    "competencies": [
+      "High-angle architecture",
+      "Crowd clustering",
+      "Urban storytelling"
+    ],
+    "practice_priority": 5,
+    "priority_reason": "Authentic NIFT 2024 past examination prompt.",
+    "prediction_confidence": "High",
+    "historical_pattern_references": [
+      "NIFT 2024 CAT • Q4 (Memory-Based)"
+    ],
+    "suggested_time_split": [
+      {
+        "activity": "Observation, rough thumbnail & composition plan",
+        "minutes": 8
+      },
+      {
+        "activity": "Primary drawing / form & perspective execution",
+        "minutes": 22
+      },
+      {
+        "activity": "Shading, details, annotations & final clean-up",
+        "minutes": 10
+      }
+    ],
+    "visual_sketch_prompt": "colour pencil elevated perspective drawing from a metro station footbridge looking down at arriving steel metro train, yellow platform line, and diverse commuters boarding",
+    "visual_negative_prompt": "photorealistic photo, glossy 3d cgi render, blurry, distorted anatomy, messy dark background",
+    "image_url": ""
+  },
+  {
+    "id": "nift-2023-cat-q1",
+    "exam": "NIFT",
+    "year": 2023,
+    "paper_ref": "NIFT 2023 CAT • Q1 (Memory-Based)",
+    "skill": "Scene & Perspective",
+    "category": "Drawing",
+    "title": "Delhi Weather Extremes OR Youth Campaign on Traffic Chaos",
+    "scenario": "Rapid seasonal extremes and chaotic urban intersections shape everyday visual drama across Indian cities.",
+    "subquestions": [
+      {
+        "label": "Q1",
+        "instruction": "Draw and colour a rich narrative scene depicting EITHER: (a) Delhi’s sudden transition from harsh summer dust/heat to heavy monsoon waterlogging; OR (b) A creative youth-led street campaign tackling peak-hour traffic chaos.",
+        "marks": 30,
+        "deliverables": [
+          "Coloured urban narrative composition"
+        ]
+      }
+    ],
+    "constraints": [
+      "Show clear environmental contrast (two-side weather shift OR organized youth intervention vs chaos).",
+      "Include expressive Indian commuters and props."
+    ],
+    "sketching_requirements": [
+      "Full coloured scene composition using warm vs cool palette contrast cleanly."
+    ],
+    "evaluation_rubric": [
+      {
+        "criterion": "Concept storytelling & contrast",
+        "marks": 10
+      },
+      {
+        "criterion": "Perspective, characters & urban props",
+        "marks": 10
+      },
+      {
+        "criterion": "Dry colour atmosphere & rendering",
+        "marks": 10
+      }
+    ],
+    "total_marks": 30,
+    "time_minutes": 40,
+    "difficulty": "Medium",
+    "programme_tags": [
+      "Fashion Communication",
+      "Communication Design"
+    ],
+    "archetypes": [
+      "Scene & Perspective"
+    ],
+    "competencies": [
+      "Warm-cool atmospheric contrast",
+      "Urban storytelling",
+      "Crowd perspective"
+    ],
+    "practice_priority": 4,
+    "priority_reason": "Authentic NIFT 2023 past examination prompt.",
+    "prediction_confidence": "High",
+    "historical_pattern_references": [
+      "NIFT 2023 CAT • Q1 (Memory-Based)"
+    ],
+    "suggested_time_split": [
+      {
+        "activity": "Observation, rough thumbnail & composition plan",
+        "minutes": 8
+      },
+      {
+        "activity": "Primary drawing / form & perspective execution",
+        "minutes": 22
+      },
+      {
+        "activity": "Shading, details, annotations & final clean-up",
+        "minutes": 10
+      }
+    ],
+    "visual_sketch_prompt": "split atmospheric colour pencil illustration showing intense ochre summer dust on left transitioning into cool indigo monsoon rain puddles with auto-rickshaws and commuters holding umbrellas",
+    "visual_negative_prompt": "photorealistic photo, glossy 3d cgi render, blurry, distorted anatomy, messy dark background",
+    "image_url": ""
+  },
+  {
+    "id": "nift-2023-cat-q2",
+    "exam": "NIFT",
+    "year": 2023,
+    "paper_ref": "NIFT 2023 CAT • Q2 (Memory-Based)",
+    "skill": "Poster & Visual Communication",
+    "category": "Composition",
+    "title": "Community Garage Sale / 'Green & Clean City' Poster",
+    "scenario": "Neighbourhood posters must spark immediate curiosity, warmth, and local participation within seconds.",
+    "subquestions": [
+      {
+        "label": "Q2",
+        "instruction": "Create a vibrant poster advertising EITHER: (a) A neighbourhood 'Community Garage Sale', OR (b) A civic 'Green & Clean City' weekend drive. Integrate hand-lettered date/venue hierarchy and bespoke spot visuals.",
+        "marks": 30,
+        "deliverables": [
+          "Finished event/civic poster with bespoke lettering"
+        ]
+      }
+    ],
+    "constraints": [
+      "Display strong typographic hierarchy (Title → Central Visual → Call-to-action).",
+      "Keep illustration stylistically unified with lettering."
+    ],
+    "sketching_requirements": [
+      "Framed dry-colour poster showcasing rhythmic object stacking (vintage treasures OR civic tools/saplings)."
+    ],
+    "evaluation_rubric": [
+      {
+        "criterion": "Visual charm & audience appeal",
+        "marks": 10
+      },
+      {
+        "criterion": "Typography, layout & balance",
+        "marks": 10
+      },
+      {
+        "criterion": "Colour harmony & cleanliness",
+        "marks": 10
+      }
+    ],
+    "total_marks": 30,
+    "time_minutes": 35,
+    "difficulty": "Medium",
+    "programme_tags": [
+      "Communication Design",
+      "Fashion Communication"
+    ],
+    "archetypes": [
+      "Poster & Visual Communication"
+    ],
+    "competencies": [
+      "Event poster layout",
+      "Display lettering",
+      "Object grouping"
+    ],
+    "practice_priority": 4,
+    "priority_reason": "Authentic NIFT 2023 past examination prompt.",
+    "prediction_confidence": "High",
+    "historical_pattern_references": [
+      "NIFT 2023 CAT • Q2 (Memory-Based)"
+    ],
+    "suggested_time_split": [
+      {
+        "activity": "Observation, rough thumbnail & composition plan",
+        "minutes": 7
+      },
+      {
+        "activity": "Primary drawing / form & perspective execution",
+        "minutes": 19
+      },
+      {
+        "activity": "Shading, details, annotations & final clean-up",
+        "minutes": 9
+      }
+    ],
+    "visual_sketch_prompt": "cheerful vintage-modern event poster for a Community Garage Sale arranged inside a giant open wooden suitcase filled with lamps, vinyl records, books, and teapots in warm mustard and navy",
+    "visual_negative_prompt": "photorealistic photo, glossy 3d cgi render, blurry, distorted anatomy, messy dark background",
+    "image_url": ""
+  },
+  {
+    "id": "nift-2023-cat-q3",
+    "exam": "NIFT",
+    "year": 2023,
+    "paper_ref": "NIFT 2023 CAT • Q3 (Memory-Based)",
+    "skill": "Product & Ergonomics",
+    "category": "Product sketch",
+    "title": "Audio Navigation Headphones for Visually Impaired / Secure Executive Unit",
+    "scenario": "Thoughtful product design empowers independence in loud transit stations and secures high-trust workspaces.",
+    "subquestions": [
+      {
+        "label": "Q3",
+        "instruction": "Design ONE specialized product: (a) Lightweight bone-conduction / directional audio navigation headphones for visually impaired commuters navigating Indian transit safely (keeping ears open to ambient traffic!); OR (b) A smart biometric/mechanical compact security cabinet for an office.",
+        "marks": 35,
+        "deliverables": [
+          "Coloured hero product + interaction sketch + callouts"
+        ]
+      }
+    ],
+    "constraints": [
+      "If designing (a), MUST explain how traffic sounds remain audible while giving tactile/audio cues.",
+      "Show human interaction + zoomed functional details."
+    ],
+    "sketching_requirements": [
+      "Coloured 3/4 view + user wearing/operating view + tactile button/hinge detail bubbles."
+    ],
+    "evaluation_rubric": [
+      {
+        "criterion": "Functional empathy & safety realism",
+        "marks": 12
+      },
+      {
+        "criterion": "Design innovation & ergonomics",
+        "marks": 13
+      },
+      {
+        "criterion": "Rendering & exploded annotation clarity",
+        "marks": 10
+      }
+    ],
+    "total_marks": 35,
+    "time_minutes": 45,
+    "difficulty": "Hard",
+    "programme_tags": [
+      "Product Design",
+      "Interaction Design"
+    ],
+    "archetypes": [
+      "Product & Ergonomics"
+    ],
+    "competencies": [
+      "Inclusive transit tech",
+      "Tactile UI",
+      "Non-visual ergonomics"
+    ],
+    "practice_priority": 4,
+    "priority_reason": "Authentic NIFT 2023 past examination prompt.",
+    "prediction_confidence": "High",
+    "historical_pattern_references": [
+      "NIFT 2023 CAT • Q3 (Memory-Based)"
+    ],
+    "suggested_time_split": [
+      {
+        "activity": "Observation, rough thumbnail & composition plan",
+        "minutes": 9
+      },
+      {
+        "activity": "Primary drawing / form & perspective execution",
+        "minutes": 25
+      },
+      {
+        "activity": "Shading, details, annotations & final clean-up",
+        "minutes": 11
+      }
+    ],
+    "visual_sketch_prompt": "industrial design sketch of open-ear bone-conduction audio navigation headphones for a visually impaired commuter showing raised braille tactile buttons, temple transducer pad, and lanyard clip",
+    "visual_negative_prompt": "photorealistic photo, glossy 3d cgi render, blurry, distorted anatomy, messy dark background",
+    "image_url": ""
+  },
+  {
+    "id": "nift-2023-cat-q4",
+    "exam": "NIFT",
+    "year": 2023,
+    "paper_ref": "NIFT 2023 CAT • Q4 (Memory-Based)",
+    "skill": "Product & Ergonomics",
+    "category": "Product sketch",
+    "title": "Micro-Living Modular Study + Dining Furniture",
+    "scenario": "Compact urban studio apartments demand furniture that shifts gracefully between focused work, dining, and clutter-free storage.",
+    "subquestions": [
+      {
+        "label": "Q4",
+        "instruction": "Conceptualise a space-saving modular workspace/table unit for a single-room apartment. Illustrate BOTH its compact folded/stowed state and expanded full-use state with clear hinge/slider mechanics.",
+        "marks": 35,
+        "deliverables": [
+          "Compact vs Expanded 2-state furniture render + mechanism detail"
+        ]
+      }
+    ],
+    "constraints": [
+      "Show realistic wall-mount or rolling base load support.",
+      "Clearly indicate before/after transformation arrows."
+    ],
+    "sketching_requirements": [
+      "2-state coloured perspective views (Compact vs Expanded) + hinge/cable-storage zoom bubble."
+    ],
+    "evaluation_rubric": [
+      {
+        "criterion": "Space-saving transformation intelligence",
+        "marks": 12
+      },
+      {
+        "criterion": "Joinery, stability & ergonomics",
+        "marks": 12
+      },
+      {
+        "criterion": "Presentation & material textures",
+        "marks": 11
+      }
+    ],
+    "total_marks": 35,
+    "time_minutes": 40,
+    "difficulty": "Hard",
+    "programme_tags": [
+      "Furniture and Interior Design",
+      "Product Design"
+    ],
+    "archetypes": [
+      "Product & Ergonomics"
+    ],
+    "competencies": [
+      "Modular transformation",
+      "Micro-living",
+      "Joinery sketching"
+    ],
+    "practice_priority": 4,
+    "priority_reason": "Authentic NIFT 2023 past examination prompt.",
+    "prediction_confidence": "High",
+    "historical_pattern_references": [
+      "NIFT 2023 CAT • Q4 (Memory-Based)"
+    ],
+    "suggested_time_split": [
+      {
+        "activity": "Observation, rough thumbnail & composition plan",
+        "minutes": 8
+      },
+      {
+        "activity": "Primary drawing / form & perspective execution",
+        "minutes": 22
+      },
+      {
+        "activity": "Shading, details, annotations & final clean-up",
+        "minutes": 10
+      }
+    ],
+    "visual_sketch_prompt": "colour pencil furniture design sheet depicting a slim wall-mounted oak plywood cabinet folding down smoothly into an angled laptop desk with built-in stool tuck and lamp shelf",
+    "visual_negative_prompt": "photorealistic photo, glossy 3d cgi render, blurry, distorted anatomy, messy dark background",
+    "image_url": ""
+  },
+  {
+    "id": "nift-2022-cat-q1",
+    "exam": "NIFT",
+    "year": 2022,
+    "paper_ref": "NIFT 2022 CAT • Q1 (Memory-Based)",
+    "skill": "Sequential Storytelling",
+    "category": "Storyboard",
+    "title": "Four Stages of a Half-Apple Decomposing",
+    "scenario": "Observing organic transformation tests texture sensitivity, lighting, biological realism, and sequential pacing.",
+    "subquestions": [
+      {
+        "label": "Q1",
+        "instruction": "Draw and colour four consecutive time-lapse stages showing a freshly cut half-apple gradually browning, shriveling, molding, and decomposing into soil/compost.",
+        "marks": 30,
+        "deliverables": [
+          "4-stage coloured organic decomposition sequence"
+        ]
+      }
+    ],
+    "constraints": [
+      "Arrange in 4 sequential numbered panels with consistent viewpoint.",
+      "Highlight progressive colour shifts, edge curling, skin wrinkling, and insect/spore cues."
+    ],
+    "sketching_requirements": [
+      "4 progressive observational colour studies showing texture metamorphosis."
+    ],
+    "evaluation_rubric": [
+      {
+        "criterion": "Accuracy of biological & colour progression",
+        "marks": 10
+      },
+      {
+        "criterion": "Surface texture & light rendering",
+        "marks": 10
+      },
+      {
+        "criterion": "Sequential consistency",
+        "marks": 10
+      }
+    ],
+    "total_marks": 30,
+    "time_minutes": 35,
+    "difficulty": "Medium",
+    "programme_tags": [
+      "Textile Design",
+      "Communication Design"
+    ],
+    "archetypes": [
+      "Sequential Storytelling"
+    ],
+    "competencies": [
+      "Organic texture rendering",
+      "Time progression",
+      "Material sensitivity"
+    ],
+    "practice_priority": 4,
+    "priority_reason": "Authentic NIFT 2022 past examination prompt.",
+    "prediction_confidence": "High",
+    "historical_pattern_references": [
+      "NIFT 2022 CAT • Q1 (Memory-Based)"
+    ],
+    "suggested_time_split": [
+      {
+        "activity": "Observation, rough thumbnail & composition plan",
+        "minutes": 7
+      },
+      {
+        "activity": "Primary drawing / form & perspective execution",
+        "minutes": 19
+      },
+      {
+        "activity": "Shading, details, annotations & final clean-up",
+        "minutes": 9
+      }
+    ],
+    "visual_sketch_prompt": "4-stage botanical observation colour pencil sequence tracking a sliced red apple from crisp wet ivory flesh to browned shriveled skin, grey mold spots, and dark withered compost",
+    "visual_negative_prompt": "photorealistic photo, glossy 3d cgi render, blurry, distorted anatomy, messy dark background",
+    "image_url": ""
+  },
+  {
+    "id": "nift-2022-cat-q2",
+    "exam": "NIFT",
+    "year": 2022,
+    "paper_ref": "NIFT 2022 CAT • Q2 (Memory-Based)",
+    "skill": "Product & Ergonomics",
+    "category": "Product sketch",
+    "title": "Functional Utility Product from Tailoring Waste Fabric",
+    "scenario": "Indian garment workshops discard mountains of colourful cotton, denim, and selvedge offcuts every single day.",
+    "subquestions": [
+      {
+        "label": "Q2",
+        "instruction": "Design a sturdy, useful everyday product made creatively from upcycled waste fabric strips/scraps (not a generic patchwork tote!). Render in dry colours and add a crisp 50–60 word description explaining assembly and real utility.",
+        "marks": 35,
+        "deliverables": [
+          "Coloured upcycled product render + joinery detail + 55-word note"
+        ]
+      }
+    ],
+    "constraints": [
+      "Avoid generic flat patchwork bags — create structural utility (braided stool, acoustic organizer, insulated pet mat, modular market basket, etc.).",
+      "Include a 50–60 word explanation."
+    ],
+    "sketching_requirements": [
+      "3/4 coloured product sketch showing woven/knotted fabric texture + construction zoom + 55-word rationale."
+    ],
+    "evaluation_rubric": [
+      {
+        "criterion": "Upcycling ingenuity (beyond ordinary bags)",
+        "marks": 12
+      },
+      {
+        "criterion": "Structural feasibility & fabric joinery",
+        "marks": 11
+      },
+      {
+        "criterion": "Textural rendering & crisp 50-60 word note",
+        "marks": 12
+      }
+    ],
+    "total_marks": 35,
+    "time_minutes": 45,
+    "difficulty": "Hard",
+    "programme_tags": [
+      "Textile Design",
+      "Accessory Design",
+      "Product Design"
+    ],
+    "archetypes": [
+      "Product & Ergonomics"
+    ],
+    "competencies": [
+      "Circular textiles",
+      "Material craft",
+      "Constraint innovation"
+    ],
+    "practice_priority": 4,
+    "priority_reason": "Authentic NIFT 2022 past examination prompt.",
+    "prediction_confidence": "High",
+    "historical_pattern_references": [
+      "NIFT 2022 CAT • Q2 (Memory-Based)"
+    ],
+    "suggested_time_split": [
+      {
+        "activity": "Observation, rough thumbnail & composition plan",
+        "minutes": 9
+      },
+      {
+        "activity": "Primary drawing / form & perspective execution",
+        "minutes": 25
+      },
+      {
+        "activity": "Shading, details, annotations & final clean-up",
+        "minutes": 11
+      }
+    ],
+    "visual_sketch_prompt": "colour pencil design sheet showing a structured braided-denim and cotton-selvedge hanging bedside caddy and padded stool cover utilizing knotted weave construction with fabric texture callouts",
+    "visual_negative_prompt": "photorealistic photo, glossy 3d cgi render, blurry, distorted anatomy, messy dark background",
+    "image_url": ""
+  },
+  {
+    "id": "nift-2022-cat-q3",
+    "exam": "NIFT",
+    "year": 2022,
+    "paper_ref": "NIFT 2022 CAT • Q3 (Memory-Based)",
+    "skill": "Poster & Visual Communication",
+    "category": "Composition",
+    "title": "Commemorative Memento / Trophy for Frontline Health Workers",
+    "scenario": "Sculptural mementos translate gratitude, resilience, and human care into an iconic desk-scale object.",
+    "subquestions": [
+      {
+        "label": "Q3",
+        "instruction": "Design a thoughtful memento or trophy honouring frontline healthcare workers who served tirelessly during public health emergencies. Render in colour showing material finishes (brass, wood, acrylic/glass) and symbolic form.",
+        "marks": 30,
+        "deliverables": [
+          "Coloured 3/4 memento design with material callouts"
+        ]
+      }
+    ],
+    "constraints": [
+      "Include engraved plinth/inscription area and clear symbolic narrative.",
+      "Show front + 3/4 view with material callouts."
+    ],
+    "sketching_requirements": [
+      "Richly shaded 3/4 trophy rendering showing metallic sheen, translucent layers, and base ergonomics."
+    ],
+    "evaluation_rubric": [
+      {
+        "criterion": "Symbolic depth without cliché crosses/hearts",
+        "marks": 10
+      },
+      {
+        "criterion": "3D form proportion & sculptural balance",
+        "marks": 10
+      },
+      {
+        "criterion": "Material rendering & polish",
+        "marks": 10
+      }
+    ],
+    "total_marks": 30,
+    "time_minutes": 35,
+    "difficulty": "Medium",
+    "programme_tags": [
+      "Accessory Design",
+      "Product Design"
+    ],
+    "archetypes": [
+      "Poster & Visual Communication"
+    ],
+    "competencies": [
+      "Form symbolism",
+      "Material contrast rendering",
+      "3D styling"
+    ],
+    "practice_priority": 4,
+    "priority_reason": "Authentic NIFT 2022 past examination prompt.",
+    "prediction_confidence": "High",
+    "historical_pattern_references": [
+      "NIFT 2022 CAT • Q3 (Memory-Based)"
+    ],
+    "suggested_time_split": [
+      {
+        "activity": "Observation, rough thumbnail & composition plan",
+        "minutes": 7
+      },
+      {
+        "activity": "Primary drawing / form & perspective execution",
+        "minutes": 19
+      },
+      {
+        "activity": "Shading, details, annotations & final clean-up",
+        "minutes": 9
+      }
+    ],
+    "visual_sketch_prompt": "colour pencil design sketch of an elegant desk trophy sculpted from curved walnut wood cradling a brushed-brass lantern silhouette symbolizing protection and selfless care",
+    "visual_negative_prompt": "photorealistic photo, glossy 3d cgi render, blurry, distorted anatomy, messy dark background",
+    "image_url": ""
+  },
+  {
+    "id": "nift-2022-cat-q4",
+    "exam": "NIFT",
+    "year": 2022,
+    "paper_ref": "NIFT 2022 CAT • Q4 (Memory-Based)",
+    "skill": "Poster & Visual Communication",
+    "category": "Composition",
+    "title": "Artistic Luxury Perfume Gift-Wrapping Surface Pattern",
+    "scenario": "Luxury packaging delights the recipient before the box is even opened through bespoke repeat motif rhythm and refined palettes.",
+    "subquestions": [
+      {
+        "label": "Q4",
+        "instruction": "Create a seamless repeat gift-wrapping paper pattern designed exclusively for an Indian botanical luxury perfume brand. Draw a generous swatch square + show how it wraps a gift box.",
+        "marks": 30,
+        "deliverables": [
+          "Repeat pattern swatch + 3/4 gift box application"
+        ]
+      }
+    ],
+    "constraints": [
+      "Limit palette to 3–4 sophisticated luxury hues (metallic foil accent feel).",
+      "Demonstrate clean repeat continuity across borders."
+    ],
+    "sketching_requirements": [
+      "Flat repeat pattern square alongside a small 3/4 wrapped perfume box thumbnail."
+    ],
+    "evaluation_rubric": [
+      {
+        "criterion": "Motif originality & repeat geometry",
+        "marks": 10
+      },
+      {
+        "criterion": "Luxury colour sense & botanical/brand elegance",
+        "marks": 10
+      },
+      {
+        "criterion": "Crispness of pattern execution",
+        "marks": 10
+      }
+    ],
+    "total_marks": 30,
+    "time_minutes": 35,
+    "difficulty": "Medium",
+    "programme_tags": [
+      "Fashion Communication",
+      "Textile Design"
+    ],
+    "archetypes": [
+      "Poster & Visual Communication"
+    ],
+    "competencies": [
+      "Surface repeat geometry",
+      "Colour harmony",
+      "Luxury packaging"
+    ],
+    "practice_priority": 4,
+    "priority_reason": "Authentic NIFT 2022 past examination prompt.",
+    "prediction_confidence": "High",
+    "historical_pattern_references": [
+      "NIFT 2022 CAT • Q4 (Memory-Based)"
+    ],
+    "suggested_time_split": [
+      {
+        "activity": "Observation, rough thumbnail & composition plan",
+        "minutes": 7
+      },
+      {
+        "activity": "Primary drawing / form & perspective execution",
+        "minutes": 19
+      },
+      {
+        "activity": "Shading, details, annotations & final clean-up",
+        "minutes": 9
+      }
+    ],
+    "visual_sketch_prompt": "hand-rendered luxury botanical seamless gift wrap pattern featuring stylized jasmine blooms and geometric gold-ochre fragrance mist lines on deep emerald green paper beside a wrapped perfume box",
+    "visual_negative_prompt": "photorealistic photo, glossy 3d cgi render, blurry, distorted anatomy, messy dark background",
+    "image_url": ""
+  },
+  {
+    "id": "nift-2022-cat-q5",
+    "exam": "NIFT",
+    "year": 2022,
+    "paper_ref": "NIFT 2022 CAT • Q5 (Memory-Based)",
+    "skill": "Scene & Perspective",
+    "category": "Drawing",
+    "title": "Scene Framed by Tree Branches — Coffee / Winter / Street Play",
+    "scenario": "Natural framing creates depth by anchoring close foreground silhouettes around a lively human moment.",
+    "subquestions": [
+      {
+        "label": "Q5",
+        "instruction": "Draw and colour a dynamic scene framed cleanly in the foreground by sweeping tree trunks and branches depicting ONE of the following: (a) An afternoon coffee conversation; OR (b) A freezing winter evening stall; OR (c) Children playing in an evening neighbourhood lane.",
+        "marks": 30,
+        "deliverables": [
+          "Foreground-framed coloured street/cafe scene"
+        ]
+      }
+    ],
+    "constraints": [
+      "Tree trunk/branches must act as an authentic natural foreground frame creating 3-layer depth.",
+      "Show realistic lighting mood."
+    ],
+    "sketching_requirements": [
+      "Richly layered composition from dark textured bark foreground to bright midground figures and soft receding lane."
+    ],
+    "evaluation_rubric": [
+      {
+        "criterion": "Foreground framing & 3-tier depth",
+        "marks": 10
+      },
+      {
+        "criterion": "Human posture, interaction & props",
+        "marks": 10
+      },
+      {
+        "criterion": "Lighting mood & colour finish",
+        "marks": 10
+      }
+    ],
+    "total_marks": 30,
+    "time_minutes": 40,
+    "difficulty": "Medium",
+    "programme_tags": [
+      "Communication Design",
+      "Fashion Communication"
+    ],
+    "archetypes": [
+      "Scene & Perspective"
+    ],
+    "competencies": [
+      "Foreground framing",
+      "Depth layering",
+      "Light & mood"
+    ],
+    "practice_priority": 4,
+    "priority_reason": "Authentic NIFT 2022 past examination prompt.",
+    "prediction_confidence": "High",
+    "historical_pattern_references": [
+      "NIFT 2022 CAT • Q5 (Memory-Based)"
+    ],
+    "suggested_time_split": [
+      {
+        "activity": "Observation, rough thumbnail & composition plan",
+        "minutes": 8
+      },
+      {
+        "activity": "Primary drawing / form & perspective execution",
+        "minutes": 22
+      },
+      {
+        "activity": "Shading, details, annotations & final clean-up",
+        "minutes": 10
+      }
+    ],
+    "visual_sketch_prompt": "warm evening colour pencil illustration seen beneath overhanging gulmohar tree branches where children play hopscotch and catch along a sunlit Indian lane while elders sit on a verandah",
+    "visual_negative_prompt": "photorealistic photo, glossy 3d cgi render, blurry, distorted anatomy, messy dark background",
+    "image_url": ""
+  },
+  {
+    "id": "nift-2021-cat-q1",
+    "exam": "NIFT",
+    "year": 2021,
+    "paper_ref": "NIFT 2021 CAT • Q1 (Memory-Based)",
+    "skill": "Sequential Storytelling",
+    "category": "Storyboard",
+    "title": "Historical Monument Adapting to Modern Lockdown — 3-Panel Comic",
+    "scenario": "Anthropomorphism and temporal mashups turn familiar landmarks into sharp social satire.",
+    "subquestions": [
+      {
+        "label": "Q1",
+        "instruction": "Illustrate a witty 3-panel comic strip showing how a famous Indian historical monument or iconic statue reacts to or adapts during modern city lockdown rules.",
+        "marks": 30,
+        "deliverables": [
+          "3-panel coloured comic strip"
+        ]
+      }
+    ],
+    "constraints": [
+      "Strictly 3 horizontal/vertical panels.",
+      "Maintain monument/statue recognizability alongside funny relatable human habits."
+    ],
+    "sketching_requirements": [
+      "3 clear inked and coloured comic panels with concise speech bubbles or pure visual punchline."
+    ],
+    "evaluation_rubric": [
+      {
+        "criterion": "Humour & conceptual wit",
+        "marks": 10
+      },
+      {
+        "criterion": "Characterisation & monument fidelity",
+        "marks": 10
+      },
+      {
+        "criterion": "Sequential pacing & colour clarity",
+        "marks": 10
+      }
+    ],
+    "total_marks": 30,
+    "time_minutes": 35,
+    "difficulty": "Medium",
+    "programme_tags": [
+      "Communication Design",
+      "Film and Video Communication"
+    ],
+    "archetypes": [
+      "Sequential Storytelling"
+    ],
+    "competencies": [
+      "Satire & storyboarding",
+      "Landmark caricature",
+      "3-panel timing"
+    ],
+    "practice_priority": 4,
+    "priority_reason": "Authentic NIFT 2021 past examination prompt.",
+    "prediction_confidence": "High",
+    "historical_pattern_references": [
+      "NIFT 2021 CAT • Q1 (Memory-Based)"
+    ],
+    "suggested_time_split": [
+      {
+        "activity": "Observation, rough thumbnail & composition plan",
+        "minutes": 7
+      },
+      {
+        "activity": "Primary drawing / form & perspective execution",
+        "minutes": 19
+      },
+      {
+        "activity": "Shading, details, annotations & final clean-up",
+        "minutes": 9
+      }
+    ],
+    "visual_sketch_prompt": "3-panel witty colour comic strip showing India Gate and Qutub Minar wearing giant cloth masks, checking temperature at the doorway, and attending a video call together",
+    "visual_negative_prompt": "photorealistic photo, glossy 3d cgi render, blurry, distorted anatomy, messy dark background",
+    "image_url": ""
+  },
+  {
+    "id": "nift-2021-cat-q2",
+    "exam": "NIFT",
+    "year": 2021,
+    "paper_ref": "NIFT 2021 CAT • Q2 (Memory-Based)",
+    "skill": "Poster & Visual Communication",
+    "category": "Composition",
+    "title": "Theme Textile/Surface Pattern (Yoga / Travel / Winter) + Palette Note",
+    "scenario": "Themed apparel/home patterns capture the spirit of a lifestyle through rhythmic motifs rather than literal clip-art.",
+    "subquestions": [
+      {
+        "label": "Q2",
+        "instruction": "Design a balanced repeat textile/surface pattern inspired by ONE theme: (a) Yoga & Breath, (b) Slow Travel, OR (c) Indian Winter Comforts. Include a 30-word note justifying your chosen colour palette.",
+        "marks": 30,
+        "deliverables": [
+          "Repeat pattern swatch + palette justification + application preview"
+        ]
+      }
+    ],
+    "constraints": [
+      "Show clear interlocking or tossed repeat logic.",
+      "Write a short colour-psychology justification."
+    ],
+    "sketching_requirements": [
+      "Coloured pattern swatch + miniature garment/scarf/cushion application + colour swatches strip."
+    ],
+    "evaluation_rubric": [
+      {
+        "criterion": "Originality of stylized motifs & repeat flow",
+        "marks": 12
+      },
+      {
+        "criterion": "Colour palette cohesion & rationale",
+        "marks": 10
+      },
+      {
+        "criterion": "Neatness & craft",
+        "marks": 8
+      }
+    ],
+    "total_marks": 30,
+    "time_minutes": 35,
+    "difficulty": "Medium",
+    "programme_tags": [
+      "Textile Design",
+      "Fashion Design"
+    ],
+    "archetypes": [
+      "Poster & Visual Communication"
+    ],
+    "competencies": [
+      "Textile repeat",
+      "Palette rationale",
+      "Stylized motif craft"
+    ],
+    "practice_priority": 4,
+    "priority_reason": "Authentic NIFT 2021 past examination prompt.",
+    "prediction_confidence": "High",
+    "historical_pattern_references": [
+      "NIFT 2021 CAT • Q2 (Memory-Based)"
+    ],
+    "suggested_time_split": [
+      {
+        "activity": "Observation, rough thumbnail & composition plan",
+        "minutes": 7
+      },
+      {
+        "activity": "Primary drawing / form & perspective execution",
+        "minutes": 19
+      },
+      {
+        "activity": "Shading, details, annotations & final clean-up",
+        "minutes": 9
+      }
+    ],
+    "visual_sketch_prompt": "hand-painted dry pastel and pencil seamless textile pattern inspired by Indian Winter Comforts featuring stylized brass kulhad cups, knitted wool cables, marigold sprigs, and quilted geometry in terracotta and slate",
+    "visual_negative_prompt": "photorealistic photo, glossy 3d cgi render, blurry, distorted anatomy, messy dark background",
+    "image_url": ""
+  },
+  {
+    "id": "nift-2021-cat-q3",
+    "exam": "NIFT",
+    "year": 2021,
+    "paper_ref": "NIFT 2021 CAT • Q3 (Memory-Based)",
+    "skill": "Product & Ergonomics",
+    "category": "Product sketch",
+    "title": "Household Step-Ladder → Compact Apartment Multi-Furniture",
+    "scenario": "Single-purpose step-ladders sit uselessly in balconies 99% of the year.",
+    "subquestions": [
+      {
+        "label": "Q3",
+        "instruction": "Redesign an ordinary household step-ladder so it transforms smoothly into a functional piece of everyday furniture for compact apartments (study chair, plant tier stand, entryway bench/shoe rack, or ironing console).",
+        "marks": 35,
+        "deliverables": [
+          "2-mode conversion render + safety hinge zoom"
+        ]
+      }
+    ],
+    "constraints": [
+      "Must remain genuinely safe and lockable as a climbing step-ladder!",
+      "Illustrate BOTH modes clearly."
+    ],
+    "sketching_requirements": [
+      "Rendered Ladder Mode + Furniture Mode views with locking pin/hinge zoom callout."
+    ],
+    "evaluation_rubric": [
+      {
+        "criterion": "Dual-function safety & lock engineering",
+        "marks": 12
+      },
+      {
+        "criterion": "Apartment space efficiency",
+        "marks": 11
+      },
+      {
+        "criterion": "Perspective & rendering",
+        "marks": 12
+      }
+    ],
+    "total_marks": 35,
+    "time_minutes": 40,
+    "difficulty": "Hard",
+    "programme_tags": [
+      "Furniture and Interior Design",
+      "Product Design"
+    ],
+    "archetypes": [
+      "Product & Ergonomics"
+    ],
+    "competencies": [
+      "Transformable furniture",
+      "Safety lock mechanics",
+      "Urban micro-living"
+    ],
+    "practice_priority": 4,
+    "priority_reason": "Authentic NIFT 2021 past examination prompt.",
+    "prediction_confidence": "High",
+    "historical_pattern_references": [
+      "NIFT 2021 CAT • Q3 (Memory-Based)"
+    ],
+    "suggested_time_split": [
+      {
+        "activity": "Observation, rough thumbnail & composition plan",
+        "minutes": 8
+      },
+      {
+        "activity": "Primary drawing / form & perspective execution",
+        "minutes": 22
+      },
+      {
+        "activity": "Shading, details, annotations & final clean-up",
+        "minutes": 10
+      }
+    ],
+    "visual_sketch_prompt": "colour pencil industrial design sheet of a beechwood convertible 3-step library ladder folding down effortlessly into a compact home study stool and side book rack with brass locking latches",
+    "visual_negative_prompt": "photorealistic photo, glossy 3d cgi render, blurry, distorted anatomy, messy dark background",
+    "image_url": ""
+  },
+  {
+    "id": "nift-2020-cat-q1",
+    "exam": "NIFT",
+    "year": 2020,
+    "paper_ref": "NIFT 2020 CAT • Q1 (Memory-Based)",
+    "skill": "Product & Ergonomics",
+    "category": "Product sketch",
+    "title": "Posture-Safe Ergonomic Primary School Backpack + Exploded View",
+    "scenario": "Overloaded school bags cause shoulder hunching and lower-back strain in young children.",
+    "subquestions": [
+      {
+        "label": "Q1",
+        "instruction": "Redesign a school backpack for 7–10 year old children specifically engineered to protect spine posture and distribute weight evenly. Present a coloured 3/4 view AND an exploded structural view calling out harness/lumbar mechanics.",
+        "marks": 35,
+        "deliverables": [
+          "Coloured hero backpack + exploded structural view"
+        ]
+      }
+    ],
+    "constraints": [
+      "Highlight weight distribution closer to spine, breathable lumbar channels, sternum/waist stabilization, and lightweight visibility."
+    ],
+    "sketching_requirements": [
+      "Coloured 3/4 backpack + exploded layer diagram + child wearing side-profile posture comparison."
+    ],
+    "evaluation_rubric": [
+      {
+        "criterion": "Ergonomic & spinal weight-distribution insight",
+        "marks": 12
+      },
+      {
+        "criterion": "Exploded structural clarity",
+        "marks": 11
+      },
+      {
+        "criterion": "Rendering quality & annotations",
+        "marks": 12
+      }
+    ],
+    "total_marks": 35,
+    "time_minutes": 45,
+    "difficulty": "Hard",
+    "programme_tags": [
+      "Accessory Design",
+      "Product Design"
+    ],
+    "archetypes": [
+      "Product & Ergonomics"
+    ],
+    "competencies": [
+      "Spine ergonomics",
+      "Exploded view diagram",
+      "Load distribution"
+    ],
+    "practice_priority": 4,
+    "priority_reason": "Authentic NIFT 2020 past examination prompt.",
+    "prediction_confidence": "High",
+    "historical_pattern_references": [
+      "NIFT 2020 CAT • Q1 (Memory-Based)"
+    ],
+    "suggested_time_split": [
+      {
+        "activity": "Observation, rough thumbnail & composition plan",
+        "minutes": 9
+      },
+      {
+        "activity": "Primary drawing / form & perspective execution",
+        "minutes": 25
+      },
+      {
+        "activity": "Shading, details, annotations & final clean-up",
+        "minutes": 11
+      }
+    ],
+    "visual_sketch_prompt": "industrial design sketch of an ergonomic kids school backpack with colour-coded padded S-curve harness, vertical heavy-book spine sleeve, chest buckle, and exploded foam-frame assembly",
+    "visual_negative_prompt": "photorealistic photo, glossy 3d cgi render, blurry, distorted anatomy, messy dark background",
+    "image_url": ""
+  },
+  {
+    "id": "nift-2020-cat-q2",
+    "exam": "NIFT",
+    "year": 2020,
+    "paper_ref": "NIFT 2020 CAT • Q2 (Memory-Based)",
+    "skill": "Sequential Storytelling",
+    "category": "Storyboard",
+    "title": "Wet T-Shirt Drying Under Changing Weather Sequence",
+    "scenario": "Clothing interacts dramatically with breeze, sunlight, sudden gusts, and oncoming clouds.",
+    "subquestions": [
+      {
+        "label": "Q2",
+        "instruction": "Sketch and colour a 4-panel visual sequence depicting a freshly washed wet T-shirt hanging on an outdoor clothesline reacting across changing weather conditions (calm drip → gentle sun dry → sudden wind storm → rescue/twist).",
+        "marks": 30,
+        "deliverables": [
+          "4-panel coloured fabric/weather sequence"
+        ]
+      }
+    ],
+    "constraints": [
+      "Convey moisture weight, fabric ripples, shadows, and emotional surprise purely through cloth/weather dynamics."
+    ],
+    "sketching_requirements": [
+      "4 colourful progressive panels showing fabric drape shifting from heavy wet vertical folds to billowing wind silhouettes."
+    ],
+    "evaluation_rubric": [
+      {
+        "criterion": "Fabric physics & cloth drapery rendering",
+        "marks": 10
+      },
+      {
+        "criterion": "Weather mood shifts across panels",
+        "marks": 10
+      },
+      {
+        "criterion": "Humour / visual climax & finish",
+        "marks": 10
+      }
+    ],
+    "total_marks": 30,
+    "time_minutes": 35,
+    "difficulty": "Medium",
+    "programme_tags": [
+      "Fashion Design",
+      "Communication Design"
+    ],
+    "archetypes": [
+      "Sequential Storytelling"
+    ],
+    "competencies": [
+      "Fabric folds & physics",
+      "Sequential drama",
+      "Weather lighting"
+    ],
+    "practice_priority": 4,
+    "priority_reason": "Authentic NIFT 2020 past examination prompt.",
+    "prediction_confidence": "High",
+    "historical_pattern_references": [
+      "NIFT 2020 CAT • Q2 (Memory-Based)"
+    ],
+    "suggested_time_split": [
+      {
+        "activity": "Observation, rough thumbnail & composition plan",
+        "minutes": 7
+      },
+      {
+        "activity": "Primary drawing / form & perspective execution",
+        "minutes": 19
+      },
+      {
+        "activity": "Shading, details, annotations & final clean-up",
+        "minutes": 9
+      }
+    ],
+    "visual_sketch_prompt": "4-panel colour pencil sequence of a bright yellow wet T-shirt hanging by wooden clothespins dripping water at first, puffing gently in warm sun, whipping sideways in a grey gust, and blowing onto a passing scooter",
+    "visual_negative_prompt": "photorealistic photo, glossy 3d cgi render, blurry, distorted anatomy, messy dark background",
+    "image_url": ""
+  },
+  {
+    "id": "nift-2019-cat-q1",
+    "exam": "NIFT",
+    "year": 2019,
+    "paper_ref": "NIFT 2019 CAT • Q1 (Memory-Based)",
+    "skill": "Scene & Perspective",
+    "category": "Drawing",
+    "title": "Single-Window Sunlit Mechanic / Artist Workshop Interior",
+    "scenario": "Single-source directional light sculpts cluttered workspaces with rich contrast, cast shadows, and lived-in authenticity.",
+    "subquestions": [
+      {
+        "label": "Q1",
+        "instruction": "Illustrate the interior of EITHER a chaotic local mechanic’s workshop OR a cluttered artist’s studio, using sunlight entering through a single window to carve dramatic shadows, texture, and perspective depth.",
+        "marks": 35,
+        "deliverables": [
+          "Single-window lit interior workshop drawing"
+        ]
+      }
+    ],
+    "constraints": [
+      "Strictly ONE strong directional window light source.",
+      "Include rich foreground/midground tools, shelves, and realistic worker presence."
+    ],
+    "sketching_requirements": [
+      "2-point shaded/dry-colour interior composition showing sunbeam shafts, dust motes, and crisp cast shadows."
+    ],
+    "evaluation_rubric": [
+      {
+        "criterion": "Directional lighting & cast shadow discipline",
+        "marks": 12
+      },
+      {
+        "criterion": "2-point perspective & messy prop organization",
+        "marks": 11
+      },
+      {
+        "criterion": "Atmospheric richness & textures",
+        "marks": 12
+      }
+    ],
+    "total_marks": 35,
+    "time_minutes": 45,
+    "difficulty": "Hard",
+    "programme_tags": [
+      "Communication Design",
+      "Furniture and Interior Design"
+    ],
+    "archetypes": [
+      "Scene & Perspective"
+    ],
+    "competencies": [
+      "Chiaroscuro lighting",
+      "Interior clutter perspective",
+      "Observational detail"
+    ],
+    "practice_priority": 4,
+    "priority_reason": "Authentic NIFT 2019 past examination prompt.",
+    "prediction_confidence": "High",
+    "historical_pattern_references": [
+      "NIFT 2019 CAT • Q1 (Memory-Based)"
+    ],
+    "suggested_time_split": [
+      {
+        "activity": "Observation, rough thumbnail & composition plan",
+        "minutes": 9
+      },
+      {
+        "activity": "Primary drawing / form & perspective execution",
+        "minutes": 25
+      },
+      {
+        "activity": "Shading, details, annotations & final clean-up",
+        "minutes": 11
+      }
+    ],
+    "visual_sketch_prompt": "dramatic single-window sunlit Indian bicycle mechanic workshop interior sketch with diagonal light beam illuminating hanging spanners, spoked wheels, oil cans, and craftsman workbench",
+    "visual_negative_prompt": "photorealistic photo, glossy 3d cgi render, blurry, distorted anatomy, messy dark background",
+    "image_url": ""
+  },
+  {
+    "id": "nift-2019-cat-q2",
+    "exam": "NIFT",
+    "year": 2019,
+    "paper_ref": "NIFT 2019 CAT • Q2 (Memory-Based)",
+    "skill": "Sequential Storytelling",
+    "category": "Creativity",
+    "title": "Visual Idiom Illustration ('Time Flies' / 'Blessing in Disguise')",
+    "scenario": "Great visual communicators unpack abstract proverbs into unforgettable concrete visual scenes without writing long explanations.",
+    "subquestions": [
+      {
+        "label": "Q2",
+        "instruction": "Create a clever, memorable full-page colour visual illustration depicting ONE proverb: (a) 'Time flies', OR (b) 'A blessing in disguise', OR (c) 'Don't judge a book by its cover'. Rely on visual storytelling rather than heavy text.",
+        "marks": 30,
+        "deliverables": [
+          "Coloured conceptual idiom illustration"
+        ]
+      }
+    ],
+    "constraints": [
+      "Avoid cliché literal hourglasses with bird wings — invent a fresh everyday Indian visual twist."
+    ],
+    "sketching_requirements": [
+      "Expressive focal composition in dry colours conveying the idiom's double meaning instantaneously."
+    ],
+    "evaluation_rubric": [
+      {
+        "criterion": "Conceptual twist beyond literal clichés",
+        "marks": 12
+      },
+      {
+        "criterion": "Visual composition & storytelling clarity",
+        "marks": 10
+      },
+      {
+        "criterion": "Colour & expressive style",
+        "marks": 8
+      }
+    ],
+    "total_marks": 30,
+    "time_minutes": 35,
+    "difficulty": "Medium",
+    "programme_tags": [
+      "Communication Design",
+      "Fashion Communication"
+    ],
+    "archetypes": [
+      "Sequential Storytelling"
+    ],
+    "competencies": [
+      "Idiom visualization",
+      "Concept metaphor",
+      "Visual storytelling"
+    ],
+    "practice_priority": 4,
+    "priority_reason": "Authentic NIFT 2019 past examination prompt.",
+    "prediction_confidence": "High",
+    "historical_pattern_references": [
+      "NIFT 2019 CAT • Q2 (Memory-Based)"
+    ],
+    "suggested_time_split": [
+      {
+        "activity": "Observation, rough thumbnail & composition plan",
+        "minutes": 7
+      },
+      {
+        "activity": "Primary drawing / form & perspective execution",
+        "minutes": 19
+      },
+      {
+        "activity": "Shading, details, annotations & final clean-up",
+        "minutes": 9
+      }
+    ],
+    "visual_sketch_prompt": "imaginative colour pencil editorial illustration showing a missed city bus turning into a commuter discovering an unexpected mango cart and childhood friend at a rainy tea stall ('a blessing in disguise')",
+    "visual_negative_prompt": "photorealistic photo, glossy 3d cgi render, blurry, distorted anatomy, messy dark background",
+    "image_url": ""
+  }
+]
