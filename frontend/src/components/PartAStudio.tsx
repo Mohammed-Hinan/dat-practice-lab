@@ -220,6 +220,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
   const activeProfileCode = profileCode || getActiveProfileCode();
   const [tab, setTab] = useState<StudioTab>('cbt');
   const [archivesOpen, setArchivesOpen] = useState(false);
+  const [archiveExamFilter, setArchiveExamFilter] = useState<'ALL' | 'UCEED' | 'NIFT' | 'CEED'>('ALL');
   const [papers, setPapers] = useState<PartACBTPaper[]>([]);
   const [allQuestions, setAllQuestions] = useState<PartAQuestion[]>([]);
   const [categorySummaries, setCategorySummaries] = useState<PartACategorySummary[]>([]);
@@ -278,7 +279,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
   const elapsedSeconds = cbtTimerKey ? getElapsedSeconds(cbtTimerKey) : 0;
 
   // Prep Lab State
-  const [prepExam, setPrepExam] = useState<'ALL' | 'CEED' | 'NIFT'>('ALL');
+  const [prepExam, setPrepExam] = useState<'ALL' | 'CEED' | 'UCEED' | 'NIFT'>('ALL');
   const [prepCategory, setPrepCategory] = useState<string>('ALL');
   const [prepSection, setPrepSection] = useState<string>('ALL');
   const [prepType, setPrepType] = useState<string>('ALL');
@@ -782,18 +783,19 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
     }
     const sections = ['NAT', 'MSQ', 'MCQ'].filter((t) => qs.some((q) => q.question_type === t));
     const hasCeed = qs.some((q) => q.exam === 'CEED');
+    const hasUceed = qs.some((q) => q.exam === 'UCEED');
     const hasNift = qs.some((q) => q.exam === 'NIFT');
-    const examLabel: 'CEED' | 'NIFT' = hasCeed ? 'CEED' : hasNift ? 'NIFT' : 'CEED';
+    const examLabel: 'CEED' | 'UCEED' | 'NIFT' = hasCeed ? 'CEED' : hasUceed ? 'UCEED' : hasNift ? 'NIFT' : 'CEED';
     const durationMin = limit === 10 ? 15 : Math.max(10, Math.round(qs.length * 1.5));
     const paper: PartACBTPaper = {
       id: `cat-${limit ? `${limit}q-` : ''}${categoryName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
       title: limit ? `15-Min Quick Drill: ${categoryName}` : `Category Drill: ${categoryName}`,
       exam: examLabel,
-      description: `${qs.length} curated CEED & NIFT questions in ${categoryName}.`,
+      description: `${qs.length} curated CEED, UCEED & NIFT questions in ${categoryName}.`,
       duration_minutes: durationMin,
       sections,
       group_by: 'question_type',
-      marking_summary: 'Official per-question marking preserved (CEED & NIFT)',
+      marking_summary: 'Official per-question marking preserved (CEED, UCEED & NIFT)',
       has_diagrams: qs.some((q) => Boolean(q.image_url)),
       questions: qs,
       total_marks: qs.reduce((sum, q) => sum + q.marks, 0),
@@ -823,8 +825,21 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
     setPrepFocusIdx(0);
   }, [prepExam, prepCategory, prepSection, prepType, prepStatusFilter, prepVisualOnly, prepAIOnly]);
 
-  const visualPapers = useMemo(() => papers.filter((p) => p.has_diagrams), [papers]);
-  const archivePapers = useMemo(() => papers.filter((p) => !p.has_diagrams), [papers]);
+  const visualPapers = useMemo(
+    () => papers.filter((p) => p.has_diagrams && p.exam === 'CEED'),
+    [papers]
+  );
+  const archivePapers = useMemo(
+    () => papers.filter((p) => !(p.has_diagrams && p.exam === 'CEED')),
+    [papers]
+  );
+  const filteredArchivePapers = useMemo(
+    () =>
+      archiveExamFilter === 'ALL'
+        ? archivePapers
+        : archivePapers.filter((p) => p.exam === archiveExamFilter),
+    [archivePapers, archiveExamFilter]
+  );
 
   const displayedPrepQuestions = useMemo(() => {
     if (!prepFocusMode) return filteredPrepQuestions.map((q, idx) => ({ q, idx }));
@@ -2480,7 +2495,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
             Part A CBT &amp; Topic Drills
           </h1>
           <p className="text-sm text-[#57534E] mt-1">
-            1-hour official CEED &amp; NIFT CBT exams, or calm topic-by-topic practice.
+            1-hour official CEED, UCEED &amp; NIFT CBT exams, or calm topic-by-topic practice.
           </p>
         </div>
 
@@ -2693,7 +2708,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
               <div className="flex items-center gap-2.5">
                 <Layers className="w-4 h-4 text-[#1E3A5F]" />
                 <span className="text-sm font-medium text-[#18181B]">
-                  NIFT GAT Mocks, CEED Archives &amp; Past Attempts
+                  UCEED Part A, NIFT GAT, CEED Archives &amp; Past Attempts
                 </span>
                 <span className="text-xs text-[#78716C]">
                   ({archivePapers.length} papers • {attempts.length} logged)
@@ -2708,8 +2723,32 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
 
             {archivesOpen && (
               <div className="p-5 border-t border-[#E4E1DA] space-y-6">
+                <div className="flex flex-wrap items-center gap-2">
+                  {(['ALL', 'UCEED', 'NIFT', 'CEED'] as const).map((ex) => {
+                    const cnt =
+                      ex === 'ALL'
+                        ? archivePapers.length
+                        : archivePapers.filter((p) => p.exam === ex).length;
+                    const active = archiveExamFilter === ex;
+                    return (
+                      <button
+                        key={ex}
+                        type="button"
+                        onClick={() => setArchiveExamFilter(ex)}
+                        className={`text-xs font-semibold px-3 py-1.5 rounded-lg border cursor-pointer transition-colors ${
+                          active
+                            ? 'bg-[#1E3A5F] text-white border-[#1E3A5F]'
+                            : 'bg-[#FAF9F6] text-[#57534E] border-[#E4E1DA] hover:bg-stone-100'
+                        }`}
+                      >
+                        {ex === 'ALL' ? 'All Archives' : `${ex} Papers`} ({cnt})
+                      </button>
+                    );
+                  })}
+                </div>
+
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {archivePapers.map((paper) => (
+                  {filteredArchivePapers.map((paper) => (
                     <div
                       key={paper.id}
                       className="bg-[#FAF9F6] border border-[#E4E1DA] rounded-xl p-4 flex flex-col justify-between space-y-3"
@@ -2985,6 +3024,11 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
                               CEED {cs.ceed}
                             </span>
                           )}
+                          {(cs.uceed ?? 0) > 0 && (
+                            <span className="px-1.5 py-0.5 rounded bg-violet-50 text-violet-900 border border-violet-200">
+                              UCEED {cs.uceed}
+                            </span>
+                          )}
                           {cs.nift > 0 && (
                             <span className="px-1.5 py-0.5 rounded bg-sky-50 text-sky-900 border border-sky-200">
                               NIFT {cs.nift}
@@ -3065,13 +3109,14 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
             <select
               value={prepExam}
               onChange={(e) => {
-                setPrepExam(e.target.value as 'ALL' | 'CEED' | 'NIFT');
+                setPrepExam(e.target.value as 'ALL' | 'CEED' | 'UCEED' | 'NIFT');
                 setPrepSection('ALL');
               }}
               className="text-xs px-3 py-1.5 rounded-lg border border-[#D8D4CB] bg-white font-medium"
             >
-              <option value="ALL">All Exams (CEED &amp; NIFT)</option>
+              <option value="ALL">All Exams (CEED, UCEED &amp; NIFT)</option>
               <option value="CEED">CEED Part A Only</option>
+              <option value="UCEED">UCEED Part A Only</option>
               <option value="NIFT">NIFT GAT Only</option>
             </select>
 
@@ -3310,19 +3355,21 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
                   )}
 
                   {q.question_type === 'NAT' ? (
-                    <input
-                      type="text"
-                      value={userAns}
-                      disabled={checked}
-                      onChange={(e) =>
-                        setPrepResponses((prev) => ({
-                          ...prev,
-                          [q.id]: e.target.value.replace(/[^0-9.\-]/g, ''),
-                        }))
-                      }
-                      placeholder="Enter numerical answer..."
-                      className="w-48 font-mono-exam text-sm px-3 py-2 rounded-lg border border-[#D8D4CB] bg-[#FAF9F6]"
-                    />
+                    <div className="block">
+                      <input
+                        type="text"
+                        value={userAns}
+                        disabled={checked}
+                        onChange={(e) =>
+                          setPrepResponses((prev) => ({
+                            ...prev,
+                            [q.id]: e.target.value.replace(/[^0-9.\-]/g, ''),
+                          }))
+                        }
+                        placeholder="Enter numerical answer..."
+                        className="w-60 font-mono-exam text-sm px-3 py-2 rounded-lg border border-[#D8D4CB] bg-[#FAF9F6]"
+                      />
+                    </div>
                   ) : (
                     <div
                       className={

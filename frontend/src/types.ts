@@ -623,7 +623,7 @@ export type PartAQuestionType = 'NAT' | 'MSQ' | 'MCQ';
 
 export interface PartAQuestion {
   id: string;
-  exam: 'CEED' | 'NIFT';
+  exam: 'CEED' | 'UCEED' | 'NIFT';
   year: number;
   section: string;
   category?: string;
@@ -644,6 +644,7 @@ export interface PartACategorySummary {
   category: string;
   total: number;
   ceed: number;
+  uceed?: number;
   nift: number;
   with_diagrams: number;
   ai_generated?: number;
@@ -656,7 +657,7 @@ export interface PartACategorySummary {
 export interface PartACBTPaper {
   id: string;
   title: string;
-  exam: 'CEED' | 'NIFT';
+  exam: 'CEED' | 'UCEED' | 'NIFT';
   description: string;
   duration_minutes: number;
   sections: string[];

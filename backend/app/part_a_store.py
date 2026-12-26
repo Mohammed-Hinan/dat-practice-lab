@@ -9,6 +9,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 DATA_PATH = Path(__file__).resolve().parents[1] / "data" / "part_a_questions.json"
 VISUAL_PAPERS_PATH = Path(__file__).resolve().parents[1] / "data" / "ceed_visual_papers.json"
+UCEED_PAPERS_PATH = Path(__file__).resolve().parents[1] / "data" / "uceed_visual_papers.json"
 SEED_GEN_PATH = Path(__file__).resolve().parents[1] / "data" / "part_a_generated_seed.json"
 NIFT_FULL_PAPERS_PATH = Path(__file__).resolve().parents[1] / "data" / "nift_full_papers.json"
 
@@ -37,6 +38,18 @@ def load_ceed_visual_papers() -> List[Dict[str, Any]]:
     if not VISUAL_PAPERS_PATH.exists():
         return []
     with open(VISUAL_PAPERS_PATH, "r", encoding="utf-8") as f:
+        papers = json.load(f)
+    for p in papers:
+        p.setdefault("has_diagrams", True)
+        if "total_marks" not in p:
+            p["total_marks"] = sum(q["marks"] for q in p.get("questions", []))
+    return papers
+
+
+def load_uceed_visual_papers() -> List[Dict[str, Any]]:
+    if not UCEED_PAPERS_PATH.exists():
+        return []
+    with open(UCEED_PAPERS_PATH, "r", encoding="utf-8") as f:
         papers = json.load(f)
     for p in papers:
         p.setdefault("has_diagrams", True)
@@ -79,6 +92,8 @@ def filter_part_a_questions(
     if include_visual:
         for paper in load_ceed_visual_papers():
             qs.extend(paper.get("questions", []))
+        for paper in load_uceed_visual_papers():
+            qs.extend(paper.get("questions", []))
     for paper in load_nift_full_papers():
         qs.extend(paper.get("questions", []))
     qs.extend(load_part_a_questions())
@@ -106,6 +121,7 @@ def build_part_a_category_summary(
             "category": cat,
             "total": 0,
             "ceed": 0,
+            "uceed": 0,
             "nift": 0,
             "with_diagrams": 0,
             "ai_generated": 0,
@@ -125,6 +141,7 @@ def build_part_a_category_summary(
                 "category": cat,
                 "total": 0,
                 "ceed": 0,
+                "uceed": 0,
                 "nift": 0,
                 "with_diagrams": 0,
                 "ai_generated": 0,
@@ -138,6 +155,8 @@ def build_part_a_category_summary(
         b["total"] += 1
         if q.get("exam") == "CEED":
             b["ceed"] += 1
+        elif q.get("exam") == "UCEED":
+            b["uceed"] += 1
         elif q.get("exam") == "NIFT":
             b["nift"] += 1
         if q.get("image_url"):
@@ -470,8 +489,9 @@ def build_part_a_cbt_papers() -> List[Dict[str, Any]]:
     """Assemble authentic timed CBT mock papers from real past CEED & NIFT Part A questions."""
     papers: List[Dict[str, Any]] = []
 
-    # 1. Prepend complete official IIT Bombay CEED visual papers (with cropped PDF diagrams)
+    # 1. Prepend complete official IIT Bombay CEED & UCEED visual papers (with cropped PDF diagrams)
     papers.extend(load_ceed_visual_papers())
+    papers.extend(load_uceed_visual_papers())
 
     all_qs = load_part_a_questions()
     ceed_qs = [q for q in all_qs if q["exam"] == "CEED"]
