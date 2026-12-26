@@ -14,7 +14,74 @@ from .schemas import RubricItem, StoredGeneratedQuestion, SubQuestion, TimeSplit
 
 DATA_PATH = pathlib.Path(__file__).resolve().parents[1] / "data" / "part_b_past_papers.json"
 
-# Track Skill Catalogues: skill name -> canonical category + exam metadata
+PART_B_CAT_SYSTEM_PROMPT = """You are an official paper-setter for IIT Bombay CEED Part B and NIFT CAT (Creative Ability Test) preparing probable 2027 questions.
+
+STRICT VOICE & FORMAT FIDELITY:
+1. Sound 100% like actual CEED Part B & NIFT CAT booklets — crisp, unpretentious, clear Indian English (`2-4` sentences total), NEVER academic or textbook-like.
+2. ONE SINGLE CLEAR CHALLENGE: Never mash unrelated constraints together (for example, NEVER combine a geometric shape kit AND an action word in the same prompt, and NEVER force specific colours like "brass and terracotta tones" — let the student decide colours, materials, and aesthetics!).
+3. SINGLE-TASK BY DEFAULT (`subquestions` length = 1):
+   - In real CEED Part B (Q1-Q4) and almost all NIFT CAT questions, there is ONLY ONE direct question block (`label: "Task"`).
+   - NEVER split one unified sketching/design task artificially into "Subquestion A: draw rough 2D layout" and "Subquestion B: draw rendered 3D perspective"! That is NOT how CEED or NIFT ask questions.
+   - Use 2 subquestions (`A`, `B`) ONLY when the target skill genuinely separates two distinct deliverables (strictly `Problem Identification`: A = list/write problems or 'How can we...' statements, B = illustrate 2 problems or solutions).
+4. MATCH MEDIUM RULES:
+   - CEED Part B: strictly black / HB pencil or black pen drawing (`no colour` unless stated otherwise).
+   - NIFT CAT: clean dry colours (`colour pencils / pastels`), neat visual presentation, brief short notes where specified.
+5. Also output `visual_sketch_prompt` (18-30 plain visual words describing ONE concrete drawn example answering the prompt for reference sketch rendering).
+
+Return ONLY one valid compact JSON object."""
+
+PART_B_CAT_JSON_SCHEMA: Dict[str, object] = {
+    "type": "object",
+    "properties": {
+        "title": {"type": "string", "minLength": 6, "maxLength": 90},
+        "scenario": {"type": "string", "minLength": 25, "maxLength": 420},
+        "subquestions": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 2,
+            "items": {
+                "type": "object",
+                "properties": {
+                    "label": {"type": "string", "enum": ["Task", "A", "B"]},
+                    "instruction": {"type": "string", "minLength": 15, "maxLength": 420},
+                    "marks": {"type": "integer", "enum": [5, 8, 10, 12, 15, 20, 25, 30, 35, 40]},
+                    "deliverables": {
+                        "type": "array",
+                        "minItems": 1,
+                        "maxItems": 2,
+                        "items": {"type": "string", "minLength": 4, "maxLength": 65},
+                    },
+                },
+                "required": ["label", "instruction", "marks", "deliverables"],
+                "additionalProperties": False,
+            },
+        },
+        "constraints": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 3,
+            "items": {"type": "string", "minLength": 6, "maxLength": 120},
+        },
+        "sketching_requirements": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 2,
+            "items": {"type": "string", "minLength": 6, "maxLength": 120},
+        },
+        "visual_sketch_prompt": {"type": "string", "minLength": 25, "maxLength": 240},
+    },
+    "required": [
+        "title",
+        "scenario",
+        "subquestions",
+        "constraints",
+        "sketching_requirements",
+        "visual_sketch_prompt",
+    ],
+    "additionalProperties": False,
+}
+
+# Track Skill Catalogues
 CEED_SKILLS: List[Dict[str, Any]] = [
     {
         "skill": "Sketching",
@@ -66,7 +133,7 @@ NIFT_SKILLS: List[Dict[str, Any]] = [
         "exam": "NIFT",
         "category": "Creativity",
         "default_marks": 30,
-        "summary": "Mandatory geometric/numeral kits turned into functional form & verb typography.",
+        "summary": "Mandatory geometric/numeral kits turned into functional form OR verb typography.",
     },
     {
         "skill": "Scene & Perspective",
@@ -102,267 +169,239 @@ SKILL_MAP: Dict[str, Dict[str, Any]] = {
 ESSENCE_2027_SPEC: Dict[Tuple[str, str], Dict[str, Any]] = {
     ("CEED", "Sketching"): {
         "essence_summary": (
-            "Distilled from CEED 2020–2026 Q1: IIT Bombay shifted from static character sheets "
-            "(2020–21) to dramatic inanimate/animal POVs witnessing an Indian everyday reaction "
-            "(security camera 2023, fox POV 2025, chair POV 2026) or 4-frame weight anticipation (2024)."
+            "Distilled from CEED 2020–2026 Q1: Shifted from static character turnaround sheets "
+            "(2020–21) to dramatic inanimate/animal POVs witnessing an Indian everyday moment "
+            "(security camera 2023, fox POV 2025, chair POV 2026) or 4-frame physical weight studies (2024)."
         ),
-        "design_patterns": [
-            "Specific low or awkward inanimate/pet POV inside an authentic Indian home, train compartment, craft workshop, or neighbourhood courtyard catching 2–3 characters in a sudden moment of surprise, hurry, or affection.",
-            "4-frame character action sequence (like Chinnu 2024) highlighting weight lifting, slippery balance recovery, anticipation, exaggeration, and comic payoff using consistent everyday Indian character design.",
+        "single_task": True,
+        "seed_prompts": [
+            "POV Sketch (1 unified scene): Looking up from a fallen brass matka stand in a sunlit veranda as an elderly grandfather tries to catch a goat pulling clothes off a drying line.",
+            "POV Sketch (1 unified scene): From the point of view of a chai kettle kept on a swaying train pantry trolley as a sudden brake makes two sleepy commuters grab their spilling cups.",
+            "POV Sketch (1 unified scene): Looking from under a tailor's wooden sewing table as a playful kitten chases a rolling thread spool past the tailor's foot pedal while a customer watches.",
+            "4-Frame Character Weight Sequence (like Chinnu 2024): Show a schoolboy carrying a brimming steel water bucket across a slippery rainy courtyard in 4 frames highlighting anticipation, balance, and surprise.",
         ],
-        "seed_contexts": [
-            "Looking up from an overturned earthen matka stand in a dusty veranda as a grandfather tries catching a mischievous goat pulling laundry off a rope.",
-            "From the perspective of a brass chai kettle on a train pantry trolley as a sudden brake tilts cups while two sleepy passengers lunge to save their phones.",
-            "POV of a potted tulsi plant on a narrow apartment balcony ledge watching two siblings secretly rescue a stuck kite while their grandmother steps out.",
-            "Four progressive frames showing an elderly street cobbler trying to thread heavy monsoon tarpaulin onto his rusted umbrella stand during the first gust of wind.",
-            "From under a wooden tailor's sewing table looking out as a cat chases a rolling red thread spool across the tailor's ankles while a bride awaits her blouse fitting.",
-        ],
-        "mandatory_rules": [
-            "STRICT CEED MEDIUM RULE: Explicitly instruct 'Use only black/HB-series pencils — no colours allowed'.",
-            "State the exact unconventional POV OR 4-frame physical weight constraint unambiguously.",
-            "Subquestion A defines the perspective/composition & figure interactions; Subquestion B highlights expressions, proportions & immediate prop context.",
+        "format_rules": [
+            "Output EXACTLY 1 subquestion (label 'Task', full 20 marks).",
+            "Write a short 2-3 sentence real-life moment naming characters and exact camera POV, then ask to sketch the scene.",
+            "Constraints MUST specify: 'Use only black/HB-series pencils — do not use other colours.'",
         ],
         "rubric_items": [
-            ("POV Perspective, Proportion & Composition", 5),
-            ("Character Acting & Facial Expressions", 5),
-            ("HB Pencil Line Quality & Tonal Control", 5),
-            ("Everyday Environmental Storytelling & Props", 5),
+            ("Character and Expressions", 5),
+            ("Proportion and Composition", 5),
+            ("Quality of Sketching", 5),
+            ("Environment and Props", 5),
         ],
     },
     ("CEED", "Creativity"): {
         "essence_summary": (
-            "Distilled from CEED 2020–2026 Q2: Moved beyond simple 10-doodle pages (2020–21) "
-            "to rigid surreal transformation rules (Cube-head 2024) and constrained 4-frame "
-            "symbol-combination visual stories delivering humour and surprise (2025–2026)."
+            "Distilled from CEED 2020–2026 Q2: Moved beyond isolated doodle grids (2020–21) "
+            "to surreal transformation rules (Cube-head 2024) and constrained 4-frame "
+            "symbol-combination visual stories with humour and title (2025–2026)."
         ),
-        "design_patterns": [
-            "Give 6 concrete everyday/geometric visual symbols (e.g., paperclip, half-moon, ladder rung, teacup handle, lightning bolt, megaphone) inside 4 numbered frames; candidates combine specific constraints per frame to narrate a punchy story with title.",
-            "Impose ONE playful surreal physical law across human daily life (e.g., shadows detach after 6 PM, or every whisper turns into a floating geometric block) and illustrate 4 diverse titled boxes (Home, Transit, Nature, Street).",
+        "single_task": True,
+        "seed_prompts": [
+            "4-Frame Symbol Story (2026 pattern): Give 6 concrete motifs (safety pin, crescent moon, paper boat, key, megaphone, umbrella); use any 2 per numbered frame (1-4), each motif once overall, to tell a funny story with a title.",
+            "Surreal Physical Rule (2024 pattern): Imagine human footsteps visibly float upward like soap bubbles after sunset. Draw 4 titled black-ink boxes illustrating: (1) Street-commute, (2) Home, (3) Pets/Animals, (4) School.",
+            "Pre-Seeded Twist Frames (2023/2025 pattern): Four frames each begin with the first word of a punchline title ('Oops...', 'Wait...', 'Almost...', 'Finally...') alongside a simple curve/triangle — complete 4 connected witty scenes.",
+            "Inanimate Moods (conceptual rule): Imagine everyday kitchen utensils suddenly grow expressive eyes and posture when ignored. Draw 4 witty black-ink scenarios inside square boxes with crisp titles.",
         ],
-        "seed_contexts": [
-            "4-frame continuous visual story combining 6 bold everyday motifs (safety pin, crescent moon, folded paper boat, key, megaphone, spectacles) using 2 per frame with no repeats and a surprise twist title.",
-            "What if human laughter inflated shoes like balloons? Draw 4 distinct titled black-ink vignettes across Human-Human, Human-Pet, Commute, and Classroom situations.",
-            "Complete four pre-seeded frames each starting with ONE incomplete geometric curve paired with the mandatory opening word of its punchline title ('Oops...', 'Wait...', 'Almost...', 'Finally...').",
-            "What if everyday household appliances had visible moods shaped by simple eyebrows and outlets? Illustrate 4 witty black-ink scenarios in a morning Indian kitchen.",
-        ],
-        "mandatory_rules": [
-            "Use ONLY BLACK pencil/pen; keep all 4 visuals strictly inside neat frames with mandatory crisp titles.",
-            "Highlight Originality, Graphical Narrative, and Humour/Surprise — NEVER ask product ergonomics questions here.",
+        "format_rules": [
+            "Output EXACTLY 1 subquestion (label 'Task', full 20 marks).",
+            "Enforce BLACK pencil/pen only inside neat frames with short titles — keep instructions crisp and direct.",
         ],
         "rubric_items": [
-            ("Originality & Conceptual Surprise", 5),
-            ("Graphical Storytelling & Frame Continuity", 5),
-            ("Wit, Humour & Title Punch", 5),
-            ("Bold B&W Clarity & Neatness", 5),
+            ("Originality", 5),
+            ("Graphical Narrative (Story Communication)", 5),
+            ("Humour and Surprise", 5),
+            ("Clarity and Neatness of Sketches", 5),
         ],
     },
     ("CEED", "Visual Sensitivity"): {
         "essence_summary": (
-            "Distilled from CEED 2020–2026 Q3: Highly consistent focus on 4 cohesive BLACK-only "
+            "Distilled from CEED 2020–2026 Q3: Consistently tests 4 cohesive BLACK-only "
             "wordless iconography sets for Indian public spaces (Hospital 2021, Mela 2022, Zoo 2025, "
-            "Science Museum 2026), alternating occasionally with Indian brand identity (IWHA 2023) & display type (2024)."
+            "Science Museum 2026), alternating with Indian visual identity (IWHA 2023) & display type (2024)."
         ),
-        "design_patterns": [
-            "Create 4 zero-text, high-contrast BLACK & WHITE icons for a contemporary Indian public institution sharing strict stroke weight, corner radius, and silhouette density.",
-            "Design an original visual identity emblem integrating an abbreviation OR render a 6-letter Indian cultural word in a bespoke modular geometric display style.",
+        "single_task": True,
+        "seed_prompts": [
+            "Four Wordless B&W Icons (2026 pattern): Create 4 consistent black-and-white icons (NO text) for the new 'Indian Maritime Heritage Museum' representing: Ancient Boatbuilding, Monsoon Navigation, Lighthouse, and Deep-Sea Diving.",
+            "Four Wordless B&W Wayfinding Icons (2025 pattern): A national ecological trail needs 4 uniform BLACK-only square icons for: Mountain Wildlife Trail, Herbal Plant Nursery, Plastic-Free Zone, and Viewpoint Tower.",
+            "Original Visual Identity Logo (2023 pattern): Design an original emblem for the 'All India Community Library Network' cleanly integrating the abbreviation 'AICLN' without copying existing logos.",
+            "Modular Display Typeface (2024 pattern): Design a cohesive geometric black-and-white display lettering treatment for the word 'Monsoon' (uppercase M, lowercase rest) evoking raindrops and tiled roofs.",
         ],
-        "seed_contexts": [
-            "Indian Maritime Heritage Museum — four zero-text B&W icons for: Ancient Boatbuilding, Monsoon Navigation, Lighthouse Optics, and Underwater Archaeology.",
-            "National Mountain Ecology Centre (Himalayas) — four consistent B&W signage icons for: Avalanche Alert Zone, Glacier Melt Observatory, Snow Leopard Habitat Trail, and Herbal Medicinal Flora.",
-            "Create an original clean monogram and symbol mark incorporating 'ISLA' for the 'Indian Sign Language Archive', explaining visual resonance briefly.",
-            "Construct the word 'Monsoon' (capital M, lowercase rest) using a unified ribbon-fold black-and-white modular geometric display script.",
-        ],
-        "mandatory_rules": [
-            "Enforce strictly BLACK & WHITE icon discipline ('DO NOT use text inside the icons' for icon sets).",
-            "Subquestion A specifies the exact 4 icon concepts / emblem + constraints; Subquestion B tests visual consistency & tiny-scale legibility checks.",
+        "format_rules": [
+            "Output EXACTLY 1 subquestion (label 'Task', full 20 marks).",
+            "For icon sets, explicitly instruct: 'Only BLACK & WHITE colours; DO NOT use text inside the icons; maintain a consistent visual language.'",
         ],
         "rubric_items": [
-            ("Consistency of Visual Language & Stroke Weight", 5),
-            ("Instant Wordless Communication", 5),
-            ("Indian Cultural / Thematic Appropriateness", 5),
-            ("Composition, Contrast & Precision", 5),
+            ("Consistency of visual language", 5),
+            ("Thematic appropriateness", 5),
+            ("Effective communication", 5),
+            ("Composition, Clarity and Neatness", 5),
         ],
     },
     ("CEED", "Form Sensitivity"): {
         "essence_summary": (
-            "Distilled from CEED 2020–2026 Q4: Evolved from matching sibling appliances (2020–21) "
-            "and sculptural references (2022–24) to direct geometric primitive transformation (Sphere → "
-            "Living Room Chair 2026) and playful product characterization (Tea Flask 2025)."
+            "Distilled from CEED 2020–2026 Q4: Progressed from matching sibling appliances (2020–21) "
+            "and building/3D form translations (2022–24) to direct geometric primitive deformation (Sphere → "
+            "Chair 2026) and character-inspired product redesign (Tea Flask 2025)."
         ),
-        "design_patterns": [
-            "Transform ONE pure 3D primitive (Hollow Cylinder, Intersecting Cones, Folded Ribbons, Cantilevered Wedge, or Sliced Hemisphere) via cut/deform/repeat rules into a usable domestic appliance or seating piece while preserving primitive essence.",
-            "Translate an expressive animal/character posture (e.g., perched kingfisher, curled pangolin, poised heron) or classic brass utensil silhouette into a coherent cordless kitchen gadget or desk task lamp.",
+        "single_task": True,
+        "seed_prompts": [
+            "Geometric Primitive Transformation (2026 pattern): Conceptualise and render a usable bedside reading lamp inspired by TWO intersected CYLINDERS (modify by cutting, hollowing, tilting, or repeating, while retaining cylinder essence).",
+            "Character-Inspired Everyday Appliance (2025 pattern): Inspired by the alert posture and curved beak of an Indian Kingfisher bird, conceptualise and render an ergonomic cordless electric kettle.",
+            "Geometric Primitive Furniture (2026 pattern): Conceptualise and render a usable compact hallway bench with storage inspired by a HOLLOW TRIANGULAR PRISM, modified via folding/slicing while retaining its geometry.",
+            "Sibling Product Family Extension (2021/2020 pattern): Visualise a portable hand-blender and charging cradle styled around a stepped hexagonal faceted silhouette so both read as one cohesive kitchen product family.",
         ],
-        "seed_contexts": [
-            "Sculpt a cantilevered bedside reading lamp & tray unit starting strictly from TWO intersected Cylinders (modified only by angled slicing, hollowing, and slotting) retaining cylinder essence.",
-            "Conceptualise and render an ergonomic portable induction chai kettle inspired by a poised Indian crane silhouette — balancing beak spout pouring, handle grip balance, and stable heating base.",
-            "Transform a continuous folded Mobius-style bent plywood ribbon into a compact entryway shoe-changing bench with integrated umbrella slot.",
-            "Visualise a matching cordless hand-mixer + countertop dock pairing whose chamfered bevels and vents continue cleanly from a sculptural faceted citrus juicer.",
-        ],
-        "mandatory_rules": [
-            "Specify the exact form source/primitive AND transformation operations allowed (cut, subtract, repeat, taper).",
-            "Must test BOTH sculptural aesthetics AND realistic functional usability (switches, grip, stability, tonal shading).",
+        "format_rules": [
+            "Output EXACTLY 1 subquestion (label 'Task', full 20 marks).",
+            "Ask cleanly to 'Conceptualise and render...' ONE product — NEVER tell the student what colour tones to use or force a 'Part A: 2D layout / Part B: 3D view' split.",
         ],
         "rubric_items": [
-            ("Primitive / Form Essence Fidelity", 5),
-            ("Form-Function Integration & Usability", 5),
-            ("Component Detailing (Grip, Joint, Controls)", 5),
-            ("3D Perspective & Surface Tonal Shading", 5),
+            ("Uniqueness of the form", 5),
+            ("Form-Function relevance and relationship", 5),
+            ("Detailing", 5),
+            ("Rendering quality", 5),
         ],
     },
     ("CEED", "Problem Identification"): {
         "essence_summary": (
-            "Distilled from CEED 2020–2026 Q5: Shifted sharply in 2025–2026 from listing generic "
-            "product flaws (2020 toothbrush) to dual-stakeholder empathy (5 Buyer + 5 Seller 2025) "
-            "and structured 'How can we…' framing + 2 distinct practical solution sketches (2026)."
+            "Distilled from CEED 2020–2026 Q5: Shifted sharply in 2025–2026 from single-product flaw "
+            "lists to dual-stakeholder empathy (5 Buyer + 5 Seller 2025) and 'How can we…' framing + "
+            "2 distinct titled practical solution sketches (2026)."
         ),
-        "design_patterns": [
-            "Present a multi-step Indian everyday journey or civic facility (senior transit, municipal vaccination van, flooded polling booth, street cobbler kiosk) and require 4 'How can we…' statements + pick 1 to draw 2 titled practical solutions.",
-            "Dual-stakeholder field breakdown (5 problems for primary worker + 5 for customer/patient/passenger) in a cramped Indian service setting, visually illustrating 2 urgent pain points cleanly.",
+        "single_task": False,
+        "seed_prompts": [
+            "How-Can-We + 2 Solutions (2026 pattern): A visually impaired student commutes daily from a hostel to campus using shared e-rickshaws and foot-overbridges during busy evening rush hours.",
+            "How-Can-We + 2 Solutions (2026 pattern): A mobile rural eye-checkup and medicine van parks beside a crowded weekly haat market in summer heat serving elderly villagers.",
+            "Dual-Stakeholder 5+5 Audit (2025 pattern): Observe a busy Indian railway station platform tea-and-snack stall at rush hour (contrast Vendor difficulties vs Travelling Passenger difficulties).",
+            "Systemic Context 5+5 Audit (2025 pattern): Observe a cramped hostel laundry & clothes-drying courtyard shared by 60 students during continuous monsoon rains (contrast User vs Maintenance difficulties).",
         ],
-        "seed_contexts": [
-            "A visually impaired college student travels daily between her hostel and campus using shared e-rickshaws and foot-overbridges during busy evening rush hours. Write 4 'How can we…' statements + sketch 2 titled solutions for 1 problem.",
-            "An elderly street-side flower garland weaver works cross-legged beside a humid temple gate from 5 AM to noon while buyers rush past on scooters. Identify 5 seller problems + 5 buyer problems and illustrate 1 each.",
-            "A mobile rural pathology & eye-screening van sets up outside weekly haat bazaars in summer heat. Write 4 'How can we…' statements around privacy, queue shade, sample hygiene, and signage + draw 2 titled fixes.",
-            "Students sharing a cramped hostel laundry courtyard during continuous monsoon downpours. Identify 5 distinct systemic bottlenecks visually with crisp diagnostic arrows (solutions not required OR focused on 2 titled interventions).",
-        ],
-        "mandatory_rules": [
-            "For 'How can we...' prompts (2026 style), Subquestion A requires 4 'How can we...' statements; Subquestion B requires picking 1 and drawing 2 titled practical solutions.",
-            "Keep stakeholder conflict concrete, Indian, and physical (reach, weight, glare, queue, moisture, language).",
+        "format_rules": [
+            "Use 2 clear exam subquestions (`A` [8 or 10 marks], `B` [12 or 10 marks]):",
+            "- For 'How-Can-We' seeds: A asks to write FOUR problem statements starting with 'How can we...'; B asks to pick ONE and draw TWO titled potential design solutions.",
+            "- For 'Dual-Stakeholder' seeds: A asks to list FIVE distinct problems for Stakeholder 1 and FIVE for Stakeholder 2; B asks to draw & visually explain ONE problem from each side.",
         ],
         "rubric_items": [
-            ("Depth & Diversity of Human Insights", 5),
-            ("Clarity of 'How Can We' / Stakeholder Framing", 5),
-            ("Practical Feasibility of Illustrated Sketches", 5),
-            ("Visual Communication & Neat Annotations", 5),
+            ("Variety and uniqueness of problems", 5),
+            ("Relevance to everyday context", 5),
+            ("Practical feasibility / severity", 5),
+            ("Clarity in visual communication", 5),
         ],
     },
     ("NIFT", "Product & Ergonomics"): {
         "essence_summary": (
-            "Distilled from NIFT CAT 2020–2026: Moved decisively toward combinatorial 'Object × User' "
-            "matrices (2026 stool/tap/bicycle × elderly/vendor/police), specialized Indian craft/task "
-            "lighting (2025 embroiderer/bed-reader), and circular upcycling from textile scraps (2022)."
+            "Distilled from NIFT CAT 2020–2026: Strongly favours Inspiration Object × User matrices "
+            "(2026 stool/tap/bicycle), specialized task equipment for 1 of 3 user personas (2025 lighting), "
+            "and practical textile/scrap upcycling with a brief 50-word feature note (2022)."
         ),
-        "design_patterns": [
-            "Choose ONE everyday inspiration object (e.g., Origami Fan / Tailor Scissors / Bamboo Basket) and pair with ONE specialized Indian user (Street Potter / Night Watchman / Expectant Mother) in dry colours with exploded callouts.",
-            "Design specialized portable work/comfort equipment for 1 of 3 vivid Indian personas OR upcycle post-consumer garment offcuts into structural non-bag home/travel utility with a 50-word rationale.",
+        "single_task": True,
+        "seed_prompts": [
+            "3-Persona Choice Prompt (2025 NIFT Q1 pattern): Design innovative portable comfort or work gear for any ONE of the following users and write a brief description highlighting its special features: (a) A roadside cobbler, (b) A traffic constable on summer duty, (c) A street flower weaver.",
+            "Inspiration × User Matrix (2026 NIFT Q2 pattern): Pick any ONE everyday inspiration object (Bamboo Basket / Folding Umbrella / Sewing Scissors) and pair it with ONE user (Delivery Rider / Elderly Commuter / Street Vendor) to design an innovative product in dry colours with brief feature notes.",
+            "Upcycling Utility (2022 NIFT Q2 pattern): Design a sturdy, useful everyday household organizer or seat using waste tailoring denim strips and discarded cardboard tubes. Render neatly in dry colours and include a 50–60 word note on construction and utility.",
+            "Accessibility Redesign (2024 NIFT pattern): Redesign a standard Indian train foldable meal tray OR an ordinary household broom handle for an elderly user with stiff wrists, highlighting ergonomic improvements with clear dry-colour callouts.",
         ],
-        "seed_contexts": [
-            "Pick ONE inspiration (Accordion Shutter / Coconut Scraper / Fishing Net) × ONE user (Monsoon Delivery Rider / Classical Musician Travelling by Train / Postpartum New Mother) and render a functional dry-colour product.",
-            "Specialized portable work/seating gear for ONE user: (a) A saree block-printer standing 6 hours at wooden tables, (b) A night-shift toll/hospital security attendant, OR (c) A street corn roaster handling hot charcoal.",
-            "Upcycle knotted denim selvedge strips and discarded umbrella spokes into a collapsible modular market organizer or pet shelter — coloured hero view + joinery zoom + 50-word note.",
-            "Redesign a roadside sugarcane juice cart / coconut seller push-tool focusing on hygiene, ergonomic pressing lever mechanics, and crisp shading in dry colours.",
-        ],
-        "mandatory_rules": [
-            "Encourage vibrant, controlled dry colours (colour pencils/pastels), clear exploded/callout bubbles, and a short 40–60 word feature rationale.",
-            "Ground firmly in realistic mechanical details (no magic electronics).",
+        "format_rules": [
+            "Output EXACTLY 1 subquestion (label 'Task', full 35 marks) keeping exact NIFT CAT prompt simplicity.",
+            "Let the candidate pick their own materials, mechanism, and dry colours — NEVER dictate specific arbitrary hues.",
         ],
         "rubric_items": [
-            ("User Empathy & Inspiration Translation", 12),
-            ("Ergonomic Comfort, Joinery & Practicality", 12),
-            ("Dry Colour Rendering, Callouts & Feature Note", 11),
+            ("User empathy & practical innovation", 12),
+            ("Ergonomics, detailing & usability", 12),
+            ("Dry colour rendering & written clarity", 11),
         ],
     },
     ("NIFT", "Shape & Typography"): {
         "essence_summary": (
-            "Distilled from NIFT CAT 2023–2026: Signature NIFT challenge combining strict non-distorted "
-            "2D shape kits (2026 5-shape birdfeeder) or alphanumeric integration (2024 digits 3, 5, 7) "
-            "with expressive action typography (2023 adjectives, 2025 verb morphing)."
+            "Distilled from NIFT CAT 2023–2026: Tests EITHER assembling a mandatory non-distorted "
+            "shape/numeral kit into a functional product/space (2026 birdfeeder, 2024 digits 3,5,7) OR "
+            "expressive verb/adjective typography (2023, 2025) — always as ONE clear standalone task."
         ),
-        "design_patterns": [
-            "Mandatory Geometric Kit (e.g., Semicircle, Equi-triangle, Ring/Donut, Rhombus, Tapered Ribbon) assembled WITHOUT distorting core shapes into a functional desk organizer, planter, or festival lantern in colour.",
-            "Expressive Action Typography: Dramatize ONE dynamic physical/sensory verb ('MELT', 'BOUNCE', 'WEAVE', 'SNAP', 'BREATHE') or integrate digits (e.g. '2, 4, 8') into a themed public shelter or café kiosk.",
+        "single_task": True,
+        "seed_prompts": [
+            "Mandatory 5-Shape Product Kit (2026 NIFT Q1 pattern): Design a functional outdoor hanging lantern or desktop organizer using ALL five given shapes: Semicircle, Triangle, Hexagon, Oval, and Narrow Rectangle. You may scale or rotate them without distorting geometry; render in dry colours.",
+            "Numeric Integration Space (2024 NIFT Q1 pattern): Creatively integrate the digits 2, 4, and 8 into a single conceptual dry-colour sketch of a public drinking-water fountain or bus-stop seating unit.",
+            "Expressive Action Typography (2025 NIFT Q2 pattern): Choose ONE action word — 'STRETCH', 'RIPPLE', 'BALANCE', or 'TWIST' — and draw it inside a frame using dry colours so the letterforms visually dramatize the word's physical action.",
+            "Sensory Word Visualization (2023 NIFT pattern): Pick ONE descriptive word — 'CRISP', 'TANGLED', or 'ECHO' — and compose an expressive hand-lettered typographic graphic in dry colours communicating its sensory feeling.",
         ],
-        "seed_contexts": [
-            "Use ALL 5 exact geometric shapes (Semicircle, Right Triangle, Hexagon ring, Narrow Rectangle, Teardrop) rotated/scaled without distorting geometry to design a desktop stationery & phone station in dry colours.",
-            "Creatively integrate numerals 2, 4, and 8 into a shaded colour design of an interactive public drinking-water fountain & dog bowl kiosk in a sunny municipal park.",
-            "Visually dramatize the word 'STRETCH' OR 'BALANCE' OR 'RUSTLE' in dry colours so typography mechanics directly communicate tension, weight, and material texture.",
-            "Fuse two Indian punctuation/script glyphs with three circles to conceptualize a boutique jewellery display stand in polished brass and terracotta colour tones.",
-        ],
-        "mandatory_rules": [
-            "State clearly whether scaling/rotation is allowed and enforce that shapes/numerals remain visually recognizable.",
-            "Require colour pencil rendering showing depth, shadow, and callouts.",
+        "format_rules": [
+            "Output EXACTLY 1 subquestion (label 'Task', full 30 marks).",
+            "Pick ONLY ONE single task (either shape-kit product OR digits-to-space OR single-word typography). NEVER mix multiple constraint systems together and NEVER specify colours.",
         ],
         "rubric_items": [
-            ("Fidelity to Shape / Numeral Constraints", 10),
-            ("Structural / Conceptual Cleverness", 10),
-            ("Colour Contrast & Execution Crispness", 10),
+            ("Creative fidelity to shape / word constraint", 10),
+            ("Functional / conceptual clarity", 10),
+            ("Dry colour rendering & presentation", 10),
         ],
     },
     ("NIFT", "Scene & Perspective"): {
         "essence_summary": (
-            "Distilled from NIFT CAT 2019–2026: Focuses on lively multi-figure Indian spaces with "
-            "structural/natural framing devices (tree branches 2022, single window beam 2019, mezzanine bridge "
-            "2024) or atmospheric seasonal contrast (smog-to-monsoon 2023)."
+            "Distilled from NIFT CAT 2019–2026: Tests dynamic multi-figure Indian spaces with "
+            "foreground framing (tree branches 2022, single window 2019, mezzanine bridge 2024) or "
+            "seasonal weather contrasts (smog-to-monsoon 2023) rendered cleanly in dry colours."
         ),
-        "design_patterns": [
-            "Draw and colour a bustling Indian cultural/transit environment seen through a clear architectural or natural foreground frame (train window, temple archway, bangle stall rack, or metro escalator) with 4+ distinct figures.",
-            "Contrast two opposite moods/micro-climates in one panoramic street composition using bold warm-vs-cool dry colour transitions and clear ground shadows.",
+        "single_task": True,
+        "seed_prompts": [
+            "Foreground-Framed Choice Scene (2022 NIFT pattern): Draw and colour a lively scene framed cleanly in the foreground by an archway or shop awning depicting ONE of the following: (a) Morning rush at a local tea-and-newspaper corner, (b) Children playing during an evening power cut, (c) A flower market before a festival.",
+            "Elevated Perspective Urban Scene (2024 NIFT pattern): Draw and colour a crowded Indian railway platform or auto-rickshaw stand outside a gate as seen from an overhead footbridge, showing varied human postures and directional light.",
+            "Weather / Season Contrast Scene (2023 NIFT pattern): Illustrate in dry colours how an ordinary neighbourhood street shifts suddenly from dusty afternoon heat into a heavy monsoon shower, showing human reactions and atmosphere.",
+            "Single-Window Interior Scene (2019 NIFT pattern): Draw and colour the cluttered interior of a traditional bicycle repair shop OR a coastal pottery studio illuminated strongly through one open window.",
         ],
-        "seed_contexts": [
-            "Seen from inside an anchored wooden boat looking toward the ghats during early morning winter mist as flower sellers, tea vendors, and bathers move across sunlit stone steps.",
-            "View through the open shutter window of a local tea-and-bakery corner on a rainy afternoon — warm steaming kettle inside contrasting cool blue wet street umbrellas outside.",
-            "An elevated view from the upper terrace of a traditional Rajasthani block-printing courtyard showing wet dyed fabric banners drying overhead while artisans stir indigo vats below.",
-            "Peak-hour auto-rickshaw stand outside a bustling hospital gate seen from a pedestrian foot-overbridge, capturing diverse body postures, light direction, and urban textures.",
-        ],
-        "mandatory_rules": [
-            "Require at least 4 distinct active human figures with believable scale across foreground, midground, and background.",
-            "Emphasize dry-colour light temperature, textures, and directional cast shadows.",
+        "format_rules": [
+            "Output EXACTLY 1 subquestion (label 'Task', full 30 marks).",
+            "Keep the scene natural and open to student composition using dry colours.",
         ],
         "rubric_items": [
-            ("Perspective Geometry & 3-Layer Depth", 10),
-            ("Human Proportions, Poses & Action", 10),
-            ("Colour Mood, Directional Light & Textures", 10),
+            ("Perspective geometry & layered depth", 10),
+            ("Human figures, scale & action", 10),
+            ("Dry colour atmosphere & textures", 10),
         ],
     },
     ("NIFT", "Poster & Surface Design"): {
         "essence_summary": (
-            "Distilled from NIFT CAT 2021–2024: Combines persuasive dual-metaphor awareness posters "
-            "with short slogans (2023–24), repeat luxury packaging/apparel surface patterns (2021–22), "
-            "and commemorative object/trophy styling (2022)."
+            "Distilled from NIFT CAT 2021–2024: Pairs persuasive awareness/event posters with "
+            "short original slogans (2023–24) alongside repeat surface/packaging patterns with colour "
+            "rationale (2021–22) and commemorative trophies (2022)."
         ),
-        "design_patterns": [
-            "Social / Behavioural Campaign Poster combining a disciplined 3-colour visual metaphor + punchy 5-word slogan targeting real Indian urban challenges (microplastics, urban heat trees, helmet apathy, noisy streets).",
-            "Seamless Repeat Surface/Packaging Pattern for an artisanal Indian craft/tea/homeware brand + small 3D product wrap thumbnail + palette justification note.",
+        "single_task": True,
+        "seed_prompts": [
+            "Social Awareness Poster (2024 NIFT Q2 pattern): Design an impactful awareness poster in dry colours on any ONE issue: (a) Turning off vehicle engines at red lights, (b) Noise pollution near hospitals & schools, (c) Neighbourhood repair & reuse. Include an original catchy slogan.",
+            "Repeat Surface Pattern + Rationale (2021 NIFT pattern): Create a vibrant seamless repeat pattern for festive gift wrapping or cushion fabric inspired by ONE theme: (a) Coastal Monsoon, (b) Indian Street Food, (c) Desert Folk Music. Write a brief note justifying your colour choices.",
+            "Event Poster (2023 NIFT pattern): Design a colourful poster inviting residents to a 'Sunday Neighbourhood Book Swap' OR a 'Zero-Plastic Farmers Market', combining illustration and clear hand lettering.",
+            "Commemorative Memento / Trophy (2022 NIFT pattern): Design an original desk trophy or memento honouring community volunteer firefighters or tree planters, rendered clearly in dry colours.",
         ],
-        "seed_contexts": [
-            "Design a limited-palette awareness poster for 'Turn Off Idling Engines at Red Lights' merging an iconic traffic/exhaust visual metaphor with crisp hand-lettered slogan.",
-            "Create a seamless botanical-geometric repeat pattern for reusable festive tin packaging of Assam orthodox tea, showing a flat pattern square + wrapped hexagonal tin preview + palette note.",
-            "Sculptural desk trophy / memento in dry colours honouring 'Community Tree Protectors & Urban Gardeners', blending warm wood, copper/brass sheen, and organic leaf symmetry.",
-            "Design a lively weekend 'Repair & Swap Fair' neighbourhood poster showcasing household items getting second lives through bright graphic iconography.",
-        ],
-        "mandatory_rules": [
-            "Enforce disciplined colour count (3–4 deliberate hues), clear focal hierarchy, and original headline/metaphor (ban generic Earth-in-hands clichés).",
+        "format_rules": [
+            "Output EXACTLY 1 subquestion (label 'Task', full 30 marks).",
+            "Let the candidate choose their own colour palette and layout hierarchy.",
         ],
         "rubric_items": [
-            ("Originality of Metaphor / Motif System", 12),
-            ("Layout Hierarchy, Repeat & Lettering", 9),
-            ("Colour Discipline & Presentation Craft", 9),
+            ("Concept originality & visual metaphor / motif", 12),
+            ("Composition, typography / repeat balance", 9),
+            ("Dry colour discipline & neatness", 9),
         ],
     },
     ("NIFT", "Sequential Storytelling"): {
         "essence_summary": (
-            "Distilled from NIFT CAT 2019–2022 & 2024: Emphasizes time-lapse organic/material/fabric "
-            "metamorphosis (4 stages: apple rot 2022, wet T-shirt drying 2020), satirical 3-panel comics "
-            "(monuments 2021), and rich Indian proverb illustrations (2019)."
+            "Distilled from NIFT CAT 2019–2022 & 2024: Highlights 4-stage physical/weather "
+            "transformations (wet T-shirt 2020, decomposing apple 2022), 3-panel cultural comics (2021), "
+            "and Indian idiom illustrations (2019)."
         ),
-        "design_patterns": [
-            "4-Stage Material/Natural Transformation showing physical texture, colour shift, moisture/smoke, and lighting progression across a fixed object and environment.",
-            "3-Panel Cultural Twist / Proverb Scene rendering an Indian idiom or unexpected object viewpoint across tight visual panels with expressive character pacing.",
+        "single_task": True,
+        "seed_prompts": [
+            "4-Stage Transformation (2020/2022 NIFT pattern): Draw and colour 4 progressive stages showing an earthen clay pot from wet potter's clay on a spinning wheel to serving cool summer water, cracking slightly, and becoming a home balcony planter.",
+            "4-Stage Everyday Metamorphosis (2022 NIFT pattern): Draw and colour 4 consecutive stages of a bright paper kite getting stuck in a neem tree during a sudden afternoon rainstorm and wind gust.",
+            "3-Panel Cultural Comic (2021 NIFT pattern): Illustrate a humorous 3-panel comic strip showing an old brass alarm clock and a modern smartphone arguing over who wakes a sleeping college student on exam morning.",
+            "Creative Idiom Visual (2019 NIFT pattern): Create an imaginative full-page dry-colour illustration depicting ONE proverb without using heavy text: (a) 'A blessing in disguise', (b) 'Actions speak louder than words', (c) 'Make hay while the sun shines'.",
         ],
-        "seed_contexts": [
-            "Four consecutive colour panels tracking an earthen clay kulhad cup's journey — wet spinning grey potter's clay → kiln-fired glowing terracotta → steaming masala chai in winter hands → crushed back into garden soil.",
-            "Four sequential scenes showing a crisp folded cotton kite caught high in a neem tree weathering bright afternoon sun, evening breeze, monsoon drizzle, and playful bird nesting.",
-            "Three-panel comic sequence depicting an antique brass alarm clock and a sleek smartwatch competing over one sleepy college student during exam week.",
-            "Full-page imaginative colour scene illustrating 'Out of Sight, Out of Mind' OR 'Necessity is the Mother of Invention' inside a bustling Indian railway sleeper coach.",
-        ],
-        "mandatory_rules": [
-            "Specify exact panel count (3 panels or 4 stages) and track clear visual/textural shift from panel to panel.",
+        "format_rules": [
+            "Output EXACTLY 1 subquestion (label 'Task', full 30 marks).",
+            "Keep phrasing crisp and evocative — specify panel count (3 panels or 4 stages) clearly.",
         ],
         "rubric_items": [
-            ("Visual Transformation / Narrative Flow", 10),
-            ("Material Texture, Light & Colour Shifts", 10),
-            ("Creativity, Climax & Neatness", 10),
+            ("Sequential progression & storytelling", 10),
+            ("Material texture, fabric/weather & lighting", 10),
+            ("Creativity & dry colour finish", 10),
         ],
     },
 }
@@ -391,7 +430,6 @@ def resolve_track_skills(
     elif exam_track == "nift":
         pool = list(NIFT_SKILLS)
     elif exam_track == "both":
-        # Interleave CEED and NIFT evenly so balanced batches naturally alternate exams
         for c_item, n_item in zip(CEED_SKILLS, NIFT_SKILLS):
             pool.append(c_item)
             pool.append(n_item)
@@ -448,11 +486,9 @@ def pick_past_part_b_question(
         if diff_pool:
             pool = diff_pool
 
-    # Slightly favor recent papers (2022-2026) while keeping full 2019-2026 diversity
     weights = [3.0 if q.get("year", 2020) >= 2023 else 1.5 for q in pool]
     chosen = random.choices(pool, weights=weights, k=1)[0]
 
-    # Adapt time split smoothly if candidate chose a custom sprint duration (e.g. 15 min)
     target_time = time_minutes if time_minutes > 0 else chosen["time_minutes"]
     split_a = max(2, round(target_time * 0.2))
     split_b = max(4, round(target_time * 0.55))
@@ -513,7 +549,7 @@ def build_2027_track_prompt(
     recent_titles: List[str],
     avoid_note: str = "",
 ) -> Tuple[str, Dict[str, Any]]:
-    """Builds a high-precision 2027 exam prediction prompt grounded on CEED/NIFT 2019-2026 core essence."""
+    """Builds a crisp, single-focus 2027 prediction prompt modeled verbatim on CEED/NIFT past voice."""
     spec = ESSENCE_2027_SPEC.get((skill_exam, skill_name))
     if not spec:
         spec = ESSENCE_2027_SPEC[("CEED", "Form Sensitivity")]
@@ -524,15 +560,12 @@ def build_2027_track_prompt(
     ]
     anchor_samples = sorted(all_past, key=lambda x: x.get("year", 2020), reverse=True)[:3]
     anchors_text = "\n".join(
-        f"- {a['paper_ref']}: {a['title']} — {a['scenario'][:130]}"
+        f"- [{a['paper_ref']}] Context: {a['scenario']} | Task: {a['subquestions'][0]['instruction']}"
         for a in anchor_samples
     )
 
-    chosen_pattern = random.choice(spec["design_patterns"])
-    chosen_seed = random.choice(spec["seed_contexts"])
+    chosen_seed = random.choice(spec["seed_prompts"])
     default_marks = SKILL_MAP.get(skill_name, {}).get("default_marks", 20 if skill_exam == "CEED" else 30)
-    half_marks = max(5, default_marks // 2)
-    rem_marks = max(5, default_marks - half_marks)
     recent_line = ", ".join(recent_titles[:8]) if recent_titles else "None"
 
     exam_full = "CEED 2027 Part B (IIT Bombay)" if skill_exam == "CEED" else "NIFT 2027 CAT (Creative Ability Test)"
@@ -543,26 +576,38 @@ def build_2027_track_prompt(
         scaled[0] = max(1, scaled[0] + default_marks - sum(scaled))
         rubric_items = [RubricItem(criterion=r.criterion, marks=m) for r, m in zip(rubric_items, scaled)]
 
-    user_prompt = f"""Write ONE authentic, highly probable {exam_full} examination question predicted for 2027, returned as compact JSON.
-Target Pillar: {skill_name} (exact category field string: "{category}")
-2027 Core Essence Trend: {spec['essence_summary']}
-Chosen 2027 Structural Pattern: {chosen_pattern}
-Concrete Fresh Indian / Universal Topic Seed: {chosen_seed}
-Recent Past-Year Anchors (Assess their essence & voice ONLY — NEVER copy their characters, objects, or stories):
+    if spec.get("single_task", True):
+        subq_rule = f'`subquestions`: EXACTLY ONE item (label "Task", marks {default_marks}) stating the full clear task in genuine {skill_exam} wording. NEVER split a single prompt into "Subquestion A: 2D layout / Subquestion B: 3D view".'
+    else:
+        half_m = max(8, round(default_marks * 0.4))
+        rem_m = default_marks - half_m
+        subq_rule = f'`subquestions`: EXACTLY TWO items — label "A" ({half_m} marks) and label "B" ({rem_m} marks) matching the 2-step {skill_exam} Problem Identification format.'
+
+    user_prompt = f"""Write ONE original, exam-authentic {exam_full} question predicted for 2027 as compact JSON.
+Target Pillar: {skill_name} (category field must be exact string "{category}")
+Total Marks: {default_marks} | Time: {time_minutes} min | Difficulty: {difficulty}
+
+HOW THIS EXAM ACTUALLY PHRASES QUESTIONS (Match this exact simplicity, brevity & openness — NEVER copy subjects):
 {anchors_text}
-Time: {time_minutes} min | Marks: {default_marks} (Part A: {half_marks} marks, Part B: {rem_marks} marks) | Difficulty: {difficulty}
-Mandatory Exam Rules for {skill_exam} ({skill_name}):
-- """ + "\n- ".join(spec["mandatory_rules"]) + f"""
-Avoid repeating recent titles: {recent_line}
+
+SELECTED 2027 PATTERN TO WRITE A FRESH QUESTION FOR:
+{chosen_seed}
+
+STRICT FORMAT RULES FOR {skill_exam}:
+- """ + "\n- ".join(spec["format_rules"]) + f"""
+- {subq_rule}
+- NEVER mash unrelated rules together (e.g., never combine shape kits AND action words; pick ONE clean challenge).
+- NEVER force specific colours (like "brass and terracotta") or specific materials unless integral to an upcycling prompt — let the candidate choose freely.
+- Avoid repeating recent titles: {recent_line}
 {avoid_note}
 
-OUTPUT JSON RULES:
-- `title`: Crisp 4-8 word descriptive exam title matching this topic.
-- `scenario`: 1-3 vivid plain-English sentences setting up the fresh context (ZERO cliché adjectives like "sweltering", "relentless", "stakeholder optimization").
-- `subquestions`: Exactly 2 parts (label "A" [{half_marks} marks], label "B" [{rem_marks} marks]) reflecting the exact {skill_exam} question format above.
-- `constraints`: 2 crisp exam constraints strictly matching {skill_exam} ({'black/HB pencil only, no colour' if skill_exam == 'CEED' else 'dry colours & presentation clarity'}).
-- `sketching_requirements`: 2 specific drawing requirements for this exact task.
-- `visual_sketch_prompt`: 18-30 plain visual words describing ONLY one drawn solution/scene answering this question (exact objects, camera angle, posture, medium)."""
+JSON KEYS RULES:
+- `title`: Crisp 4-8 word descriptive exam title.
+- `scenario`: 1-2 short plain sentences introducing the setting cleanly.
+- `subquestions`: Follow the exact rule above.
+- `constraints`: 1-2 crisp exam instructions matching {skill_exam} ({'Use only black/HB-series pencils. Do not use other colours.' if skill_exam == 'CEED' else 'Render neatly using dry colours.'}).
+- `sketching_requirements`: 1-2 concise expectations matching the task.
+- `visual_sketch_prompt`: 18-28 plain visual words describing ONE concrete sketch example answering this question."""
 
     split_a = max(2, round(time_minutes * 0.2))
     split_b = max(4, round(time_minutes * 0.55))
@@ -581,8 +626,8 @@ OUTPUT JSON RULES:
         "prediction_confidence": "High",
         "historical_pattern_references": [a["paper_ref"] for a in anchor_samples],
         "suggested_time_split": [
-            TimeSplitItem(activity="Analyse prompt essence & rough thumbnail", minutes=split_a),
-            TimeSplitItem(activity="Execute main sketch / form / composition", minutes=split_b),
+            TimeSplitItem(activity="Analyse prompt & rough composition thumbnail", minutes=split_a),
+            TimeSplitItem(activity="Execute main drawing / form / composition", minutes=split_b),
             TimeSplitItem(activity="Detailing, contrast, labels & final check", minutes=split_c),
         ],
         "evaluation_rubric": rubric_items,

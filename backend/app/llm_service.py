@@ -288,6 +288,7 @@ class LLMService:
         expected_time_minutes: int,
         expected_difficulty: str,
         hydration_defaults: Optional[Dict[str, object]] = None,
+        json_schema: Optional[Dict[str, object]] = None,
     ) -> Tuple[GeneratedQuestionPayload, str, str]:
         """Call local LLM, hydrate deterministic metadata, validate strictly, and retry on invalid JSON."""
         prov, url, api_key = self.resolve_endpoint(settings)
@@ -318,6 +319,8 @@ class LLMService:
         # Give generous headroom (3500 tokens for cloud) so question scenario, deliverables, constraints & sketching details never truncate
         effective_max_tokens = max(settings.max_tokens, 3500) if prov in ("gemini", "groq") else max(settings.max_tokens, 1500)
 
+        active_schema = json_schema or CREATIVE_QUESTION_JSON_SCHEMA
+
         for attempt in range(attempts):
             try:
                 raw = await client.chat(
@@ -327,7 +330,7 @@ class LLMService:
                     max_tokens=effective_max_tokens,
                     top_p=settings.top_p,
                     json_mode=settings.enforce_json_mode,
-                    json_schema=CREATIVE_QUESTION_JSON_SCHEMA if settings.enforce_json_mode else None,
+                    json_schema=active_schema if settings.enforce_json_mode else None,
                 )
             except LLMProviderError as e:
                 # If Gemini experiences a temporary 503 spike, seamlessly try alternate active flash-lite models
@@ -344,7 +347,7 @@ class LLMService:
                                     max_tokens=effective_max_tokens,
                                     top_p=settings.top_p,
                                     json_mode=settings.enforce_json_mode,
-                                    json_schema=CREATIVE_QUESTION_JSON_SCHEMA if settings.enforce_json_mode else None,
+                                    json_schema=active_schema if settings.enforce_json_mode else None,
                                 )
                                 model = fb
                                 got_it = True

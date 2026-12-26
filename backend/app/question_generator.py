@@ -21,6 +21,8 @@ from .llm_service import LLMService
 from .part_b_tracks import (
     CEED_SKILLS,
     NIFT_SKILLS,
+    PART_B_CAT_JSON_SCHEMA,
+    PART_B_CAT_SYSTEM_PROMPT,
     build_2027_track_prompt,
     pick_past_part_b_question,
     resolve_track_skills,
@@ -85,9 +87,13 @@ def sanitize_complete_sentence(text: str) -> str:
         return text.strip()
     res = " ".join(words)
     if not res.endswith((".", "!", "?")):
-        # If the final clause begins with an interrogative word, end with '?'
-        last_sentence_match = re.search(r"(?:^|[.!?]\s+)(?:what|how|why|where|when|which|can|could|would|should|do|does|is|are)\b", res, re.IGNORECASE)
-        if had_question or last_sentence_match:
+        # End with '?' only when the raw sentence was a question or starts with a true interrogative (never "Do not...")
+        last_sentence_match = re.search(
+            r"(?:^|[.!?]\s+)(?:what|why|where|when|which|(?:how\s+(?:many|much|do|does|did|can|could|would|should|will|is|are))|(?:(?:can|could|would|should|do|does|is|are)\s+(?:you|it|this|that|there|they|he|she|we)))\b",
+            res,
+            re.IGNORECASE,
+        )
+        if had_question or (last_sentence_match and not re.match(r"^(?:do\s+not|don't)\b", res.split(".")[-1].strip(), re.IGNORECASE)):
             res += "?"
         else:
             res += "."
@@ -788,12 +794,13 @@ class QuestionGenerator:
         )
         payload, raw_response, model_used = await self.llm.generate_structured_question(
             settings=settings,
-            system_prompt=SYSTEM_PROMPT,
+            system_prompt=PART_B_CAT_SYSTEM_PROMPT,
             user_prompt=user_prompt,
             expected_category=category,
             expected_time_minutes=time_minutes,
             expected_difficulty=difficulty,
             hydration_defaults=defaults,
+            json_schema=PART_B_CAT_JSON_SCHEMA,
         )
         if settings.strict_originality_check:
             dup_reason = self._check_duplication(payload, recent_gen, historical_records)
@@ -809,12 +816,13 @@ class QuestionGenerator:
                 )
                 payload, raw_response, model_used = await self.llm.generate_structured_question(
                     settings=settings,
-                    system_prompt=SYSTEM_PROMPT,
+                    system_prompt=PART_B_CAT_SYSTEM_PROMPT,
                     user_prompt=retry_prompt,
                     expected_category=category,
                     expected_time_minutes=time_minutes,
                     expected_difficulty=difficulty,
                     hydration_defaults=retry_defaults,
+                    json_schema=PART_B_CAT_JSON_SCHEMA,
                 )
 
         payload.scenario = sanitize_complete_sentence(payload.scenario)
