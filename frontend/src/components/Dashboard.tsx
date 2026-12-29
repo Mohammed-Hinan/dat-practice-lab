@@ -49,10 +49,10 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, llmConnected }
         <div className="h-8 w-64 bg-stone-200 rounded" />
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           {[1, 2, 3, 4].map((n) => (
-            <div key={n} className="h-24 bg-white border border-[#E4E1DA] rounded-xl" />
+            <div key={n} className="h-24 bg-white border border-[#dddddd] rounded-xl" />
           ))}
         </div>
-        <div className="h-64 bg-white border border-[#E4E1DA] rounded-xl" />
+        <div className="h-64 bg-white border border-[#dddddd] rounded-xl" />
       </div>
     );
   }
@@ -74,7 +74,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, llmConnected }
             setActiveQuestion(null);
             load();
           }}
-          className="text-xs font-medium text-[#1E3A5F] hover:underline cursor-pointer"
+          className="text-xs font-medium text-[#111111] hover:underline cursor-pointer"
         >
           ← Back to Dashboard
         </button>
@@ -92,12 +92,12 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, llmConnected }
   return (
     <div className="space-y-8">
       {/* Header */}
-      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-[#E4E1DA] pb-5">
+      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-[#dddddd] pb-5">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#78716C]">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#666666]">
             NID M.Des DAT Prelims • 2027 Preparation Studio
           </p>
-          <h1 className="font-serif-editorial text-3xl font-medium text-[#18181B] mt-1">
+          <h1 className="font-serif-editorial text-3xl font-medium text-[#111111] mt-1">
             Practice Overview
           </h1>
         </div>
@@ -118,55 +118,55 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, llmConnected }
 
       {/* Key Metrics */}
       <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white border border-[#E4E1DA] rounded-xl p-5">
-          <div className="flex items-center justify-between text-[#78716C] text-xs font-medium">
+        <div className="bg-white border border-[#dddddd] rounded-xl p-5">
+          <div className="flex items-center justify-between text-[#666666] text-xs font-medium">
             <span>Questions Attempted</span>
             <Target className="w-4 h-4" />
           </div>
-          <div className="font-mono-exam text-3xl font-semibold text-[#18181B] mt-2">
+          <div className="font-mono-exam text-3xl font-semibold text-[#111111] mt-2">
             {data.stats.total_attempts}
           </div>
-          <p className="text-xs text-[#78716C] mt-1">
+          <p className="text-xs text-[#666666] mt-1">
             {data.stats.completed_attempts} completed • {data.stats.skipped_attempts} skipped
           </p>
         </div>
 
-        <div className="bg-white border border-[#E4E1DA] rounded-xl p-5">
-          <div className="flex items-center justify-between text-[#78716C] text-xs font-medium">
+        <div className="bg-white border border-[#dddddd] rounded-xl p-5">
+          <div className="flex items-center justify-between text-[#666666] text-xs font-medium">
             <span>Time Practised</span>
             <Clock className="w-4 h-4" />
           </div>
-          <div className="font-mono-exam text-3xl font-semibold text-[#18181B] mt-2">
+          <div className="font-mono-exam text-3xl font-semibold text-[#111111] mt-2">
             {totalMinutes >= 60 ? `${(totalMinutes / 60).toFixed(1)}h` : `${totalMinutes}m`}
           </div>
-          <p className="text-xs text-[#78716C] mt-1">
+          <p className="text-xs text-[#666666] mt-1">
             {formatDuration(data.stats.total_practice_seconds)} total logged
           </p>
         </div>
 
-        <div className="bg-white border border-[#E4E1DA] rounded-xl p-5">
-          <div className="flex items-center justify-between text-[#78716C] text-xs font-medium">
+        <div className="bg-white border border-[#dddddd] rounded-xl p-5">
+          <div className="flex items-center justify-between text-[#666666] text-xs font-medium">
             <span>Category Coverage</span>
             <Layers className="w-4 h-4" />
           </div>
-          <div className="font-mono-exam text-3xl font-semibold text-[#18181B] mt-2">
+          <div className="font-mono-exam text-3xl font-semibold text-[#111111] mt-2">
             {data.stats.categories_covered}
-            <span className="text-base font-normal text-[#78716C]">/{data.stats.total_categories}</span>
+            <span className="text-base font-normal text-[#666666]">/{data.stats.total_categories}</span>
           </div>
-          <p className="text-xs text-[#78716C] mt-1">
+          <p className="text-xs text-[#666666] mt-1">
             {data.stats.exam_papers_count} mock paper(s) created
           </p>
         </div>
 
-        <div className="bg-white border border-[#E4E1DA] rounded-xl p-5">
-          <div className="flex items-center justify-between text-[#78716C] text-xs font-medium">
+        <div className="bg-white border border-[#dddddd] rounded-xl p-5">
+          <div className="flex items-center justify-between text-[#666666] text-xs font-medium">
             <span>Local Knowledge Base</span>
             <Bookmark className="w-4 h-4" />
           </div>
-          <div className="font-mono-exam text-3xl font-semibold text-[#18181B] mt-2">
+          <div className="font-mono-exam text-3xl font-semibold text-[#111111] mt-2">
             {data.stats.historical_questions_count}
           </div>
-          <p className="text-xs text-[#78716C] mt-1">
+          <p className="text-xs text-[#666666] mt-1">
             historical prompts • {data.stats.saved_questions_count} saved
           </p>
         </div>
@@ -174,20 +174,20 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, llmConnected }
 
       {/* Category Coverage Chart + Under-Practised List */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <section className="lg:col-span-7 bg-white border border-[#E4E1DA] rounded-xl p-6 space-y-4">
+        <section className="lg:col-span-7 bg-white border border-[#dddddd] rounded-xl p-6 space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="font-serif-editorial text-xl font-medium text-[#18181B]">
+              <h2 className="font-serif-editorial text-xl font-medium text-[#111111]">
                 Category Coverage (All {data.stats.total_categories} Types)
               </h2>
-              <p className="text-xs text-[#78716C] mt-0.5">
+              <p className="text-xs text-[#666666] mt-0.5">
                 Completed practice attempts across all {data.stats.total_categories} DAT categories including Logos, Symbols &amp; Signs.
               </p>
             </div>
             <button
               type="button"
               onClick={() => onNavigate('generate', { mode: 'balanced_random' })}
-              className="text-xs font-medium text-[#1E3A5F] hover:underline cursor-pointer"
+              className="text-xs font-medium text-[#111111] hover:underline cursor-pointer"
             >
               Balanced Random →
             </button>
@@ -201,34 +201,34 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, llmConnected }
                 margin={{ top: 4, right: 20, left: 10, bottom: 4 }}
               >
                 <CartesianGrid strokeDasharray="3 3" stroke="#ECEAE4" horizontal={false} />
-                <XAxis type="number" allowDecimals={false} tick={{ fontSize: 11, fill: '#78716C' }} />
+                <XAxis type="number" allowDecimals={false} tick={{ fontSize: 11, fill: '#666666' }} />
                 <YAxis
                   type="category"
                   dataKey="category"
                   width={132}
-                  tick={{ fontSize: 12, fill: '#27272A' }}
+                  tick={{ fontSize: 12, fill: '#222222' }}
                 />
                 <Tooltip
                   contentStyle={{
                     backgroundColor: '#FFFFFF',
-                    borderColor: '#E4E1DA',
+                    borderColor: '#dddddd',
                     borderRadius: '8px',
                     fontSize: '12px',
                   }}
                 />
-                <Bar dataKey="attempted" name="Completed Attempts" fill="#1E3A5F" radius={[0, 4, 4, 0]} barSize={16} />
+                <Bar dataKey="attempted" name="Completed Attempts" fill="#111111" radius={[0, 4, 4, 0]} barSize={16} />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </section>
 
-        <section className="lg:col-span-5 bg-white border border-[#E4E1DA] rounded-xl p-6 space-y-4">
+        <section className="lg:col-span-5 bg-white border border-[#dddddd] rounded-xl p-6 space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="font-serif-editorial text-xl font-medium text-[#18181B]">
+              <h2 className="font-serif-editorial text-xl font-medium text-[#111111]">
                 Focus & Under-Practised Areas
               </h2>
-              <p className="text-xs text-[#78716C] mt-0.5">
+              <p className="text-xs text-[#666666] mt-0.5">
                 Categories needing attention based on practice gaps and manual flags.
               </p>
             </div>
@@ -239,21 +239,21 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, llmConnected }
               <div key={item.category} className="py-3 flex items-start justify-between gap-3">
                 <div className="space-y-0.5">
                   <div className="flex items-center gap-2">
-                    <span className="text-sm font-medium text-[#18181B]">{item.category}</span>
+                    <span className="text-sm font-medium text-[#111111]">{item.category}</span>
                     {item.is_flagged_weak && (
                       <span className="text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded bg-rose-50 text-rose-800 border border-rose-200">
                         Weak Flag
                       </span>
                     )}
                   </div>
-                  <p className="text-xs text-[#78716C] leading-snug">{item.reason}</p>
+                  <p className="text-xs text-[#666666] leading-snug">{item.reason}</p>
                 </div>
                 <button
                   type="button"
                   onClick={() =>
                     onNavigate('generate', { mode: 'category', categories: [item.category] })
                   }
-                  className="text-xs font-medium px-2.5 py-1 rounded border border-[#D8D4CB] text-[#1E3A5F] hover:bg-[#1E3A5F]/5 shrink-0 cursor-pointer"
+                  className="text-xs font-medium px-2.5 py-1 rounded border border-[#dddddd] text-[#111111] hover:bg-[#111111]/5 shrink-0 cursor-pointer"
                 >
                   Practise
                 </button>
@@ -265,18 +265,18 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, llmConnected }
 
       {/* Historical Topic Trends + Recent Generated Questions */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <section className="lg:col-span-6 bg-white border border-[#E4E1DA] rounded-xl p-6 space-y-4">
+        <section className="lg:col-span-6 bg-white border border-[#dddddd] rounded-xl p-6 space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <TrendingUp className="w-4 h-4 text-[#1E3A5F]" />
-              <h2 className="font-serif-editorial text-xl font-medium text-[#18181B]">
+              <TrendingUp className="w-4 h-4 text-[#111111]" />
+              <h2 className="font-serif-editorial text-xl font-medium text-[#111111]">
                 Top Practice-Priority Themes
               </h2>
             </div>
             <button
               type="button"
               onClick={() => onNavigate('trends')}
-              className="text-xs font-medium text-[#1E3A5F] hover:underline cursor-pointer"
+              className="text-xs font-medium text-[#111111] hover:underline cursor-pointer"
             >
               Full Analysis →
             </button>
@@ -286,14 +286,14 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, llmConnected }
             {data.top_themes.map((t) => (
               <div key={t.theme_id} className="space-y-1">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-medium text-[#18181B]">{t.label}</span>
-                  <span className="font-mono-exam text-[#57534E]">
+                  <span className="font-medium text-[#111111]">{t.label}</span>
+                  <span className="font-mono-exam text-[#555555]">
                     {t.practice_priority_score.toFixed(0)}/100 • {t.confidence} conf.
                   </span>
                 </div>
                 <div className="h-1.5 bg-stone-100 rounded-full overflow-hidden">
                   <div
-                    className="h-full bg-[#1E3A5F]"
+                    className="h-full bg-[#111111]"
                     style={{ width: `${Math.min(100, t.practice_priority_score)}%` }}
                   />
                 </div>
@@ -302,27 +302,27 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, llmConnected }
           </div>
         </section>
 
-        <section className="lg:col-span-6 bg-white border border-[#E4E1DA] rounded-xl p-6 space-y-4">
+        <section className="lg:col-span-6 bg-white border border-[#dddddd] rounded-xl p-6 space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="font-serif-editorial text-xl font-medium text-[#18181B]">
+            <h2 className="font-serif-editorial text-xl font-medium text-[#111111]">
               Recent Generated Questions
             </h2>
             <button
               type="button"
               onClick={() => onNavigate('generate')}
-              className="text-xs font-medium text-[#1E3A5F] hover:underline cursor-pointer"
+              className="text-xs font-medium text-[#111111] hover:underline cursor-pointer"
             >
               Generate New →
             </button>
           </div>
 
           {data.recent_questions.length === 0 ? (
-            <div className="py-10 text-center space-y-2 border border-dashed border-[#D8D4CB] rounded-lg">
-              <p className="text-sm text-[#57534E]">No questions generated yet.</p>
+            <div className="py-10 text-center space-y-2 border border-dashed border-[#dddddd] rounded-lg">
+              <p className="text-sm text-[#555555]">No questions generated yet.</p>
               <button
                 type="button"
                 onClick={() => onNavigate('generate')}
-                className="text-xs font-semibold px-3.5 py-1.5 rounded-lg bg-[#1E3A5F] text-white cursor-pointer"
+                className="text-xs font-semibold px-3.5 py-1.5 rounded-lg bg-[#111111] text-white cursor-pointer"
               >
                 Generate First Question
               </button>
@@ -334,16 +334,16 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, llmConnected }
                   key={q.id}
                   type="button"
                   onClick={() => setActiveQuestion(q)}
-                  className="w-full text-left py-3 hover:bg-[#FAF9F6] px-2 -mx-2 rounded-lg transition-colors flex items-start justify-between gap-3 cursor-pointer"
+                  className="w-full text-left py-3 hover:bg-[#faf9f7] px-2 -mx-2 rounded-lg transition-colors flex items-start justify-between gap-3 cursor-pointer"
                 >
                   <div className="space-y-0.5 min-w-0">
-                    <div className="text-sm font-medium text-[#18181B] truncate">{q.title}</div>
-                    <div className="text-xs text-[#78716C]">
+                    <div className="text-sm font-medium text-[#111111] truncate">{q.title}</div>
+                    <div className="text-xs text-[#666666]">
                       {q.category} • {q.time_minutes} min • {q.difficulty}
                     </div>
                   </div>
                   {q.is_saved && (
-                    <span className="text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded bg-[#1E3A5F]/10 text-[#1E3A5F] shrink-0">
+                    <span className="text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded bg-[#111111]/10 text-[#111111] shrink-0">
                       Saved
                     </span>
                   )}

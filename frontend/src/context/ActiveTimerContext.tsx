@@ -74,6 +74,7 @@ interface ActiveTimerContextValue {
   toggleTimer: (key: string, opts: TimerMetaOptions) => void;
   resetTimer: (key: string, totalSeconds?: number) => void;
   finishTimer: (key: string) => void;
+  clearTimer: (key: string) => void;
   seedTimerIfAbsent: (key: string, opts: TimerMetaOptions & { status?: FocusState }) => void;
   updateTimerMeta: (key: string, patch: { label?: string; totalSeconds?: number }) => void;
 }
@@ -87,6 +88,7 @@ const ActiveTimerContext = createContext<ActiveTimerContextValue>({
   toggleTimer: () => {},
   resetTimer: () => {},
   finishTimer: () => {},
+  clearTimer: () => {},
   seedTimerIfAbsent: () => {},
   updateTimerMeta: () => {},
 });
@@ -243,6 +245,19 @@ export const ActiveTimerProvider: React.FC<{ children: React.ReactNode }> = ({ c
     });
   }, []);
 
+  const clearTimer = useCallback((key: string) => {
+    setState((prev) => {
+      if (!prev.timers[key] && prev.activeKey !== key) return prev;
+      const nextTimers = { ...prev.timers };
+      delete nextTimers[key];
+      const nextActiveKey =
+        prev.activeKey === key
+          ? Object.values(nextTimers).find((t) => t.status !== 'off')?.key ?? null
+          : prev.activeKey;
+      return { timers: nextTimers, activeKey: nextActiveKey };
+    });
+  }, []);
+
   const seedTimerIfAbsent = useCallback(
     (key: string, opts: TimerMetaOptions & { status?: FocusState }) => {
       setState((prev) => {
@@ -355,6 +370,7 @@ export const ActiveTimerProvider: React.FC<{ children: React.ReactNode }> = ({ c
         toggleTimer,
         resetTimer,
         finishTimer,
+        clearTimer,
         seedTimerIfAbsent,
         updateTimerMeta,
       }}

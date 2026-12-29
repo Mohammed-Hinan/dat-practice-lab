@@ -1,6 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Download,
   Edit3,
   FileUp,
@@ -12,6 +14,8 @@ import {
 } from 'lucide-react';
 import { api } from '../api';
 import type { HistoricalQuestion, ParsedQuestionDraft, TaxonomyData } from '../types';
+
+const BANK_PAGE_SIZE = 25;
 
 interface QuestionBankProps {
   taxonomy: TaxonomyData;
@@ -27,6 +31,8 @@ export const QuestionBank: React.FC<QuestionBankProps> = ({ taxonomy }) => {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [filterCat, setFilterCat] = useState('');
+  const [bankPage, setBankPage] = useState(1);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Manual add / edit state
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -59,6 +65,7 @@ export const QuestionBank: React.FC<QuestionBankProps> = ({ taxonomy }) => {
         search: search.trim() || undefined,
       });
       setRecords(list);
+      setBankPage(1);
     } finally {
       setLoading(false);
     }
@@ -120,7 +127,7 @@ export const QuestionBank: React.FC<QuestionBankProps> = ({ taxonomy }) => {
         setFeedback('Historical question updated.');
       } else {
         await api.createHistorical(payload);
-        setFeedback('Historical question added to local SQLite bank.');
+        setFeedback('Historical question added to your bank.');
       }
       resetManualForm();
       await loadRecords();
@@ -179,7 +186,7 @@ export const QuestionBank: React.FC<QuestionBankProps> = ({ taxonomy }) => {
       const saved = await api.importHistoricalDrafts(drafts);
       setDrafts([]);
       setImportContent('');
-      setFeedback(`Imported ${saved.length} historical question(s) into SQLite.`);
+      setFeedback(`Imported ${saved.length} historical question(s) into your bank.`);
       await loadRecords();
       setTab('browse');
     } catch (err) {
@@ -198,6 +205,16 @@ export const QuestionBank: React.FC<QuestionBankProps> = ({ taxonomy }) => {
     a.click();
     URL.revokeObjectURL(url);
   };
+
+  const bankTotalPages = useMemo(
+    () => Math.max(1, Math.ceil(records.length / BANK_PAGE_SIZE)),
+    [records.length]
+  );
+  const safeBankPage = Math.min(bankPage, bankTotalPages);
+  const pagedRecords = useMemo(() => {
+    const start = (safeBankPage - 1) * BANK_PAGE_SIZE;
+    return records.slice(start, start + BANK_PAGE_SIZE);
+  }, [records, safeBankPage]);
 
   return (
     <div className="space-y-6">
@@ -264,11 +281,12 @@ export const QuestionBank: React.FC<QuestionBankProps> = ({ taxonomy }) => {
                 />
               </div>
               <select
+                aria-label="Filter question bank by category"
                 value={filterCat}
                 onChange={(e) => setFilterCat(e.target.value)}
                 className="text-xs px-3 py-2 rounded-lg border border-[#dddddd] bg-white"
               >
-                <option value="">All 7 categories</option>
+                <option value="">All Categories ({taxonomy.categories.length})</option>
                 {taxonomy.categories.map((c) => (
                   <option key={c} value={c}>
                     {c}
@@ -278,7 +296,7 @@ export const QuestionBank: React.FC<QuestionBankProps> = ({ taxonomy }) => {
               <button
                 type="button"
                 onClick={loadRecords}
-                className="text-xs font-medium px-3 py-2 rounded-lg border border-[#dddddd] hover:bg-stone-50 cursor-pointer"
+                className="juice-btn juice-btn-white text-xs px-3.5 py-2"
               >
                 Filter
               </button>
@@ -287,22 +305,11 @@ export const QuestionBank: React.FC<QuestionBankProps> = ({ taxonomy }) => {
             <div className="flex items-center gap-2">
               <a
                 href="/api/historical/export?format=csv"
-                className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg border border-[#dddddd] bg-white text-[#444444] hover:bg-stone-50"
+                className="juice-btn juice-btn-white text-xs px-3.5 py-2 no-underline"
               >
                 <Download className="w-3.5 h-3.5" />
                 Export CSV
               </a>
-              <button
-                type="button"
-                onClick={() => {
-                  resetManualForm();
-                  setTab('manual');
-                }}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-[#111111] text-white hover:bg-[#222222] cursor-pointer"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                Add Question
-              </button>
             </div>
           </div>
 
@@ -340,8 +347,36 @@ export const QuestionBank: React.FC<QuestionBankProps> = ({ taxonomy }) => {
               </div>
             </div>
           ) : (
-            <div className="bg-white border border-[#dddddd] rounded-xl divide-y divide-[#dddddd]">
-              {records.map((rec) => (
+            <div className="space-y-3">
+              {records.length > BANK_PAGE_SIZE && (
+                <div className="flex flex-wrap items-center justify-between gap-2 bg-white border border-[#dddddd] rounded-xl px-4 py-2.5">
+                  <button
+                    type="button"
+                    disabled={safeBankPage <= 1}
+                    onClick={() => setBankPage((p) => Math.max(1, p - 1))}
+                    className="juice-btn juice-btn-white text-xs px-3 py-1.5 disabled:opacity-40"
+                  >
+                    <ChevronLeft className="w-3.5 h-3.5" />
+                    Previous
+                  </button>
+                  <span className="font-mono-exam text-xs font-semibold text-[#111111]">
+                    Page {safeBankPage} of {bankTotalPages} • Showing {(safeBankPage - 1) * BANK_PAGE_SIZE + 1}–
+                    {Math.min(safeBankPage * BANK_PAGE_SIZE, records.length)} of {records.length}
+                  </span>
+                  <button
+                    type="button"
+                    disabled={safeBankPage >= bankTotalPages}
+                    onClick={() => setBankPage((p) => Math.min(bankTotalPages, p + 1))}
+                    className="juice-btn juice-btn-white text-xs px-3 py-1.5 disabled:opacity-40"
+                  >
+                    Next
+                    <ChevronRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              )}
+
+              <div className="bg-white border border-[#dddddd] rounded-xl divide-y divide-[#dddddd]">
+                {pagedRecords.map((rec) => (
                 <div key={rec.id} className="p-5 flex items-start justify-between gap-4">
                   <div className="space-y-2 min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -410,6 +445,40 @@ export const QuestionBank: React.FC<QuestionBankProps> = ({ taxonomy }) => {
                   </div>
                 </div>
               ))}
+              </div>
+
+              {records.length > BANK_PAGE_SIZE && (
+                <div className="flex flex-wrap items-center justify-between gap-2 bg-white border border-[#dddddd] rounded-xl px-4 py-2.5">
+                  <button
+                    type="button"
+                    disabled={safeBankPage <= 1}
+                    onClick={() => {
+                      setBankPage((p) => Math.max(1, p - 1));
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
+                    className="juice-btn juice-btn-white text-xs px-3 py-1.5 disabled:opacity-40"
+                  >
+                    <ChevronLeft className="w-3.5 h-3.5" />
+                    Previous
+                  </button>
+                  <span className="font-mono-exam text-xs font-semibold text-[#111111]">
+                    Page {safeBankPage} of {bankTotalPages} • Showing {(safeBankPage - 1) * BANK_PAGE_SIZE + 1}–
+                    {Math.min(safeBankPage * BANK_PAGE_SIZE, records.length)} of {records.length}
+                  </span>
+                  <button
+                    type="button"
+                    disabled={safeBankPage >= bankTotalPages}
+                    onClick={() => {
+                      setBankPage((p) => Math.min(bankTotalPages, p + 1));
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
+                    className="juice-btn juice-btn-white text-xs px-3 py-1.5 disabled:opacity-40"
+                  >
+                    Next
+                    <ChevronRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -525,10 +594,20 @@ export const QuestionBank: React.FC<QuestionBankProps> = ({ taxonomy }) => {
             <label className="block text-xs font-medium text-[#444444] mb-1.5">
               Programme Tags (separate from Question Category)
             </label>
-            <div className="max-h-36 overflow-y-auto p-2.5 rounded-lg border border-[#dddddd] bg-[#f7f6f4] flex flex-wrap gap-1.5">
+            <div className="p-3 rounded-lg border border-[#dddddd] bg-[#faf9f7] flex flex-wrap gap-1.5">
               {taxonomy.programme_tags.map((p) => {
                 const active = mProgrammes.includes(p);
-                return (
+                const bankTotalPages = useMemo(
+    () => Math.max(1, Math.ceil(records.length / BANK_PAGE_SIZE)),
+    [records.length]
+  );
+  const safeBankPage = Math.min(bankPage, bankTotalPages);
+  const pagedRecords = useMemo(() => {
+    const start = (safeBankPage - 1) * BANK_PAGE_SIZE;
+    return records.slice(start, start + BANK_PAGE_SIZE);
+  }, [records, safeBankPage]);
+
+  return (
                   <button
                     key={p}
                     type="button"
@@ -565,7 +644,7 @@ export const QuestionBank: React.FC<QuestionBankProps> = ({ taxonomy }) => {
             <button
               type="submit"
               disabled={savingManual}
-              className="text-xs font-semibold px-4 py-2 rounded-lg bg-[#111111] text-white hover:bg-[#222222] cursor-pointer"
+              className="juice-btn juice-btn-primary text-xs px-4 py-2 disabled:opacity-50"
             >
               {savingManual ? 'Saving...' : editingId ? 'Save Changes' : 'Add to Question Bank'}
             </button>
@@ -575,7 +654,7 @@ export const QuestionBank: React.FC<QuestionBankProps> = ({ taxonomy }) => {
                 resetManualForm();
                 setTab('browse');
               }}
-              className="text-xs px-4 py-2 rounded-lg border border-[#dddddd] text-[#666666] cursor-pointer"
+              className="juice-btn juice-btn-white text-xs px-4 py-2"
             >
               Cancel
             </button>
@@ -592,8 +671,8 @@ export const QuestionBank: React.FC<QuestionBankProps> = ({ taxonomy }) => {
                 <h2 className="font-serif-editorial text-xl font-medium">
                   Import & Review Historical Questions
                 </h2>
-                <p className="text-xs text-[#777777] mt-0.5">
-                  Auto-assigned categories and metadata are shown for review before saving to SQLite.
+                <p className="text-xs text-[#666666] mt-0.5">
+                  Auto-assigned categories and metadata are shown for review before saving to your bank.
                 </p>
               </div>
               <button
@@ -622,16 +701,21 @@ export const QuestionBank: React.FC<QuestionBankProps> = ({ taxonomy }) => {
                 ))}
               </div>
 
-              <label className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg border border-[#dddddd] bg-white hover:bg-stone-50 cursor-pointer">
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".txt,.csv,.json"
+                onChange={handleFileUpload}
+                className="hidden"
+              />
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="juice-btn juice-btn-white text-xs px-3.5 py-1.5"
+              >
                 <FileUp className="w-3.5 h-3.5 text-[#111111]" />
                 Load File (.txt, .csv, .json)
-                <input
-                  type="file"
-                  accept=".txt,.csv,.json"
-                  onChange={handleFileUpload}
-                  className="hidden"
-                />
-              </label>
+              </button>
 
               <input
                 type="text"
@@ -668,7 +752,7 @@ export const QuestionBank: React.FC<QuestionBankProps> = ({ taxonomy }) => {
               type="button"
               onClick={handleParseBulk}
               disabled={parsing || !importContent.trim()}
-              className="inline-flex items-center gap-2 text-xs font-semibold px-4 py-2 rounded-lg bg-[#111111] text-white hover:bg-[#222222] disabled:opacity-50 cursor-pointer"
+              className="juice-btn juice-btn-primary text-xs px-4 py-2 disabled:opacity-50"
             >
               <Upload className="w-3.5 h-3.5" />
               {parsing ? 'Parsing...' : 'Parse & Review Assignments'}

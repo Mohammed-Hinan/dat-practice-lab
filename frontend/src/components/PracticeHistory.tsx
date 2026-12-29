@@ -119,15 +119,15 @@ export const PracticeHistory: React.FC<PracticeHistoryProps> = ({ taxonomy }) =>
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-[#E4E1DA] pb-5">
+      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-[#dddddd] pb-5">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#78716C]">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#666666]">
             Persistent Local Practice Ledger
           </p>
-          <h1 className="font-serif-editorial text-3xl font-medium text-[#18181B] mt-1">
+          <h1 className="font-serif-editorial text-3xl font-medium text-[#111111] mt-1">
             Practice History & Weak Areas
           </h1>
-          <p className="text-sm text-[#57534E] mt-1">
+          <p className="text-sm text-[#555555] mt-1">
             Review every attempted prompt, time spent, self-assessed difficulty, and flag weak areas
             manually to steer future practice priority.
           </p>
@@ -136,7 +136,7 @@ export const PracticeHistory: React.FC<PracticeHistoryProps> = ({ taxonomy }) =>
         <button
           type="button"
           onClick={() => setShowManualLog((s) => !s)}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-2 rounded-lg bg-[#1E3A5F] text-white hover:bg-[#162C49] cursor-pointer"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-2 rounded-lg bg-[#111111] text-white hover:bg-[#222222] cursor-pointer"
         >
           <Plus className="w-3.5 h-3.5" />
           Log Offline Attempt
@@ -146,9 +146,9 @@ export const PracticeHistory: React.FC<PracticeHistoryProps> = ({ taxonomy }) =>
       {showManualLog && (
         <form
           onSubmit={handleCreateManualAttempt}
-          className="bg-white border border-[#1E3A5F]/30 rounded-xl p-5 space-y-3"
+          className="bg-white border border-[#111111]/30 rounded-xl p-5 space-y-3"
         >
-          <h3 className="text-sm font-semibold text-[#1E3A5F]">Log Pen-and-Paper Practice Attempt</h3>
+          <h3 className="text-sm font-semibold text-[#111111]">Log Pen-and-Paper Practice Attempt</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <input
               type="text"
@@ -156,12 +156,12 @@ export const PracticeHistory: React.FC<PracticeHistoryProps> = ({ taxonomy }) =>
               value={mTitle}
               onChange={(e) => setMTitle(e.target.value)}
               placeholder="Question title / topic"
-              className="sm:col-span-2 text-sm px-3 py-1.5 rounded-lg border border-[#D8D4CB]"
+              className="sm:col-span-2 text-sm px-3 py-1.5 rounded-lg border border-[#dddddd]"
             />
             <select
               value={mCat}
               onChange={(e) => setMCat(e.target.value)}
-              className="text-sm px-3 py-1.5 rounded-lg border border-[#D8D4CB] bg-white"
+              className="text-sm px-3 py-1.5 rounded-lg border border-[#dddddd] bg-white"
             >
               {taxonomy.categories.map((c) => (
                 <option key={c} value={c}>
@@ -172,7 +172,7 @@ export const PracticeHistory: React.FC<PracticeHistoryProps> = ({ taxonomy }) =>
             <select
               value={mProg}
               onChange={(e) => setMProg(e.target.value)}
-              className="text-sm px-3 py-1.5 rounded-lg border border-[#D8D4CB] bg-white"
+              className="text-sm px-3 py-1.5 rounded-lg border border-[#dddddd] bg-white"
             >
               {taxonomy.programme_tags.map((p) => (
                 <option key={p} value={p}>
@@ -189,12 +189,12 @@ export const PracticeHistory: React.FC<PracticeHistoryProps> = ({ taxonomy }) =>
               value={mMins}
               onChange={(e) => setMMins(Number(e.target.value) || 30)}
               placeholder="Minutes spent"
-              className="font-mono-exam text-sm px-3 py-1.5 rounded-lg border border-[#D8D4CB]"
+              className="font-mono-exam text-sm px-3 py-1.5 rounded-lg border border-[#dddddd]"
             />
             <select
               value={mDiff}
               onChange={(e) => setMDiff(e.target.value as SelfDifficulty)}
-              className="text-sm px-3 py-1.5 rounded-lg border border-[#D8D4CB] bg-white"
+              className="text-sm px-3 py-1.5 rounded-lg border border-[#dddddd] bg-white"
             >
               <option value="Easy">Easy</option>
               <option value="Medium">Medium</option>
@@ -204,7 +204,7 @@ export const PracticeHistory: React.FC<PracticeHistoryProps> = ({ taxonomy }) =>
             <select
               value={mStatus}
               onChange={(e) => setMStatus(e.target.value as AttemptStatus)}
-              className="text-sm px-3 py-1.5 rounded-lg border border-[#D8D4CB] bg-white"
+              className="text-sm px-3 py-1.5 rounded-lg border border-[#dddddd] bg-white"
             >
               <option value="completed">Completed</option>
               <option value="skipped">Skipped</option>
@@ -215,20 +215,20 @@ export const PracticeHistory: React.FC<PracticeHistoryProps> = ({ taxonomy }) =>
               value={mNotes}
               onChange={(e) => setMNotes(e.target.value)}
               placeholder="Reflection note..."
-              className="text-sm px-3 py-1.5 rounded-lg border border-[#D8D4CB]"
+              className="text-sm px-3 py-1.5 rounded-lg border border-[#dddddd]"
             />
           </div>
           <div className="flex justify-end gap-2">
             <button
               type="button"
               onClick={() => setShowManualLog(false)}
-              className="text-xs px-3 py-1.5 rounded-lg border border-[#D8D4CB] text-[#57534E] cursor-pointer"
+              className="text-xs px-3 py-1.5 rounded-lg border border-[#dddddd] text-[#555555] cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="text-xs font-semibold px-4 py-1.5 rounded-lg bg-[#1E3A5F] text-white cursor-pointer"
+              className="text-xs font-semibold px-4 py-1.5 rounded-lg bg-[#111111] text-white cursor-pointer"
             >
               Save Attempt
             </button>
@@ -238,8 +238,8 @@ export const PracticeHistory: React.FC<PracticeHistoryProps> = ({ taxonomy }) =>
 
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
         {/* Practice Attempt History Table */}
-        <section className="xl:col-span-8 bg-white border border-[#E4E1DA] rounded-xl overflow-hidden">
-          <div className="p-4 border-b border-[#E4E1DA] flex flex-wrap items-center justify-between gap-3">
+        <section className="xl:col-span-8 bg-white border border-[#dddddd] rounded-xl overflow-hidden">
+          <div className="p-4 border-b border-[#dddddd] flex flex-wrap items-center justify-between gap-3">
             <h2 className="font-serif-editorial text-xl font-medium">
               Logged Attempts ({attempts.length})
             </h2>
@@ -247,7 +247,7 @@ export const PracticeHistory: React.FC<PracticeHistoryProps> = ({ taxonomy }) =>
               <select
                 value={filterCat}
                 onChange={(e) => setFilterCat(e.target.value)}
-                className="text-xs px-2.5 py-1.5 rounded-lg border border-[#D8D4CB] bg-white"
+                className="text-xs px-2.5 py-1.5 rounded-lg border border-[#dddddd] bg-white"
               >
                 <option value="">All Categories</option>
                 {taxonomy.categories.map((c) => (
@@ -259,7 +259,7 @@ export const PracticeHistory: React.FC<PracticeHistoryProps> = ({ taxonomy }) =>
               <select
                 value={filterStatus}
                 onChange={(e) => setFilterStatus(e.target.value)}
-                className="text-xs px-2.5 py-1.5 rounded-lg border border-[#D8D4CB] bg-white"
+                className="text-xs px-2.5 py-1.5 rounded-lg border border-[#dddddd] bg-white"
               >
                 <option value="">All Statuses</option>
                 <option value="completed">Completed</option>
@@ -270,11 +270,11 @@ export const PracticeHistory: React.FC<PracticeHistoryProps> = ({ taxonomy }) =>
           </div>
 
           {loading ? (
-            <div className="p-10 text-center text-xs text-[#78716C]">Loading practice history...</div>
+            <div className="p-10 text-center text-xs text-[#666666]">Loading practice history...</div>
           ) : attempts.length === 0 ? (
             <div className="p-12 text-center space-y-1.5">
-              <p className="text-sm text-[#57534E]">No practice attempts logged yet.</p>
-              <p className="text-xs text-[#78716C]">
+              <p className="text-sm text-[#555555]">No practice attempts logged yet.</p>
+              <p className="text-xs text-[#666666]">
                 Complete a generated prompt or mock exam, or log an offline sketch session above.
               </p>
             </div>
@@ -284,7 +284,7 @@ export const PracticeHistory: React.FC<PracticeHistoryProps> = ({ taxonomy }) =>
                 <div key={a.id} className="p-4 flex items-start justify-between gap-4">
                   <div className="space-y-1.5 min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-sm font-semibold text-[#18181B]">{a.question_title}</span>
+                      <span className="text-sm font-semibold text-[#111111]">{a.question_title}</span>
                       <span
                         className={`inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded ${
                           a.status === 'completed'
@@ -303,8 +303,8 @@ export const PracticeHistory: React.FC<PracticeHistoryProps> = ({ taxonomy }) =>
                       </span>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-2 text-xs text-[#78716C]">
-                      <span className="px-2 py-0.5 rounded bg-[#FAF9F6] border border-[#E4E1DA] text-[#44403C]">
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-[#666666]">
+                      <span className="px-2 py-0.5 rounded bg-[#faf9f7] border border-[#dddddd] text-[#444444]">
                         {a.category}
                       </span>
                       {a.programme_tags.slice(0, 2).map((p) => (
@@ -320,13 +320,13 @@ export const PracticeHistory: React.FC<PracticeHistoryProps> = ({ taxonomy }) =>
                       <span>• {new Date(a.attempted_at).toLocaleDateString()}</span>
                     </div>
 
-                    {a.notes && <p className="text-xs text-[#57534E] italic">“{a.notes}”</p>}
+                    {a.notes && <p className="text-xs text-[#555555] italic">“{a.notes}”</p>}
                   </div>
 
                   <button
                     type="button"
                     onClick={() => handleDeleteAttempt(a.id)}
-                    className="p-1.5 rounded text-[#78716C] hover:text-rose-700 hover:bg-rose-50 cursor-pointer shrink-0"
+                    className="p-1.5 rounded text-[#666666] hover:text-rose-700 hover:bg-rose-50 cursor-pointer shrink-0"
                     title="Delete attempt"
                   >
                     <Trash2 className="w-4 h-4" />
@@ -338,22 +338,22 @@ export const PracticeHistory: React.FC<PracticeHistoryProps> = ({ taxonomy }) =>
         </section>
 
         {/* Manual Weak Areas Identification Panel */}
-        <section className="xl:col-span-4 bg-white border border-[#E4E1DA] rounded-xl p-5 space-y-5">
+        <section className="xl:col-span-4 bg-white border border-[#dddddd] rounded-xl p-5 space-y-5">
           <div>
             <div className="flex items-center gap-2">
               <Flag className="w-4 h-4 text-rose-700" />
               <h2 className="font-serif-editorial text-xl font-medium">My Weak Areas</h2>
             </div>
-            <p className="text-xs text-[#78716C] mt-1">
+            <p className="text-xs text-[#666666] mt-1">
               Manually flag categories, competencies, or themes you struggle with. Flagged areas receive
               higher practice-gap priority automatically.
             </p>
           </div>
 
-          <form onSubmit={handleAddWeakArea} className="space-y-3 border-b border-[#E4E1DA] pb-5">
+          <form onSubmit={handleAddWeakArea} className="space-y-3 border-b border-[#dddddd] pb-5">
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="block text-[11px] font-semibold uppercase text-[#78716C] mb-1">
+                <label className="block text-[11px] font-semibold uppercase text-[#666666] mb-1">
                   Area Type
                 </label>
                 <select
@@ -361,7 +361,7 @@ export const PracticeHistory: React.FC<PracticeHistoryProps> = ({ taxonomy }) =>
                   onChange={(e) =>
                     handleWaTypeChange(e.target.value as 'category' | 'competency' | 'theme' | 'programme')
                   }
-                  className="w-full text-xs px-2.5 py-2 rounded-lg border border-[#D8D4CB] bg-white"
+                  className="w-full text-xs px-2.5 py-2 rounded-lg border border-[#dddddd] bg-white"
                 >
                   <option value="category">Category</option>
                   <option value="competency">Competency</option>
@@ -370,13 +370,13 @@ export const PracticeHistory: React.FC<PracticeHistoryProps> = ({ taxonomy }) =>
                 </select>
               </div>
               <div>
-                <label className="block text-[11px] font-semibold uppercase text-[#78716C] mb-1">
+                <label className="block text-[11px] font-semibold uppercase text-[#666666] mb-1">
                   Severity
                 </label>
                 <select
                   value={waSeverity}
                   onChange={(e) => setWaSeverity(e.target.value as 'low' | 'medium' | 'high')}
-                  className="w-full text-xs px-2.5 py-2 rounded-lg border border-[#D8D4CB] bg-white"
+                  className="w-full text-xs px-2.5 py-2 rounded-lg border border-[#dddddd] bg-white"
                 >
                   <option value="high">High priority</option>
                   <option value="medium">Medium</option>
@@ -386,13 +386,13 @@ export const PracticeHistory: React.FC<PracticeHistoryProps> = ({ taxonomy }) =>
             </div>
 
             <div>
-              <label className="block text-[11px] font-semibold uppercase text-[#78716C] mb-1">
+              <label className="block text-[11px] font-semibold uppercase text-[#666666] mb-1">
                 Specific Area
               </label>
               <select
                 value={waName}
                 onChange={(e) => setWaName(e.target.value)}
-                className="w-full text-xs px-2.5 py-2 rounded-lg border border-[#D8D4CB] bg-white"
+                className="w-full text-xs px-2.5 py-2 rounded-lg border border-[#dddddd] bg-white"
               >
                 {optionsForWaType().map((opt) => (
                   <option key={opt} value={opt}>
@@ -407,13 +407,13 @@ export const PracticeHistory: React.FC<PracticeHistoryProps> = ({ taxonomy }) =>
               value={waNotes}
               onChange={(e) => setWaNotes(e.target.value)}
               placeholder="Note (e.g., struggle with 3-point perspective in 30m)"
-              className="w-full text-xs px-3 py-2 rounded-lg border border-[#D8D4CB]"
+              className="w-full text-xs px-3 py-2 rounded-lg border border-[#dddddd]"
             />
 
             <button
               type="submit"
               disabled={addingWa}
-              className="w-full text-xs font-semibold py-2 rounded-lg bg-[#18181B] text-white hover:bg-[#27272A] cursor-pointer"
+              className="w-full text-xs font-semibold py-2 rounded-lg bg-[#111111] text-white hover:bg-[#222222] cursor-pointer"
             >
               {addingWa ? 'Flagging...' : 'Flag Weak Area'}
             </button>
@@ -421,16 +421,16 @@ export const PracticeHistory: React.FC<PracticeHistoryProps> = ({ taxonomy }) =>
 
           <div className="space-y-2">
             {weakAreas.length === 0 ? (
-              <p className="text-xs text-[#78716C] italic">No manual weak areas flagged yet.</p>
+              <p className="text-xs text-[#666666] italic">No manual weak areas flagged yet.</p>
             ) : (
               weakAreas.map((w) => (
                 <div
                   key={w.id}
-                  className="p-3 rounded-lg border border-[#ECEAE4] bg-[#FAF9F6] flex items-start justify-between gap-2"
+                  className="p-3 rounded-lg border border-[#ECEAE4] bg-[#faf9f7] flex items-start justify-between gap-2"
                 >
                   <div className="space-y-0.5 text-xs">
                     <div className="flex items-center gap-1.5">
-                      <span className="font-semibold text-[#18181B]">{w.name}</span>
+                      <span className="font-semibold text-[#111111]">{w.name}</span>
                       <span
                         className={`text-[10px] uppercase font-semibold px-1.5 py-0.5 rounded ${
                           w.severity === 'high'
@@ -443,13 +443,13 @@ export const PracticeHistory: React.FC<PracticeHistoryProps> = ({ taxonomy }) =>
                         {w.severity}
                       </span>
                     </div>
-                    <div className="text-[11px] text-[#78716C] uppercase">{w.area_type}</div>
-                    {w.notes && <p className="text-[#44403C]">{w.notes}</p>}
+                    <div className="text-[11px] text-[#666666] uppercase">{w.area_type}</div>
+                    {w.notes && <p className="text-[#444444]">{w.notes}</p>}
                   </div>
                   <button
                     type="button"
                     onClick={() => handleDeleteWeakArea(w.id)}
-                    className="p-1 text-[#78716C] hover:text-rose-700 cursor-pointer"
+                    className="p-1 text-[#666666] hover:text-rose-700 cursor-pointer"
                     title="Remove flag"
                   >
                     <Trash2 className="w-3.5 h-3.5" />

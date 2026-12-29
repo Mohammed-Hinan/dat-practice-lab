@@ -41,7 +41,7 @@ export const TrendAnalytics: React.FC<TrendAnalyticsProps> = ({ onNavigate }) =>
     return (
       <div className="space-y-4 animate-pulse">
         <div className="h-8 w-72 bg-stone-200 rounded" />
-        <div className="h-56 bg-white border border-[#E4E1DA] rounded-xl" />
+        <div className="h-56 bg-white border border-[#dddddd] rounded-xl" />
       </div>
     );
   }
@@ -65,15 +65,15 @@ export const TrendAnalytics: React.FC<TrendAnalyticsProps> = ({ onNavigate }) =>
 
   return (
     <div className="space-y-8">
-      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-[#E4E1DA] pb-5">
+      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-[#dddddd] pb-5">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#78716C]">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#666666]">
             Transparent Historical Evidence & Practice-Priority Model
           </p>
-          <h1 className="font-serif-editorial text-3xl font-medium text-[#18181B] mt-1">
+          <h1 className="font-serif-editorial text-3xl font-medium text-[#111111] mt-1">
             Trends & Practice Priority
           </h1>
-          <p className="text-sm text-[#57534E] mt-1 max-w-2xl">
+          <p className="text-sm text-[#555555] mt-1 max-w-2xl">
             Practice-priority scores guide study focus using historical recurrence, recency, cross-programme
             relevance, your preparation profiles, and practice gaps. They are not exam appearance guarantees.
           </p>
@@ -90,32 +90,32 @@ export const TrendAnalytics: React.FC<TrendAnalyticsProps> = ({ onNavigate }) =>
 
       {/* Evidence Transparency Strip */}
       <section className="grid grid-cols-2 lg:grid-cols-5 gap-3">
-        <div className="bg-white border border-[#E4E1DA] rounded-xl p-4">
-          <div className="text-[11px] uppercase tracking-wider text-[#78716C]">Historical Records</div>
+        <div className="bg-white border border-[#dddddd] rounded-xl p-4">
+          <div className="text-[11px] uppercase tracking-wider text-[#666666]">Historical Records</div>
           <div className="font-mono-exam text-2xl font-semibold mt-1">
             {data.dataset_summary.total_records}
           </div>
         </div>
-        <div className="bg-white border border-[#E4E1DA] rounded-xl p-4">
-          <div className="text-[11px] uppercase tracking-wider text-[#78716C]">Dated Records</div>
+        <div className="bg-white border border-[#dddddd] rounded-xl p-4">
+          <div className="text-[11px] uppercase tracking-wider text-[#666666]">Dated Records</div>
           <div className="font-mono-exam text-2xl font-semibold mt-1">
             {data.dataset_summary.records_with_known_year}
           </div>
         </div>
-        <div className="bg-white border border-[#E4E1DA] rounded-xl p-4">
-          <div className="text-[11px] uppercase tracking-wider text-[#78716C]">Unknown Year</div>
+        <div className="bg-white border border-[#dddddd] rounded-xl p-4">
+          <div className="text-[11px] uppercase tracking-wider text-[#666666]">Unknown Year</div>
           <div className="font-mono-exam text-2xl font-semibold mt-1">
             {data.dataset_summary.unknown_year_records}
           </div>
         </div>
-        <div className="bg-white border border-[#E4E1DA] rounded-xl p-4">
-          <div className="text-[11px] uppercase tracking-wider text-[#78716C]">Distinct Years</div>
+        <div className="bg-white border border-[#dddddd] rounded-xl p-4">
+          <div className="text-[11px] uppercase tracking-wider text-[#666666]">Distinct Years</div>
           <div className="font-mono-exam text-2xl font-semibold mt-1">
             {data.dataset_summary.distinct_years}
           </div>
         </div>
-        <div className="bg-white border border-[#E4E1DA] rounded-xl p-4">
-          <div className="text-[11px] uppercase tracking-wider text-[#78716C]">Year Span</div>
+        <div className="bg-white border border-[#dddddd] rounded-xl p-4">
+          <div className="text-[11px] uppercase tracking-wider text-[#666666]">Year Span</div>
           <div className="font-mono-exam text-xl font-semibold mt-1">
             {data.dataset_summary.year_range
               ? `${data.dataset_summary.year_range[0]}–${data.dataset_summary.year_range[1]}`
@@ -125,25 +125,25 @@ export const TrendAnalytics: React.FC<TrendAnalyticsProps> = ({ onNavigate }) =>
       </section>
 
       {/* Scoring Formula Summary */}
-      <section className="bg-[#FAF9F6] border border-[#E4E1DA] rounded-xl p-4 flex flex-wrap items-center justify-between gap-3 text-xs text-[#44403C]">
-        <div className="flex items-center gap-2 font-medium text-[#18181B]">
-          <Info className="w-4 h-4 text-[#1E3A5F]" />
+      <section className="bg-[#faf9f7] border border-[#dddddd] rounded-xl p-4 flex flex-wrap items-center justify-between gap-3 text-xs text-[#444444]">
+        <div className="flex items-center gap-2 font-medium text-[#111111]">
+          <Info className="w-4 h-4 text-[#111111]" />
           Active Practice-Priority Weights:
         </div>
         <div className="flex flex-wrap gap-2 font-mono-exam">
-          <span className="px-2 py-0.5 rounded bg-white border border-[#E4E1DA]">
+          <span className="px-2 py-0.5 rounded bg-white border border-[#dddddd]">
             Multi-year {w.multi_year_recurrence}%
           </span>
-          <span className="px-2 py-0.5 rounded bg-white border border-[#E4E1DA]">
+          <span className="px-2 py-0.5 rounded bg-white border border-[#dddddd]">
             Recency {w.recency}%
           </span>
-          <span className="px-2 py-0.5 rounded bg-white border border-[#E4E1DA]">
+          <span className="px-2 py-0.5 rounded bg-white border border-[#dddddd]">
             Cross-relevance {w.cross_relevance}%
           </span>
-          <span className="px-2 py-0.5 rounded bg-white border border-[#E4E1DA]">
+          <span className="px-2 py-0.5 rounded bg-white border border-[#dddddd]">
             Profile fit {w.profile_relevance}%
           </span>
-          <span className="px-2 py-0.5 rounded bg-white border border-[#E4E1DA]">
+          <span className="px-2 py-0.5 rounded bg-white border border-[#dddddd]">
             Practice gaps {w.practice_gaps}%
           </span>
         </div>
@@ -152,10 +152,10 @@ export const TrendAnalytics: React.FC<TrendAnalyticsProps> = ({ onNavigate }) =>
       {/* Theme Priorities: Evidence vs Interpretation */}
       <section className="space-y-4">
         <div>
-          <h2 className="font-serif-editorial text-2xl font-medium text-[#18181B]">
+          <h2 className="font-serif-editorial text-2xl font-medium text-[#111111]">
             Recurring Themes & Practice Priority
           </h2>
-          <p className="text-xs text-[#78716C] mt-0.5">
+          <p className="text-xs text-[#666666] mt-0.5">
             Each theme clearly separates observed historical evidence from profile-adjusted coaching
             interpretation.
           </p>
@@ -163,14 +163,14 @@ export const TrendAnalytics: React.FC<TrendAnalyticsProps> = ({ onNavigate }) =>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           {data.theme_priorities.map((t) => (
-            <div key={t.theme_id} className="bg-white border border-[#E4E1DA] rounded-xl p-5 space-y-3">
+            <div key={t.theme_id} className="bg-white border border-[#dddddd] rounded-xl p-5 space-y-3">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <h3 className="font-serif-editorial text-lg font-medium text-[#18181B]">{t.label}</h3>
-                  <p className="text-xs text-[#78716C] mt-0.5">{t.description}</p>
+                  <h3 className="font-serif-editorial text-lg font-medium text-[#111111]">{t.label}</h3>
+                  <p className="text-xs text-[#666666] mt-0.5">{t.description}</p>
                 </div>
                 <div className="text-right shrink-0">
-                  <div className="font-mono-exam text-lg font-semibold text-[#1E3A5F]">
+                  <div className="font-mono-exam text-lg font-semibold text-[#111111]">
                     {t.practice_priority_score.toFixed(0)}/100
                   </div>
                   <span className="text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-stone-100 text-stone-700">
@@ -180,7 +180,7 @@ export const TrendAnalytics: React.FC<TrendAnalyticsProps> = ({ onNavigate }) =>
               </div>
 
               {/* Factor breakdown bars */}
-              <div className="grid grid-cols-5 gap-1.5 pt-1 text-[10px] font-mono-exam text-[#57534E]">
+              <div className="grid grid-cols-5 gap-1.5 pt-1 text-[10px] font-mono-exam text-[#555555]">
                 {[
                   ['Recurrence', t.factor_breakdown.multi_year_recurrence],
                   ['Recency', t.factor_breakdown.recency],
@@ -188,25 +188,25 @@ export const TrendAnalytics: React.FC<TrendAnalyticsProps> = ({ onNavigate }) =>
                   ['Profile', t.factor_breakdown.profile_relevance],
                   ['Gaps', t.factor_breakdown.practice_gaps],
                 ].map(([label, val]) => (
-                  <div key={label as string} className="bg-[#FAF9F6] border border-[#ECEAE4] rounded p-1.5">
+                  <div key={label as string} className="bg-[#faf9f7] border border-[#ECEAE4] rounded p-1.5">
                     <div className="truncate">{label}</div>
-                    <div className="font-semibold text-[#18181B]">{Number(val).toFixed(0)}</div>
+                    <div className="font-semibold text-[#111111]">{Number(val).toFixed(0)}</div>
                   </div>
                 ))}
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs pt-1">
-                <div className="p-2.5 rounded-lg bg-[#FAF9F6] border border-[#ECEAE4]">
-                  <div className="text-[10px] font-semibold uppercase tracking-wider text-[#57534E] mb-1">
+                <div className="p-2.5 rounded-lg bg-[#faf9f7] border border-[#ECEAE4]">
+                  <div className="text-[10px] font-semibold uppercase tracking-wider text-[#555555] mb-1">
                     Historical Evidence
                   </div>
-                  <p className="text-[#27272A] leading-snug">{t.historical_evidence}</p>
+                  <p className="text-[#222222] leading-snug">{t.historical_evidence}</p>
                 </div>
-                <div className="p-2.5 rounded-lg bg-[#F7F9FC] border border-[#1E3A5F]/15">
-                  <div className="text-[10px] font-semibold uppercase tracking-wider text-[#1E3A5F] mb-1">
+                <div className="p-2.5 rounded-lg bg-[#F7F9FC] border border-[#111111]/15">
+                  <div className="text-[10px] font-semibold uppercase tracking-wider text-[#111111] mb-1">
                     Model Interpretation
                   </div>
-                  <p className="text-[#27272A] leading-snug">{t.model_interpretation}</p>
+                  <p className="text-[#222222] leading-snug">{t.model_interpretation}</p>
                 </div>
               </div>
 
@@ -230,7 +230,7 @@ export const TrendAnalytics: React.FC<TrendAnalyticsProps> = ({ onNavigate }) =>
                       themeId: t.theme_id,
                     })
                   }
-                  className="inline-flex items-center gap-1 text-xs font-medium text-[#1E3A5F] hover:underline cursor-pointer"
+                  className="inline-flex items-center gap-1 text-xs font-medium text-[#111111] hover:underline cursor-pointer"
                 >
                   Practise Theme
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -243,12 +243,12 @@ export const TrendAnalytics: React.FC<TrendAnalyticsProps> = ({ onNavigate }) =>
 
       {/* Meaningful Charts: Category Frequency & Year Trends */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <section className="bg-white border border-[#E4E1DA] rounded-xl p-6 space-y-4">
+        <section className="bg-white border border-[#dddddd] rounded-xl p-6 space-y-4">
           <div>
             <h2 className="font-serif-editorial text-xl font-medium">
               Historical Bank Category Distribution
             </h2>
-            <p className="text-xs text-[#78716C] mt-0.5">
+            <p className="text-xs text-[#666666] mt-0.5">
               Count of imported historical questions per category ({data.dataset_summary.total_records}{' '}
               total).
             </p>
@@ -261,24 +261,24 @@ export const TrendAnalytics: React.FC<TrendAnalyticsProps> = ({ onNavigate }) =>
                 margin={{ top: 4, right: 20, left: 10, bottom: 4 }}
               >
                 <CartesianGrid strokeDasharray="3 3" stroke="#ECEAE4" horizontal={false} />
-                <XAxis type="number" allowDecimals={false} tick={{ fontSize: 11, fill: '#78716C' }} />
-                <YAxis type="category" dataKey="category" width={132} tick={{ fontSize: 12, fill: '#27272A' }} />
+                <XAxis type="number" allowDecimals={false} tick={{ fontSize: 11, fill: '#666666' }} />
+                <YAxis type="category" dataKey="category" width={132} tick={{ fontSize: 12, fill: '#222222' }} />
                 <Tooltip />
-                <Bar dataKey="count" name="Historical Prompts" fill="#1E3A5F" radius={[0, 4, 4, 0]} barSize={16} />
+                <Bar dataKey="count" name="Historical Prompts" fill="#111111" radius={[0, 4, 4, 0]} barSize={16} />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </section>
 
-        <section className="bg-white border border-[#E4E1DA] rounded-xl p-6 space-y-4">
+        <section className="bg-white border border-[#dddddd] rounded-xl p-6 space-y-4">
           <div>
             <h2 className="font-serif-editorial text-xl font-medium">Year-Wise Record Volume</h2>
-            <p className="text-xs text-[#78716C] mt-0.5">
+            <p className="text-xs text-[#666666] mt-0.5">
               Distribution of imported prompts across known examination years (plus Unknown year).
             </p>
           </div>
           {data.year_trends.length === 0 ? (
-            <div className="h-64 flex items-center justify-center border border-dashed border-[#D8D4CB] rounded-lg text-xs text-[#78716C]">
+            <div className="h-64 flex items-center justify-center border border-dashed border-[#dddddd] rounded-lg text-xs text-[#666666]">
               Import historical questions to populate year-wise trends.
             </div>
           ) : (
@@ -286,8 +286,8 @@ export const TrendAnalytics: React.FC<TrendAnalyticsProps> = ({ onNavigate }) =>
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={data.year_trends} margin={{ top: 8, right: 16, left: 0, bottom: 8 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#ECEAE4" vertical={false} />
-                  <XAxis dataKey="year" tick={{ fontSize: 11, fill: '#57534E' }} />
-                  <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#78716C' }} />
+                  <XAxis dataKey="year" tick={{ fontSize: 11, fill: '#555555' }} />
+                  <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#666666' }} />
                   <Tooltip />
                   <Bar dataKey="total" name="Questions" fill="#475569" radius={[4, 4, 0, 0]} barSize={28} />
                 </BarChart>
@@ -299,16 +299,16 @@ export const TrendAnalytics: React.FC<TrendAnalyticsProps> = ({ onNavigate }) =>
 
       {/* Category Practice Balance + Unrepresented Topics */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <section className="lg:col-span-7 bg-white border border-[#E4E1DA] rounded-xl p-6 space-y-4">
+        <section className="lg:col-span-7 bg-white border border-[#dddddd] rounded-xl p-6 space-y-4">
           <div className="flex items-center gap-2">
-            <Layers className="w-4 h-4 text-[#1E3A5F]" />
+            <Layers className="w-4 h-4 text-[#111111]" />
             <h2 className="font-serif-editorial text-xl font-medium">
               Category Practice Balance & Weighted Share
             </h2>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
-              <thead className="bg-[#FAF9F6] text-left uppercase tracking-wider text-[#57534E]">
+              <thead className="bg-[#faf9f7] text-left uppercase tracking-wider text-[#555555]">
                 <tr>
                   <th className="px-3 py-2.5">Category</th>
                   <th className="px-3 py-2.5 text-right">Bank</th>
@@ -321,7 +321,7 @@ export const TrendAnalytics: React.FC<TrendAnalyticsProps> = ({ onNavigate }) =>
               <tbody className="divide-y divide-[#ECEAE4]">
                 {data.category_priorities.map((c) => (
                   <tr key={c.category}>
-                    <td className="px-3 py-2.5 font-medium text-[#18181B]">
+                    <td className="px-3 py-2.5 font-medium text-[#111111]">
                       {c.category}
                       {c.is_under_practised && (
                         <span className="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200">
@@ -331,10 +331,10 @@ export const TrendAnalytics: React.FC<TrendAnalyticsProps> = ({ onNavigate }) =>
                     </td>
                     <td className="px-3 py-2.5 text-right font-mono-exam">{c.historical_count}</td>
                     <td className="px-3 py-2.5 text-right font-mono-exam">{c.practice_attempts}</td>
-                    <td className="px-3 py-2.5 text-right font-mono-exam text-[#78716C]">
+                    <td className="px-3 py-2.5 text-right font-mono-exam text-[#666666]">
                       {c.balanced_weight}%
                     </td>
-                    <td className="px-3 py-2.5 text-right font-mono-exam text-[#1E3A5F] font-medium">
+                    <td className="px-3 py-2.5 text-right font-mono-exam text-[#111111] font-medium">
                       {c.weighted_practice_share}%
                     </td>
                     <td className="px-3 py-2.5 text-right font-mono-exam font-semibold">
@@ -347,7 +347,7 @@ export const TrendAnalytics: React.FC<TrendAnalyticsProps> = ({ onNavigate }) =>
           </div>
         </section>
 
-        <section className="lg:col-span-5 bg-white border border-[#E4E1DA] rounded-xl p-6 space-y-4">
+        <section className="lg:col-span-5 bg-white border border-[#dddddd] rounded-xl p-6 space-y-4">
           <h2 className="font-serif-editorial text-xl font-medium">
             Topics Missing From Your Bank ({data.unrepresented_topics.length})
           </h2>
@@ -363,9 +363,9 @@ export const TrendAnalytics: React.FC<TrendAnalyticsProps> = ({ onNavigate }) =>
                     <span className="text-[10px] uppercase font-semibold px-1.5 py-0.5 rounded bg-stone-100 text-stone-700">
                       {u.type}
                     </span>
-                    <span className="font-medium text-[#18181B]">{u.name}</span>
+                    <span className="font-medium text-[#111111]">{u.name}</span>
                   </div>
-                  <p className="text-[#78716C] mt-0.5">{u.detail}</p>
+                  <p className="text-[#666666] mt-0.5">{u.detail}</p>
                 </div>
               ))}
             </div>
@@ -374,15 +374,15 @@ export const TrendAnalytics: React.FC<TrendAnalyticsProps> = ({ onNavigate }) =>
       </div>
 
       {/* Reference Taxonomy Context (Dnerd Studio disclaimer) */}
-      <section className="bg-[#FAF9F6] border border-[#E4E1DA] rounded-xl p-5 space-y-2 text-xs text-[#57534E]">
-        <div className="font-semibold text-[#18181B]">
+      <section className="bg-[#faf9f7] border border-[#dddddd] rounded-xl p-5 space-y-2 text-xs text-[#555555]">
+        <div className="font-semibold text-[#111111]">
           Reference Collection Note ({data.dnerd_reference_note.total_prompts_observed} Observed Prompts •{' '}
           {data.dnerd_reference_note.default_prompt_time_minutes}-min default)
         </div>
         <p className="leading-relaxed">{data.dnerd_reference_note.disclaimer}</p>
         <div className="flex flex-wrap gap-2 pt-1 font-mono-exam text-[11px]">
           {Object.entries(data.dnerd_reference_note.website_tag_counts).map(([k, v]) => (
-            <span key={k} className="px-2 py-0.5 rounded bg-white border border-[#E4E1DA]">
+            <span key={k} className="px-2 py-0.5 rounded bg-white border border-[#dddddd]">
               {k}: {v}
             </span>
           ))}

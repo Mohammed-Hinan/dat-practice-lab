@@ -211,12 +211,34 @@ const TcsIonBadge: React.FC<{
   );
 };
 
+const PREP_PAGE_SIZE = 25;
+
+function stripOptionPrefix(text: string): string {
+  return String(text || '')
+    .replace(/^\s*(?:\(?[A-Da-d]\)?[\.\)\:\-]\s+)/, '')
+    .trim();
+}
+
+function normalizeSectionLabel(raw: string): string {
+  return String(raw || '')
+    .replace(/\s+/g, ' ')
+    .replace(/\bSection\s+1\b/gi, 'Section I')
+    .replace(/\bSection\s+2\b/gi, 'Section II')
+    .replace(/\bSection\s+3\b/gi, 'Section III')
+    .trim();
+}
+
 interface PartAStudioProps {
   initialTopicCategory?: string | null;
   profileCode?: string;
+  resumeCbtTrigger?: number;
 }
 
-export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, profileCode }) => {
+export const PartAStudio: React.FC<PartAStudioProps> = ({
+  initialTopicCategory,
+  profileCode,
+  resumeCbtTrigger = 0,
+}) => {
   const activeProfileCode = profileCode || getActiveProfileCode();
   const [tab, setTab] = useState<StudioTab>('cbt');
   const [archivesOpen, setArchivesOpen] = useState(false);
@@ -230,6 +252,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
   const [loading, setLoading] = useState(true);
 
   const {
+    activeTimer,
     getTimer,
     getElapsedSeconds,
     startOrResumeTimer,
@@ -237,11 +260,13 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
     toggleTimer,
     pauseTimer,
     finishTimer,
+    clearTimer,
     updateTimerMeta,
   } = useActiveTimer();
 
   // CBT Exam Runner State
   const [activePaper, setActivePaper] = useState<PartACBTPaper | null>(null);
+  const [pausedPaper, setPausedPaper] = useState<PartACBTPaper | null>(null);
   const [currentIdx, setCurrentIdx] = useState(0);
   const [responses, setResponses] = useState<Record<string, string>>({});
   const [visited, setVisited] = useState<Record<string, boolean>>({});
@@ -288,6 +313,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
   const [prepAIOnly, setPrepAIOnly] = useState(false);
   const [prepFocusMode, setPrepFocusMode] = useState(true);
   const [prepFocusIdx, setPrepFocusIdx] = useState(0);
+  const [prepListPage, setPrepListPage] = useState(1);
   const [prepResponses, setPrepResponses] = useState<Record<string, string>>({});
   const [prepChecked, setPrepChecked] = useState<Record<string, boolean>>({});
   const [notesOpen, setNotesOpen] = useState(false);
@@ -422,6 +448,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
   }, [activePaper, examSubmitted]);
 
   const startCBTExam = (paper: PartACBTPaper) => {
+    setPausedPaper(null);
     setActivePaper(paper);
     setCurrentIdx(0);
     setResponses({});
@@ -445,6 +472,38 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
       tabSection: 'part_a',
     });
   };
+
+  const resumablePaper = useMemo(() => {
+    if (activePaper) return null;
+    if (activeTimer && activeTimer.key.startsWith('part_a:') && activeTimer.status !== 'done') {
+      const targetId = activeTimer.key.slice('part_a:'.length);
+      if (pausedPaper && pausedPaper.id === targetId) return pausedPaper;
+      return papers.find((p) => p.id === targetId) || null;
+    }
+    return null;
+  }, [activePaper, activeTimer, pausedPaper, papers]);
+
+  const resumePausedCBT = () => {
+    const target = resumablePaper;
+    if (!target) return;
+    setTab('cbt');
+    setActivePaper(target);
+    setPausedPaper(null);
+    setExamSubmitted(false);
+    const key = `part_a:${target.id}`;
+    startOrResumeTimer(key, {
+      label: `${target.exam} CBT • Q${currentIdx + 1}/${target.questions.length}`,
+      totalSeconds: target.duration_minutes * 60,
+      tabSection: 'part_a',
+    });
+  };
+
+  useEffect(() => {
+    if (resumeCbtTrigger > 0 && resumablePaper) {
+      resumePausedCBT();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [resumeCbtTrigger]);
 
   const navigateToQuestion = (idx: number) => {
     if (!activePaper) return;
@@ -627,6 +686,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
     if (cbtTimerKey) {
       finishTimer(cbtTimerKey);
     }
+    setPausedPaper(null);
     setExamSubmitted(true);
     setConfirmSubmitOpen(false);
     setQuestionPaperModalOpen(false);
@@ -666,7 +726,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
   // Filtered Prep Lab questions
   const prepSections = useMemo(() => {
     const base = prepExam === 'ALL' ? allQuestions : allQuestions.filter((q) => q.exam === prepExam);
-    return Array.from(new Set(base.map((q) => q.section)));
+    return Array.from(new Set(base.map((q) => normalizeSectionLabel(q.section)).filter(Boolean)));
   }, [allQuestions, prepExam]);
 
   const visualCount = useMemo(
@@ -807,7 +867,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
     return allQuestions.filter((q) => {
       if (prepExam !== 'ALL' && q.exam !== prepExam) return false;
       if (prepCategory !== 'ALL' && q.category !== prepCategory) return false;
-      if (prepSection !== 'ALL' && q.section !== prepSection) return false;
+      if (prepSection !== 'ALL' && normalizeSectionLabel(q.section) !== prepSection) return false;
       if (prepType !== 'ALL' && q.question_type !== prepType) return false;
       if (prepStatusFilter !== 'ALL') {
         const st = questionProgress[q.id]?.status;
@@ -823,6 +883,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
 
   useEffect(() => {
     setPrepFocusIdx(0);
+    setPrepListPage(1);
   }, [prepExam, prepCategory, prepSection, prepType, prepStatusFilter, prepVisualOnly, prepAIOnly]);
 
   const visualPapers = useMemo(
@@ -841,12 +902,23 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
     [archivePapers, archiveExamFilter]
   );
 
+  const prepTotalPages = useMemo(
+    () => Math.max(1, Math.ceil(filteredPrepQuestions.length / PREP_PAGE_SIZE)),
+    [filteredPrepQuestions.length]
+  );
+  const safePrepPage = Math.min(prepListPage, prepTotalPages);
+
   const displayedPrepQuestions = useMemo(() => {
-    if (!prepFocusMode) return filteredPrepQuestions.map((q, idx) => ({ q, idx }));
+    if (!prepFocusMode) {
+      const start = (safePrepPage - 1) * PREP_PAGE_SIZE;
+      return filteredPrepQuestions
+        .slice(start, start + PREP_PAGE_SIZE)
+        .map((q, i) => ({ q, idx: start + i }));
+    }
     const clampedIdx = Math.min(prepFocusIdx, Math.max(0, filteredPrepQuestions.length - 1));
     const item = filteredPrepQuestions[clampedIdx];
     return item ? [{ q: item, idx: clampedIdx }] : [];
-  }, [prepFocusMode, prepFocusIdx, filteredPrepQuestions]);
+  }, [prepFocusMode, prepFocusIdx, safePrepPage, filteredPrepQuestions]);
 
   const openImageZoom = (src: string, title: string) => {
     setZoomedImage({ src, title });
@@ -971,6 +1043,19 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
       });
     };
 
+    const retryCurrentDrillQ = () => {
+      setStudyDrill((prev) => {
+        if (!prev) return null;
+        const nextChecked = { ...prev.checked };
+        delete nextChecked[q.id];
+        return {
+          ...prev,
+          checked: nextChecked,
+          answers: { ...prev.answers, [q.id]: '' },
+        };
+      });
+    };
+
     const showPromptText =
       !q.image_url ||
       q.is_ai_generated ||
@@ -1007,7 +1092,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
               <button
                 type="button"
                 onClick={() => startStudyDrill(studyDrill.category, nextOffset)}
-                className="inline-flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-lg bg-[#111111] text-white hover:bg-[#222222] cursor-pointer"
+                className="juice-btn juice-btn-primary text-xs px-3.5 py-2"
               >
                 {nextOffset === 0 ? 'Restart Set 1' : 'Next 10 Qs →'}
               </button>
@@ -1155,7 +1240,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
                     <span className="font-mono-exam font-bold text-xs px-1.5 py-0.5 rounded bg-white border border-[#D6D3CD] shrink-0 mt-0.5">
                       {letter}
                     </span>
-                    <span className="flex-1">{opt}</span>
+                    <span className="flex-1">{stripOptionPrefix(opt)}</span>
                   </button>
                 );
               })}
@@ -1164,40 +1249,50 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
 
           {/* Action Bar: Check Answer & Solution */}
           <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#F0EDE6]">
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               {!isChecked ? (
                 <button
                   type="button"
                   onClick={checkCurrentDrillQ}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold px-4 py-2 rounded-lg bg-[#111111] text-white hover:bg-[#222222] cursor-pointer"
+                  className="juice-btn juice-btn-primary text-xs px-4 py-2"
                 >
                   <CheckCircle2 className="w-4 h-4" />
                   Check Answer &amp; Solution
                 </button>
               ) : (
-                <span
-                  className={`inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-lg ${
-                    isCorrect
-                      ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                      : userAns
-                        ? 'bg-rose-50 text-rose-800 border border-rose-200'
-                        : 'bg-amber-50 text-amber-800 border border-amber-200'
-                  }`}
-                >
-                  {isCorrect ? (
-                    <>
-                      <CheckCircle2 className="w-4 h-4" /> Correct!
-                    </>
-                  ) : userAns ? (
-                    <>
-                      <XCircle className="w-4 h-4" /> Incorrect • Answer: {q.correct_answer}
-                    </>
-                  ) : (
-                    <>
-                      <Info className="w-4 h-4" /> Answer: {q.correct_answer}
-                    </>
-                  )}
-                </span>
+                <>
+                  <span
+                    className={`inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-lg ${
+                      isCorrect
+                        ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                        : userAns
+                          ? 'bg-rose-50 text-rose-800 border border-rose-200'
+                          : 'bg-amber-50 text-amber-800 border border-amber-200'
+                    }`}
+                  >
+                    {isCorrect ? (
+                      <>
+                        <CheckCircle2 className="w-4 h-4" /> Correct!
+                      </>
+                    ) : userAns ? (
+                      <>
+                        <XCircle className="w-4 h-4" /> Incorrect • Answer: {q.correct_answer}
+                      </>
+                    ) : (
+                      <>
+                        <Info className="w-4 h-4" /> Answer: {q.correct_answer}
+                      </>
+                    )}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={retryCurrentDrillQ}
+                    className="juice-btn juice-btn-white text-xs px-3 py-1.5"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    Try Again
+                  </button>
+                </>
               )}
             </div>
 
@@ -1210,7 +1305,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
                     prev ? { ...prev, currentIdx: Math.max(0, prev.currentIdx - 1) } : null
                   )
                 }
-                className="inline-flex items-center gap-1 text-xs font-semibold px-3 py-2 rounded-lg border border-[#dddddd] bg-white hover:bg-[#f7f6f4] disabled:opacity-40 cursor-pointer"
+                className="juice-btn juice-btn-white text-xs px-3.5 py-2 disabled:opacity-40"
               >
                 <ChevronLeft className="w-3.5 h-3.5" />
                 Previous
@@ -1225,7 +1320,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
                         : null
                     )
                   }
-                  className="inline-flex items-center gap-1 text-xs font-semibold px-3.5 py-2 rounded-lg bg-[#111111] text-white hover:bg-[#111111] cursor-pointer"
+                  className="juice-btn juice-btn-primary text-xs px-4 py-2"
                 >
                   Next
                   <ChevronRight className="w-3.5 h-3.5" />
@@ -1235,7 +1330,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
                   <button
                     type="button"
                     onClick={() => startStudyDrill(studyDrill.category, nextOffset)}
-                    className="inline-flex items-center gap-1 text-xs font-semibold px-3.5 py-2 rounded-lg bg-[#111111] text-white hover:bg-[#222222] cursor-pointer"
+                    className="juice-btn juice-btn-primary text-xs px-4 py-2"
                   >
                     {nextOffset === 0 ? 'Restart Set 1' : 'Next 10 Qs →'}
                   </button>
@@ -1397,6 +1492,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
               type="button"
               onClick={() => {
                 if (cbtTimerKey) pauseTimer(cbtTimerKey);
+                setPausedPaper(activePaper);
                 setActivePaper(null);
               }}
               className="px-2.5 py-1 rounded-[2px] bg-white/10 hover:bg-[#c92a2a] border border-white/20 cursor-pointer font-semibold text-[11px]"
@@ -2524,6 +2620,42 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
         </div>
       </header>
 
+      {resumablePaper && (
+        <div className="juice-card px-4 py-3 flex flex-wrap items-center justify-between gap-3 bg-white">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="w-2.5 h-2.5 rounded-full bg-[#f59e0b] shrink-0" />
+            <div className="min-w-0">
+              <div className="text-xs font-bold text-[#111111] truncate">
+                Paused CBT Session: {resumablePaper.title}
+              </div>
+              <div className="text-[11px] text-[#666666]">
+                Your question responses &amp; timer are preserved ({formatDuration(Math.max(0, resumablePaper.duration_minutes * 60 - getElapsedSeconds(`part_a:${resumablePaper.id}`)))} left).
+              </div>
+            </div>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                clearTimer(`part_a:${resumablePaper.id}`);
+                setPausedPaper(null);
+              }}
+              className="juice-btn juice-btn-white text-xs px-3 py-1.5"
+            >
+              Dismiss
+            </button>
+            <button
+              type="button"
+              onClick={resumePausedCBT}
+              className="juice-btn juice-btn-primary text-xs px-4 py-1.5"
+            >
+              <Play className="w-3.5 h-3.5" />
+              Resume CBT
+            </button>
+          </div>
+        </div>
+      )}
+
       {loading ? (
         <div className="py-12 text-center text-sm text-[#777777]">Loading Part A papers...</div>
       ) : tab === 'cbt' ? (
@@ -2978,7 +3110,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
                 )}
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
                 {categorySummaries.map((cs) => {
                   const isSelected = prepCategory === cs.category;
                   let catCorrect = 0;
@@ -3064,7 +3196,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
                         <button
                           type="button"
                           onClick={() => startStudyDrill(cs.category, 0)}
-                          className="inline-flex items-center gap-1 text-[10.5px] font-bold px-2.5 py-1 rounded bg-[#111111] text-white hover:bg-[#222222] cursor-pointer"
+                          className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1.5 rounded-md bg-[#111111] text-white hover:bg-[#222222] whitespace-nowrap cursor-pointer"
                           title="Practice 10 questions with instant step-by-step solutions"
                         >
                           <BookOpen className="w-3 h-3" />
@@ -3073,7 +3205,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
                         <button
                           type="button"
                           onClick={() => startCategoryCBTDrill(cs.category, 10)}
-                          className="text-[11px] font-semibold text-[#666666] hover:text-[#111111] hover:underline cursor-pointer"
+                          className="juice-chip text-[11px] font-semibold px-2.5 py-1 whitespace-nowrap cursor-pointer"
                           title="10 questions, 15 min timed CBT"
                         >
                           15m Timed
@@ -3094,11 +3226,12 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
             </div>
 
             <select
+              aria-label="Filter by category"
               value={prepCategory}
               onChange={(e) => setPrepCategory(e.target.value)}
               className="text-xs px-3 py-1.5 rounded-lg border border-[#dddddd] bg-white font-medium max-w-[240px]"
             >
-              <option value="ALL">All Categories (10)</option>
+              <option value="ALL">All Categories ({categorySummaries.length || 10})</option>
               {categorySummaries.map((cs) => (
                 <option key={cs.category} value={cs.category}>
                   {cs.category} ({cs.total})
@@ -3107,6 +3240,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
             </select>
 
             <select
+              aria-label="Filter by exam"
               value={prepExam}
               onChange={(e) => {
                 setPrepExam(e.target.value as 'ALL' | 'CEED' | 'UCEED' | 'NIFT');
@@ -3121,6 +3255,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
             </select>
 
             <select
+              aria-label="Filter by section"
               value={prepSection}
               onChange={(e) => setPrepSection(e.target.value)}
               className="text-xs px-3 py-1.5 rounded-lg border border-[#dddddd] bg-white font-medium"
@@ -3134,6 +3269,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
             </select>
 
             <select
+              aria-label="Filter by question type"
               value={prepType}
               onChange={(e) => setPrepType(e.target.value)}
               className="text-xs px-3 py-1.5 rounded-lg border border-[#dddddd] bg-white font-medium"
@@ -3145,6 +3281,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
             </select>
 
             <select
+              aria-label="Filter by progress status"
               value={prepStatusFilter}
               onChange={(e) => setPrepStatusFilter(e.target.value as 'ALL' | 'UNATTEMPTED' | 'WRONG' | 'CORRECT')}
               className="text-xs px-3 py-1.5 rounded-lg border border-[#dddddd] bg-white font-medium"
@@ -3252,6 +3389,35 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
                 disabled={prepFocusIdx >= filteredPrepQuestions.length - 1}
                 onClick={() => setPrepFocusIdx((i) => Math.min(filteredPrepQuestions.length - 1, i + 1))}
                 className="inline-flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-lg bg-[#111111] text-white hover:bg-[#222222] disabled:opacity-40 cursor-pointer"
+              >
+                Next
+                <ChevronRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          )}
+
+          {/* List View Top Pagination Bar */}
+          {!prepFocusMode && filteredPrepQuestions.length > PREP_PAGE_SIZE && (
+            <div className="flex flex-wrap items-center justify-between gap-2 bg-white border border-[#dddddd] rounded-xl px-4 py-2.5">
+              <button
+                type="button"
+                disabled={safePrepPage <= 1}
+                onClick={() => setPrepListPage((p) => Math.max(1, p - 1))}
+                className="juice-btn juice-btn-white text-xs px-3 py-1.5 disabled:opacity-40"
+              >
+                <ChevronLeft className="w-3.5 h-3.5" />
+                Previous
+              </button>
+              <span className="font-mono-exam text-xs font-semibold text-[#111111]">
+                Page {safePrepPage} of {prepTotalPages} • Showing {(safePrepPage - 1) * PREP_PAGE_SIZE + 1}–
+                {Math.min(safePrepPage * PREP_PAGE_SIZE, filteredPrepQuestions.length)} of{' '}
+                {filteredPrepQuestions.length}
+              </span>
+              <button
+                type="button"
+                disabled={safePrepPage >= prepTotalPages}
+                onClick={() => setPrepListPage((p) => Math.min(prepTotalPages, p + 1))}
+                className="juice-btn juice-btn-white text-xs px-3 py-1.5 disabled:opacity-40"
               >
                 Next
                 <ChevronRight className="w-3.5 h-3.5" />
@@ -3426,7 +3592,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
                             ) : (
                               <>
                                 <span className="font-mono-exam font-bold text-[#111111]">({letter})</span>
-                                <span>{opt}</span>
+                                <span>{stripOptionPrefix(opt)}</span>
                               </>
                             )}
                           </button>
@@ -3497,6 +3663,41 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
               );
             })}
           </div>
+
+          {/* List View Bottom Pagination Bar */}
+          {!prepFocusMode && filteredPrepQuestions.length > PREP_PAGE_SIZE && (
+            <div className="flex flex-wrap items-center justify-between gap-2 bg-white border border-[#dddddd] rounded-xl px-4 py-2.5">
+              <button
+                type="button"
+                disabled={safePrepPage <= 1}
+                onClick={() => {
+                  setPrepListPage((p) => Math.max(1, p - 1));
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className="juice-btn juice-btn-white text-xs px-3 py-1.5 disabled:opacity-40"
+              >
+                <ChevronLeft className="w-3.5 h-3.5" />
+                Previous
+              </button>
+              <span className="font-mono-exam text-xs font-semibold text-[#111111]">
+                Page {safePrepPage} of {prepTotalPages} • Showing {(safePrepPage - 1) * PREP_PAGE_SIZE + 1}–
+                {Math.min(safePrepPage * PREP_PAGE_SIZE, filteredPrepQuestions.length)} of{' '}
+                {filteredPrepQuestions.length}
+              </span>
+              <button
+                type="button"
+                disabled={safePrepPage >= prepTotalPages}
+                onClick={() => {
+                  setPrepListPage((p) => Math.min(prepTotalPages, p + 1));
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className="juice-btn juice-btn-white text-xs px-3 py-1.5 disabled:opacity-40"
+              >
+                Next
+                <ChevronRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          )}
         </div>
       )}
 

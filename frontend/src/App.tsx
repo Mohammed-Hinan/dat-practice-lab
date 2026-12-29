@@ -60,7 +60,7 @@ const SECONDARY_NAV_ITEMS: {
   icon: React.ComponentType<{ className?: string }>;
   badge?: string;
 }[] = [
-  { id: 'forecast_2027', label: 'NID 2027 Forecast', icon: TrendingUp, badge: 'New' },
+  { id: 'forecast_2027', label: 'NID 2026 DNA & Sheets', icon: TrendingUp, badge: 'New' },
   { id: 'bank', label: 'Question Bank', icon: BookOpen },
   ...(isLocalEnv ? [{ id: 'visual_library' as NavSection, label: 'Visual Library', icon: BookOpen }] : []),
 ];
@@ -74,11 +74,12 @@ export default function App() {
 }
 
 function AppShell() {
-  const { activeTimer } = useActiveTimer();
+  const { activeTimer, clearTimer } = useActiveTimer();
   const [section, setSection] = useState<NavSection>('generate');
   const [visitedSections, setVisitedSections] = useState<Set<NavSection>>(() => new Set(['generate']));
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [partAInitialCategory, setPartAInitialCategory] = useState<string | null>(null);
+  const [resumePartACounter, setResumePartACounter] = useState(0);
   const [authUser, setAuthUser] = useState<AuthUser | null>(() => getStoredAuthUser());
   const [authMode, setAuthMode] = useState<'register' | 'login'>(() =>
     hadPriorAccount() ? 'login' : 'register'
@@ -297,7 +298,7 @@ function AppShell() {
           </div>
 
           {isMixedContent ? (
-            <div className="space-y-2 text-xs text-[#44403C] bg-amber-50 border border-amber-200 rounded-lg p-3.5">
+            <div className="space-y-2 text-xs text-[#444444] bg-amber-50 border border-amber-200 rounded-lg p-3.5">
               <p className="font-semibold text-amber-900">⚠️ Browser Security Block (Mixed Content):</p>
               <p>Your web app is loaded securely over <strong>HTTPS</strong>, but your API endpoint is configured with insecure <code>http://</code>. Web browsers automatically block this.</p>
               <p className="font-mono-exam text-[11px] bg-white/70 p-2 rounded border border-amber-200">
@@ -305,7 +306,7 @@ function AppShell() {
               </p>
             </div>
           ) : isMissingCloudEnv ? (
-            <div className="space-y-2 text-xs text-[#44403C] bg-sky-50 border border-sky-200 rounded-lg p-3.5">
+            <div className="space-y-2 text-xs text-[#444444] bg-sky-50 border border-sky-200 rounded-lg p-3.5">
               <p className="font-semibold text-sky-950">🌐 Missing Backend Cloud URL on Vercel:</p>
               <p>Your frontend is deployed to the cloud, but doesn't know where your backend lives yet.</p>
               <ol className="list-decimal list-inside space-y-1 font-sans text-sky-900 pl-1">
@@ -316,8 +317,8 @@ function AppShell() {
               </ol>
             </div>
           ) : (
-            <div className="space-y-2 text-xs text-[#44403C] bg-[#FAF9F6] border border-[#E4E1DA] rounded-lg p-3.5">
-              <p className="font-semibold text-[#18181B]">💡 How to resolve:</p>
+            <div className="space-y-2 text-xs text-[#444444] bg-[#faf9f7] border border-[#dddddd] rounded-lg p-3.5">
+              <p className="font-semibold text-[#111111]">💡 How to resolve:</p>
               {isCloudHost ? (
                 <p className="leading-relaxed">
                   If your backend is hosted on Render (free tier), it may take <strong>30–50 seconds</strong> to wake up from idle on the first request.
@@ -325,7 +326,7 @@ function AppShell() {
               ) : (
                 <>
                   <p>Ensure your local backend server is running in terminal:</p>
-                  <pre className="font-mono-exam text-[11px] bg-white p-2.5 rounded border border-[#E4E1DA] text-[#27272A] overflow-x-auto">
+                  <pre className="font-mono-exam text-[11px] bg-white p-2.5 rounded border border-[#dddddd] text-[#111111] overflow-x-auto">
                     cd backend && .venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8000
                   </pre>
                 </>
@@ -628,19 +629,35 @@ function AppShell() {
       {/* Active Question / Exam Frosted Clock in Sidebar */}
       {activeTimer && (
         <div className="py-3 border-t border-[#dddddd]">
-          <div className="text-[10px] font-semibold uppercase tracking-widest text-[#777777] mb-1.5 flex items-center justify-between gap-2">
-            <span>Active Timer</span>
-            <div className="flex items-center gap-1.5 min-w-0">
-              <span className="truncate text-[#111111] font-mono-exam">{activeTimer.label}</span>
-              {activeTimer.tabSection && activeTimer.tabSection !== section && (
-                <button
-                  type="button"
-                  onClick={() => handleNavigate(activeTimer.tabSection!)}
-                  className="text-[10px] font-semibold text-[#df2924] underline shrink-0 cursor-pointer"
-                >
-                  Open
-                </button>
-              )}
+          <div className="text-[10.5px] font-semibold uppercase tracking-wider text-[#777777] mb-1.5 flex items-center justify-between gap-1.5">
+            <span className="truncate min-w-0 flex-1 text-[#111111] font-mono-exam" title={activeTimer.label}>
+              {activeTimer.label}
+            </span>
+            <div className="flex items-center gap-1 shrink-0">
+              {activeTimer.tabSection &&
+                (activeTimer.tabSection !== section || activeTimer.key.startsWith('part_a:')) && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      handleNavigate(activeTimer.tabSection!);
+                      if (activeTimer.key.startsWith('part_a:')) {
+                        setResumePartACounter((n) => n + 1);
+                      }
+                    }}
+                    className="text-[11px] font-semibold text-[#df2924] hover:underline whitespace-nowrap cursor-pointer px-1"
+                  >
+                    {activeTimer.key.startsWith('part_a:') ? 'Resume CBT' : 'Open'}
+                  </button>
+                )}
+              <button
+                type="button"
+                onClick={() => clearTimer(activeTimer.key)}
+                aria-label="Dismiss active timer"
+                title="Dismiss timer"
+                className="min-w-[28px] min-h-[28px] inline-flex items-center justify-center rounded-md text-[#666666] hover:text-[#111111] hover:bg-[#eceae4] cursor-pointer transition-colors"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
             </div>
           </div>
           <FrostedDigitalClock
@@ -774,6 +791,7 @@ function AppShell() {
                 key={`parta-${authUser.profile_code}`}
                 initialTopicCategory={partAInitialCategory}
                 profileCode={authUser.profile_code}
+                resumeCbtTrigger={resumePartACounter}
               />
             </div>
           )}

@@ -59,7 +59,7 @@ export const LiveCommunityPresence: React.FC<LiveCommunityPresenceProps> = ({ cl
       className={`fixed bottom-4 inset-x-0 mx-auto w-fit z-30 max-w-[94vw] transition-all duration-300 no-print select-none ${className}`}
       aria-label="Live Active Learners Presence"
     >
-      <div className="bg-white/95 backdrop-blur-md border border-[#D8D4CB] rounded-full shadow-[0_4px_16px_rgba(0,0,0,0.06)] px-3.5 py-1.5 flex items-center gap-2.5 sm:gap-3">
+      <div className="bg-white/95 backdrop-blur-md border border-[#dddddd] rounded-full shadow-[0_4px_16px_rgba(0,0,0,0.06)] px-3.5 py-1.5 flex items-center gap-2.5 sm:gap-3">
         {/* Miniature 3D Figurine */}
         <div className="relative -my-1 h-7 w-7 flex items-center justify-center shrink-0">
           <img
@@ -81,9 +81,9 @@ export const LiveCommunityPresence: React.FC<LiveCommunityPresenceProps> = ({ cl
         </div>
 
         {/* Real Live Count Only */}
-        <div className="flex items-center gap-1.5 text-xs text-[#18181B] pr-1">
-          <span className="font-mono-exam font-bold text-sm text-[#1E3A5F]">{liveCount}</span>
-          <span className="font-medium text-[#44403C]">
+        <div className="flex items-center gap-1.5 text-xs text-[#111111] pr-1">
+          <span className="font-mono-exam font-bold text-sm text-[#111111]">{liveCount}</span>
+          <span className="font-medium text-[#444444]">
             {liveCount === 1 ? 'designer practicing live' : 'designers practicing live'}
           </span>
         </div>

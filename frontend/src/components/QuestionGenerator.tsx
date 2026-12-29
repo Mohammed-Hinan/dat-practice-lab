@@ -4,13 +4,14 @@ import {
   AlertTriangle,
   ArrowRight,
   Check,
+  ChevronDown,
   Clock,
   Loader2,
   PenTool,
   Trash2,
   Zap,
 } from 'lucide-react';
-import { api } from '../api';
+import { api, getActiveProfileCode } from '../api';
 import type {
   AppSettings,
   DifficultyLevel,
@@ -51,14 +52,38 @@ const DEFAULT_NIFT_SKILLS: PartBTrackSkill[] = [
   { skill: 'Sequential Storytelling', exam: 'NIFT', category: 'Storyboard', default_marks: 30, summary: '4-stage transformations, comics & idioms', past_count: 4 },
 ];
 
-const PILL_COLORS = [
-  '#4c9a6a', // green
-  '#8b5cf6', // purple
-  '#f59e0b', // orange
-  '#dc2626', // red
-  '#3b82f6', // blue
-  '#111111', // ink
+const PILL_THEMES = [
+  { bg: '#2f6e49', text: '#ffffff' }, // deep forest green (>= 4.5:1)
+  { bg: '#6d28d9', text: '#ffffff' }, // deep studio violet (>= 4.5:1)
+  { bg: '#f59e0b', text: '#111111' }, // warm studio amber with #111111 ink (>= 4.5:1)
+  { bg: '#b91c1c', text: '#ffffff' }, // deep vermilion (>= 4.5:1)
+  { bg: '#1d4ed8', text: '#ffffff' }, // deep cobalt blue (>= 4.5:1)
+  { bg: '#111111', text: '#ffffff' }, // studio ink
 ];
+
+function getSavedCacheKey(): string {
+  return `dat_saved_prompts:${getActiveProfileCode()}`;
+}
+
+function loadLocalSavedPrompts(): GeneratedQuestion[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = window.localStorage.getItem(getSavedCacheKey());
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveLocalSavedPrompts(items: GeneratedQuestion[]): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(getSavedCacheKey(), JSON.stringify(items));
+  } catch {
+    // ignore storage quota errors
+  }
+}
 
 const MINUTE_PRESETS = [10, 15, 20, 24, 30, 45];
 const DIFFICULTY_CHIPS: DifficultyLevel[] = ['Easy', 'Medium', 'Hard', 'Random'];
@@ -104,6 +129,7 @@ export const QuestionGenerator: React.FC<QuestionGeneratorProps> = ({
   const [loadingSaved, setLoadingSaved] = useState(false);
   const [savedFilterCat, setSavedFilterCat] = useState('');
   const [viewingSaved, setViewingSaved] = useState<GeneratedQuestion | null>(null);
+  const [mobilePillarsOpen, setMobilePillarsOpen] = useState(false);
 
   const ceedSkills = trackInfo?.ceed_skills?.length ? trackInfo.ceed_skills : DEFAULT_CEED_SKILLS;
   const niftSkills = trackInfo?.nift_skills?.length ? trackInfo.nift_skills : DEFAULT_NIFT_SKILLS;
@@ -162,14 +188,21 @@ export const QuestionGenerator: React.FC<QuestionGeneratorProps> = ({
 
   const loadSaved = async () => {
     setLoadingSaved(true);
+    const localCached = loadLocalSavedPrompts();
     try {
-      const list = await api.listGeneratedQuestions({
-        saved_only: true,
-        category: savedFilterCat || undefined,
-      });
-      setSavedQuestions(list);
+      const serverAll = await api.listGeneratedQuestions({ saved_only: true });
+      const byId = new Map<string, GeneratedQuestion>();
+      for (const item of localCached) byId.set(item.id, item);
+      for (const item of serverAll) byId.set(item.id, item);
+      const merged = Array.from(byId.values());
+      saveLocalSavedPrompts(merged);
+      setSavedQuestions(
+        savedFilterCat ? merged.filter((q) => q.category === savedFilterCat) : merged
+      );
     } catch {
-      // keep existing
+      setSavedQuestions(
+        savedFilterCat ? localCached.filter((q) => q.category === savedFilterCat) : localCached
+      );
     } finally {
       setLoadingSaved(false);
     }
@@ -288,9 +321,23 @@ export const QuestionGenerator: React.FC<QuestionGeneratorProps> = ({
   };
 
   const handleDeleteSaved = async (id: string) => {
-    await api.deleteGeneratedQuestion(id);
+    try {
+      await api.deleteGeneratedQuestion(id);
+    } catch {
+      // still clear local backup if server recycled
+    }
+    const nextCache = loadLocalSavedPrompts().filter((q) => q.id !== id);
+    saveLocalSavedPrompts(nextCache);
     if (viewingSaved?.id === id) setViewingSaved(null);
     loadSaved();
+  };
+
+  const syncSavedPromptCache = (updated: GeneratedQuestion) => {
+    const existing = loadLocalSavedPrompts();
+    const nextCache = updated.is_saved
+      ? [updated, ...existing.filter((q) => q.id !== updated.id)]
+      : existing.filter((q) => q.id !== updated.id);
+    saveLocalSavedPrompts(nextCache);
   };
 
   const activeQuestion = batch[activeIdx] || null;
@@ -359,6 +406,7 @@ export const QuestionGenerator: React.FC<QuestionGeneratorProps> = ({
               <QuestionDisplay
                 question={viewingSaved}
                 onSaveToggle={(u) => {
+                  syncSavedPromptCache(u);
                   setViewingSaved(u);
                   loadSaved();
                 }}
@@ -371,6 +419,7 @@ export const QuestionGenerator: React.FC<QuestionGeneratorProps> = ({
                   Saved Prompts
                 </h2>
                 <select
+                  aria-label="Filter saved prompts by category"
                   value={savedFilterCat}
                   onChange={(e) => setSavedFilterCat(e.target.value)}
                   className="h-10 px-3 bg-white border-[1.5px] border-[#dddddd] rounded-[10px] text-[13px] font-medium text-[#111111] focus:outline-none focus:border-[#111111]"
@@ -480,6 +529,7 @@ export const QuestionGenerator: React.FC<QuestionGeneratorProps> = ({
             onRegenerate={handleRegenerateSingle}
             regenerating={generating}
             onSaveToggle={(updated) => {
+              syncSavedPromptCache(updated);
               const next = [...batch];
               next[activeIdx] = updated;
               setBatch(next);
@@ -626,33 +676,33 @@ export const QuestionGenerator: React.FC<QuestionGeneratorProps> = ({
                   id="drillsHeading"
                   className="text-[15px] font-semibold text-[#111111] inline-flex items-center gap-2"
                 >
-                  <Zap className="w-4 h-4 text-[#777777]" />
+                  <Zap className="w-4 h-4 text-[#777777] shrink-0" />
                   Quick Part A Topic Drills (10–15 min)
                 </h2>
                 <button
                   type="button"
                   onClick={() => onNavigate?.('part_a')}
-                  className="text-[13px] font-semibold text-[#111111] hover:text-[#df2924] cursor-pointer transition-colors"
+                  className="text-[13px] font-semibold text-[#111111] hover:text-[#df2924] cursor-pointer transition-colors whitespace-nowrap shrink-0"
                 >
                   View all {partACategories.reduce((sum, c) => sum + c.total, 0)} →
                 </button>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
                 {partACategories.map((cs, idx) => {
-                  const bg = PILL_COLORS[idx % PILL_COLORS.length];
+                  const theme = PILL_THEMES[idx % PILL_THEMES.length];
                   return (
                     <button
                       key={cs.category}
                       type="button"
                       onClick={() => onStartPartATopic?.(cs.category)}
-                      style={{ backgroundColor: bg }}
+                      style={{ backgroundColor: theme.bg, color: theme.text }}
                       className="juice-pill-card"
                     >
-                      <span className="text-[16px] leading-[1.25] font-semibold tracking-[-0.01em]">
+                      <span className="text-[15.5px] leading-[1.25] font-semibold tracking-[-0.01em]">
                         {cs.category}
                       </span>
-                      <span className="mt-2.5 text-[13px] font-medium opacity-92">
+                      <span className="mt-2.5 text-[13.5px] font-medium opacity-95">
                         {cs.total} Questions
                       </span>
                     </button>
@@ -768,9 +818,9 @@ export const QuestionGenerator: React.FC<QuestionGeneratorProps> = ({
                 </div>
               </div>
 
-              <div className="flex-1 min-w-[260px] flex flex-col gap-2.5">
+              <div className="flex-1 min-w-[240px] w-full sm:w-auto flex flex-col gap-2.5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[12.5px] font-semibold text-[#111111]">
+                  <span className="hidden sm:inline text-[12.5px] font-semibold text-[#111111]">
                     {examTrack === 'ceed'
                       ? 'CEED Part B Pillars'
                       : examTrack === 'nift'
@@ -778,18 +828,38 @@ export const QuestionGenerator: React.FC<QuestionGeneratorProps> = ({
                         : 'NIFT & CEED Pillars'}{' '}
                     ({allSkillsSelected ? 'All Equal' : `${activeSkillsInTrack.length} selected`})
                   </span>
+                  <button
+                    type="button"
+                    onClick={() => setMobilePillarsOpen((v) => !v)}
+                    aria-expanded={mobilePillarsOpen}
+                    className="sm:hidden w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-[10px] border-[1.5px] border-[#dddddd] bg-white text-xs font-semibold text-[#111111] cursor-pointer"
+                  >
+                    <span>
+                      Pillars: {allSkillsSelected ? `All Equal (${availableSkills.length})` : `${activeSkillsInTrack.length}/${availableSkills.length} selected`}
+                    </span>
+                    <span className="inline-flex items-center gap-1 text-[#777777]">
+                      Customize
+                      <ChevronDown
+                        className={`w-3.5 h-3.5 transition-transform ${mobilePillarsOpen ? 'rotate-180' : ''}`}
+                      />
+                    </span>
+                  </button>
                   {!allSkillsSelected && (
                     <button
                       type="button"
                       onClick={selectAllEqual}
-                      className="text-xs font-semibold text-[#df2924] hover:underline cursor-pointer"
+                      className="text-xs font-semibold text-[#df2924] hover:underline cursor-pointer shrink-0"
                     >
                       Select All
                     </button>
                   )}
                 </div>
 
-                <div className="flex flex-wrap gap-2" role="group" aria-label="Interactive exam skills">
+                <div
+                  className={`${mobilePillarsOpen ? 'flex' : 'hidden'} sm:flex flex-wrap gap-2`}
+                  role="group"
+                  aria-label="Interactive exam skills"
+                >
                   {availableSkills.map((item) => {
                     const selected = selectedSkills.includes(item.skill);
                     return (

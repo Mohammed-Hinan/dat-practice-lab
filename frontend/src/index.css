@@ -202,12 +202,11 @@
   justify-content: space-between;
   align-items: flex-start;
   text-align: left;
-  padding: 18px 20px;
-  min-height: 102px;
+  padding: 16px 18px;
+  min-height: 92px;
   border-radius: var(--radius-pill);
   border: 2px solid var(--ink);
   box-shadow: var(--shadow-pill);
-  color: #ffffff;
   cursor: pointer;
   transition: transform 100ms ease, box-shadow 100ms ease, filter 150ms ease;
 }

@@ -205,10 +205,10 @@ export const VisualLibrary: React.FC<VisualLibraryProps> = ({ onNavigateToStudio
         <div className="h-10 w-72 bg-stone-200 rounded-lg" />
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="h-28 bg-white border border-[#E4E1DA] rounded-xl" />
+            <div key={i} className="h-28 bg-white border border-[#dddddd] rounded-xl" />
           ))}
         </div>
-        <div className="h-96 bg-white border border-[#E4E1DA] rounded-xl" />
+        <div className="h-96 bg-white border border-[#dddddd] rounded-xl" />
       </div>
     );
   }
@@ -261,7 +261,7 @@ export const VisualLibrary: React.FC<VisualLibraryProps> = ({ onNavigateToStudio
   return (
     <div className="space-y-8 max-w-7xl mx-auto pb-16">
       {/* Top Banner / Hero */}
-      <div className="bg-white border border-[#E4E1DA] rounded-2xl p-6 lg:p-8 shadow-sm">
+      <div className="bg-white border border-[#dddddd] rounded-2xl p-6 lg:p-8 shadow-sm">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-2 max-w-2xl">
             <div className="inline-flex items-center gap-2 px-3 py-1 bg-amber-50 text-amber-800 border border-amber-200 rounded-full text-xs font-semibold uppercase tracking-wider">
@@ -290,8 +290,8 @@ export const VisualLibrary: React.FC<VisualLibraryProps> = ({ onNavigateToStudio
         </div>
 
         {/* Global Progress Strip */}
-        <div className="mt-8 pt-6 border-t border-[#E4E1DA] grid grid-cols-2 md:grid-cols-4 gap-4">
-          <div className="p-4 bg-[#FAF9F5] border border-[#E4E1DA] rounded-xl space-y-1">
+        <div className="mt-8 pt-6 border-t border-[#dddddd] grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div className="p-4 bg-[#FAF9F5] border border-[#dddddd] rounded-xl space-y-1">
             <div className="text-xs text-stone-500 font-medium">Total Visual Targets</div>
             <div className="text-2xl font-bold font-serif text-stone-900">
               {globalStats.total_subjects}{' '}
@@ -347,7 +347,7 @@ export const VisualLibrary: React.FC<VisualLibraryProps> = ({ onNavigateToStudio
       {/* Main Grid: Category Selector Sidebar + Content Area */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Left Column: 13 Categories Selector */}
-        <div className="lg:col-span-4 bg-white border border-[#E4E1DA] rounded-2xl p-4 space-y-2 shadow-sm">
+        <div className="lg:col-span-4 bg-white border border-[#dddddd] rounded-2xl p-4 space-y-2 shadow-sm">
           <div className="px-2 py-1.5 flex items-center justify-between">
             <span className="text-xs font-semibold text-stone-500 uppercase tracking-wider">
               13 Major Categories
@@ -373,7 +373,7 @@ export const VisualLibrary: React.FC<VisualLibraryProps> = ({ onNavigateToStudio
                   className={`w-full text-left p-3 rounded-xl border transition flex items-center justify-between ${
                     isSelected
                       ? 'bg-stone-900 text-white border-stone-900 shadow-sm'
-                      : 'bg-white hover:bg-[#FAF9F5] text-stone-800 border-[#E4E1DA]'
+                      : 'bg-white hover:bg-[#FAF9F5] text-stone-800 border-[#dddddd]'
                   }`}
                 >
                   <div className="space-y-1 min-w-0 pr-2">
@@ -433,7 +433,7 @@ export const VisualLibrary: React.FC<VisualLibraryProps> = ({ onNavigateToStudio
         {/* Right Column: Selected Category Details, Curated Atlas & Subject Items */}
         <div className="lg:col-span-8 space-y-6">
           {/* Category Header Card */}
-          <div className="bg-white border border-[#E4E1DA] rounded-2xl p-6 shadow-sm space-y-4">
+          <div className="bg-white border border-[#dddddd] rounded-2xl p-6 shadow-sm space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <div className="flex items-center gap-2 text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 w-fit px-2.5 py-0.5 rounded-full mb-1.5">
@@ -445,7 +445,7 @@ export const VisualLibrary: React.FC<VisualLibraryProps> = ({ onNavigateToStudio
                 <p className="text-stone-600 text-sm mt-1">{activeCategory.tagline}</p>
               </div>
 
-              <div className="text-right sm:border-l sm:border-[#E4E1DA] sm:pl-6 space-y-0.5 flex-shrink-0">
+              <div className="text-right sm:border-l sm:border-[#dddddd] sm:pl-6 space-y-0.5 flex-shrink-0">
                 <div className="text-xs text-stone-400 font-medium">Category Mastery</div>
                 <div className="text-2xl font-bold font-serif text-stone-900">
                   {activeCategory.stats?.mastery_percent || 0}%
@@ -456,7 +456,7 @@ export const VisualLibrary: React.FC<VisualLibraryProps> = ({ onNavigateToStudio
               </div>
             </div>
 
-            <p className="text-xs text-stone-500 bg-[#FAF9F5] p-3.5 rounded-xl border border-[#E4E1DA] leading-relaxed">
+            <p className="text-xs text-stone-500 bg-[#FAF9F5] p-3.5 rounded-xl border border-[#dddddd] leading-relaxed">
               <strong className="text-stone-800 font-medium">DAT Strategy:</strong> {activeCategory.intro}
             </p>
 
@@ -599,7 +599,7 @@ export const VisualLibrary: React.FC<VisualLibraryProps> = ({ onNavigateToStudio
                       <div
                         key={idx}
                         onClick={() => setActiveSheetModal(sheet)}
-                        className="group relative cursor-pointer overflow-hidden rounded-xl border border-[#E4E1DA] bg-stone-100 hover:border-stone-400 transition shadow-sm flex flex-col justify-between"
+                        className="group relative cursor-pointer overflow-hidden rounded-xl border border-[#dddddd] bg-stone-100 hover:border-stone-400 transition shadow-sm flex flex-col justify-between"
                       >
                         <div className="aspect-[4/3] w-full overflow-hidden bg-stone-200 relative">
                           <img
@@ -643,7 +643,7 @@ export const VisualLibrary: React.FC<VisualLibraryProps> = ({ onNavigateToStudio
           </div>
 
           {/* Search & Filter Controls */}
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-white p-4 rounded-xl border border-[#E4E1DA] shadow-sm">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-white p-4 rounded-xl border border-[#dddddd] shadow-sm">
             <div className="relative w-full sm:w-72">
               <Search className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
@@ -651,7 +651,7 @@ export const VisualLibrary: React.FC<VisualLibraryProps> = ({ onNavigateToStudio
                 placeholder="Search subject, geometry, scenario..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-3 py-2 text-xs bg-[#FAF9F5] border border-[#E4E1DA] rounded-lg focus:outline-none focus:ring-1 focus:ring-stone-800"
+                className="w-full pl-9 pr-3 py-2 text-xs bg-[#FAF9F5] border border-[#dddddd] rounded-lg focus:outline-none focus:ring-1 focus:ring-stone-800"
               />
               {searchQuery && (
                 <button
@@ -688,7 +688,7 @@ export const VisualLibrary: React.FC<VisualLibraryProps> = ({ onNavigateToStudio
           {/* Subgroups & Subject Cards */}
           <div className="space-y-6">
             {filteredSubgroups.length === 0 ? (
-              <div className="p-12 text-center bg-white border border-[#E4E1DA] rounded-2xl text-stone-500 space-y-2">
+              <div className="p-12 text-center bg-white border border-[#dddddd] rounded-2xl text-stone-500 space-y-2">
                 <Search className="w-8 h-8 mx-auto text-stone-300" />
                 <p className="font-medium text-sm">No subjects found matching your filter.</p>
                 <button
@@ -728,7 +728,7 @@ export const VisualLibrary: React.FC<VisualLibraryProps> = ({ onNavigateToStudio
                       return (
                         <div
                           key={iIdx}
-                          className="bg-white border border-[#E4E1DA] hover:border-stone-300 rounded-xl p-4 transition shadow-sm space-y-3"
+                          className="bg-white border border-[#dddddd] hover:border-stone-300 rounded-xl p-4 transition shadow-sm space-y-3"
                         >
                           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <div>
@@ -791,7 +791,7 @@ export const VisualLibrary: React.FC<VisualLibraryProps> = ({ onNavigateToStudio
                           </div>
 
                           {/* Breakdown Grid: Primitives & Proportions */}
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs bg-[#FAF9F5] p-3 rounded-lg border border-[#E4E1DA]">
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs bg-[#FAF9F5] p-3 rounded-lg border border-[#dddddd]">
                             <div>
                               <span className="font-semibold text-stone-700 block mb-0.5">
                                 Geometric Primitives:
@@ -970,7 +970,7 @@ export const VisualLibrary: React.FC<VisualLibraryProps> = ({ onNavigateToStudio
             </div>
 
             {/* Frosted Digital Clock Display */}
-            <div className="text-center py-4 bg-[#FAF9F5] border border-[#E4E1DA] rounded-2xl space-y-3 flex flex-col items-center">
+            <div className="text-center py-4 bg-[#FAF9F5] border border-[#dddddd] rounded-2xl space-y-3 flex flex-col items-center">
               <FrostedDigitalClock
                 width={260}
                 compact
@@ -1092,7 +1092,7 @@ export const VisualLibrary: React.FC<VisualLibraryProps> = ({ onNavigateToStudio
                   placeholder="e.g. Struggled with foreshortening on arm; line of action tilted"
                   value={drillNotes}
                   onChange={(e) => setDrillNotes(e.target.value)}
-                  className="w-full px-3 py-2 text-xs bg-white border border-[#E4E1DA] rounded-lg focus:outline-none focus:ring-1 focus:ring-stone-800"
+                  className="w-full px-3 py-2 text-xs bg-white border border-[#dddddd] rounded-lg focus:outline-none focus:ring-1 focus:ring-stone-800"
                 />
               </div>
             </div>
@@ -1157,7 +1157,7 @@ export const VisualLibrary: React.FC<VisualLibraryProps> = ({ onNavigateToStudio
                 {dailyWorkout.map((w, i) => (
                   <div
                     key={i}
-                    className="p-4 bg-[#FAF9F5] border border-[#E4E1DA] rounded-xl space-y-3"
+                    className="p-4 bg-[#FAF9F5] border border-[#dddddd] rounded-xl space-y-3"
                   >
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">

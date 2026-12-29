@@ -26,6 +26,16 @@ interface Forecast2027Props {
   llmConnected: boolean;
 }
 
+function formatPatternTag(patternId: string, patterns?: Forecast2027PatternsResponse['patterns']): string {
+  const matched = patterns?.find((p) => p.pattern_id === patternId);
+  if (matched?.label) return matched.label;
+  return patternId
+    .replace(/^P(\d+)_/, 'Q$1 • ')
+    .replace(/_/g, ' ')
+    .toLowerCase()
+    .replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
 export const Forecast2027: React.FC<Forecast2027Props> = ({
   settings,
   llmConnected,
@@ -185,36 +195,21 @@ export const Forecast2027: React.FC<Forecast2027Props> = ({
       {subTab === 'studio' && (
         <div className="space-y-6">
           <div className="bg-white border border-[#dddddd] rounded-xl p-5 sm:p-6 space-y-5 shadow-xs">
-            {/* Quick presets + anti-duplication badge */}
+            {/* Quick 5-Q preset + anti-duplication badge */}
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#dddddd] pb-4">
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setCount(1);
-                    setSelectedPattern('auto');
-                    handleGenerate(1, 'auto');
-                  }}
-                  disabled={generating}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-2 rounded-lg bg-[#111111] text-white hover:bg-[#222222] disabled:opacity-60 cursor-pointer transition-colors"
-                >
-                  <Sparkles className="w-3.5 h-3.5" />
-                  Quick Generate 1 Probable Q
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setCount(5);
-                    setSelectedPattern('auto');
-                    handleGenerate(5, 'auto');
-                  }}
-                  disabled={generating}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-2 rounded-lg border border-[#111111] text-[#111111] bg-[#f5f4f2] hover:bg-[#e1dfd9] disabled:opacity-60 cursor-pointer transition-colors"
-                >
-                  <FileText className="w-3.5 h-3.5" />
-                  Generate Full 5-Q 2027 Mock Set (Varied Mix)
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setCount(5);
+                  setSelectedPattern('auto');
+                  handleGenerate(5, 'auto');
+                }}
+                disabled={generating}
+                className="juice-btn juice-btn-white text-xs px-4 py-2 disabled:opacity-60"
+              >
+                <FileText className="w-3.5 h-3.5" />
+                Generate Full 5-Q Mock Set (Varied Mix)
+              </button>
 
               <div className="inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800">
                 <ShieldCheck className="w-3.5 h-3.5" />
@@ -225,10 +220,14 @@ export const Forecast2027: React.FC<Forecast2027Props> = ({
             {/* Configuration controls */}
             <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
               <div className="md:col-span-5">
-                <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#777777] mb-1">
+                <label
+                  htmlFor="f27-pattern"
+                  className="block text-[11px] font-semibold uppercase tracking-wider text-[#777777] mb-1"
+                >
                   NID M.Des Question Pattern
                 </label>
                 <select
+                  id="f27-pattern"
                   value={selectedPattern}
                   onChange={(e) => setSelectedPattern(e.target.value)}
                   className="w-full text-xs px-3 py-2 rounded-lg border border-[#dddddd] bg-white font-medium"
@@ -245,10 +244,14 @@ export const Forecast2027: React.FC<Forecast2027Props> = ({
               </div>
 
               <div className="md:col-span-2">
-                <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#777777] mb-1">
+                <label
+                  htmlFor="f27-count"
+                  className="block text-[11px] font-semibold uppercase tracking-wider text-[#777777] mb-1"
+                >
                   Questions
                 </label>
                 <select
+                  id="f27-count"
                   value={count}
                   onChange={(e) => setCount(Number(e.target.value))}
                   className="w-full font-mono-exam text-xs px-3 py-2 rounded-lg border border-[#dddddd] bg-white"
@@ -262,12 +265,16 @@ export const Forecast2027: React.FC<Forecast2027Props> = ({
               </div>
 
               <div className="md:col-span-2">
-                <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#777777] mb-1">
+                <label
+                  htmlFor="f27-time"
+                  className="block text-[11px] font-semibold uppercase tracking-wider text-[#777777] mb-1"
+                >
                   Time / Q (min)
                 </label>
                 <div className="relative">
                   <Clock className="w-3.5 h-3.5 text-[#777777] absolute left-2.5 top-2.5" />
                   <input
+                    id="f27-time"
                     type="number"
                     min={15}
                     max={60}
@@ -282,10 +289,14 @@ export const Forecast2027: React.FC<Forecast2027Props> = ({
               </div>
 
               <div className="md:col-span-3">
-                <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#777777] mb-1">
+                <label
+                  htmlFor="f27-difficulty"
+                  className="block text-[11px] font-semibold uppercase tracking-wider text-[#777777] mb-1"
+                >
                   Difficulty
                 </label>
                 <select
+                  id="f27-difficulty"
                   value={difficulty}
                   onChange={(e) => setDifficulty(e.target.value as 'Easy' | 'Medium' | 'Hard' | 'Mixed')}
                   className="w-full text-xs px-3 py-2 rounded-lg border border-[#dddddd] bg-white font-medium"
@@ -300,10 +311,14 @@ export const Forecast2027: React.FC<Forecast2027Props> = ({
 
             <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
               <div className="md:col-span-8">
-                <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#777777] mb-1">
+                <label
+                  htmlFor="f27-nudge"
+                  className="block text-[11px] font-semibold uppercase tracking-wider text-[#777777] mb-1"
+                >
                   Optional 2027 Context Nudge (leave blank for full surprise)
                 </label>
                 <input
+                  id="f27-nudge"
                   type="text"
                   value={customFocus}
                   onChange={(e) => setCustomFocus(e.target.value)}
@@ -316,7 +331,7 @@ export const Forecast2027: React.FC<Forecast2027Props> = ({
                   type="button"
                   onClick={() => handleGenerate()}
                   disabled={generating}
-                  className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-5 rounded-lg bg-[#111111] text-white text-xs font-semibold hover:bg-[#111111] disabled:opacity-60 transition-colors cursor-pointer"
+                  className="w-full juice-btn juice-btn-primary text-xs py-2.5 px-5 disabled:opacity-60"
                 >
                   {generating ? (
                     <>
@@ -325,8 +340,8 @@ export const Forecast2027: React.FC<Forecast2027Props> = ({
                     </>
                   ) : (
                     <>
-                      <Target className="w-4 h-4" />
-                      Generate {count === 1 ? '1 Forecast Prompt' : `${count} Non-Repeating Prompts`}
+                      <Sparkles className="w-4 h-4" />
+                      Generate {count === 1 ? 'Forecast Prompt' : `${count} Forecast Prompts`}
                     </>
                   )}
                 </button>
@@ -391,7 +406,7 @@ export const Forecast2027: React.FC<Forecast2027Props> = ({
                         : 'bg-[#f7f6f4] text-[#444444] border-[#dddddd] hover:bg-stone-100'
                     }`}
                   >
-                    Q{i + 1}: {q.forecast_meta?.pattern_id.split('_')[0] || q.category}
+                    Q{i + 1}: {q.forecast_meta?.pattern_label || (q.forecast_meta?.pattern_id ? formatPatternTag(q.forecast_meta.pattern_id, meta?.patterns) : q.category)}
                   </button>
                 ))}
               </div>
@@ -421,7 +436,7 @@ export const Forecast2027: React.FC<Forecast2027Props> = ({
                 Ready for 2027 NID Practice
               </h2>
               <p className="text-sm text-[#666666] max-w-lg mx-auto leading-relaxed">
-                Click <strong>Quick Generate 1 Probable Q</strong> or <strong>Generate Full 5-Q 2027 Mock Set</strong>{' '}
+                Click <strong>Generate Forecast Prompt</strong> or <strong>Generate Full 5-Q Mock Set</strong>{' '}
                 to create fresh questions calibrated on 2026 Q1–Q5 with AIR-2 inspired visual sheet prompts.
               </p>
             </div>
@@ -437,12 +452,13 @@ export const Forecast2027: React.FC<Forecast2027Props> = ({
               <h2 className="font-serif-editorial text-xl font-medium">
                 Generated 2027 Forecast Deck
               </h2>
-              <p className="text-xs text-[#777777]">
-                All questions generated here are stored in SQLite and automatically excluded from future runs to avoid repeats.
+              <p className="text-xs text-[#666666]">
+                All questions generated here are saved to your 2027 deck and automatically excluded from future runs to avoid repeats.
               </p>
             </div>
 
             <select
+              aria-label="Filter 2027 deck by NID question pattern"
               value={deckFilterPattern}
               onChange={(e) => setDeckFilterPattern(e.target.value)}
               className="text-xs px-3 py-1.5 rounded-lg border border-[#dddddd] bg-white"
@@ -459,11 +475,21 @@ export const Forecast2027: React.FC<Forecast2027Props> = ({
           {loadingDeck ? (
             <div className="py-10 text-center text-xs text-[#777777]">Loading 2027 forecast deck...</div>
           ) : filteredDeck.length === 0 ? (
-            <div className="py-12 text-center border border-dashed border-[#dddddd] rounded-lg space-y-2">
+            <div className="py-12 text-center border border-dashed border-[#dddddd] rounded-lg space-y-3">
               <p className="text-sm text-[#666666]">No 2027 forecast questions generated yet.</p>
               <p className="text-xs text-[#777777]">
-                Switch to 2027 Predictor and generate your first question or 5-question paper.
+                Generate your first NID M.Des forecast prompt or 5-question paper to populate this deck.
               </p>
+              <div className="pt-1">
+                <button
+                  type="button"
+                  onClick={() => setSubTab('studio')}
+                  className="juice-btn juice-btn-primary text-xs px-4 py-2"
+                >
+                  <Target className="w-3.5 h-3.5" />
+                  Go to 2027 Predictor
+                </button>
+              </div>
             </div>
           ) : (
             <div className="divide-y divide-[#dddddd]">
@@ -535,8 +561,8 @@ export const Forecast2027: React.FC<Forecast2027Props> = ({
                       {bm.title}
                     </h3>
                   </div>
-                  <span className="font-mono-exam text-[11px] px-2 py-0.5 rounded bg-stone-100 text-stone-700">
-                    {bm.pattern_id}
+                  <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-[#faf9f7] border border-[#dddddd] text-[#555555]">
+                    {formatPatternTag(bm.pattern_id, meta?.patterns)}
                   </span>
                 </div>
 
