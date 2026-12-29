@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import {
   BookOpen,
+  CalendarCheck,
   ChevronDown,
   Eye,
   EyeOff,
+  History,
   LogOut,
   Menu,
   MonitorCheck,
@@ -25,8 +27,10 @@ import {
 import { ExamSimulator } from './components/ExamSimulator';
 import { Forecast2027 } from './components/Forecast2027';
 import { PartAStudio } from './components/PartAStudio';
+import { PracticeHistory } from './components/PracticeHistory';
 import { QuestionBank } from './components/QuestionBank';
 import { QuestionGenerator } from './components/QuestionGenerator';
+import { TodayPlanner, type LaunchSketchTaskPayload } from './components/TodayPlanner';
 import { VisualLibrary } from './components/VisualLibrary';
 import { FrostedDigitalClock } from './components/ui/frosted-digital-clock';
 import { ActiveTimerProvider, useActiveTimer } from './context/ActiveTimerContext';
@@ -49,9 +53,11 @@ const isLocalEnv =
     import.meta.env.VITE_ENABLE_VISUAL_LIBRARY === 'true');
 
 const PRIMARY_NAV_ITEMS: { id: NavSection; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
+  { id: 'today', label: 'Today', icon: CalendarCheck },
   { id: 'generate', label: 'Practice', icon: PenTool },
   { id: 'simulator', label: '1-Hr Mocks', icon: Zap },
   { id: 'part_a', label: 'Part A CBT', icon: MonitorCheck },
+  { id: 'history', label: 'My Log & Sketchbook', icon: History },
 ];
 
 const SECONDARY_NAV_ITEMS: {
@@ -75,11 +81,30 @@ export default function App() {
 
 function AppShell() {
   const { activeTimer, clearTimer } = useActiveTimer();
-  const [section, setSection] = useState<NavSection>('generate');
-  const [visitedSections, setVisitedSections] = useState<Set<NavSection>>(() => new Set(['generate']));
+  const [section, setSection] = useState<NavSection>('today');
+  const [visitedSections, setVisitedSections] = useState<Set<NavSection>>(() => new Set(['today']));
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [partAInitialCategory, setPartAInitialCategory] = useState<string | null>(null);
   const [resumePartACounter, setResumePartACounter] = useState(0);
+  const [plannerRefreshCounter, setPlannerRefreshCounter] = useState(0);
+  const [activeSketchTaskId, setActiveSketchTaskId] = useState<string | undefined>(undefined);
+  const [partADrillTrigger, setPartADrillTrigger] = useState<{
+    category: string;
+    nonce: number;
+    taskId?: string;
+  } | null>(null);
+  const [partACbtTrigger, setPartACbtTrigger] = useState<{
+    exam: 'CEED' | 'NIFT';
+    nonce: number;
+    taskId?: string;
+  } | null>(null);
+  const [autoSketchPreset, setAutoSketchPreset] = useState<{
+    examTrack: 'nid' | 'ceed' | 'nift' | 'both';
+    categories: string[];
+    timeMinutes: number;
+    nonce: number;
+    taskId?: string;
+  } | null>(null);
   const [authUser, setAuthUser] = useState<AuthUser | null>(() => getStoredAuthUser());
   const [authMode, setAuthMode] = useState<'register' | 'login'>(() =>
     hadPriorAccount() ? 'login' : 'register'
@@ -195,6 +220,47 @@ function AppShell() {
       active = false;
     };
   }, []);
+
+  const markTodayTaskDone = async (taskId?: string) => {
+    if (taskId) {
+      try {
+        await api.updateStudyPlanTask(taskId, { status: 'completed' });
+      } catch {
+        // non-fatal
+      }
+    }
+    setPlannerRefreshCounter((n) => n + 1);
+  };
+
+  const handleLaunchPartADrillFromToday = (category: string, taskId?: string) => {
+    setPartADrillTrigger((prev) => ({
+      category,
+      taskId,
+      nonce: (prev?.nonce || 0) + 1,
+    }));
+    handleNavigate('part_a');
+  };
+
+  const handleLaunchPartACbtFromToday = (exam: 'CEED' | 'NIFT' = 'CEED', taskId?: string) => {
+    setPartACbtTrigger((prev) => ({
+      exam,
+      taskId,
+      nonce: (prev?.nonce || 0) + 1,
+    }));
+    handleNavigate('part_a');
+  };
+
+  const handleLaunchSketchFromToday = (payload: LaunchSketchTaskPayload) => {
+    setActiveSketchTaskId(payload.taskId);
+    setAutoSketchPreset((prev) => ({
+      examTrack: payload.examTrack,
+      categories: payload.categories,
+      timeMinutes: payload.timeMinutes,
+      taskId: payload.taskId,
+      nonce: (prev?.nonce || 0) + 1,
+    }));
+    handleNavigate('generate');
+  };
 
   const handleNavigate = (
     target: NavSection,
@@ -741,6 +807,21 @@ function AppShell() {
       {/* Main Content Canvas (visited tabs stay mounted so active sets & timers keep running) */}
       <main className="flex-1 min-w-0 pt-16 lg:pt-0 pb-16">
         <div className="max-w-[1180px] mx-auto px-5 sm:px-11 py-7 sm:py-9">
+          {visitedSections.has('today') && (
+            <div className={section === 'today' ? 'block' : 'hidden'}>
+              <TodayPlanner
+                key={`today-${authUser.profile_code}`}
+                taxonomy={taxonomy}
+                profileCode={authUser.profile_code}
+                refreshTrigger={plannerRefreshCounter}
+                onLaunchPartADrill={handleLaunchPartADrillFromToday}
+                onLaunchPartACBT={handleLaunchPartACbtFromToday}
+                onLaunchSketchTask={handleLaunchSketchFromToday}
+                onNavigate={handleNavigate}
+                onSketchSaved={() => setPlannerRefreshCounter((n) => n + 1)}
+              />
+            </div>
+          )}
           {visitedSections.has('generate') && (
             <div className={section === 'generate' ? 'block' : 'hidden'}>
               <QuestionGenerator
@@ -749,11 +830,26 @@ function AppShell() {
                 settings={settings}
                 llmConnected={Boolean(llmStatus?.connected)}
                 initialPreset={genPreset}
+                autoLaunchPreset={autoSketchPreset}
                 onNavigate={handleNavigate}
                 onStartPartATopic={(cat) => {
                   setPartAInitialCategory(cat);
                   handleNavigate('part_a');
                 }}
+                onAttemptLogged={() => {
+                  void markTodayTaskDone(activeSketchTaskId);
+                  setActiveSketchTaskId(undefined);
+                }}
+              />
+            </div>
+          )}
+          {visitedSections.has('history') && (
+            <div className={section === 'history' ? 'block' : 'hidden'}>
+              <PracticeHistory
+                key={`hist-${authUser.profile_code}-${plannerRefreshCounter}`}
+                taxonomy={taxonomy}
+                profileCode={authUser.profile_code}
+                onDataChanged={() => setPlannerRefreshCounter((n) => n + 1)}
               />
             </div>
           )}
@@ -792,6 +888,20 @@ function AppShell() {
                 initialTopicCategory={partAInitialCategory}
                 profileCode={authUser.profile_code}
                 resumeCbtTrigger={resumePartACounter}
+                drillTrigger={partADrillTrigger}
+                cbtTrigger={partACbtTrigger}
+                onProgressUpdated={(meta) => {
+                  const finishedDiagnostic =
+                    meta?.cbtSubmitted ||
+                    (meta?.drillCheckedCount &&
+                      meta?.drillTotal &&
+                      meta.drillCheckedCount >= Math.min(10, meta.drillTotal));
+                  if (finishedDiagnostic && meta?.taskId) {
+                    void markTodayTaskDone(meta.taskId);
+                  } else {
+                    setPlannerRefreshCounter((n) => n + 1);
+                  }
+                }}
               />
             </div>
           )}

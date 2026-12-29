@@ -17,6 +17,7 @@ export interface PresenceData {
 }
 
 export type NavSection =
+  | 'today'
   | 'generate'
   | 'forecast_2027'
   | 'visual_library'
@@ -777,5 +778,72 @@ export interface AuthUser {
 export interface AuthResponse {
   token: string;
   user: AuthUser;
+}
+
+export type ReadinessLevel = 'unassessed' | 'weak' | 'moderate' | 'strong';
+export type TargetExamsFocus = 'both' | 'ceed' | 'nift';
+export type StudyTaskStatus = 'pending' | 'in_progress' | 'completed' | 'skipped';
+
+export interface StudyPlanProfile {
+  profile_code: string;
+  daily_hours: number;
+  target_exams: TargetExamsFocus;
+  ceed_date: string;
+  nift_date: string;
+  updated_at: string;
+}
+
+export interface TopicReadinessItem {
+  track: 'part_a' | 'part_b';
+  category: string;
+  exam_relevance: 'CEED' | 'NIFT' | 'BOTH';
+  level: ReadinessLevel;
+  attempted_count: number;
+  correct_count: number;
+  wrong_count: number;
+  accuracy: number | null;
+  relevant_to_target: boolean;
+  note: string;
+}
+
+export interface ReadinessSummary {
+  strong_count: number;
+  moderate_count: number;
+  weak_count: number;
+  unassessed_count: number;
+  part_a_unassessed: string[];
+  part_b_unassessed: string[];
+  days_to_ceed: number | null;
+  days_to_nift: number | null;
+  calibration_needed: boolean;
+}
+
+export interface StudyPlanTask {
+  id: string;
+  profile_code: string;
+  plan_date: string;
+  title: string;
+  track: 'part_a' | 'part_b' | 'cbt' | 'custom';
+  exam: string;
+  category: string;
+  target_minutes: number;
+  target_questions: number;
+  action_type: 'part_a_drill' | 'part_b_sketch' | 'part_a_cbt' | 'part_b_mock' | 'custom';
+  is_diagnostic: boolean;
+  status: StudyTaskStatus;
+  source: 'auto' | 'manual';
+  sort_order: number;
+  notes: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface StudyPlanTodayResponse {
+  plan_date: string;
+  profile: StudyPlanProfile;
+  part_a_topics: TopicReadinessItem[];
+  part_b_topics: TopicReadinessItem[];
+  readiness_summary: ReadinessSummary;
+  tasks: StudyPlanTask[];
 }
 

@@ -38,8 +38,16 @@ interface QuestionGeneratorProps {
   settings: AppSettings;
   llmConnected: boolean;
   initialPreset?: { mode?: GenerationMode; categories?: string[]; themeId?: string | null } | null;
+  autoLaunchPreset?: {
+    examTrack: ExamTrack;
+    categories: string[];
+    timeMinutes: number;
+    nonce: number;
+    taskId?: string;
+  } | null;
   onNavigate?: (target: NavSection) => void;
   onStartPartATopic?: (category: string) => void;
+  onAttemptLogged?: () => void;
 }
 
 const DEFAULT_CEED_SKILLS: PartBTrackSkill[] = [
@@ -75,8 +83,10 @@ export const QuestionGenerator: React.FC<QuestionGeneratorProps> = ({
   settings,
   llmConnected,
   initialPreset,
+  autoLaunchPreset,
   onNavigate,
   onStartPartATopic,
+  onAttemptLogged,
 }) => {
   const [activeTab, setActiveTab] = useState<'generate' | 'saved'>('generate');
 
@@ -157,6 +167,38 @@ export const QuestionGenerator: React.FC<QuestionGeneratorProps> = ({
     }
   }, [initialPreset]);
 
+  const handledAutoLaunchNonce = useRef(0);
+  useEffect(() => {
+    if (!autoLaunchPreset || autoLaunchPreset.nonce === handledAutoLaunchNonce.current) return;
+    handledAutoLaunchNonce.current = autoLaunchPreset.nonce;
+
+    const targetTrack: 'nift' | 'ceed' | 'both' =
+      autoLaunchPreset.examTrack === 'ceed'
+        ? 'ceed'
+        : autoLaunchPreset.examTrack === 'nift'
+          ? 'nift'
+          : 'both';
+    const pool =
+      targetTrack === 'ceed'
+        ? ceedSkills
+        : targetTrack === 'nift'
+          ? niftSkills
+          : [...ceedSkills, ...niftSkills];
+    const matchedSkills = pool
+      .filter((s) => autoLaunchPreset.categories.includes(s.category))
+      .map((s) => s.skill);
+    const finalSkills = matchedSkills.length > 0 ? matchedSkills : pool.map((s) => s.skill);
+
+    setActiveTab('generate');
+    setExamTrack(targetTrack);
+    setSelectedSkills(finalSkills);
+    setTimeMinutes(autoLaunchPreset.timeMinutes || 25);
+    setCount(1);
+
+    void handleGenerate([], 1, autoLaunchPreset.timeMinutes || 25, finalSkills, targetTrack, autoLaunchPreset.categories);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoLaunchPreset]);
+
   const handleSelectExamTrack = (nextTrack: 'nift' | 'ceed' | 'both') => {
     setExamTrack(nextTrack);
     const nextPool =
@@ -213,19 +255,36 @@ export const QuestionGenerator: React.FC<QuestionGeneratorProps> = ({
   const handleGenerate = async (
     excludeTitles: string[] = [],
     overrideCount?: number,
-    overrideTime?: number
+    overrideTime?: number,
+    overrideSkills?: string[],
+    overrideTrack?: 'nift' | 'ceed' | 'both',
+    overrideCategories?: string[]
   ) => {
     const targetCount = overrideCount ?? count;
     const targetTime = overrideTime ?? timeMinutes;
+    const effectiveTrack = overrideTrack ?? examTrack;
+    const trackPool =
+      effectiveTrack === 'ceed'
+        ? ceedSkills
+        : effectiveTrack === 'nift'
+          ? niftSkills
+          : [...ceedSkills, ...niftSkills];
     const effectiveSkills =
-      activeSkillsInTrack.length > 0 ? activeSkillsInTrack : availableSkills.map((s) => s.skill);
-    const derivedCategories = Array.from(
-      new Set(
-        availableSkills
-          .filter((s) => effectiveSkills.includes(s.skill))
-          .map((s) => s.category)
-      )
-    );
+      overrideSkills && overrideSkills.length > 0
+        ? overrideSkills
+        : activeSkillsInTrack.length > 0
+          ? activeSkillsInTrack
+          : trackPool.map((s) => s.skill);
+    const derivedCategories =
+      overrideCategories && overrideCategories.length > 0
+        ? overrideCategories
+        : Array.from(
+            new Set(
+              trackPool
+                .filter((s) => effectiveSkills.includes(s.skill))
+                .map((s) => s.category)
+            )
+          );
 
     setError(null);
     setWarnings([]);
@@ -233,8 +292,8 @@ export const QuestionGenerator: React.FC<QuestionGeneratorProps> = ({
     try {
       const mergedExcludes = [...seenTitlesRef.current, ...excludeTitles].slice(-12);
       const res = await api.generateQuestions({
-        mode: (allSkillsSelected ? 'balanced_random' : 'category') as GenerationMode,
-        exam_track: examTrack as ExamTrack,
+        mode: (allSkillsSelected && !overrideCategories ? 'balanced_random' : 'category') as GenerationMode,
+        exam_track: effectiveTrack as ExamTrack,
         question_source: questionSource,
         focus_skills: effectiveSkills,
         categories: derivedCategories,
@@ -505,6 +564,7 @@ export const QuestionGenerator: React.FC<QuestionGeneratorProps> = ({
             totalInBatch={batch.length}
             onRegenerate={handleRegenerateSingle}
             regenerating={generating}
+            onAttemptSaved={() => onAttemptLogged?.()}
             onSaveToggle={(updated) => {
               syncSavedPromptCache(updated);
               const next = [...batch];

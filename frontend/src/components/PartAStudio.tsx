@@ -232,12 +232,23 @@ interface PartAStudioProps {
   initialTopicCategory?: string | null;
   profileCode?: string;
   resumeCbtTrigger?: number;
+  drillTrigger?: { category: string; nonce: number; taskId?: string } | null;
+  cbtTrigger?: { exam: 'CEED' | 'NIFT'; nonce: number; taskId?: string } | null;
+  onProgressUpdated?: (meta?: {
+    taskId?: string;
+    drillCheckedCount?: number;
+    drillTotal?: number;
+    cbtSubmitted?: boolean;
+  }) => void;
 }
 
 export const PartAStudio: React.FC<PartAStudioProps> = ({
   initialTopicCategory,
   profileCode,
   resumeCbtTrigger = 0,
+  drillTrigger,
+  cbtTrigger,
+  onProgressUpdated,
 }) => {
   const activeProfileCode = profileCode || getActiveProfileCode();
   const [tab, setTab] = useState<StudioTab>('cbt');
@@ -398,6 +409,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
     } catch {
       // local cache already retains it
     }
+    onProgressUpdated?.();
   };
 
   // Keep CBT timer label updated in Side Menu Panel
@@ -721,6 +733,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
     } catch {
       // non-fatal
     }
+    onProgressUpdated?.({ taskId: cbtTrigger?.taskId, cbtSubmitted: true });
   };
 
   // Filtered Prep Lab questions
@@ -920,6 +933,29 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
     return item ? [{ q: item, idx: clampedIdx }] : [];
   }, [prepFocusMode, prepFocusIdx, safePrepPage, filteredPrepQuestions]);
 
+  const handledDrillNonceRef = useRef(0);
+  useEffect(() => {
+    if (
+      drillTrigger &&
+      drillTrigger.nonce !== handledDrillNonceRef.current &&
+      !loading &&
+      allQuestions.length > 0
+    ) {
+      handledDrillNonceRef.current = drillTrigger.nonce;
+      startStudyDrill(drillTrigger.category, 0);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [drillTrigger, loading, allQuestions.length]);
+
+  const handledCbtNonceRef = useRef(0);
+  useEffect(() => {
+    if (cbtTrigger && cbtTrigger.nonce !== handledCbtNonceRef.current && !loading) {
+      handledCbtNonceRef.current = cbtTrigger.nonce;
+      void launchInstantPredictedMock(cbtTrigger.exam);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cbtTrigger, loading]);
+
   const openImageZoom = (src: string, title: string) => {
     setZoomedImage({ src, title });
     setZoomScale(1);
@@ -1030,6 +1066,8 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
     };
 
     const checkCurrentDrillQ = () => {
+      const nextChecked = { ...studyDrill.checked, [q.id]: true };
+      const nextCheckedCount = studyDrill.questions.filter((item) => nextChecked[item.id]).length;
       setStudyDrill((prev) =>
         prev ? { ...prev, checked: { ...prev.checked, [q.id]: true } } : null
       );
@@ -1040,6 +1078,11 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
         category: q.category || studyDrill.category,
         status: st,
         last_answer: userAns,
+      });
+      onProgressUpdated?.({
+        taskId: drillTrigger?.taskId,
+        drillCheckedCount: nextCheckedCount,
+        drillTotal: studyDrill.questions.length,
       });
     };
 

@@ -1,9 +1,11 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
   Bookmark,
   BookmarkCheck,
+  Camera,
   Check,
+  CheckCircle2,
   ChevronDown,
   ChevronRight,
   Clock,
@@ -11,6 +13,7 @@ import {
   ExternalLink,
   Eye,
   Image as ImageIcon,
+  Loader2,
   Lock,
   Pause,
   PenTool,
@@ -20,8 +23,9 @@ import {
   ShieldAlert,
   Sparkles,
 } from 'lucide-react';
-import { api, formatDuration, syncLocalSavedPrompt } from '../api';
-import type { GeneratedQuestion } from '../types';
+import { api, formatDuration, getActiveProfileCode, syncLocalSavedPrompt } from '../api';
+import { formatBytesCompact, saveSketchToIndexedDB } from '../utils/sketchStorage';
+import type { GeneratedQuestion, SelfDifficulty } from '../types';
 import { FrostedDigitalClock } from './ui/frosted-digital-clock';
 import { useActiveTimer } from '../context/ActiveTimerContext';
 
@@ -44,6 +48,7 @@ export const QuestionDisplay: React.FC<QuestionDisplayProps> = ({
   questionNumber = 1,
   totalInBatch,
   onSaveToggle,
+  onAttemptSaved,
   onRegenerate,
   regenerating = false,
   examMode = false,
@@ -59,6 +64,14 @@ export const QuestionDisplay: React.FC<QuestionDisplayProps> = ({
   const [rubricRevealed, setRubricRevealed] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [visualRefOpen, setVisualRefOpen] = useState(false);
+
+  // Sketch upload & attempt log state
+  const [attemptDifficulty, setAttemptDifficulty] = useState<SelfDifficulty>('Medium');
+  const [attemptNotes, setAttemptNotes] = useState('');
+  const [loggingAttempt, setLoggingAttempt] = useState(false);
+  const [loggedAttemptMsg, setLoggedAttemptMsg] = useState<string | null>(null);
+  const [uploadedThumbUrl, setUploadedThumbUrl] = useState<string | null>(null);
+  const sketchFileRef = useRef<HTMLInputElement>(null);
   const {
     getTimer,
     getElapsedSeconds,
@@ -82,7 +95,71 @@ export const QuestionDisplay: React.FC<QuestionDisplayProps> = ({
     setVisualRefOpen(false);
     setSelectedOptByPart({});
     setCopiedKey(null);
+    setLoggedAttemptMsg(null);
+    setAttemptNotes('');
+    setUploadedThumbUrl((prev) => {
+      if (prev) URL.revokeObjectURL(prev);
+      return null;
+    });
   }, [question.id, question.is_saved]);
+
+  useEffect(() => {
+    return () => {
+      if (uploadedThumbUrl) URL.revokeObjectURL(uploadedThumbUrl);
+    };
+  }, [uploadedThumbUrl]);
+
+  const handleLogSketchAttempt = async (file?: File | null) => {
+    setLoggingAttempt(true);
+    setLoggedAttemptMsg(null);
+    try {
+      const spentSec = Math.max(60, effectiveElapsed || question.time_minutes * 60);
+      const attempt = await api.createAttempt({
+        question_id: question.id,
+        question_title: question.title,
+        category: question.category,
+        programme_tags: question.programme_tags || [],
+        exam_paper_id: question.exam_paper_id || null,
+        time_allocated_minutes: question.time_minutes,
+        time_spent_seconds: spentSec,
+        self_difficulty: attemptDifficulty,
+        status: 'completed',
+        notes: attemptNotes.trim(),
+        rubric_revealed: rubricRevealed,
+      });
+
+      if (file) {
+        const rec = await saveSketchToIndexedDB(file, {
+          profile_code: getActiveProfileCode(),
+          attempt_id: attempt.id,
+          question_id: question.id,
+          question_title: question.title,
+          category: question.category,
+          exam_tag: question.exam_tag || '',
+          time_spent_seconds: spentSec,
+          self_difficulty: attemptDifficulty,
+          notes: attemptNotes.trim(),
+        });
+        const nextUrl = URL.createObjectURL(rec.thumb_blob);
+        setUploadedThumbUrl((prev) => {
+          if (prev) URL.revokeObjectURL(prev);
+          return nextUrl;
+        });
+        setLoggedAttemptMsg(
+          `Sketch compressed (${formatBytesCompact(rec.size_bytes)}) & saved to My Sketchbook + Attempt Log!`
+        );
+      } else {
+        setLoggedAttemptMsg('Marked completed & added to My Log.');
+      }
+      onAttemptSaved?.(question.id);
+    } catch (err) {
+      setLoggedAttemptMsg(
+        err instanceof Error ? err.message : 'Could not save sketch log.'
+      );
+    } finally {
+      setLoggingAttempt(false);
+    }
+  };
 
   // Keep label/duration metadata fresh if questionNumber or allocation changes
   useEffect(() => {
@@ -741,6 +818,92 @@ export const QuestionDisplay: React.FC<QuestionDisplayProps> = ({
           )}
         </section>
 
+        {/* Finish & Upload Your Paper Sketch */}
+        <section className="border-t border-[#dddddd] pt-5 space-y-3 no-print">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-[#111111] flex items-center gap-1.5">
+                <Camera className="w-3.5 h-3.5 text-[#df2924]" />
+                Log Completed Sketch &amp; Save Photo
+              </h3>
+              <p className="text-xs text-[#666666] mt-0.5">
+                Done drawing on paper? Upload a photo (auto-compressed ~75 KB on your device) to track your sketchbook &amp; update Today&apos;s readiness.
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center">
+            <select
+              aria-label="Self difficulty rating"
+              value={attemptDifficulty}
+              onChange={(e) => setAttemptDifficulty(e.target.value as SelfDifficulty)}
+              className="sm:col-span-3 h-10 px-3 rounded-[10px] border border-[#dddddd] bg-white text-xs font-medium"
+            >
+              <option value="Easy">Difficulty: Easy</option>
+              <option value="Medium">Difficulty: Medium</option>
+              <option value="Hard">Difficulty: Hard</option>
+              <option value="Very Hard">Difficulty: Very Hard</option>
+            </select>
+
+            <input
+              type="text"
+              value={attemptNotes}
+              onChange={(e) => setAttemptNotes(e.target.value)}
+              placeholder="Quick reflection (e.g., struggled with ellipse shading)..."
+              className="sm:col-span-5 h-10 px-3 rounded-[10px] border border-[#dddddd] bg-white text-xs"
+            />
+
+            <div className="sm:col-span-4 flex flex-wrap items-center gap-2 sm:justify-end">
+              <input
+                ref={sketchFileRef}
+                type="file"
+                accept="image/*"
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  e.target.value = '';
+                  if (f) void handleLogSketchAttempt(f);
+                }}
+                className="hidden"
+              />
+              <button
+                type="button"
+                disabled={loggingAttempt}
+                onClick={() => sketchFileRef.current?.click()}
+                className="juice-btn juice-btn-primary !h-10 !px-3.5 !text-xs"
+              >
+                {loggingAttempt ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <Camera className="w-3.5 h-3.5" />
+                )}
+                Upload Sketch Photo
+              </button>
+              <button
+                type="button"
+                disabled={loggingAttempt}
+                onClick={() => void handleLogSketchAttempt(null)}
+                className="juice-btn juice-btn-white !h-10 !px-3 !text-xs"
+                title="Log as completed in My Log without uploading a photo"
+              >
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                Mark Done
+              </button>
+            </div>
+          </div>
+
+          {loggedAttemptMsg && (
+            <div className="rounded-[10px] border border-emerald-300 bg-emerald-50 px-3.5 py-2.5 flex items-center gap-3 text-xs text-emerald-900">
+              {uploadedThumbUrl && (
+                <img
+                  src={uploadedThumbUrl}
+                  alt="Uploaded sketch preview"
+                  className="w-12 h-12 rounded border border-emerald-300 object-cover bg-white shrink-0"
+                />
+              )}
+              <span className="font-medium">{loggedAttemptMsg}</span>
+            </div>
+          )}
+        </section>
 
       </div>
     </article>

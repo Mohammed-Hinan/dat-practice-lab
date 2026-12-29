@@ -417,6 +417,57 @@ export const api = {
   deleteWeakArea: (id: string) =>
     request<{ deleted: boolean }>(`/weak-areas/${id}`, { method: 'DELETE' }),
 
+  getStudyPlanToday: (dateStr?: string) => {
+    const q = dateStr ? `?date=${encodeURIComponent(dateStr)}` : '';
+    return request<import('./types').StudyPlanTodayResponse>(`/study-plan/today${q}`);
+  },
+  updateStudyPlanProfile: (
+    patch: Partial<Pick<import('./types').StudyPlanProfile, 'daily_hours' | 'target_exams' | 'ceed_date' | 'nift_date'>>
+  ) =>
+    request<import('./types').StudyPlanProfile>('/study-plan/profile', {
+      method: 'PUT',
+      body: JSON.stringify(patch),
+    }),
+  regenerateStudyPlan: (payload?: { plan_date?: string; keep_completed?: boolean; keep_manual?: boolean }) =>
+    request<import('./types').StudyPlanTodayResponse>('/study-plan/regenerate', {
+      method: 'POST',
+      body: JSON.stringify(payload || {}),
+    }),
+  createStudyPlanTask: (payload: {
+    plan_date?: string;
+    title: string;
+    track?: 'part_a' | 'part_b' | 'cbt' | 'custom';
+    exam?: string;
+    category?: string;
+    target_minutes?: number;
+    target_questions?: number;
+    action_type?: 'part_a_drill' | 'part_b_sketch' | 'part_a_cbt' | 'part_b_mock' | 'custom';
+    notes?: string;
+  }) =>
+    request<import('./types').StudyPlanTask>('/study-plan/tasks', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  updateStudyPlanTask: (
+    taskId: string,
+    patch: Partial<Pick<import('./types').StudyPlanTask, 'title' | 'track' | 'exam' | 'category' | 'target_minutes' | 'target_questions' | 'action_type' | 'status' | 'sort_order' | 'notes'>>
+  ) =>
+    request<import('./types').StudyPlanTask>(`/study-plan/tasks/${taskId}`, {
+      method: 'PATCH',
+      body: JSON.stringify(patch),
+    }),
+  deleteStudyPlanTask: (taskId: string) =>
+    request<{ deleted: boolean }>(`/study-plan/tasks/${taskId}`, { method: 'DELETE' }),
+  syncStudyPlan: (payload: {
+    plan_date?: string;
+    profile?: import('./types').StudyPlanProfile;
+    tasks?: import('./types').StudyPlanTask[];
+  }) =>
+    request<import('./types').StudyPlanTodayResponse>('/study-plan/sync', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
   getVisualLibraryCatalogue: () => request<VisualLibraryCatalogue>('/visual-library/catalogue'),
   updateVisualLibraryProgress: (payload: {
     subject_name: string;
@@ -558,4 +609,28 @@ export function syncLocalSavedPrompt(updated: GeneratedQuestion): void {
 export function removeLocalSavedPrompt(id: string): void {
   const next = loadLocalSavedPrompts().filter((q) => q.id !== id);
   saveLocalSavedPrompts(next);
+}
+
+export function loadLocalStudyPlan(profileCode?: string): import('./types').StudyPlanTodayResponse | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const key = `dat_study_plan_cache:${normalizeProfileCode(profileCode || getActiveProfileCode())}`;
+    const raw = window.localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as import('./types').StudyPlanTodayResponse) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveLocalStudyPlan(
+  data: import('./types').StudyPlanTodayResponse,
+  profileCode?: string
+): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const key = `dat_study_plan_cache:${normalizeProfileCode(profileCode || data.profile?.profile_code || getActiveProfileCode())}`;
+    window.localStorage.setItem(key, JSON.stringify(data));
+  } catch {
+    // ignore storage quota errors
+  }
 }

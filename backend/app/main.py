@@ -52,6 +52,14 @@ from .schemas import (
     PracticeAttemptRecord,
     PracticeAttemptUpdate,
     StoredGeneratedQuestion,
+    StudyPlanProfile,
+    StudyPlanProfileUpdate,
+    StudyPlanRegenerateRequest,
+    StudyPlanSyncRequest,
+    StudyPlanTask,
+    StudyPlanTaskCreate,
+    StudyPlanTaskUpdate,
+    StudyPlanTodayResponse,
     VisualDeltaAnalysis,
     VisualLearningRecord,
     VisualLibraryProgressUpdate,
@@ -345,7 +353,7 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
         settings = db.get_settings()
         historical = db.list_historical_questions()
         attempts = db.list_practice_attempts(limit=500, profile_code=_profile_code(request))
-        weak_areas = db.list_weak_areas()
+        weak_areas = db.list_weak_areas(profile_code=_profile_code(request))
         recent_questions = db.list_generated_questions(limit=8, profile_code=_profile_code(request))
         saved_questions_count = len(db.list_generated_questions(saved_only=True, limit=500, profile_code=_profile_code(request)))
         exam_papers_count = len(db.list_exam_papers(limit=100))
@@ -668,7 +676,7 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
         return compute_analytics_and_predictions(
             historical_records=db.list_historical_questions(),
             attempts=db.list_practice_attempts(limit=500, profile_code=_profile_code(request)),
-            weak_areas=db.list_weak_areas(),
+            weak_areas=db.list_weak_areas(profile_code=_profile_code(request)),
             settings=settings,
         )
 
@@ -689,26 +697,180 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
         return db.create_practice_attempt(item, profile_code=_profile_code(request))
 
     @app.patch("/api/attempts/{attempt_id}", response_model=PracticeAttemptRecord)
-    def update_attempt(attempt_id: str, patch: PracticeAttemptUpdate) -> PracticeAttemptRecord:
-        updated = db.update_practice_attempt(attempt_id, patch)
+    def update_attempt(
+        attempt_id: str, patch: PracticeAttemptUpdate, request: Request
+    ) -> PracticeAttemptRecord:
+        updated = db.update_practice_attempt(attempt_id, patch, profile_code=_profile_code(request))
         if not updated:
             raise HTTPException(status_code=404, detail="Practice attempt not found.")
         return updated
 
     @app.delete("/api/attempts/{attempt_id}")
-    def delete_attempt(attempt_id: str) -> Dict[str, bool]:
-        ok = db.delete_practice_attempt(attempt_id)
+    def delete_attempt(attempt_id: str, request: Request) -> Dict[str, bool]:
+        ok = db.delete_practice_attempt(attempt_id, profile_code=_profile_code(request))
         if not ok:
             raise HTTPException(status_code=404, detail="Practice attempt not found.")
         return {"deleted": True}
 
     @app.get("/api/weak-areas", response_model=List[WeakAreaRecord])
-    def list_weak_areas() -> List[WeakAreaRecord]:
-        return db.list_weak_areas()
+    def list_weak_areas(request: Request) -> List[WeakAreaRecord]:
+        return db.list_weak_areas(profile_code=_profile_code(request))
 
     @app.post("/api/weak-areas", response_model=WeakAreaRecord)
-    def create_weak_area(item: WeakAreaCreate) -> WeakAreaRecord:
-        return db.create_weak_area(item)
+    def create_weak_area(item: WeakAreaCreate, request: Request) -> WeakAreaRecord:
+        return db.create_weak_area(item, profile_code=_profile_code(request))
+
+    @app.delete("/api/weak-areas/{weak_id}")
+    def delete_weak_area(weak_id: str, request: Request) -> Dict[str, bool]:
+        ok = db.delete_weak_area(weak_id, profile_code=_profile_code(request))
+        if not ok:
+            raise HTTPException(status_code=404, detail="Weak area not found.")
+        return {"deleted": True}
+
+    # ------------------------------------------------------------------
+    # Adaptive Today Study Plan & Section Readiness
+    # ------------------------------------------------------------------
+
+    def _compute_today_payload(pcode: str, plan_date: str, auto_populate: bool = True) -> StudyPlanTodayResponse:
+        from .study_planner import compute_section_readiness, generate_daily_tasks
+
+        prof = db.get_study_plan_profile(pcode)
+        prog = db.list_part_a_progress(profile_code=pcode)
+        pa_attempts = db.list_part_a_attempts(profile_code=pcode)
+        pb_attempts = db.list_practice_attempts(limit=400, profile_code=pcode)
+        w_areas = db.list_weak_areas(profile_code=pcode)
+        readiness = compute_section_readiness(
+            part_a_progress=prog.get("by_question") or {},
+            part_a_attempts=pa_attempts,
+            part_b_attempts=pb_attempts,
+            weak_areas=w_areas,
+            target_exams=prof.target_exams,
+            ceed_date=prof.ceed_date,
+            nift_date=prof.nift_date,
+            today_iso=plan_date,
+        )
+        tasks = db.list_study_plan_tasks(plan_date, pcode)
+        if auto_populate and not tasks:
+            tasks = generate_daily_tasks(prof, readiness, plan_date)
+            db.save_study_plan_tasks_batch(tasks)
+        return StudyPlanTodayResponse(
+            plan_date=plan_date,
+            profile=prof,
+            part_a_topics=readiness["part_a_topics"],
+            part_b_topics=readiness["part_b_topics"],
+            readiness_summary=readiness["summary"],
+            tasks=tasks,
+        )
+
+    @app.get("/api/study-plan/today", response_model=StudyPlanTodayResponse)
+    def get_study_plan_today(
+        request: Request,
+        date_str: Optional[str] = Query(default=None, alias="date"),
+    ) -> StudyPlanTodayResponse:
+        from datetime import date as _date
+
+        pdate = (date_str or _date.today().isoformat())[:10]
+        return _compute_today_payload(_profile_code(request), pdate, auto_populate=True)
+
+    @app.put("/api/study-plan/profile", response_model=StudyPlanProfile)
+    def update_study_plan_profile(
+        patch: StudyPlanProfileUpdate, request: Request
+    ) -> StudyPlanProfile:
+        return db.upsert_study_plan_profile(patch, profile_code=_profile_code(request))
+
+    @app.post("/api/study-plan/regenerate", response_model=StudyPlanTodayResponse)
+    def regenerate_study_plan(
+        req: StudyPlanRegenerateRequest, request: Request
+    ) -> StudyPlanTodayResponse:
+        from datetime import date as _date
+        from .study_planner import compute_section_readiness, generate_daily_tasks
+
+        pcode = _profile_code(request)
+        pdate = (req.plan_date or _date.today().isoformat())[:10]
+        db.clear_pending_auto_tasks(
+            pdate,
+            profile_code=pcode,
+            keep_completed=req.keep_completed,
+            keep_manual=req.keep_manual,
+        )
+        kept = db.list_study_plan_tasks(pdate, pcode)
+        reserved_min = sum(t.target_minutes for t in kept)
+        next_order = (max((t.sort_order for t in kept), default=-1) + 1)
+
+        prof = db.get_study_plan_profile(pcode)
+        prog = db.list_part_a_progress(profile_code=pcode)
+        pa_attempts = db.list_part_a_attempts(profile_code=pcode)
+        pb_attempts = db.list_practice_attempts(limit=400, profile_code=pcode)
+        w_areas = db.list_weak_areas(profile_code=pcode)
+        readiness = compute_section_readiness(
+            part_a_progress=prog.get("by_question") or {},
+            part_a_attempts=pa_attempts,
+            part_b_attempts=pb_attempts,
+            weak_areas=w_areas,
+            target_exams=prof.target_exams,
+            ceed_date=prof.ceed_date,
+            nift_date=prof.nift_date,
+            today_iso=pdate,
+        )
+        new_tasks = generate_daily_tasks(
+            prof,
+            readiness,
+            pdate,
+            existing_reserved_minutes=reserved_min,
+            start_sort_order=next_order,
+        )
+        db.save_study_plan_tasks_batch(new_tasks)
+        return _compute_today_payload(pcode, pdate, auto_populate=False)
+
+    @app.post("/api/study-plan/tasks", response_model=StudyPlanTask)
+    def create_study_plan_task(
+        item: StudyPlanTaskCreate, request: Request
+    ) -> StudyPlanTask:
+        from datetime import date as _date
+
+        return db.create_study_plan_task(
+            item,
+            default_date=_date.today().isoformat(),
+            profile_code=_profile_code(request),
+        )
+
+    @app.patch("/api/study-plan/tasks/{task_id}", response_model=StudyPlanTask)
+    def update_study_plan_task(
+        task_id: str, patch: StudyPlanTaskUpdate, request: Request
+    ) -> StudyPlanTask:
+        updated = db.update_study_plan_task(task_id, patch, profile_code=_profile_code(request))
+        if not updated:
+            raise HTTPException(status_code=404, detail="Study task not found.")
+        return updated
+
+    @app.delete("/api/study-plan/tasks/{task_id}")
+    def delete_study_plan_task(task_id: str, request: Request) -> Dict[str, bool]:
+        ok = db.delete_study_plan_task(task_id, profile_code=_profile_code(request))
+        if not ok:
+            raise HTTPException(status_code=404, detail="Study task not found.")
+        return {"deleted": True}
+
+    @app.post("/api/study-plan/sync", response_model=StudyPlanTodayResponse)
+    def sync_study_plan(req: StudyPlanSyncRequest, request: Request) -> StudyPlanTodayResponse:
+        from datetime import date as _date
+
+        pcode = _profile_code(request)
+        pdate = (req.plan_date or _date.today().isoformat())[:10]
+        if req.profile:
+            db.upsert_study_plan_profile(
+                StudyPlanProfileUpdate(
+                    daily_hours=req.profile.daily_hours,
+                    target_exams=req.profile.target_exams,
+                    ceed_date=req.profile.ceed_date,
+                    nift_date=req.profile.nift_date,
+                ),
+                profile_code=pcode,
+            )
+        existing = db.list_study_plan_tasks(pdate, pcode)
+        if not existing and req.tasks:
+            fixed = [t.model_copy(update={"profile_code": pcode, "plan_date": pdate}) for t in req.tasks]
+            db.save_study_plan_tasks_batch(fixed)
+        return _compute_today_payload(pcode, pdate, auto_populate=True)
 
     # ------------------------------------------------------------------
     # Visual Library System

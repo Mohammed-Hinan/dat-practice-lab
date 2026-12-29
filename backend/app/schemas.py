@@ -617,3 +617,120 @@ class VisualLibraryProgressUpdate(BaseModel):
     drill_time_seconds: Optional[int] = None
     notes: Optional[str] = None
 
+
+# ---------------------------------------------------------------------------
+# Adaptive Today Study Plan & Section Readiness
+# ---------------------------------------------------------------------------
+
+ReadinessLevel = Literal["unassessed", "weak", "moderate", "strong"]
+TargetExamsFocus = Literal["both", "ceed", "nift"]
+StudyTaskStatus = Literal["pending", "in_progress", "completed", "skipped"]
+
+
+class StudyPlanProfile(BaseModel):
+    profile_code: str
+    daily_hours: float = Field(default=3.0, ge=0.5, le=12.0)
+    target_exams: TargetExamsFocus = "both"
+    ceed_date: str = "2027-01-17"
+    nift_date: str = "2027-02-07"
+    updated_at: str = ""
+
+
+class StudyPlanProfileUpdate(BaseModel):
+    daily_hours: Optional[float] = Field(default=None, ge=0.5, le=12.0)
+    target_exams: Optional[TargetExamsFocus] = None
+    ceed_date: Optional[str] = Field(default=None, max_length=20)
+    nift_date: Optional[str] = Field(default=None, max_length=20)
+
+
+class TopicReadinessItem(BaseModel):
+    track: Literal["part_a", "part_b"]
+    category: str
+    exam_relevance: Literal["CEED", "NIFT", "BOTH"]
+    level: ReadinessLevel
+    attempted_count: int = 0
+    correct_count: int = 0
+    wrong_count: int = 0
+    accuracy: Optional[float] = None
+    relevant_to_target: bool = True
+    note: str = ""
+
+
+class ReadinessSummary(BaseModel):
+    strong_count: int = 0
+    moderate_count: int = 0
+    weak_count: int = 0
+    unassessed_count: int = 0
+    part_a_unassessed: List[str] = Field(default_factory=list)
+    part_b_unassessed: List[str] = Field(default_factory=list)
+    days_to_ceed: Optional[int] = None
+    days_to_nift: Optional[int] = None
+    calibration_needed: bool = True
+
+
+class StudyPlanTask(BaseModel):
+    id: str
+    profile_code: str
+    plan_date: str
+    title: str
+    track: Literal["part_a", "part_b", "cbt", "custom"] = "part_a"
+    exam: str = "BOTH"
+    category: str = ""
+    target_minutes: int = Field(default=20, ge=5, le=240)
+    target_questions: int = Field(default=10, ge=0, le=200)
+    action_type: Literal["part_a_drill", "part_b_sketch", "part_a_cbt", "part_b_mock", "custom"] = "custom"
+    is_diagnostic: bool = False
+    status: StudyTaskStatus = "pending"
+    source: Literal["auto", "manual"] = "auto"
+    sort_order: int = 0
+    notes: str = ""
+    created_at: str = ""
+    updated_at: str = ""
+
+
+class StudyPlanTaskCreate(BaseModel):
+    plan_date: Optional[str] = None
+    title: str = Field(..., min_length=2, max_length=200)
+    track: Literal["part_a", "part_b", "cbt", "custom"] = "custom"
+    exam: str = Field(default="BOTH", max_length=16)
+    category: str = Field(default="", max_length=80)
+    target_minutes: int = Field(default=25, ge=5, le=240)
+    target_questions: int = Field(default=0, ge=0, le=200)
+    action_type: Literal["part_a_drill", "part_b_sketch", "part_a_cbt", "part_b_mock", "custom"] = "custom"
+    is_diagnostic: bool = False
+    notes: str = Field(default="", max_length=1000)
+
+
+class StudyPlanTaskUpdate(BaseModel):
+    title: Optional[str] = Field(default=None, min_length=2, max_length=200)
+    track: Optional[Literal["part_a", "part_b", "cbt", "custom"]] = None
+    exam: Optional[str] = Field(default=None, max_length=16)
+    category: Optional[str] = Field(default=None, max_length=80)
+    target_minutes: Optional[int] = Field(default=None, ge=5, le=240)
+    target_questions: Optional[int] = Field(default=None, ge=0, le=200)
+    action_type: Optional[Literal["part_a_drill", "part_b_sketch", "part_a_cbt", "part_b_mock", "custom"]] = None
+    status: Optional[StudyTaskStatus] = None
+    sort_order: Optional[int] = None
+    notes: Optional[str] = Field(default=None, max_length=1000)
+
+
+class StudyPlanTodayResponse(BaseModel):
+    plan_date: str
+    profile: StudyPlanProfile
+    part_a_topics: List[TopicReadinessItem]
+    part_b_topics: List[TopicReadinessItem]
+    readiness_summary: ReadinessSummary
+    tasks: List[StudyPlanTask]
+
+
+class StudyPlanRegenerateRequest(BaseModel):
+    plan_date: Optional[str] = None
+    keep_completed: bool = True
+    keep_manual: bool = True
+
+
+class StudyPlanSyncRequest(BaseModel):
+    plan_date: Optional[str] = None
+    profile: Optional[StudyPlanProfile] = None
+    tasks: List[StudyPlanTask] = Field(default_factory=list)
+

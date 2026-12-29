@@ -22,6 +22,11 @@ from .schemas import (
     PracticeAttemptRecord,
     PracticeAttemptUpdate,
     StoredGeneratedQuestion,
+    StudyPlanProfile,
+    StudyPlanProfileUpdate,
+    StudyPlanTask,
+    StudyPlanTaskCreate,
+    StudyPlanTaskUpdate,
     VisualLearningCreate,
     VisualLearningRecord,
     WeakAreaCreate,
@@ -293,6 +298,36 @@ class Database:
                 );
                 CREATE INDEX IF NOT EXISTS idx_prof_saved_code ON profile_saved_questions(profile_code, saved_at DESC);
 
+                CREATE TABLE IF NOT EXISTS study_plan_profiles (
+                    profile_code TEXT PRIMARY KEY,
+                    daily_hours REAL NOT NULL DEFAULT 3.0,
+                    target_exams TEXT NOT NULL DEFAULT 'both',
+                    ceed_date TEXT NOT NULL DEFAULT '2027-01-17',
+                    nift_date TEXT NOT NULL DEFAULT '2027-02-07',
+                    updated_at TEXT NOT NULL
+                );
+
+                CREATE TABLE IF NOT EXISTS study_plan_tasks (
+                    id TEXT PRIMARY KEY,
+                    profile_code TEXT NOT NULL,
+                    plan_date TEXT NOT NULL,
+                    title TEXT NOT NULL,
+                    track TEXT NOT NULL DEFAULT 'part_a',
+                    exam TEXT NOT NULL DEFAULT 'BOTH',
+                    category TEXT NOT NULL DEFAULT '',
+                    target_minutes INTEGER NOT NULL DEFAULT 20,
+                    target_questions INTEGER NOT NULL DEFAULT 10,
+                    action_type TEXT NOT NULL DEFAULT 'custom',
+                    is_diagnostic INTEGER NOT NULL DEFAULT 0,
+                    status TEXT NOT NULL DEFAULT 'pending',
+                    source TEXT NOT NULL DEFAULT 'auto',
+                    sort_order INTEGER NOT NULL DEFAULT 0,
+                    notes TEXT NOT NULL DEFAULT '',
+                    created_at TEXT NOT NULL,
+                    updated_at TEXT NOT NULL
+                );
+                CREATE INDEX IF NOT EXISTS idx_study_tasks_prof_date ON study_plan_tasks(profile_code, plan_date, sort_order);
+
                 CREATE TABLE IF NOT EXISTS users (
                     id TEXT PRIMARY KEY,
                     username TEXT NOT NULL UNIQUE,
@@ -338,6 +373,13 @@ class Database:
             if "profile_code" not in pa_cols:
                 conn.execute(
                     "ALTER TABLE practice_attempts ADD COLUMN profile_code TEXT NOT NULL DEFAULT 'HINAN-27'"
+                )
+            wa_cols = {
+                r["name"] for r in conn.execute("PRAGMA table_info(weak_areas)").fetchall()
+            }
+            if "profile_code" not in wa_cols:
+                conn.execute(
+                    "ALTER TABLE weak_areas ADD COLUMN profile_code TEXT NOT NULL DEFAULT 'HINAN-27'"
                 )
             cols = {
                 r["name"] for r in conn.execute("PRAGMA table_info(generated_questions)").fetchall()
@@ -1062,10 +1104,16 @@ class Database:
         return [self._row_to_attempt(r) for r in rows]
 
     def update_practice_attempt(
-        self, aid: str, patch: PracticeAttemptUpdate
+        self, aid: str, patch: PracticeAttemptUpdate, profile_code: Optional[str] = None
     ) -> Optional[PracticeAttemptRecord]:
         with self.connect() as conn:
-            existing = conn.execute("SELECT * FROM practice_attempts WHERE id = ?", (aid,)).fetchone()
+            if profile_code:
+                existing = conn.execute(
+                    "SELECT * FROM practice_attempts WHERE id = ? AND profile_code = ?",
+                    (aid, normalize_profile_code(profile_code)),
+                ).fetchone()
+            else:
+                existing = conn.execute("SELECT * FROM practice_attempts WHERE id = ?", (aid,)).fetchone()
             if not existing:
                 return None
             rec = self._row_to_attempt(existing)
@@ -1088,18 +1136,30 @@ class Database:
             row = conn.execute("SELECT * FROM practice_attempts WHERE id = ?", (aid,)).fetchone()
         return self._row_to_attempt(row)
 
-    def delete_practice_attempt(self, aid: str) -> bool:
+    def delete_practice_attempt(self, aid: str, profile_code: Optional[str] = None) -> bool:
         with self.connect() as conn:
-            cur = conn.execute("DELETE FROM practice_attempts WHERE id = ?", (aid,))
+            if profile_code:
+                cur = conn.execute(
+                    "DELETE FROM practice_attempts WHERE id = ? AND profile_code = ?",
+                    (aid, normalize_profile_code(profile_code)),
+                )
+            else:
+                cur = conn.execute("DELETE FROM practice_attempts WHERE id = ?", (aid,))
             return cur.rowcount > 0
 
     # ------------------------------------------------------------------
     # Weak Areas (Manual Student Flags)
     # ------------------------------------------------------------------
 
-    def list_weak_areas(self) -> List[WeakAreaRecord]:
+    def list_weak_areas(self, profile_code: Optional[str] = None) -> List[WeakAreaRecord]:
         with self.connect() as conn:
-            rows = conn.execute("SELECT * FROM weak_areas ORDER BY created_at DESC").fetchall()
+            if profile_code:
+                rows = conn.execute(
+                    "SELECT * FROM weak_areas WHERE profile_code = ? ORDER BY created_at DESC",
+                    (normalize_profile_code(profile_code),),
+                ).fetchall()
+            else:
+                rows = conn.execute("SELECT * FROM weak_areas ORDER BY created_at DESC").fetchall()
         return [
             WeakAreaRecord(
                 id=r["id"],
@@ -1112,16 +1172,19 @@ class Database:
             for r in rows
         ]
 
-    def create_weak_area(self, item: WeakAreaCreate) -> WeakAreaRecord:
+    def create_weak_area(
+        self, item: WeakAreaCreate, profile_code: Optional[str] = None
+    ) -> WeakAreaRecord:
         wid = str(uuid.uuid4())
         now = utc_now_iso()
+        pcode = normalize_profile_code(profile_code)
         with self.connect() as conn:
             conn.execute(
                 """
-                INSERT INTO weak_areas (id, area_type, name, severity, notes, created_at)
-                VALUES (?, ?, ?, ?, ?, ?)
+                INSERT INTO weak_areas (id, profile_code, area_type, name, severity, notes, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
                 """,
-                (wid, item.area_type, item.name, item.severity, item.notes, now),
+                (wid, pcode, item.area_type, item.name, item.severity, item.notes, now),
             )
             row = conn.execute("SELECT * FROM weak_areas WHERE id = ?", (wid,)).fetchone()
         return WeakAreaRecord(
@@ -1133,9 +1196,239 @@ class Database:
             created_at=row["created_at"],
         )
 
-    def delete_weak_area(self, wid: str) -> bool:
+    def delete_weak_area(self, wid: str, profile_code: Optional[str] = None) -> bool:
         with self.connect() as conn:
-            cur = conn.execute("DELETE FROM weak_areas WHERE id = ?", (wid,))
+            if profile_code:
+                cur = conn.execute(
+                    "DELETE FROM weak_areas WHERE id = ? AND profile_code = ?",
+                    (wid, normalize_profile_code(profile_code)),
+                )
+            else:
+                cur = conn.execute("DELETE FROM weak_areas WHERE id = ?", (wid,))
+            return cur.rowcount > 0
+
+    # ------------------------------------------------------------------
+    # Study Plan Profile & Daily Checklist Tasks
+    # ------------------------------------------------------------------
+
+    def get_study_plan_profile(self, profile_code: Optional[str] = None) -> StudyPlanProfile:
+        code = normalize_profile_code(profile_code)
+        with self.connect() as conn:
+            row = conn.execute(
+                "SELECT * FROM study_plan_profiles WHERE profile_code = ?",
+                (code,),
+            ).fetchone()
+        if not row:
+            return StudyPlanProfile(profile_code=code, updated_at=utc_now_iso())
+        return StudyPlanProfile(
+            profile_code=row["profile_code"],
+            daily_hours=float(row["daily_hours"]),
+            target_exams=row["target_exams"],
+            ceed_date=row["ceed_date"] or "2027-01-17",
+            nift_date=row["nift_date"] or "2027-02-07",
+            updated_at=row["updated_at"],
+        )
+
+    def upsert_study_plan_profile(
+        self, patch: StudyPlanProfileUpdate, profile_code: Optional[str] = None
+    ) -> StudyPlanProfile:
+        code = normalize_profile_code(profile_code)
+        current = self.get_study_plan_profile(code)
+        merged = current.model_copy(update=patch.model_dump(exclude_unset=True))
+        now = utc_now_iso()
+        with self.connect() as conn:
+            conn.execute(
+                """
+                INSERT INTO study_plan_profiles (
+                    profile_code, daily_hours, target_exams, ceed_date, nift_date, updated_at
+                ) VALUES (?, ?, ?, ?, ?, ?)
+                ON CONFLICT(profile_code) DO UPDATE SET
+                    daily_hours = excluded.daily_hours,
+                    target_exams = excluded.target_exams,
+                    ceed_date = excluded.ceed_date,
+                    nift_date = excluded.nift_date,
+                    updated_at = excluded.updated_at
+                """,
+                (
+                    code,
+                    float(merged.daily_hours),
+                    merged.target_exams,
+                    merged.ceed_date,
+                    merged.nift_date,
+                    now,
+                ),
+            )
+        return self.get_study_plan_profile(code)
+
+    def _row_to_study_task(self, row: sqlite3.Row) -> StudyPlanTask:
+        return StudyPlanTask(
+            id=row["id"],
+            profile_code=row["profile_code"],
+            plan_date=row["plan_date"],
+            title=row["title"],
+            track=row["track"],
+            exam=row["exam"],
+            category=row["category"],
+            target_minutes=int(row["target_minutes"]),
+            target_questions=int(row["target_questions"]),
+            action_type=row["action_type"],
+            is_diagnostic=bool(row["is_diagnostic"]),
+            status=row["status"],
+            source=row["source"],
+            sort_order=int(row["sort_order"]),
+            notes=row["notes"] or "",
+            created_at=row["created_at"],
+            updated_at=row["updated_at"],
+        )
+
+    def list_study_plan_tasks(
+        self, plan_date: str, profile_code: Optional[str] = None
+    ) -> List[StudyPlanTask]:
+        code = normalize_profile_code(profile_code)
+        with self.connect() as conn:
+            rows = conn.execute(
+                """
+                SELECT * FROM study_plan_tasks
+                WHERE profile_code = ? AND plan_date = ?
+                ORDER BY sort_order ASC, created_at ASC
+                """,
+                (code, plan_date),
+            ).fetchall()
+        return [self._row_to_study_task(r) for r in rows]
+
+    def save_study_plan_tasks_batch(self, tasks: List[StudyPlanTask]) -> None:
+        if not tasks:
+            return
+        with self.connect() as conn:
+            for t in tasks:
+                conn.execute(
+                    """
+                    INSERT OR REPLACE INTO study_plan_tasks (
+                        id, profile_code, plan_date, title, track, exam, category,
+                        target_minutes, target_questions, action_type, is_diagnostic,
+                        status, source, sort_order, notes, created_at, updated_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        t.id,
+                        normalize_profile_code(t.profile_code),
+                        t.plan_date,
+                        t.title,
+                        t.track,
+                        t.exam,
+                        t.category,
+                        t.target_minutes,
+                        t.target_questions,
+                        t.action_type,
+                        1 if t.is_diagnostic else 0,
+                        t.status,
+                        t.source,
+                        t.sort_order,
+                        t.notes,
+                        t.created_at or utc_now_iso(),
+                        t.updated_at or utc_now_iso(),
+                    ),
+                )
+
+    def clear_pending_auto_tasks(
+        self,
+        plan_date: str,
+        profile_code: Optional[str] = None,
+        keep_completed: bool = True,
+        keep_manual: bool = True,
+    ) -> None:
+        code = normalize_profile_code(profile_code)
+        clauses = ["profile_code = ?", "plan_date = ?"]
+        if keep_completed:
+            clauses.append("status NOT IN ('completed', 'skipped')")
+        if keep_manual:
+            clauses.append("source != 'manual'")
+        with self.connect() as conn:
+            conn.execute(f"DELETE FROM study_plan_tasks WHERE {' AND '.join(clauses)}", (code, plan_date))
+
+    def create_study_plan_task(
+        self, item: StudyPlanTaskCreate, default_date: str, profile_code: Optional[str] = None
+    ) -> StudyPlanTask:
+        code = normalize_profile_code(profile_code)
+        pdate = (item.plan_date or default_date)[:10]
+        existing = self.list_study_plan_tasks(pdate, code)
+        next_order = (max((t.sort_order for t in existing), default=-1) + 1)
+        now = utc_now_iso()
+        tid = str(uuid.uuid4())
+        task = StudyPlanTask(
+            id=tid,
+            profile_code=code,
+            plan_date=pdate,
+            title=item.title.strip(),
+            track=item.track,
+            exam=item.exam,
+            category=item.category,
+            target_minutes=item.target_minutes,
+            target_questions=item.target_questions,
+            action_type=item.action_type,
+            is_diagnostic=item.is_diagnostic,
+            status="pending",
+            source="manual",
+            sort_order=next_order,
+            notes=item.notes,
+            created_at=now,
+            updated_at=now,
+        )
+        self.save_study_plan_tasks_batch([task])
+        return task
+
+    def update_study_plan_task(
+        self, task_id: str, patch: StudyPlanTaskUpdate, profile_code: Optional[str] = None
+    ) -> Optional[StudyPlanTask]:
+        code = normalize_profile_code(profile_code)
+        with self.connect() as conn:
+            row = conn.execute(
+                "SELECT * FROM study_plan_tasks WHERE id = ? AND profile_code = ?",
+                (task_id, code),
+            ).fetchone()
+            if not row:
+                return None
+            cur = self._row_to_study_task(row)
+            merged = cur.model_copy(update=patch.model_dump(exclude_unset=True))
+            now = utc_now_iso()
+            conn.execute(
+                """
+                UPDATE study_plan_tasks
+                SET title=?, track=?, exam=?, category=?, target_minutes=?, target_questions=?,
+                    action_type=?, status=?, sort_order=?, notes=?, updated_at=?
+                WHERE id=? AND profile_code=?
+                """,
+                (
+                    merged.title,
+                    merged.track,
+                    merged.exam,
+                    merged.category,
+                    merged.target_minutes,
+                    merged.target_questions,
+                    merged.action_type,
+                    merged.status,
+                    merged.sort_order,
+                    merged.notes,
+                    now,
+                    task_id,
+                    code,
+                ),
+            )
+            updated = conn.execute(
+                "SELECT * FROM study_plan_tasks WHERE id = ? AND profile_code = ?",
+                (task_id, code),
+            ).fetchone()
+        return self._row_to_study_task(updated) if updated else None
+
+    def delete_study_plan_task(
+        self, task_id: str, profile_code: Optional[str] = None
+    ) -> bool:
+        code = normalize_profile_code(profile_code)
+        with self.connect() as conn:
+            cur = conn.execute(
+                "DELETE FROM study_plan_tasks WHERE id = ? AND profile_code = ?",
+                (task_id, code),
+            )
             return cur.rowcount > 0
 
     # ------------------------------------------------------------------
