@@ -268,7 +268,7 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
               }
               setActivePaper(null);
             }}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1E3A5F] hover:underline cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#111111] hover:underline cursor-pointer"
           >
             <ChevronLeft className="w-4 h-4" />
             Back to Exam Simulator
@@ -278,7 +278,7 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex items-center gap-1.5 text-xs font-medium px-3.5 py-1.5 rounded-lg border border-[#D8D4CB] bg-white text-[#44403C] hover:bg-stone-50 cursor-pointer shadow-xs"
+              className="inline-flex items-center gap-1.5 text-xs font-medium px-3.5 py-1.5 rounded-lg border border-[#dddddd] bg-white text-[#444444] hover:bg-stone-50 cursor-pointer shadow-xs"
             >
               <Printer className="w-3.5 h-3.5" />
               Print Full Paper (All Questions)
@@ -287,18 +287,18 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
         </div>
 
         {/* Sticky Exam Control Header */}
-        <div className="bg-white border border-[#E4E1DA] rounded-xl p-5 shadow-xs space-y-4 no-print">
+        <div className="bg-white border border-[#dddddd] rounded-xl p-5 shadow-xs space-y-4 no-print">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded bg-[#1E3A5F]/10 text-[#1E3A5F]">
+                <span className="text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded bg-[#111111]/10 text-[#111111]">
                   Authentic CAT / DAT Format
                 </span>
-                <span className="text-xs text-[#78716C]">
+                <span className="text-xs text-[#777777]">
                   {activePaper.questions.length} Questions • {totalPaperMarks} Marks Total
                 </span>
               </div>
-              <h1 className="font-serif-editorial text-2xl font-medium text-[#18181B] mt-1">
+              <h1 className="font-serif-editorial text-2xl font-medium text-[#111111] mt-1">
                 {activePaper.title}
               </h1>
             </div>
@@ -331,7 +331,7 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
                     className={`inline-flex items-center gap-2 text-xs font-semibold px-4 py-2.5 rounded-lg cursor-pointer transition-colors shadow-xs ${
                       examRunning
                         ? 'bg-amber-600 text-white hover:bg-amber-700'
-                        : 'bg-[#1E3A5F] text-white hover:bg-[#162C49]'
+                        : 'bg-[#111111] text-white hover:bg-[#222222]'
                     }`}
                   >
                     {examRunning ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
@@ -364,8 +364,8 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
           )}
 
           {/* Question Stepper Strip */}
-          <div className="pt-2 border-t border-[#E4E1DA]">
-            <div className="flex items-center justify-between text-xs text-[#78716C] mb-2 font-medium">
+          <div className="pt-2 border-t border-[#dddddd]">
+            <div className="flex items-center justify-between text-xs text-[#777777] mb-2 font-medium">
               <span>Paper Questions Navigation</span>
               <span>
                 Active: Question {activeQIndex + 1} of {activePaper.questions.length} (
@@ -386,10 +386,10 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
                     onClick={() => setActiveQIndex(idx)}
                     className={`p-2.5 rounded-lg border text-left transition-all cursor-pointer relative ${
                       isActive
-                        ? 'bg-[#1E3A5F] text-white border-[#1E3A5F] shadow-sm ring-2 ring-[#1E3A5F]/20'
+                        ? 'bg-[#111111] text-white border-[#111111] shadow-sm ring-2 ring-[#111111]/20'
                         : isAllSubtasksChecked
-                          ? 'bg-emerald-50/60 text-[#18181B] border-emerald-300 hover:bg-emerald-50'
-                          : 'bg-[#FAF9F6] text-[#27272A] border-[#E4E1DA] hover:bg-stone-100'
+                          ? 'bg-emerald-50/60 text-[#111111] border-emerald-300 hover:bg-emerald-50'
+                          : 'bg-[#f7f6f4] text-[#111111] border-[#dddddd] hover:bg-stone-100'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-1 mb-1">
@@ -398,7 +398,7 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
                         className={`text-[10px] font-mono-exam font-semibold px-1 py-0.2 rounded ${
                           isActive
                             ? 'bg-white/20 text-white'
-                            : 'bg-stone-200/80 text-[#57534E]'
+                            : 'bg-stone-200/80 text-[#666666]'
                         }`}
                       >
                         {q.total_marks}m
@@ -406,7 +406,7 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
                     </div>
                     <div
                       className={`text-[11px] truncate font-medium ${
-                        isActive ? 'text-sky-100' : 'text-[#57534E]'
+                        isActive ? 'text-sky-100' : 'text-[#666666]'
                       }`}
                       title={q.title}
                     >
@@ -414,7 +414,7 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
                     </div>
                     <div
                       className={`text-[10px] ${
-                        isActive ? 'text-sky-200' : 'text-[#78716C]'
+                        isActive ? 'text-sky-200' : 'text-[#777777]'
                       }`}
                     >
                       {q.time_minutes}m allocated
@@ -440,18 +440,18 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
             />
 
             {/* Question Navigation Stepper Footer */}
-            <div className="bg-white border border-[#E4E1DA] rounded-xl p-4 flex items-center justify-between gap-4">
+            <div className="bg-white border border-[#dddddd] rounded-xl p-4 flex items-center justify-between gap-4">
               <button
                 type="button"
                 disabled={activeQIndex === 0}
                 onClick={() => setActiveQIndex((i) => Math.max(0, i - 1))}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold px-4 py-2 rounded-lg border border-[#D8D4CB] text-[#18181B] hover:bg-stone-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold px-4 py-2 rounded-lg border border-[#dddddd] text-[#111111] hover:bg-stone-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4" />
                 Previous Question (Q{activeQIndex})
               </button>
 
-              <span className="text-xs font-medium text-[#78716C]">
+              <span className="text-xs font-medium text-[#777777]">
                 Question {activeQIndex + 1} of {activePaper.questions.length}
               </span>
 
@@ -459,7 +459,7 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
                 type="button"
                 disabled={activeQIndex >= activePaper.questions.length - 1}
                 onClick={() => setActiveQIndex((i) => Math.min(activePaper.questions.length - 1, i + 1))}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold px-4 py-2 rounded-lg bg-[#1E3A5F] text-white hover:bg-[#162C49] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold px-4 py-2 rounded-lg bg-[#111111] text-white hover:bg-[#222222] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
               >
                 Next Question (Q{activeQIndex + 2})
                 <ChevronRight className="w-4 h-4" />
@@ -573,12 +573,12 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
   return (
     <div className="space-y-8">
       {/* Page Header */}
-      <header className="border-b border-[#E4E1DA] pb-5 flex flex-wrap items-end justify-between gap-4">
+      <header className="border-b border-[#dddddd] pb-5 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-serif-editorial text-3xl font-medium text-[#18181B]">
+          <h1 className="font-serif-editorial text-3xl font-medium text-[#111111]">
             1-Hour Mock Exams
           </h1>
-          <p className="text-sm text-[#57534E] mt-1">
+          <p className="text-sm text-[#666666] mt-1">
             Short, focused 60-minute drawing mocks — 3 questions at 20 minutes each.
           </p>
         </div>
@@ -587,7 +587,7 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
           type="button"
           disabled={generating}
           onClick={handleQuick1HrGenerate}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#1E3A5F] text-white text-xs font-semibold hover:bg-[#162C49] disabled:opacity-60 cursor-pointer transition-colors"
+          className="juice-btn juice-btn-primary !h-10 !px-4 !text-xs"
         >
           {generating ? (
             <>
@@ -612,13 +612,13 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
 
       {/* Featured 1-Hour Mini-Mocks */}
       <section className="space-y-3">
-        <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-[#78716C]">
+        <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-[#777777]">
           Ready-to-Start 1-Hour Mocks
         </h2>
         {loadingPapers ? (
-          <div className="py-10 text-center text-xs text-[#78716C]">Loading mock papers...</div>
+          <div className="py-10 text-center text-xs text-[#777777]">Loading mock papers...</div>
         ) : oneHourPapers.length === 0 ? (
-          <div className="bg-white border border-[#E4E1DA] rounded-xl p-8 text-center text-sm text-[#57534E]">
+          <div className="bg-white border border-[#dddddd] rounded-xl p-8 text-center text-sm text-[#666666]">
             Click &ldquo;New 1-Hr Mock (AI)&rdquo; above to start your first 60-minute drawing mock.
           </div>
         ) : (
@@ -626,28 +626,28 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
             {oneHourPapers.map((paper) => (
               <div
                 key={paper.id}
-                className="bg-white border border-[#E4E1DA] hover:border-[#1E3A5F]/50 rounded-xl p-6 flex flex-col justify-between space-y-5 shadow-xs transition-all"
+                className="bg-white border border-[#dddddd] hover:border-[#111111]/50 rounded-xl p-6 flex flex-col justify-between space-y-5 shadow-xs transition-all"
               >
                 <div className="space-y-2">
-                  <div className="flex items-center justify-between text-xs text-[#78716C]">
-                    <span className="font-mono-exam font-semibold text-[#1E3A5F]">
+                  <div className="flex items-center justify-between text-xs text-[#777777]">
+                    <span className="font-mono-exam font-semibold text-[#111111]">
                       {paper.total_time_minutes} min • {paper.questions.length} Qs
                     </span>
                     <span className="capitalize">{paper.status.replace('_', ' ')}</span>
                   </div>
-                  <h3 className="font-serif-editorial text-xl font-medium text-[#18181B]">
+                  <h3 className="font-serif-editorial text-xl font-medium text-[#111111]">
                     {paper.title}
                   </h3>
-                  <p className="text-xs text-[#57534E] line-clamp-2">
+                  <p className="text-xs text-[#666666] line-clamp-2">
                     {paper.questions.map((q) => q.category).join(' • ')}
                   </p>
                 </div>
 
-                <div className="flex items-center justify-between pt-2 border-t border-[#ECEAE4]">
+                <div className="flex items-center justify-between pt-2 border-t border-[#dddddd]">
                   <button
                     type="button"
                     onClick={() => openPaper(paper)}
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold px-4 py-2 rounded-lg bg-[#1E3A5F] text-white hover:bg-[#162C49] cursor-pointer"
+                    className="juice-btn juice-btn-white !h-10 !px-4 !text-xs"
                   >
                     <Play className="w-3.5 h-3.5" />
                     Start 1-Hr Mock
@@ -656,7 +656,7 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
                     <button
                       type="button"
                       onClick={() => handleDeletePaper(paper.id)}
-                      className="p-1.5 rounded text-[#78716C] hover:text-rose-700 hover:bg-rose-50 cursor-pointer"
+                      className="p-1.5 rounded text-[#777777] hover:text-rose-700 hover:bg-rose-50 cursor-pointer"
                       title="Delete paper"
                     >
                       <Trash2 className="w-4 h-4" />
@@ -670,37 +670,37 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
       </section>
 
       {/* Collapsible Full-Length 3h/5h Exams & Custom Generator */}
-      <section className="bg-white border border-[#E4E1DA] rounded-xl overflow-hidden">
+      <section className="bg-white border border-[#dddddd] rounded-xl overflow-hidden">
         <button
           type="button"
           onClick={() => setAdvancedOpen((o) => !o)}
-          className="w-full px-5 py-4 flex items-center justify-between text-left cursor-pointer hover:bg-[#FAF9F6]"
+          className="w-full px-5 py-4 flex items-center justify-between text-left cursor-pointer hover:bg-[#f7f6f4]"
         >
           <div className="flex items-center gap-2.5">
-            <Layers className="w-4 h-4 text-[#1E3A5F]" />
-            <span className="text-sm font-medium text-[#18181B]">
+            <Layers className="w-4 h-4 text-[#111111]" />
+            <span className="text-sm font-medium text-[#111111]">
               Full 3-Hr / 5-Hr Papers &amp; Custom Generator
             </span>
-            <span className="text-xs text-[#78716C]">
+            <span className="text-xs text-[#777777]">
               ({fullPapers.length} full-length papers)
             </span>
           </div>
           {advancedOpen ? (
-            <ChevronDown className="w-4 h-4 text-[#78716C]" />
+            <ChevronDown className="w-4 h-4 text-[#777777]" />
           ) : (
-            <ChevronRight className="w-4 h-4 text-[#78716C]" />
+            <ChevronRight className="w-4 h-4 text-[#777777]" />
           )}
         </button>
 
         {advancedOpen && (
-          <div className="p-5 sm:p-6 border-t border-[#E4E1DA] grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+          <div className="p-5 sm:p-6 border-t border-[#dddddd] grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
             {/* Custom Paper Builder Form */}
             <form
               onSubmit={handleGeneratePaper}
-              className="xl:col-span-6 bg-[#FAF9F6] border border-[#E4E1DA] rounded-xl p-5 space-y-4"
+              className="xl:col-span-6 bg-[#f7f6f4] border border-[#dddddd] rounded-xl p-5 space-y-4"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="font-serif-editorial text-lg font-medium text-[#18181B]">
+                <h3 className="font-serif-editorial text-lg font-medium text-[#111111]">
                   Custom Mock Generator
                 </h3>
                 <div className="flex items-center gap-1.5">
@@ -712,8 +712,8 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
                     }}
                     className={`text-[11px] px-2.5 py-1 rounded border font-semibold cursor-pointer ${
                       numQuestions === 3 && totalTime === 60
-                        ? 'bg-[#1E3A5F] text-white border-[#1E3A5F]'
-                        : 'bg-white border-[#D8D4CB] text-[#44403C]'
+                        ? 'bg-[#111111] text-white border-[#111111]'
+                        : 'bg-white border-[#dddddd] text-[#444444]'
                     }`}
                   >
                     1h (3Q)
@@ -726,8 +726,8 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
                     }}
                     className={`text-[11px] px-2.5 py-1 rounded border font-semibold cursor-pointer ${
                       numQuestions === 6 && totalTime === 180
-                        ? 'bg-[#1E3A5F] text-white border-[#1E3A5F]'
-                        : 'bg-white border-[#D8D4CB] text-[#44403C]'
+                        ? 'bg-[#111111] text-white border-[#111111]'
+                        : 'bg-white border-[#dddddd] text-[#444444]'
                     }`}
                   >
                     3h (6Q)
@@ -740,8 +740,8 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
                     }}
                     className={`text-[11px] px-2.5 py-1 rounded border font-semibold cursor-pointer ${
                       numQuestions === 8 && totalTime === 300
-                        ? 'bg-[#1E3A5F] text-white border-[#1E3A5F]'
-                        : 'bg-white border-[#D8D4CB] text-[#44403C]'
+                        ? 'bg-[#111111] text-white border-[#111111]'
+                        : 'bg-white border-[#dddddd] text-[#444444]'
                     }`}
                   >
                     5h (8Q)
@@ -750,29 +750,29 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
               </div>
 
               <div className="grid grid-cols-3 gap-2.5">
-                <div className="rounded-lg border border-[#E4E1DA] bg-white px-3 py-2">
-                  <div className="text-[10px] text-[#78716C]">Questions</div>
+                <div className="rounded-lg border border-[#dddddd] bg-white px-3 py-2">
+                  <div className="text-[10px] text-[#777777]">Questions</div>
                   <div className="font-mono-exam text-sm font-semibold">{numQuestions}</div>
                 </div>
-                <div className="rounded-lg border border-[#E4E1DA] bg-white px-3 py-2">
-                  <div className="text-[10px] text-[#78716C]">Total Time</div>
+                <div className="rounded-lg border border-[#dddddd] bg-white px-3 py-2">
+                  <div className="text-[10px] text-[#777777]">Total Time</div>
                   <div className="font-mono-exam text-sm font-semibold">{totalTime} min</div>
                 </div>
-                <div className="rounded-lg border border-[#E4E1DA] bg-white px-3 py-2">
-                  <div className="text-[10px] text-[#78716C]">Difficulty</div>
+                <div className="rounded-lg border border-[#dddddd] bg-white px-3 py-2">
+                  <div className="text-[10px] text-[#777777]">Difficulty</div>
                   <div className="text-sm font-semibold">Mixed</div>
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-[#44403C] mb-1">Paper Strategy</label>
+                  <label className="block text-xs font-medium text-[#444444] mb-1">Paper Strategy</label>
                   <select
                     value={paperStrategy}
                     onChange={(e) =>
                       setPaperStrategy(e.target.value as 'random' | 'prediction_oriented' | 'authentic_cat_paper')
                     }
-                    className="w-full text-xs px-3 py-2 rounded-lg border border-[#D8D4CB] bg-white"
+                    className="w-full text-xs px-3 py-2 rounded-lg border border-[#dddddd] bg-white"
                   >
                     <option value="authentic_cat_paper">Authentic CAT / NID Pattern</option>
                     <option value="prediction_oriented">Prediction Oriented</option>
@@ -780,11 +780,11 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#44403C] mb-1">Historical Relevance</label>
+                  <label className="block text-xs font-medium text-[#444444] mb-1">Historical Relevance</label>
                   <select
                     value={historicalRelevance}
                     onChange={(e) => setHistoricalRelevance(e.target.value as 'low' | 'medium' | 'high')}
-                    className="w-full text-xs px-3 py-2 rounded-lg border border-[#D8D4CB] bg-white"
+                    className="w-full text-xs px-3 py-2 rounded-lg border border-[#dddddd] bg-white"
                   >
                     <option value="high">High</option>
                     <option value="medium">Medium</option>
@@ -796,7 +796,7 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
               <button
                 type="submit"
                 disabled={generating}
-                className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-[#1E3A5F] text-white text-xs font-semibold hover:bg-[#162C49] disabled:opacity-60 cursor-pointer"
+                className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-[#111111] text-white text-xs font-semibold hover:bg-[#222222] disabled:opacity-60 cursor-pointer"
               >
                 {generating ? (
                   <>
@@ -814,10 +814,10 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
 
             {/* Full-Length Saved Papers List */}
             <div className="xl:col-span-6 space-y-3">
-              <h3 className="font-serif-editorial text-lg font-medium text-[#18181B]">
+              <h3 className="font-serif-editorial text-lg font-medium text-[#111111]">
                 3-Hour &amp; 5-Hour Archive
               </h3>
-              <div className="divide-y divide-[#ECEAE4] max-h-[420px] overflow-y-auto pr-1">
+              <div className="divide-y divide-[#dddddd] max-h-[420px] overflow-y-auto pr-1">
                 {fullPapers.map((paper) => {
                   const is5hr = paper.id === 'cat-5hr-official-exam-001';
                   const is3hr = paper.id === 'cat-3hr-official-exam-002';
@@ -828,11 +828,11 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
                         <button
                           type="button"
                           onClick={() => openPaper(paper)}
-                          className="text-left text-xs font-semibold text-[#18181B] hover:text-[#1E3A5F] cursor-pointer truncate block max-w-full"
+                          className="text-left text-xs font-semibold text-[#111111] hover:text-[#111111] cursor-pointer truncate block max-w-full"
                         >
                           {paper.title}
                         </button>
-                        <div className="text-[11px] text-[#78716C] mt-0.5">
+                        <div className="text-[11px] text-[#777777] mt-0.5">
                           {paper.questions.length} Qs • {paper.total_time_minutes} min • {paper.status.replace('_', ' ')}
                         </div>
                       </div>
@@ -840,7 +840,7 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
                         <button
                           type="button"
                           onClick={() => openPaper(paper)}
-                          className="text-xs font-semibold px-3 py-1.5 rounded-lg border border-[#D8D4CB] text-[#1E3A5F] bg-white hover:bg-[#1E3A5F]/5 cursor-pointer"
+                          className="text-xs font-semibold px-3 py-1.5 rounded-lg border border-[#dddddd] text-[#111111] bg-white hover:bg-[#111111]/5 cursor-pointer"
                         >
                           Open
                         </button>
@@ -848,7 +848,7 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
                           <button
                             type="button"
                             onClick={() => handleDeletePaper(paper.id)}
-                            className="p-1.5 rounded text-[#78716C] hover:text-rose-700 hover:bg-rose-50 cursor-pointer"
+                            className="p-1.5 rounded text-[#777777] hover:text-rose-700 hover:bg-rose-50 cursor-pointer"
                             title="Delete paper"
                           >
                             <Trash2 className="w-3.5 h-3.5" />

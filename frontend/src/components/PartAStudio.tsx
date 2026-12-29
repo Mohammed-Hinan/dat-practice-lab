@@ -981,33 +981,33 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
     return (
       <div className="space-y-5 max-w-4xl mx-auto">
         {/* Top Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 bg-white border border-[#E4E1DA] rounded-xl px-4 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 bg-white border border-[#dddddd] rounded-xl px-4 py-3">
           <div className="flex flex-wrap items-center gap-3">
             <button
               type="button"
               onClick={() => setStudyDrill(null)}
-              className="text-xs font-semibold text-[#1E3A5F] hover:underline cursor-pointer"
+              className="text-xs font-semibold text-[#111111] hover:underline cursor-pointer"
             >
               ← Back to Topic Prep
             </button>
             <span className="text-[#D6D3CD]">|</span>
             <div>
-              <div className="text-sm font-semibold text-[#18181B]">{studyDrill.category}</div>
-              <div className="text-[11px] text-[#78716C]">
+              <div className="text-sm font-semibold text-[#111111]">{studyDrill.category}</div>
+              <div className="text-[11px] text-[#777777]">
                 Set {setNum} of {totalSets} • Questions {studyDrill.offset + 1}–{studyDrill.offset + studyDrill.questions.length} of {studyDrill.totalInCategory}
               </div>
             </div>
           </div>
 
           <div className="flex items-center gap-2.5">
-            <span className="text-xs font-mono-exam px-2.5 py-1 rounded-md bg-[#FAF9F6] border border-[#E4E1DA] text-[#18181B]">
-              Score: <strong className="text-[#1E3A5F]">{correctCount}</strong>/{checkedCount} checked
+            <span className="text-xs font-mono-exam px-2.5 py-1 rounded-md bg-[#f7f6f4] border border-[#dddddd] text-[#111111]">
+              Score: <strong className="text-[#111111]">{correctCount}</strong>/{checkedCount} checked
             </span>
             {hasNextSet && (
               <button
                 type="button"
                 onClick={() => startStudyDrill(studyDrill.category, nextOffset)}
-                className="inline-flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-lg bg-[#1E3A5F] text-white hover:bg-[#162C49] cursor-pointer"
+                className="inline-flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-lg bg-[#111111] text-white hover:bg-[#222222] cursor-pointer"
               >
                 {nextOffset === 0 ? 'Restart Set 1' : 'Next 10 Qs →'}
               </button>
@@ -1022,7 +1022,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
             const itemAns = (studyDrill.answers[item.id] || '').trim();
             const itemOk = itemChecked && itemAns.length > 0 && isAnswerCorrect(item, itemAns);
             const isCur = idx === studyDrill.currentIdx;
-            let cls = 'bg-white border-[#E4E1DA] text-[#57534E] hover:border-[#1E3A5F]';
+            let cls = 'bg-white border-[#dddddd] text-[#666666] hover:border-[#111111]';
             if (itemChecked) {
               cls = itemOk
                 ? 'bg-emerald-50 border-emerald-400 text-emerald-800'
@@ -1031,7 +1031,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
                   : 'bg-amber-50 border-amber-400 text-amber-800';
             }
             if (isCur) {
-              cls += ' ring-2 ring-[#1E3A5F] font-bold';
+              cls += ' ring-2 ring-[#111111] font-bold';
             }
             return (
               <button
@@ -1049,16 +1049,16 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
         </div>
 
         {/* Active Study Question Card */}
-        <div className="bg-white border border-[#E4E1DA] rounded-xl p-5 sm:p-6 space-y-5">
+        <div className="bg-white border border-[#dddddd] rounded-xl p-5 sm:p-6 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#F0EDE6]">
             <div className="flex flex-wrap items-center gap-2 text-xs">
-              <span className="font-bold px-2 py-0.5 rounded bg-[#1E3A5F]/10 text-[#1E3A5F]">
+              <span className="font-bold px-2 py-0.5 rounded bg-[#111111]/10 text-[#111111]">
                 Q{studyDrill.currentIdx + 1} / {studyDrill.questions.length}
               </span>
               <span className="font-semibold px-2 py-0.5 rounded bg-stone-100 text-stone-700">
                 {q.exam} {q.year} • {q.question_type}
               </span>
-              {q.subtopic && <span className="text-[#78716C]">{q.subtopic}</span>}
+              {q.subtopic && <span className="text-[#777777]">{q.subtopic}</span>}
               {questionProgress[q.id] && (
                 <span
                   className={`text-[10px] font-bold px-1.5 py-0.5 rounded border ${
@@ -1077,13 +1077,13 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
                 </span>
               )}
             </div>
-            <span className="text-[11px] font-mono-exam text-[#57534E]">
+            <span className="text-[11px] font-mono-exam text-[#666666]">
               +{q.marks} / -{q.negative_marks}
             </span>
           </div>
 
           {showPromptText && (
-            <p className="text-[15px] leading-relaxed text-[#18181B] whitespace-pre-line">
+            <p className="text-[15px] leading-relaxed text-[#111111] whitespace-pre-line">
               {q.question_text}
             </p>
           )}
@@ -1094,12 +1094,12 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
                 src={q.image_url}
                 alt={`Question ${studyDrill.currentIdx + 1}`}
                 onClick={() => openImageZoom(q.image_url!, `Question ${studyDrill.currentIdx + 1}`)}
-                className="max-w-full max-h-[420px] object-contain border border-[#E4E1DA] rounded-lg cursor-zoom-in"
+                className="max-w-full max-h-[420px] object-contain border border-[#dddddd] rounded-lg cursor-zoom-in"
               />
               <button
                 type="button"
                 onClick={() => openImageZoom(q.image_url!, `Question ${studyDrill.currentIdx + 1}`)}
-                className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-semibold text-[#1E3A5F] hover:underline cursor-pointer"
+                className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-semibold text-[#111111] hover:underline cursor-pointer"
               >
                 <ZoomIn className="w-3.5 h-3.5" />
                 Zoom diagram
@@ -1110,14 +1110,14 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
           {/* Answer Input */}
           {q.question_type === 'NAT' ? (
             <div className="space-y-1.5 max-w-xs">
-              <label className="text-xs font-semibold text-[#57534E]">Your Numerical Answer</label>
+              <label className="text-xs font-semibold text-[#666666]">Your Numerical Answer</label>
               <input
                 type="text"
                 value={userAns}
                 disabled={isChecked}
                 onChange={(e) => setDrillAnswer(e.target.value)}
                 placeholder="Type number..."
-                className="w-full px-3 py-2 rounded-lg border border-[#D6D3CD] font-mono-exam text-sm bg-white disabled:bg-[#FAF9F6]"
+                className="w-full px-3 py-2 rounded-lg border border-[#D6D3CD] font-mono-exam text-sm bg-white disabled:bg-[#f7f6f4]"
               />
             </div>
           ) : (
@@ -1132,8 +1132,8 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
                 const isRightOpt = corrLetters.includes(letter);
 
                 let optCls = selected
-                  ? 'border-[#1E3A5F] bg-[#1E3A5F]/5'
-                  : 'border-[#E4E1DA] hover:border-[#BDB8AE]';
+                  ? 'border-[#111111] bg-[#111111]/5'
+                  : 'border-[#dddddd] hover:border-[#BDB8AE]';
                 if (isChecked) {
                   if (isRightOpt) {
                     optCls = 'border-emerald-500 bg-emerald-50 text-emerald-950';
@@ -1169,7 +1169,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
                 <button
                   type="button"
                   onClick={checkCurrentDrillQ}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold px-4 py-2 rounded-lg bg-[#1E3A5F] text-white hover:bg-[#162C49] cursor-pointer"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold px-4 py-2 rounded-lg bg-[#111111] text-white hover:bg-[#222222] cursor-pointer"
                 >
                   <CheckCircle2 className="w-4 h-4" />
                   Check Answer &amp; Solution
@@ -1210,7 +1210,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
                     prev ? { ...prev, currentIdx: Math.max(0, prev.currentIdx - 1) } : null
                   )
                 }
-                className="inline-flex items-center gap-1 text-xs font-semibold px-3 py-2 rounded-lg border border-[#E4E1DA] bg-white hover:bg-[#FAF9F6] disabled:opacity-40 cursor-pointer"
+                className="inline-flex items-center gap-1 text-xs font-semibold px-3 py-2 rounded-lg border border-[#dddddd] bg-white hover:bg-[#f7f6f4] disabled:opacity-40 cursor-pointer"
               >
                 <ChevronLeft className="w-3.5 h-3.5" />
                 Previous
@@ -1225,7 +1225,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
                         : null
                     )
                   }
-                  className="inline-flex items-center gap-1 text-xs font-semibold px-3.5 py-2 rounded-lg bg-[#18181B] text-white hover:bg-[#27272A] cursor-pointer"
+                  className="inline-flex items-center gap-1 text-xs font-semibold px-3.5 py-2 rounded-lg bg-[#111111] text-white hover:bg-[#111111] cursor-pointer"
                 >
                   Next
                   <ChevronRight className="w-3.5 h-3.5" />
@@ -1235,7 +1235,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
                   <button
                     type="button"
                     onClick={() => startStudyDrill(studyDrill.category, nextOffset)}
-                    className="inline-flex items-center gap-1 text-xs font-semibold px-3.5 py-2 rounded-lg bg-[#1E3A5F] text-white hover:bg-[#162C49] cursor-pointer"
+                    className="inline-flex items-center gap-1 text-xs font-semibold px-3.5 py-2 rounded-lg bg-[#111111] text-white hover:bg-[#222222] cursor-pointer"
                   >
                     {nextOffset === 0 ? 'Restart Set 1' : 'Next 10 Qs →'}
                   </button>
@@ -1246,12 +1246,12 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
 
           {/* Step-by-Step Solution Box */}
           {isChecked && (
-            <div className="bg-[#FAF9F6] border border-[#E4E1DA] rounded-lg p-4 space-y-1.5">
-              <div className="flex items-center justify-between text-xs font-bold text-[#1E3A5F]">
+            <div className="bg-[#f7f6f4] border border-[#dddddd] rounded-lg p-4 space-y-1.5">
+              <div className="flex items-center justify-between text-xs font-bold text-[#111111]">
                 <span>Step-by-Step Solution</span>
                 <span className="font-mono-exam">Correct Answer: {q.correct_answer}</span>
               </div>
-              <p className="text-xs leading-relaxed text-[#27272A] whitespace-pre-line">
+              <p className="text-xs leading-relaxed text-[#111111] whitespace-pre-line">
                 {q.explanation || `Official Answer Key: ${q.correct_answer}`}
               </p>
             </div>
@@ -2200,14 +2200,14 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
           <button
             type="button"
             onClick={() => setActivePaper(null)}
-            className="text-xs font-semibold text-[#1E3A5F] hover:underline cursor-pointer"
+            className="text-xs font-semibold text-[#111111] hover:underline cursor-pointer"
           >
             ← Back to Part A CBT Lobby
           </button>
           <button
             type="button"
             onClick={() => startCBTExam(activePaper)}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-2 rounded-lg bg-[#1E3A5F] text-white hover:bg-[#162C49] cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-2 rounded-lg bg-[#111111] text-white hover:bg-[#222222] cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             Retake Exam
@@ -2215,26 +2215,26 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
         </div>
 
         {/* Score Summary Card */}
-        <div className="bg-white border border-[#E4E1DA] rounded-xl p-6 space-y-4">
+        <div className="bg-white border border-[#dddddd] rounded-xl p-6 space-y-4">
           <div>
             <span className="text-[11px] font-bold uppercase tracking-widest text-emerald-700">
               CBT Score Report • Official Answer Key
             </span>
-            <h1 className="font-serif-editorial text-2xl font-medium text-[#18181B] mt-1">
+            <h1 className="font-serif-editorial text-2xl font-medium text-[#111111] mt-1">
               {activePaper.title}
             </h1>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-            <div className="p-3.5 rounded-lg bg-[#1E3A5F]/5 border border-[#1E3A5F]/20">
-              <div className="text-[11px] text-[#57534E]">Net Score</div>
-              <div className="font-mono-exam text-xl font-bold text-[#1E3A5F] mt-0.5">
-                {totalScore} <span className="text-xs font-normal text-[#78716C]">/ {activePaper.total_marks}</span>
+            <div className="p-3.5 rounded-lg bg-[#111111]/5 border border-[#111111]/20">
+              <div className="text-[11px] text-[#666666]">Net Score</div>
+              <div className="font-mono-exam text-xl font-bold text-[#111111] mt-0.5">
+                {totalScore} <span className="text-xs font-normal text-[#777777]">/ {activePaper.total_marks}</span>
               </div>
             </div>
-            <div className="p-3.5 rounded-lg bg-[#FAF9F6] border border-[#E4E1DA]">
-              <div className="text-[11px] text-[#57534E]">Accuracy</div>
-              <div className="font-mono-exam text-xl font-bold text-[#18181B] mt-0.5">{accuracy}%</div>
+            <div className="p-3.5 rounded-lg bg-[#f7f6f4] border border-[#dddddd]">
+              <div className="text-[11px] text-[#666666]">Accuracy</div>
+              <div className="font-mono-exam text-xl font-bold text-[#111111] mt-0.5">{accuracy}%</div>
             </div>
             <div className="p-3.5 rounded-lg bg-emerald-50 border border-emerald-200">
               <div className="text-[11px] text-emerald-800">
@@ -2250,9 +2250,9 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
               <div className="text-[11px] text-stone-700">Unattempted</div>
               <div className="font-mono-exam text-xl font-bold text-stone-800 mt-0.5">{unattempted}</div>
             </div>
-            <div className="p-3.5 rounded-lg bg-[#FAF9F6] border border-[#E4E1DA]">
-              <div className="text-[11px] text-[#57534E]">Time Taken</div>
-              <div className="font-mono-exam text-xl font-bold text-[#18181B] mt-0.5">
+            <div className="p-3.5 rounded-lg bg-[#f7f6f4] border border-[#dddddd]">
+              <div className="text-[11px] text-[#666666]">Time Taken</div>
+              <div className="font-mono-exam text-xl font-bold text-[#111111] mt-0.5">
                 {formatDuration(elapsedSeconds)}
               </div>
             </div>
@@ -2261,13 +2261,13 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
 
         {/* Topic-by-Topic Marks Lost Breakdown */}
         {sortedTopics.length > 0 && (
-          <div className="bg-white border border-[#E4E1DA] rounded-xl p-5 space-y-3">
+          <div className="bg-white border border-[#dddddd] rounded-xl p-5 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 className="font-serif-editorial text-lg font-medium text-[#18181B]">
+                <h2 className="font-serif-editorial text-lg font-medium text-[#111111]">
                   Marks Lost &amp; Accuracy by Topic
                 </h2>
-                <p className="text-xs text-[#78716C]">
+                <p className="text-xs text-[#777777]">
                   Sorted by total marks missed (wrong + negative + unattempted). Click any topic to filter questions below.
                 </p>
               </div>
@@ -2275,7 +2275,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
                 <button
                   type="button"
                   onClick={() => setReviewTopicFilter('all')}
-                  className="text-xs font-semibold px-2.5 py-1 rounded-md bg-[#1E3A5F]/10 text-[#1E3A5F] hover:bg-[#1E3A5F]/15 cursor-pointer"
+                  className="text-xs font-semibold px-2.5 py-1 rounded-md bg-[#111111]/10 text-[#111111] hover:bg-[#111111]/15 cursor-pointer"
                 >
                   Topic: {reviewTopicFilter} ✕
                 </button>
@@ -2285,7 +2285,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
             <div className="overflow-x-auto">
               <table className="w-full text-xs border-collapse">
                 <thead>
-                  <tr className="border-b border-[#E4E1DA] text-left text-[11px] uppercase tracking-wider text-[#78716C]">
+                  <tr className="border-b border-[#dddddd] text-left text-[11px] uppercase tracking-wider text-[#777777]">
                     <th className="py-2 pr-3 font-semibold">Topic / Category</th>
                     <th className="py-2 px-2 font-semibold text-right">Attempted</th>
                     <th className="py-2 px-2 font-semibold text-right">Correct</th>
@@ -2304,11 +2304,11 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
                         key={topic}
                         onClick={() => setReviewTopicFilter(isSelected ? 'all' : topic)}
                         className={`cursor-pointer transition-colors ${
-                          isSelected ? 'bg-[#1E3A5F]/8' : 'hover:bg-[#FAF9F6]'
+                          isSelected ? 'bg-[#111111]/8' : 'hover:bg-[#f7f6f4]'
                         }`}
                       >
-                        <td className="py-2.5 pr-3 font-medium text-[#18181B]">{topic}</td>
-                        <td className="py-2.5 px-2 text-right font-mono-exam text-[#57534E]">
+                        <td className="py-2.5 pr-3 font-medium text-[#111111]">{topic}</td>
+                        <td className="py-2.5 px-2 text-right font-mono-exam text-[#666666]">
                           {st.attempted}/{st.total}
                         </td>
                         <td className="py-2.5 px-2 text-right font-mono-exam text-emerald-700 font-semibold">
@@ -2317,10 +2317,10 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
                         <td className="py-2.5 px-2 text-right font-mono-exam text-rose-700 font-semibold">
                           {st.wrong}
                         </td>
-                        <td className="py-2.5 px-2 text-right font-mono-exam text-[#18181B]">
+                        <td className="py-2.5 px-2 text-right font-mono-exam text-[#111111]">
                           {st.attempted > 0 ? `${topicAcc}%` : '—'}
                         </td>
-                        <td className="py-2.5 px-2 text-right font-mono-exam text-[#1E3A5F] font-semibold">
+                        <td className="py-2.5 px-2 text-right font-mono-exam text-[#111111] font-semibold">
                           {st.score}/{st.max_score}
                         </td>
                         <td className="py-2.5 pl-2 text-right font-mono-exam">
@@ -2345,7 +2345,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
           <h2 className="font-serif-editorial text-xl font-medium">
             Question-by-Question Solution Review
             {reviewTopicFilter !== 'all' && (
-              <span className="ml-2 text-xs font-sans font-semibold text-[#1E3A5F]">
+              <span className="ml-2 text-xs font-sans font-semibold text-[#111111]">
                 • {reviewTopicFilter} ({filteredReview.length})
               </span>
             )}
@@ -2358,8 +2358,8 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
                 onClick={() => setReviewFilter(f)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold capitalize cursor-pointer border ${
                   reviewFilter === f
-                    ? 'bg-[#1E3A5F] text-white border-[#1E3A5F]'
-                    : 'bg-white text-[#44403C] border-[#D8D4CB]'
+                    ? 'bg-[#111111] text-white border-[#111111]'
+                    : 'bg-white text-[#444444] border-[#dddddd]'
                 }`}
               >
                 {f}
@@ -2370,7 +2370,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
 
         <div className="space-y-4">
           {filteredReview.map(({ q, idx, userAns, status, isDropped, delta }) => (
-            <div key={q.id} className="bg-white border border-[#E4E1DA] rounded-xl p-5 space-y-3">
+            <div key={q.id} className="bg-white border border-[#dddddd] rounded-xl p-5 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-mono-exam text-xs font-bold px-2 py-0.5 rounded bg-stone-900 text-white">
@@ -2379,7 +2379,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
                   <span className="text-xs font-semibold px-2 py-0.5 rounded bg-stone-100 border border-stone-200">
                     {q.question_type}
                   </span>
-                  <span className="text-xs text-[#78716C]">
+                  <span className="text-xs text-[#777777]">
                     {q.section} • {q.exam} {q.year}
                   </span>
                   {q.category && (
@@ -2424,7 +2424,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
                     src={q.image_url}
                     alt={`Question ${idx + 1} diagram`}
                     onClick={() => openImageZoom(q.image_url!, `${q.exam} ${q.year} — Q${idx + 1}`)}
-                    className="max-w-full max-h-[380px] object-contain border border-[#E4E1DA] rounded-md cursor-zoom-in bg-white"
+                    className="max-w-full max-h-[380px] object-contain border border-[#dddddd] rounded-md cursor-zoom-in bg-white"
                   />
                   <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 px-2 py-0.5 rounded bg-black/65 text-white text-[10px]">
                     <ZoomIn className="w-3 h-3" />
@@ -2432,7 +2432,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
                   </span>
                 </div>
               ) : (
-                <p className="text-sm text-[#18181B] whitespace-pre-line leading-relaxed">{q.question_text}</p>
+                <p className="text-sm text-[#111111] whitespace-pre-line leading-relaxed">{q.question_text}</p>
               )}
 
               {!q.image_url && q.options.length > 0 && (
@@ -2450,7 +2450,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
                             ? 'bg-emerald-50 border-emerald-300 text-emerald-950 font-medium'
                             : isUser
                               ? 'bg-rose-50 border-rose-300 text-rose-950'
-                              : 'bg-[#FAF9F6] border-[#E4E1DA] text-[#44403C]'
+                              : 'bg-[#f7f6f4] border-[#dddddd] text-[#444444]'
                         }`}
                       >
                         <span className="font-mono-exam font-bold mr-1.5">({letter})</span>
@@ -2461,7 +2461,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
                 </div>
               )}
 
-              <div className="rounded-lg bg-[#FAF9F6] border border-[#E4E1DA] p-3.5 text-xs space-y-1">
+              <div className="rounded-lg bg-[#f7f6f4] border border-[#dddddd] p-3.5 text-xs space-y-1">
                 <div className="flex flex-wrap gap-4 font-mono-exam">
                   <span>
                     Your Answer:{' '}
@@ -2473,7 +2473,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
                     Official Key: <strong className="text-emerald-700">{q.correct_answer}</strong>
                   </span>
                 </div>
-                <p className="text-[#44403C] leading-relaxed pt-1">{q.explanation}</p>
+                <p className="text-[#444444] leading-relaxed pt-1">{q.explanation}</p>
               </div>
             </div>
           ))}
@@ -2489,23 +2489,23 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
   // ============================================================================
   return (
     <div className="space-y-6">
-      <header className="border-b border-[#E4E1DA] pb-5 flex flex-wrap items-end justify-between gap-4">
+      <header className="border-b border-[#dddddd] pb-5 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-serif-editorial text-3xl font-medium text-[#18181B]">
+          <h1 className="font-serif-editorial text-3xl font-medium text-[#111111]">
             Part A CBT &amp; Topic Drills
           </h1>
-          <p className="text-sm text-[#57534E] mt-1">
+          <p className="text-sm text-[#666666] mt-1">
             1-hour official CEED, UCEED &amp; NIFT CBT exams, or calm topic-by-topic practice.
           </p>
         </div>
 
         {/* Mode Switcher */}
-        <div className="inline-flex rounded-xl border border-[#D8D4CB] bg-white p-1 shadow-xs">
+        <div className="inline-flex rounded-xl border border-[#dddddd] bg-white p-1 shadow-xs">
           <button
             type="button"
             onClick={() => setTab('cbt')}
             className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
-              tab === 'cbt' ? 'bg-[#1E3A5F] text-white' : 'text-[#44403C] hover:bg-stone-50'
+              tab === 'cbt' ? 'bg-[#111111] text-white' : 'text-[#444444] hover:bg-stone-50'
             }`}
           >
             <MonitorCheck className="w-3.5 h-3.5" />
@@ -2515,7 +2515,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
             type="button"
             onClick={() => setTab('prep')}
             className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
-              tab === 'prep' ? 'bg-[#1E3A5F] text-white' : 'text-[#44403C] hover:bg-stone-50'
+              tab === 'prep' ? 'bg-[#111111] text-white' : 'text-[#444444] hover:bg-stone-50'
             }`}
           >
             <BookOpen className="w-3.5 h-3.5" />
@@ -2525,17 +2525,17 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
       </header>
 
       {loading ? (
-        <div className="py-12 text-center text-sm text-[#78716C]">Loading Part A papers...</div>
+        <div className="py-12 text-center text-sm text-[#777777]">Loading Part A papers...</div>
       ) : tab === 'cbt' ? (
         <div className="space-y-8">
           {/* 2027 Predicted Practice Interface (CEED & NIFT) */}
           <section className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-[#1E3A5F] inline-flex items-center gap-1.5">
+              <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-[#111111] inline-flex items-center gap-1.5">
                 <Sparkles className="w-4 h-4" />
                 2027 Predicted Practice Interface (CEED &amp; NIFT)
               </h2>
-              <span className="text-[11px] text-[#78716C]">
+              <span className="text-[11px] text-[#777777]">
                 Instant 1-Hr Hybrid Mock or Fresh 15-Q AI Sprint
               </span>
             </div>
@@ -2548,28 +2548,28 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* CEED 2027 Predicted */}
-              <div className="bg-white border border-[#bfd5ea] rounded-xl p-5 flex flex-col justify-between space-y-4 shadow-xs">
+              <div className="juice-featured-grid p-5 flex flex-col justify-between space-y-4">
                 <div className="space-y-1.5">
-                  <div className="flex items-center justify-between text-xs text-[#78716C]">
-                    <span className="font-mono-exam font-semibold text-[#1E3A5F]">
+                  <div className="flex items-center justify-between text-xs text-[#777777]">
+                    <span className="font-mono-exam font-semibold text-[#111111]">
                       60 min • 44 Qs • 150 Marks
                     </span>
                     <span>8 NAT • 10 MSQ • 26 MCQ</span>
                   </div>
-                  <h3 className="font-serif-editorial text-xl font-medium text-[#18181B]">
+                  <h3 className="text-xl font-medium tracking-[-0.015em] text-[#111111]">
                     CEED 2027 Predicted Part A
                   </h3>
-                  <p className="text-xs text-[#57534E]">
+                  <p className="text-xs text-[#666666]">
                     Exact IIT Bombay blueprint blending AI-modeled &amp; 2019–2026 patterns.
                   </p>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2 pt-1">
+                <div className="flex flex-wrap items-center gap-2.5 pt-1">
                   <button
                     type="button"
                     disabled={launchingPredicted !== null || generatingSprint !== null}
                     onClick={() => launchInstantPredictedMock('CEED')}
-                    className="flex-1 min-w-[160px] inline-flex items-center justify-center gap-1.5 text-xs font-bold px-3.5 py-2.5 rounded-lg bg-[#2c5d8a] text-white hover:bg-[#1f476b] disabled:opacity-60 cursor-pointer"
+                    className="flex-1 min-w-[160px] juice-btn juice-btn-primary !h-10 !text-xs"
                   >
                     {launchingPredicted === 'CEED' ? (
                       <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -2582,7 +2582,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
                     type="button"
                     disabled={launchingPredicted !== null || generatingSprint !== null}
                     onClick={() => launchFreshPredictedSprint('CEED')}
-                    className="inline-flex items-center justify-center gap-1.5 text-xs font-semibold px-3.5 py-2.5 rounded-lg border border-[#2c5d8a] text-[#2c5d8a] bg-white hover:bg-[#eef4fa] disabled:opacity-60 cursor-pointer"
+                    className="juice-btn juice-btn-white !h-10 !px-3.5 !text-xs"
                   >
                     {generatingSprint === 'CEED' ? (
                       <>
@@ -2600,28 +2600,28 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
               </div>
 
               {/* NIFT 2027 Predicted */}
-              <div className="bg-white border border-[#bfd5ea] rounded-xl p-5 flex flex-col justify-between space-y-4 shadow-xs">
+              <div className="juice-card p-5 flex flex-col justify-between space-y-4">
                 <div className="space-y-1.5">
-                  <div className="flex items-center justify-between text-xs text-[#78716C]">
-                    <span className="font-mono-exam font-semibold text-[#1E3A5F]">
+                  <div className="flex items-center justify-between text-xs text-[#777777]">
+                    <span className="font-mono-exam font-semibold text-[#111111]">
                       60 min • 40 Qs • 40 Marks
                     </span>
                     <span>Quant • Analyt • Eng • GK</span>
                   </div>
-                  <h3 className="font-serif-editorial text-xl font-medium text-[#18181B]">
+                  <h3 className="text-xl font-medium tracking-[-0.015em] text-[#111111]">
                     NIFT 2027 Predicted GAT
                   </h3>
-                  <p className="text-xs text-[#57534E]">
+                  <p className="text-xs text-[#666666]">
                     Balanced 4-section NTA NIFT GAT mock (+1 / -0.25) with fresh questions.
                   </p>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2 pt-1">
+                <div className="flex flex-wrap items-center gap-2.5 pt-1">
                   <button
                     type="button"
                     disabled={launchingPredicted !== null || generatingSprint !== null}
                     onClick={() => launchInstantPredictedMock('NIFT')}
-                    className="flex-1 min-w-[160px] inline-flex items-center justify-center gap-1.5 text-xs font-bold px-3.5 py-2.5 rounded-lg bg-[#2c5d8a] text-white hover:bg-[#1f476b] disabled:opacity-60 cursor-pointer"
+                    className="flex-1 min-w-[160px] juice-btn juice-btn-primary !h-10 !text-xs"
                   >
                     {launchingPredicted === 'NIFT' ? (
                       <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -2634,7 +2634,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
                     type="button"
                     disabled={launchingPredicted !== null || generatingSprint !== null}
                     onClick={() => launchFreshPredictedSprint('NIFT')}
-                    className="inline-flex items-center justify-center gap-1.5 text-xs font-semibold px-3.5 py-2.5 rounded-lg border border-[#2c5d8a] text-[#2c5d8a] bg-white hover:bg-[#eef4fa] disabled:opacity-60 cursor-pointer"
+                    className="juice-btn juice-btn-white !h-10 !px-3.5 !text-xs"
                   >
                     {generatingSprint === 'NIFT' ? (
                       <>
@@ -2657,7 +2657,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
           {visualPapers.length > 0 && (
             <section className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-[#1E3A5F] inline-flex items-center gap-1.5">
+                <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-[#111111] inline-flex items-center gap-1.5">
                   <ImageIcon className="w-4 h-4" />
                   1-Hr Official CEED Papers (With Diagrams)
                 </h2>
@@ -2667,19 +2667,19 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
                 {visualPapers.map((paper) => (
                   <div
                     key={paper.id}
-                    className="bg-white border border-[#E4E1DA] hover:border-[#2c5d8a] rounded-xl p-5 flex flex-col justify-between space-y-5 shadow-xs transition-all"
+                    className="juice-card hover:border-[#111111] p-5 flex flex-col justify-between space-y-5 transition-all"
                   >
                     <div className="space-y-2">
-                      <div className="flex items-center justify-between text-xs text-[#78716C]">
-                        <span className="font-mono-exam font-semibold text-[#1E3A5F]">
+                      <div className="flex items-center justify-between text-xs text-[#777777]">
+                        <span className="font-mono-exam font-semibold text-[#111111]">
                           {paper.duration_minutes} min • {paper.questions.length} Qs
                         </span>
                         <span>{paper.total_marks} marks</span>
                       </div>
-                      <h3 className="font-serif-editorial text-lg font-semibold text-[#18181B] leading-snug">
+                      <h3 className="text-lg font-medium tracking-[-0.015em] text-[#111111] leading-snug">
                         {paper.title.replace(' (Complete with Diagrams)', '')}
                       </h3>
-                      <p className="text-xs text-[#57534E]">
+                      <p className="text-xs text-[#666666]">
                         Official cropped PDF diagrams • {paper.sections.join(' • ')}
                       </p>
                     </div>
@@ -2687,7 +2687,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
                     <button
                       type="button"
                       onClick={() => startCBTExam(paper)}
-                      className="w-full inline-flex items-center justify-center gap-1.5 text-xs font-bold px-3.5 py-2.5 rounded-lg bg-[#2c5d8a] text-white hover:bg-[#1f476b] cursor-pointer"
+                      className="w-full juice-btn juice-btn-white !h-10 !text-xs"
                     >
                       <Play className="w-3.5 h-3.5" />
                       Launch 1-Hr CBT
@@ -2699,30 +2699,30 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
           )}
 
           {/* Collapsible Past Archives, NIFT GAT & Attempts */}
-          <section className="bg-white border border-[#E4E1DA] rounded-xl overflow-hidden">
+          <section className="bg-white border border-[#dddddd] rounded-xl overflow-hidden">
             <button
               type="button"
               onClick={() => setArchivesOpen((o) => !o)}
-              className="w-full px-5 py-4 flex items-center justify-between text-left cursor-pointer hover:bg-[#FAF9F6]"
+              className="w-full px-5 py-4 flex items-center justify-between text-left cursor-pointer hover:bg-[#f7f6f4]"
             >
               <div className="flex items-center gap-2.5">
-                <Layers className="w-4 h-4 text-[#1E3A5F]" />
-                <span className="text-sm font-medium text-[#18181B]">
+                <Layers className="w-4 h-4 text-[#111111]" />
+                <span className="text-sm font-medium text-[#111111]">
                   UCEED Part A, NIFT GAT, CEED Archives &amp; Past Attempts
                 </span>
-                <span className="text-xs text-[#78716C]">
+                <span className="text-xs text-[#777777]">
                   ({archivePapers.length} papers • {attempts.length} logged)
                 </span>
               </div>
               {archivesOpen ? (
-                <ChevronDown className="w-4 h-4 text-[#78716C]" />
+                <ChevronDown className="w-4 h-4 text-[#777777]" />
               ) : (
-                <ChevronRight className="w-4 h-4 text-[#78716C]" />
+                <ChevronRight className="w-4 h-4 text-[#777777]" />
               )}
             </button>
 
             {archivesOpen && (
-              <div className="p-5 border-t border-[#E4E1DA] space-y-6">
+              <div className="p-5 border-t border-[#dddddd] space-y-6">
                 <div className="flex flex-wrap items-center gap-2">
                   {(['ALL', 'UCEED', 'NIFT', 'CEED'] as const).map((ex) => {
                     const cnt =
@@ -2737,8 +2737,8 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
                         onClick={() => setArchiveExamFilter(ex)}
                         className={`text-xs font-semibold px-3 py-1.5 rounded-lg border cursor-pointer transition-colors ${
                           active
-                            ? 'bg-[#1E3A5F] text-white border-[#1E3A5F]'
-                            : 'bg-[#FAF9F6] text-[#57534E] border-[#E4E1DA] hover:bg-stone-100'
+                            ? 'bg-[#111111] text-white border-[#111111]'
+                            : 'bg-[#f7f6f4] text-[#666666] border-[#dddddd] hover:bg-stone-100'
                         }`}
                       >
                         {ex === 'ALL' ? 'All Archives' : `${ex} Papers`} ({cnt})
@@ -2751,16 +2751,16 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
                   {filteredArchivePapers.map((paper) => (
                     <div
                       key={paper.id}
-                      className="bg-[#FAF9F6] border border-[#E4E1DA] rounded-xl p-4 flex flex-col justify-between space-y-3"
+                      className="bg-[#f7f6f4] border border-[#dddddd] rounded-xl p-4 flex flex-col justify-between space-y-3"
                     >
                       <div className="space-y-1">
-                        <div className="flex items-center justify-between text-[11px] text-[#78716C]">
-                          <span className="font-semibold text-[#1E3A5F]">{paper.exam}</span>
+                        <div className="flex items-center justify-between text-[11px] text-[#777777]">
+                          <span className="font-semibold text-[#111111]">{paper.exam}</span>
                           <span className="font-mono-exam">
                             {paper.duration_minutes}m • {paper.questions.length} Qs
                           </span>
                         </div>
-                        <h3 className="font-serif-editorial text-base font-semibold text-[#18181B]">
+                        <h3 className="font-serif-editorial text-base font-semibold text-[#111111]">
                           {paper.title}
                         </h3>
                       </div>
@@ -2768,7 +2768,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
                       <button
                         type="button"
                         onClick={() => startCBTExam(paper)}
-                        className="inline-flex items-center justify-center gap-1.5 text-xs font-bold px-3.5 py-2 rounded-lg bg-[#1E3A5F] text-white hover:bg-[#162C49] cursor-pointer"
+                        className="inline-flex items-center justify-center gap-1.5 text-xs font-bold px-3.5 py-2 rounded-lg bg-[#111111] text-white hover:bg-[#222222] cursor-pointer"
                       >
                         <Play className="w-3.5 h-3.5" />
                         Start CBT
@@ -2810,10 +2810,10 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
                   const aggList = Object.entries(aggTopics).sort((a, b) => b[1].marks_lost - a[1].marks_lost);
 
                   return (
-                    <div className="space-y-4 pt-3 border-t border-[#ECEAE4]">
+                    <div className="space-y-4 pt-3 border-t border-[#dddddd]">
                       {aggList.length > 0 && (
-                        <div className="bg-[#FAF9F6] border border-[#E4E1DA] rounded-lg p-3.5 space-y-2.5">
-                          <div className="text-xs font-bold uppercase tracking-wider text-[#1E3A5F]">
+                        <div className="bg-[#f7f6f4] border border-[#dddddd] rounded-lg p-3.5 space-y-2.5">
+                          <div className="text-xs font-bold uppercase tracking-wider text-[#111111]">
                             Topic-by-Topic Marks Lost (Across Logged Attempts)
                           </div>
                           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
@@ -2822,13 +2822,13 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
                               return (
                                 <div
                                   key={topic}
-                                  className="bg-white border border-[#E4E1DA] rounded-md p-2.5 text-xs space-y-1"
+                                  className="bg-white border border-[#dddddd] rounded-md p-2.5 text-xs space-y-1"
                                 >
-                                  <div className="font-semibold text-[#18181B] truncate" title={topic}>
+                                  <div className="font-semibold text-[#111111] truncate" title={topic}>
                                     {topic}
                                   </div>
                                   <div className="flex items-center justify-between font-mono-exam text-[11px]">
-                                    <span className="text-[#57534E]">
+                                    <span className="text-[#666666]">
                                       {st.correct}/{st.attempted} acc ({st.attempted > 0 ? `${acc}%` : '—'})
                                     </span>
                                     <span className="font-bold text-rose-700">
@@ -2843,11 +2843,11 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
                       )}
 
                       <div className="space-y-2">
-                        <div className="flex items-center gap-2 text-xs font-semibold text-[#57534E]">
-                          <History className="w-3.5 h-3.5 text-[#1E3A5F]" />
+                        <div className="flex items-center gap-2 text-xs font-semibold text-[#666666]">
+                          <History className="w-3.5 h-3.5 text-[#111111]" />
                           <span>Past CBT Attempts</span>
                         </div>
-                        <div className="divide-y divide-[#ECEAE4]">
+                        <div className="divide-y divide-[#dddddd]">
                           {attempts.map((a) => {
                             const isExp = expandedAttemptId === a.id;
                             const topicEntries = a.topic_breakdown
@@ -2861,21 +2861,21 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
                                   className="w-full flex flex-wrap items-center justify-between gap-4 text-left cursor-pointer"
                                 >
                                   <div>
-                                    <div className="font-medium text-[#18181B]">{a.paper_title}</div>
-                                    <div className="text-[#78716C]">
+                                    <div className="font-medium text-[#111111]">{a.paper_title}</div>
+                                    <div className="text-[#777777]">
                                       {a.correct_count}/{a.total_questions} correct • {a.wrong_count} wrong
                                       {topicEntries.length > 0 && ' • Click for topic breakdown'}
                                     </div>
                                   </div>
                                   <div className="flex items-center gap-3 font-mono-exam">
-                                    <span className="font-bold text-[#1E3A5F]">
+                                    <span className="font-bold text-[#111111]">
                                       {a.score} / {a.max_score}
                                     </span>
-                                    <span className="text-[#78716C]">{formatDuration(a.time_spent_seconds)}</span>
+                                    <span className="text-[#777777]">{formatDuration(a.time_spent_seconds)}</span>
                                     {isExp ? (
-                                      <ChevronDown className="w-3.5 h-3.5 text-[#78716C]" />
+                                      <ChevronDown className="w-3.5 h-3.5 text-[#777777]" />
                                     ) : (
-                                      <ChevronRight className="w-3.5 h-3.5 text-[#78716C]" />
+                                      <ChevronRight className="w-3.5 h-3.5 text-[#777777]" />
                                     )}
                                   </div>
                                 </button>
@@ -2883,20 +2883,20 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
                                 {isExp && (
                                   <div className="pl-2 pr-1 pt-1">
                                     {topicEntries.length > 0 ? (
-                                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 bg-[#FAF9F6] border border-[#E4E1DA] rounded-md p-2.5">
+                                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 bg-[#f7f6f4] border border-[#dddddd] rounded-md p-2.5">
                                         {topicEntries.map(([topic, st]) => (
                                           <div key={topic} className="flex items-center justify-between gap-2 text-[11px]">
-                                            <span className="text-[#18181B] truncate">{topic}</span>
+                                            <span className="text-[#111111] truncate">{topic}</span>
                                             <span className="font-mono-exam shrink-0">
                                               <span className="text-emerald-700">{st.correct}✓</span>{' '}
                                               <span className="text-rose-700">{st.wrong}✗</span>{' '}
-                                              <span className="text-[#57534E]">({st.score}/{st.max_score})</span>
+                                              <span className="text-[#666666]">({st.score}/{st.max_score})</span>
                                             </span>
                                           </div>
                                         ))}
                                       </div>
                                     ) : (
-                                      <div className="text-[11px] text-[#78716C] bg-[#FAF9F6] border border-[#E4E1DA] rounded-md p-2.5">
+                                      <div className="text-[11px] text-[#777777] bg-[#f7f6f4] border border-[#dddddd] rounded-md p-2.5">
                                         Section summary:{' '}
                                         {Object.entries(a.section_breakdown || {})
                                           .map(([sec, s]) => `${sec}: ${s.correct}✓ / ${s.wrong}✗ (${s.score}m)`)
@@ -2922,17 +2922,17 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
         /* TAB 2: QUESTION PREP & STUDY LAB */
         <div className="space-y-6">
           {/* Collapsible Cheat Sheets */}
-          <div className="bg-white border border-[#E4E1DA] rounded-xl p-4 space-y-3">
+          <div className="bg-white border border-[#dddddd] rounded-xl p-4 space-y-3">
             <button
               type="button"
               onClick={() => setNotesOpen((o) => !o)}
               className="w-full flex items-center justify-between text-left cursor-pointer"
             >
-              <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#1E3A5F]">
+              <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#111111]">
                 <Award className="w-4 h-4" />
                 High-Yield Part A Formulas, Design History &amp; Shortcut Notes ({studyNotes.length} Guides)
               </span>
-              <span className="inline-flex items-center gap-1 text-xs font-medium text-[#78716C]">
+              <span className="inline-flex items-center gap-1 text-xs font-medium text-[#777777]">
                 {notesOpen ? 'Hide' : 'Expand'}
                 {notesOpen ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
               </span>
@@ -2941,14 +2941,14 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
             {notesOpen && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
                 {studyNotes.map((note) => (
-                  <div key={note.id} className="rounded-lg border border-[#E4E1DA] bg-[#FAF9F6] p-4 space-y-2">
+                  <div key={note.id} className="rounded-lg border border-[#dddddd] bg-[#f7f6f4] p-4 space-y-2">
                     <div className="flex items-center justify-between gap-2">
-                      <h3 className="text-sm font-bold text-[#18181B]">{note.title}</h3>
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-white border border-[#D8D4CB] text-[#1E3A5F]">
+                      <h3 className="text-sm font-bold text-[#111111]">{note.title}</h3>
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-white border border-[#dddddd] text-[#111111]">
                         {note.badge}
                       </span>
                     </div>
-                    <ul className="list-disc pl-4 space-y-1 text-xs text-[#44403C] leading-relaxed">
+                    <ul className="list-disc pl-4 space-y-1 text-xs text-[#444444] leading-relaxed">
                       {note.key_concepts.map((c, ci) => (
                         <li key={ci}>{c}</li>
                       ))}
@@ -2963,7 +2963,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
           {categorySummaries.length > 0 && (
             <section className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-xs font-bold uppercase tracking-[0.14em] text-[#1E3A5F] inline-flex items-center gap-1.5">
+                <h2 className="text-xs font-bold uppercase tracking-[0.14em] text-[#111111] inline-flex items-center gap-1.5">
                   <Tag className="w-4 h-4" />
                   Practice Segregated by Category ({allQuestions.length} Questions • 10 Topics)
                 </h2>
@@ -3002,7 +3002,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
                       className={`rounded-xl border p-3.5 flex flex-col justify-between gap-2.5 transition-all ${
                         isSelected
                           ? 'bg-[#e8f2fa] border-[#2c5d8a] shadow-xs'
-                          : 'bg-white border-[#E4E1DA] hover:border-[#367fa9]/60'
+                          : 'bg-white border-[#dddddd] hover:border-[#367fa9]/60'
                       }`}
                     >
                       <button
@@ -3011,14 +3011,14 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
                         className="text-left space-y-1.5 cursor-pointer w-full"
                       >
                         <div className="flex items-start justify-between gap-2">
-                          <span className="text-xs font-bold text-[#18181B] leading-snug">
+                          <span className="text-xs font-bold text-[#111111] leading-snug">
                             {cs.category}
                           </span>
-                          <span className="font-mono-exam text-xs font-bold px-1.5 py-0.5 rounded bg-[#1E3A5F]/10 text-[#1E3A5F] shrink-0">
+                          <span className="font-mono-exam text-xs font-bold px-1.5 py-0.5 rounded bg-[#111111]/10 text-[#111111] shrink-0">
                             {cs.total}
                           </span>
                         </div>
-                        <div className="flex flex-wrap items-center gap-1 text-[10px] font-medium text-[#57534E]">
+                        <div className="flex flex-wrap items-center gap-1 text-[10px] font-medium text-[#666666]">
                           {cs.ceed > 0 && (
                             <span className="px-1.5 py-0.5 rounded bg-amber-50 text-amber-900 border border-amber-200">
                               CEED {cs.ceed}
@@ -3055,16 +3055,16 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
                           <div className="flex items-center justify-between gap-1 text-[10px] font-mono-exam">
                             <span className="text-emerald-700 font-semibold">{catCorrect}✓</span>
                             <span className="text-rose-700 font-semibold">{catWrong}✗</span>
-                            <span className="text-[#78716C]">{catUnattempted} left</span>
+                            <span className="text-[#777777]">{catUnattempted} left</span>
                           </div>
                         </div>
                       </button>
 
-                      <div className="pt-2 border-t border-[#ECEAE4] flex items-center justify-between gap-1.5">
+                      <div className="pt-2 border-t border-[#dddddd] flex items-center justify-between gap-1.5">
                         <button
                           type="button"
                           onClick={() => startStudyDrill(cs.category, 0)}
-                          className="inline-flex items-center gap-1 text-[10.5px] font-bold px-2.5 py-1 rounded bg-[#1E3A5F] text-white hover:bg-[#162C49] cursor-pointer"
+                          className="inline-flex items-center gap-1 text-[10.5px] font-bold px-2.5 py-1 rounded bg-[#111111] text-white hover:bg-[#222222] cursor-pointer"
                           title="Practice 10 questions with instant step-by-step solutions"
                         >
                           <BookOpen className="w-3 h-3" />
@@ -3073,7 +3073,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
                         <button
                           type="button"
                           onClick={() => startCategoryCBTDrill(cs.category, 10)}
-                          className="text-[11px] font-semibold text-[#57534E] hover:text-[#1E3A5F] hover:underline cursor-pointer"
+                          className="text-[11px] font-semibold text-[#666666] hover:text-[#111111] hover:underline cursor-pointer"
                           title="10 questions, 15 min timed CBT"
                         >
                           15m Timed
@@ -3087,8 +3087,8 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
           )}
 
           {/* Filter Bar */}
-          <div className="bg-white border border-[#E4E1DA] rounded-xl p-4 flex flex-wrap items-center gap-3">
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-[#78716C]">
+          <div className="bg-white border border-[#dddddd] rounded-xl p-4 flex flex-wrap items-center gap-3">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-[#777777]">
               <Filter className="w-3.5 h-3.5" />
               Filter:
             </div>
@@ -3096,7 +3096,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
             <select
               value={prepCategory}
               onChange={(e) => setPrepCategory(e.target.value)}
-              className="text-xs px-3 py-1.5 rounded-lg border border-[#D8D4CB] bg-white font-medium max-w-[240px]"
+              className="text-xs px-3 py-1.5 rounded-lg border border-[#dddddd] bg-white font-medium max-w-[240px]"
             >
               <option value="ALL">All Categories (10)</option>
               {categorySummaries.map((cs) => (
@@ -3112,7 +3112,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
                 setPrepExam(e.target.value as 'ALL' | 'CEED' | 'UCEED' | 'NIFT');
                 setPrepSection('ALL');
               }}
-              className="text-xs px-3 py-1.5 rounded-lg border border-[#D8D4CB] bg-white font-medium"
+              className="text-xs px-3 py-1.5 rounded-lg border border-[#dddddd] bg-white font-medium"
             >
               <option value="ALL">All Exams (CEED, UCEED &amp; NIFT)</option>
               <option value="CEED">CEED Part A Only</option>
@@ -3123,7 +3123,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
             <select
               value={prepSection}
               onChange={(e) => setPrepSection(e.target.value)}
-              className="text-xs px-3 py-1.5 rounded-lg border border-[#D8D4CB] bg-white font-medium"
+              className="text-xs px-3 py-1.5 rounded-lg border border-[#dddddd] bg-white font-medium"
             >
               <option value="ALL">All Sections</option>
               {prepSections.map((s) => (
@@ -3136,7 +3136,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
             <select
               value={prepType}
               onChange={(e) => setPrepType(e.target.value)}
-              className="text-xs px-3 py-1.5 rounded-lg border border-[#D8D4CB] bg-white font-medium"
+              className="text-xs px-3 py-1.5 rounded-lg border border-[#dddddd] bg-white font-medium"
             >
               <option value="ALL">All Types (NAT / MSQ / MCQ)</option>
               <option value="NAT">NAT (Numerical)</option>
@@ -3147,7 +3147,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
             <select
               value={prepStatusFilter}
               onChange={(e) => setPrepStatusFilter(e.target.value as 'ALL' | 'UNATTEMPTED' | 'WRONG' | 'CORRECT')}
-              className="text-xs px-3 py-1.5 rounded-lg border border-[#D8D4CB] bg-white font-medium"
+              className="text-xs px-3 py-1.5 rounded-lg border border-[#dddddd] bg-white font-medium"
             >
               <option value="ALL">All Progress Status</option>
               <option value="UNATTEMPTED">Unattempted Only</option>
@@ -3155,7 +3155,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
               <option value="CORRECT">Correct Only</option>
             </select>
 
-            <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1E3A5F] bg-[#eef4fa] border border-[#bfd5ea] px-2.5 py-1.5 rounded-lg cursor-pointer select-none">
+            <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#111111] bg-[#eef4fa] border border-[#bfd5ea] px-2.5 py-1.5 rounded-lg cursor-pointer select-none">
               <input
                 type="checkbox"
                 checked={prepVisualOnly}
@@ -3183,7 +3183,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
               type="button"
               disabled={generatingAI}
               onClick={handleGeneratePartA}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-[#1E3A5F] text-white hover:bg-[#162C49] disabled:opacity-60 cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-[#111111] text-white hover:bg-[#222222] disabled:opacity-60 cursor-pointer"
               title="Generate 5 brand-new questions modeled on real past examples in this category"
             >
               {generatingAI ? (
@@ -3200,15 +3200,15 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
             </button>
 
             <div className="ml-auto flex items-center gap-2">
-              <span className="text-xs font-mono-exam text-[#78716C]">
+              <span className="text-xs font-mono-exam text-[#777777]">
                 {filteredPrepQuestions.length} Qs
               </span>
-              <div className="inline-flex rounded-lg border border-[#D8D4CB] bg-[#FAF9F6] p-0.5 text-[11px]">
+              <div className="inline-flex rounded-lg border border-[#dddddd] bg-[#f7f6f4] p-0.5 text-[11px]">
                 <button
                   type="button"
                   onClick={() => setPrepFocusMode(true)}
                   className={`px-2 py-1 rounded-md font-medium cursor-pointer ${
-                    prepFocusMode ? 'bg-white text-[#1E3A5F] shadow-2xs' : 'text-[#57534E]'
+                    prepFocusMode ? 'bg-white text-[#111111] shadow-2xs' : 'text-[#666666]'
                   }`}
                 >
                   1-by-1
@@ -3217,7 +3217,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
                   type="button"
                   onClick={() => setPrepFocusMode(false)}
                   className={`px-2 py-1 rounded-md font-medium cursor-pointer ${
-                    !prepFocusMode ? 'bg-white text-[#1E3A5F] shadow-2xs' : 'text-[#57534E]'
+                    !prepFocusMode ? 'bg-white text-[#111111] shadow-2xs' : 'text-[#666666]'
                   }`}
                 >
                   List
@@ -3234,24 +3234,24 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
           )}
 
           {prepFocusMode && filteredPrepQuestions.length > 0 && (
-            <div className="flex items-center justify-between bg-white border border-[#E4E1DA] rounded-xl px-4 py-2.5">
+            <div className="flex items-center justify-between bg-white border border-[#dddddd] rounded-xl px-4 py-2.5">
               <button
                 type="button"
                 disabled={prepFocusIdx === 0}
                 onClick={() => setPrepFocusIdx((i) => Math.max(0, i - 1))}
-                className="inline-flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-lg border border-[#D8D4CB] bg-white hover:bg-stone-50 disabled:opacity-40 cursor-pointer"
+                className="inline-flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-lg border border-[#dddddd] bg-white hover:bg-stone-50 disabled:opacity-40 cursor-pointer"
               >
                 <ChevronLeft className="w-3.5 h-3.5" />
                 Previous
               </button>
-              <span className="font-mono-exam text-xs font-semibold text-[#18181B]">
+              <span className="font-mono-exam text-xs font-semibold text-[#111111]">
                 Question {Math.min(prepFocusIdx + 1, filteredPrepQuestions.length)} of {filteredPrepQuestions.length}
               </span>
               <button
                 type="button"
                 disabled={prepFocusIdx >= filteredPrepQuestions.length - 1}
                 onClick={() => setPrepFocusIdx((i) => Math.min(filteredPrepQuestions.length - 1, i + 1))}
-                className="inline-flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-lg bg-[#1E3A5F] text-white hover:bg-[#162C49] disabled:opacity-40 cursor-pointer"
+                className="inline-flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-lg bg-[#111111] text-white hover:bg-[#222222] disabled:opacity-40 cursor-pointer"
               >
                 Next
                 <ChevronRight className="w-3.5 h-3.5" />
@@ -3272,10 +3272,10 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
               );
 
               return (
-                <div key={q.id} className="bg-white border border-[#E4E1DA] rounded-xl p-5 space-y-3.5">
+                <div key={q.id} className="bg-white border border-[#dddddd] rounded-xl p-5 space-y-3.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono-exam text-xs font-bold px-2 py-0.5 rounded bg-[#1E3A5F] text-white">
+                      <span className="font-mono-exam text-xs font-bold px-2 py-0.5 rounded bg-[#111111] text-white">
                         #{idx + 1}
                       </span>
                       <span className="text-xs font-bold px-2 py-0.5 rounded bg-stone-100 border border-stone-200">
@@ -3295,7 +3295,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
                         </button>
                       )}
                       {q.subtopic && (
-                        <span className="text-[11px] font-medium text-[#57534E]">• {q.subtopic}</span>
+                        <span className="text-[11px] font-medium text-[#666666]">• {q.subtopic}</span>
                       )}
                       {q.is_ai_generated && (
                         <span className="inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200">
@@ -3327,13 +3327,13 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
                         </span>
                       )}
                     </div>
-                    <span className="font-mono-exam text-xs text-[#78716C]">
+                    <span className="font-mono-exam text-xs text-[#777777]">
                       +{q.marks} / -{q.negative_marks}
                     </span>
                   </div>
 
                   {(!q.image_url || q.is_ai_generated || q.image_url.endsWith('.svg') || q.image_url.startsWith('data:image/svg+xml') || q.image_url.includes('/nift_')) && (
-                    <p className="text-sm text-[#18181B] whitespace-pre-line leading-relaxed font-medium">
+                    <p className="text-sm text-[#111111] whitespace-pre-line leading-relaxed font-medium">
                       {q.question_text}
                     </p>
                   )}
@@ -3345,7 +3345,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
                         alt={`${q.exam} ${q.year} question diagram`}
                         loading="lazy"
                         onClick={() => openImageZoom(q.image_url!, `${q.exam} ${q.year} — #${idx + 1}`)}
-                        className="max-w-full max-h-[420px] object-contain border border-[#E4E1DA] rounded-md cursor-zoom-in bg-white"
+                        className="max-w-full max-h-[420px] object-contain border border-[#dddddd] rounded-md cursor-zoom-in bg-white"
                       />
                       <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 px-2 py-0.5 rounded bg-black/65 text-white text-[10px]">
                         <ZoomIn className="w-3 h-3" />
@@ -3367,7 +3367,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
                           }))
                         }
                         placeholder="Enter numerical answer..."
-                        className="w-60 font-mono-exam text-sm px-3 py-2 rounded-lg border border-[#D8D4CB] bg-[#FAF9F6]"
+                        className="w-60 font-mono-exam text-sm px-3 py-2 rounded-lg border border-[#dddddd] bg-[#f7f6f4]"
                       />
                     </div>
                   ) : (
@@ -3417,15 +3417,15 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
                                 : checked && isSelected && !isOfficial
                                   ? 'bg-rose-50 border-rose-300 text-rose-950'
                                   : isSelected
-                                    ? 'bg-[#1E3A5F]/10 border-[#1E3A5F] text-[#18181B] font-medium'
-                                    : 'bg-[#FAF9F6] border-[#E4E1DA] hover:bg-stone-100'
+                                    ? 'bg-[#111111]/10 border-[#111111] text-[#111111] font-medium'
+                                    : 'bg-[#f7f6f4] border-[#dddddd] hover:bg-stone-100'
                             }`}
                           >
                             {isImgOptOnly ? (
                               <span>{letter}</span>
                             ) : (
                               <>
-                                <span className="font-mono-exam font-bold text-[#1E3A5F]">({letter})</span>
+                                <span className="font-mono-exam font-bold text-[#111111]">({letter})</span>
                                 <span>{opt}</span>
                               </>
                             )}
@@ -3454,13 +3454,13 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
                             last_answer: userAns,
                           });
                         }}
-                        className="inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-1.5 rounded-lg bg-[#1E3A5F] text-white hover:bg-[#162C49] cursor-pointer"
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-1.5 rounded-lg bg-[#111111] text-white hover:bg-[#222222] cursor-pointer"
                       >
                         <ClipboardCheck className="w-3.5 h-3.5" />
                         Check Answer &amp; View Explanation
                       </button>
                     ) : (
-                      <div className="w-full rounded-lg border p-3.5 text-xs space-y-1.5 bg-[#FAF9F6] border-[#E4E1DA]">
+                      <div className="w-full rounded-lg border p-3.5 text-xs space-y-1.5 bg-[#f7f6f4] border-[#dddddd]">
                         <div className="flex items-center justify-between">
                           <span
                             className={`inline-flex items-center gap-1 font-bold ${
@@ -3484,12 +3484,12 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({ initialTopicCategory, 
                               setPrepChecked((prev) => ({ ...prev, [q.id]: false }));
                               setPrepResponses((prev) => ({ ...prev, [q.id]: '' }));
                             }}
-                            className="text-[#1E3A5F] hover:underline font-medium cursor-pointer"
+                            className="text-[#111111] hover:underline font-medium cursor-pointer"
                           >
                             Reset
                           </button>
                         </div>
-                        <p className="text-[#44403C] leading-relaxed">{q.explanation}</p>
+                        <p className="text-[#444444] leading-relaxed">{q.explanation}</p>
                       </div>
                     )}
                   </div>

@@ -2,18 +2,13 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   AlertCircle,
   AlertTriangle,
-  Bookmark,
+  ArrowRight,
   Check,
-  ChevronDown,
-  ChevronRight,
-  ClipboardList,
   Clock,
   Loader2,
-  MonitorCheck,
   PenTool,
-  Play,
-  Sparkles,
   Trash2,
+  Zap,
 } from 'lucide-react';
 import { api } from '../api';
 import type {
@@ -56,7 +51,17 @@ const DEFAULT_NIFT_SKILLS: PartBTrackSkill[] = [
   { skill: 'Sequential Storytelling', exam: 'NIFT', category: 'Storyboard', default_marks: 30, summary: '4-stage transformations, comics & idioms', past_count: 4 },
 ];
 
-const COUNT_PRESETS = [1, 2, 3, 4, 5, 6];
+const PILL_COLORS = [
+  '#4c9a6a', // green
+  '#8b5cf6', // purple
+  '#f59e0b', // orange
+  '#dc2626', // red
+  '#3b82f6', // blue
+  '#111111', // ink
+];
+
+const MINUTE_PRESETS = [10, 15, 20, 24, 30, 45];
+const DIFFICULTY_CHIPS: DifficultyLevel[] = ['Easy', 'Medium', 'Hard', 'Random'];
 
 export const QuestionGenerator: React.FC<QuestionGeneratorProps> = ({
   taxonomy,
@@ -67,7 +72,6 @@ export const QuestionGenerator: React.FC<QuestionGeneratorProps> = ({
   onStartPartATopic,
 }) => {
   const [activeTab, setActiveTab] = useState<'generate' | 'saved'>('generate');
-  const [customOpen, setCustomOpen] = useState(false);
 
   // Exam track & mix settings (NIFT CAT / CEED Part B / Both)
   const [examTrack, setExamTrack] = useState<'nift' | 'ceed' | 'both'>('both');
@@ -79,7 +83,7 @@ export const QuestionGenerator: React.FC<QuestionGeneratorProps> = ({
   ]);
   const [difficulty, setDifficulty] = useState<DifficultyLevel>('Medium');
   const [timeMinutes, setTimeMinutes] = useState<number>(15);
-  const [count, setCount] = useState<number>(1);
+  const [count, setCount] = useState<number>(3);
 
   // Part A topic quick pills
   const [partACategories, setPartACategories] = useState<PartACategorySummary[]>([]);
@@ -93,6 +97,7 @@ export const QuestionGenerator: React.FC<QuestionGeneratorProps> = ({
   const [activeIdx, setActiveIdx] = useState(0);
 
   const seenTitlesRef = useRef<string[]>([]);
+  const builderRef = useRef<HTMLElement>(null);
 
   // Saved library state
   const [savedQuestions, setSavedQuestions] = useState<GeneratedQuestion[]>([]);
@@ -109,7 +114,10 @@ export const QuestionGenerator: React.FC<QuestionGeneratorProps> = ({
         ? niftSkills
         : [...ceedSkills, ...niftSkills];
 
-  const allSkillsSelected = availableSkills.every((s) => selectedSkills.includes(s.skill));
+  const activeSkillsInTrack = selectedSkills.filter((s) =>
+    availableSkills.some((a) => a.skill === s)
+  );
+  const allSkillsSelected = activeSkillsInTrack.length === availableSkills.length;
 
   useEffect(() => {
     api
@@ -137,7 +145,7 @@ export const QuestionGenerator: React.FC<QuestionGeneratorProps> = ({
         .filter((s) => initialPreset.categories!.includes(s.category))
         .map((s) => s.skill);
       if (mapped.length > 0) setSelectedSkills(mapped);
-      setCustomOpen(true);
+      builderRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
   }, [initialPreset]);
 
@@ -194,8 +202,8 @@ export const QuestionGenerator: React.FC<QuestionGeneratorProps> = ({
   ) => {
     const targetCount = overrideCount ?? count;
     const targetTime = overrideTime ?? timeMinutes;
-    const activeSkills = selectedSkills.filter((s) => availableSkills.some((a) => a.skill === s));
-    const effectiveSkills = activeSkills.length > 0 ? activeSkills : availableSkills.map((s) => s.skill);
+    const effectiveSkills =
+      activeSkillsInTrack.length > 0 ? activeSkillsInTrack : availableSkills.map((s) => s.skill);
     const derivedCategories = Array.from(
       new Set(
         availableSkills
@@ -250,7 +258,7 @@ export const QuestionGenerator: React.FC<QuestionGeneratorProps> = ({
       const currentSkill = current.archetypes?.[0];
       const skillInTrack = availableSkills.some((s) => s.skill === currentSkill)
         ? [currentSkill]
-        : selectedSkills.filter((s) => availableSkills.some((a) => a.skill === s));
+        : activeSkillsInTrack;
       const res = await api.generateQuestions({
         mode: 'category',
         exam_track: examTrack as ExamTrack,
@@ -287,37 +295,48 @@ export const QuestionGenerator: React.FC<QuestionGeneratorProps> = ({
 
   const activeQuestion = batch[activeIdx] || null;
   const totalSetMinutes = count * timeMinutes;
+  const todayLabel = new Date().toLocaleDateString('en-US', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'short',
+  });
+  const trackLabel =
+    examTrack === 'nift' ? 'NIFT CAT' : examTrack === 'ceed' ? 'CEED Part B' : 'Both (NIFT + CEED)';
+  const sourceLabel =
+    questionSource === 'past_papers'
+      ? 'Past Papers 2019–26'
+      : questionSource === 'predicted_2027'
+        ? '2027 Predicted Essence'
+        : 'Past + 2027 Mix';
 
   return (
-    <div className="space-y-7">
-      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-[#E4E1DA] pb-5">
+    <div className="space-y-9">
+      {/* Page Header */}
+      <header className="flex flex-wrap items-end justify-between gap-5 pb-4.5 border-b border-[#dddddd] anim-in">
         <div>
-          <h1 className="font-serif-editorial text-3xl font-medium text-[#18181B]">
+          <div className="text-[13px] text-[#777777] mb-1.5">{todayLabel}</div>
+          <h1 className="text-[28px] sm:text-[36px] leading-[1.12] font-medium tracking-[-0.025em] text-[#111111]">
             Today&apos;s Practice
           </h1>
-          <p className="text-sm text-[#57534E] mt-1">
-            Pick a focused session and start — no heavy setup required.
-          </p>
         </div>
 
-        <div className="inline-flex rounded-lg border border-[#D8D4CB] bg-white p-1">
+        <div className="inline-flex items-center gap-6 pb-0.5" role="tablist" aria-label="Practice views">
           <button
             type="button"
+            role="tab"
+            aria-selected={activeTab === 'generate'}
             onClick={() => setActiveTab('generate')}
-            className={`px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer ${
-              activeTab === 'generate' ? 'bg-[#1E3A5F] text-white' : 'text-[#57534E] hover:text-[#18181B]'
-            }`}
+            className={`juice-tab-btn ${activeTab === 'generate' ? 'active' : ''}`}
           >
             Practice
           </button>
           <button
             type="button"
+            role="tab"
+            aria-selected={activeTab === 'saved'}
             onClick={() => setActiveTab('saved')}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer ${
-              activeTab === 'saved' ? 'bg-[#1E3A5F] text-white' : 'text-[#57534E] hover:text-[#18181B]'
-            }`}
+            className={`juice-tab-btn ${activeTab === 'saved' ? 'active' : ''}`}
           >
-            <Bookmark className="w-3.5 h-3.5" />
             Saved
           </button>
         </div>
@@ -333,7 +352,7 @@ export const QuestionGenerator: React.FC<QuestionGeneratorProps> = ({
                   setViewingSaved(null);
                   loadSaved();
                 }}
-                className="text-xs font-medium text-[#1E3A5F] hover:underline cursor-pointer"
+                className="text-xs font-semibold text-[#111111] hover:text-[#df2924] cursor-pointer"
               >
                 ← Back to Saved Questions
               </button>
@@ -346,13 +365,15 @@ export const QuestionGenerator: React.FC<QuestionGeneratorProps> = ({
               />
             </div>
           ) : (
-            <div className="bg-white border border-[#E4E1DA] rounded-xl p-6 space-y-4">
+            <div className="juice-card rounded-[18px] p-7 space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 className="font-serif-editorial text-xl font-medium">Saved Prompts</h2>
+                <h2 className="text-[20px] font-medium tracking-[-0.015em] text-[#111111]">
+                  Saved Prompts
+                </h2>
                 <select
                   value={savedFilterCat}
                   onChange={(e) => setSavedFilterCat(e.target.value)}
-                  className="text-xs px-3 py-1.5 rounded-lg border border-[#D8D4CB] bg-white"
+                  className="h-10 px-3 bg-white border-[1.5px] border-[#dddddd] rounded-[10px] text-[13px] font-medium text-[#111111] focus:outline-none focus:border-[#111111]"
                 >
                   <option value="">All categories</option>
                   {taxonomy.categories.map((c) => (
@@ -364,16 +385,25 @@ export const QuestionGenerator: React.FC<QuestionGeneratorProps> = ({
               </div>
 
               {loadingSaved ? (
-                <div className="py-10 text-center text-xs text-[#78716C]">Loading saved questions...</div>
+                <div className="py-12 text-center text-sm text-[#777777]">Loading saved questions...</div>
               ) : savedQuestions.length === 0 ? (
-                <div className="py-10 text-center border border-dashed border-[#D8D4CB] rounded-lg space-y-1">
-                  <p className="text-sm text-[#57534E]">No saved questions yet.</p>
-                  <p className="text-xs text-[#78716C]">
-                    Save any prompt during practice to build an offline deck.
-                  </p>
+                <div className="py-12 text-center space-y-4">
+                  <div className="space-y-1.5">
+                    <h3 className="text-[18px] font-medium text-[#111111]">No saved prompts yet</h3>
+                    <p className="text-sm text-[#777777]">
+                      Bookmark any sketch prompt during a session to revisit it here.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('generate')}
+                    className="juice-btn juice-btn-white"
+                  >
+                    Back to Practice
+                  </button>
                 </div>
               ) : (
-                <div className="divide-y divide-[#ECEAE4]">
+                <div className="divide-y divide-[#dddddd]">
                   {savedQuestions.map((q) => (
                     <div key={q.id} className="py-3.5 flex items-start justify-between gap-4">
                       <button
@@ -381,17 +411,18 @@ export const QuestionGenerator: React.FC<QuestionGeneratorProps> = ({
                         onClick={() => setViewingSaved(q)}
                         className="text-left space-y-1 flex-1 min-w-0 cursor-pointer group"
                       >
-                        <div className="text-sm font-medium text-[#18181B] group-hover:text-[#1E3A5F]">
+                        <div className="text-[15px] font-semibold text-[#111111] group-hover:text-[#df2924] transition-colors">
                           {q.title}
                         </div>
-                        <div className="text-xs text-[#78716C]">
+                        <div className="text-xs text-[#777777]">
+                          {q.exam_tag ? `${q.exam_tag} • ` : ''}
                           {q.category} • {q.time_minutes} min
                         </div>
                       </button>
                       <button
                         type="button"
                         onClick={() => handleDeleteSaved(q.id)}
-                        className="p-1.5 rounded text-[#78716C] hover:text-rose-700 hover:bg-rose-50 cursor-pointer"
+                        className="p-2 rounded-[8px] text-[#777777] hover:text-[#df2924] hover:bg-[#f5f4f2] cursor-pointer"
                         title="Delete saved question"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -410,22 +441,18 @@ export const QuestionGenerator: React.FC<QuestionGeneratorProps> = ({
             <button
               type="button"
               onClick={() => setBatch([])}
-              className="text-xs font-semibold text-[#1E3A5F] hover:underline cursor-pointer"
+              className="text-xs font-semibold text-[#111111] hover:text-[#df2924] cursor-pointer"
             >
               ← Back to Today&apos;s Practice
             </button>
             {batch.length > 1 && (
-              <div className="flex flex-wrap items-center gap-1.5">
+              <div className="flex flex-wrap items-center gap-2">
                 {batch.map((q, i) => (
                   <button
                     key={q.id}
                     type="button"
                     onClick={() => setActiveIdx(i)}
-                    className={`text-xs px-2.5 py-1 rounded-lg border cursor-pointer ${
-                      i === activeIdx
-                        ? 'bg-[#1E3A5F] text-white border-[#1E3A5F] font-semibold'
-                        : 'bg-white text-[#44403C] border-[#D8D4CB] hover:bg-stone-50'
-                    }`}
+                    className={`juice-chip ${i === activeIdx ? 'active' : ''}`}
                   >
                     Q{i + 1}
                     {q.exam_tag ? ` • ${q.exam_tag.split(' ')[0]}` : ''}
@@ -436,10 +463,10 @@ export const QuestionGenerator: React.FC<QuestionGeneratorProps> = ({
           </div>
 
           {warnings.length > 0 && (
-            <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 space-y-1 text-xs text-amber-950">
+            <div className="rounded-[12px] border border-[#f59e0b] bg-[#faf9f7] px-4 py-3 space-y-1 text-xs text-[#111111]">
               {warnings.map((w, i) => (
                 <div key={i} className="flex items-start gap-2">
-                  <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+                  <AlertTriangle className="w-4 h-4 text-[#f59e0b] shrink-0 mt-0.5" />
                   <span>{w}</span>
                 </div>
               ))}
@@ -460,414 +487,376 @@ export const QuestionGenerator: React.FC<QuestionGeneratorProps> = ({
           />
         </div>
       ) : (
-        /* CALM HOME LANDING */
-        <div className="space-y-8">
+        /* JUICE STUDIO HOME CANVAS */
+        <div className="space-y-10">
           {error && (
-            <div className="rounded-xl border border-rose-200 bg-rose-50 px-5 py-4 flex items-start gap-3 text-sm text-rose-900">
-              <AlertCircle className="w-5 h-5 text-rose-700 shrink-0 mt-0.5" />
+            <div className="rounded-[14px] border-[1.5px] border-[#df2924] bg-white px-5 py-4 flex items-start gap-3 text-sm text-[#111111]">
+              <AlertCircle className="w-5 h-5 text-[#df2924] shrink-0 mt-0.5" />
               <div className="space-y-1">
-                <div className="font-semibold">Could not start sketch sprint</div>
-                <p className="text-xs leading-relaxed">{error}</p>
+                <div className="font-semibold">Could not start sketch session</div>
+                <p className="text-xs text-[#777777] leading-relaxed">{error}</p>
               </div>
             </div>
           )}
 
-          {/* 3 Hero Session Cards */}
-          <section className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            {/* Card 1: 15-Min Sketch Sprint */}
-            <div className="bg-white border border-[#E4E1DA] rounded-xl p-6 flex flex-col justify-between space-y-5 shadow-xs">
-              <div className="space-y-3">
-                <div className="flex items-center justify-between text-xs text-[#78716C]">
-                  <span className="inline-flex items-center gap-1.5 font-semibold text-[#1E3A5F]">
-                    <PenTool className="w-3.5 h-3.5" />
-                    {examTrack === 'nift' ? 'NIFT CAT' : examTrack === 'ceed' ? 'CEED Part B' : 'NIFT & CEED'}
-                  </span>
-                  <span className="font-mono-exam">15 min • 1 Q</span>
-                </div>
-                <h2 className="font-serif-editorial text-2xl font-medium text-[#18181B]">
-                  15-Min Sketch Sprint
+          {/* Primary Action Cards */}
+          <section
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 anim-in delay-1"
+            aria-label="Quick start sessions"
+          >
+            {/* Card 1: Featured Grid-Paper Sketch Sprint */}
+            <article className="juice-featured-grid p-[24px_22px_22px] flex flex-col">
+              <div className="flex items-center justify-between gap-2.5 mb-3.5">
+                <span className="inline-flex items-center gap-1.5 text-[12.5px] text-[#777777] font-medium bg-white px-2 py-0.5 rounded-[6px] border border-[#dddddd]">
+                  <Clock className="w-[13px] h-[13px]" />
+                  15 min · 1 Q
+                </span>
+              </div>
+              <h2 className="text-[22px] leading-[1.24] font-medium tracking-[-0.015em] text-[#111111] mb-2">
+                15-Min Sketch Sprint
+              </h2>
+              <p className="text-[14.5px] leading-[1.45] text-[#777777] mb-[18px]">
+                Warm-up drawing prompt from past papers &amp; 2027 trends to keep linework sharp.
+              </p>
+
+              <div
+                className="inline-flex bg-white border border-[#dddddd] rounded-[8px] p-[3px] gap-0.5 mb-5 self-start"
+                role="group"
+                aria-label="Sprint exam track"
+              >
+                {(
+                  [
+                    { id: 'nift', label: 'NIFT' },
+                    { id: 'ceed', label: 'CEED' },
+                    { id: 'both', label: 'Both' },
+                  ] as const
+                ).map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => handleSelectExamTrack(t.id)}
+                    className={`border-0 px-2.5 py-1 rounded-[6px] text-[12.5px] font-medium cursor-pointer transition-colors ${
+                      examTrack === t.id
+                        ? 'bg-[#111111] text-white'
+                        : 'bg-transparent text-[#777777] hover:text-[#111111]'
+                    }`}
+                  >
+                    {t.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="flex-1" />
+              <button
+                type="button"
+                disabled={generating}
+                onClick={() => handleGenerate([], 1, 15)}
+                className="juice-btn juice-btn-primary w-full"
+              >
+                {generating ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    Preparing… {genElapsedSec}s
+                  </>
+                ) : (
+                  <>
+                    Start Sprint
+                    <ArrowRight className="w-[15px] h-[15px] juice-arrow" />
+                  </>
+                )}
+              </button>
+            </article>
+
+            {/* Card 2: 1-Hr CAT Mini-Mock */}
+            <article className="juice-card p-[24px_22px_22px] flex flex-col">
+              <div className="flex items-center justify-between gap-2.5 mb-3.5">
+                <span className="inline-flex items-center gap-1.5 text-[12.5px] text-[#777777] font-medium bg-white px-2 py-0.5 rounded-[6px] border border-[#dddddd]">
+                  <Clock className="w-[13px] h-[13px]" />
+                  Drawing Mock · 60 min · 3 Qs
+                </span>
+              </div>
+              <h2 className="text-[22px] leading-[1.24] font-medium tracking-[-0.015em] text-[#111111] mb-2">
+                1-Hr CAT Mini-Mock
+              </h2>
+              <p className="text-[14.5px] leading-[1.45] text-[#777777] mb-[18px]">
+                Three balanced drawing prompts timed like the real CAT sketch section.
+              </p>
+              <div className="flex-1" />
+              <button
+                type="button"
+                onClick={() => onNavigate?.('simulator')}
+                className="juice-btn juice-btn-white w-full"
+              >
+                Start Mock
+                <ArrowRight className="w-[15px] h-[15px] juice-arrow" />
+              </button>
+            </article>
+
+            {/* Card 3: 1-Hr Part A CBT */}
+            <article className="juice-card p-[24px_22px_22px] flex flex-col">
+              <div className="flex items-center justify-between gap-2.5 mb-3.5">
+                <span className="inline-flex items-center gap-1.5 text-[12.5px] text-[#777777] font-medium bg-white px-2 py-0.5 rounded-[6px] border border-[#dddddd]">
+                  <Clock className="w-[13px] h-[13px]" />
+                  60 min CBT
+                </span>
+              </div>
+              <h2 className="text-[22px] leading-[1.24] font-medium tracking-[-0.015em] text-[#111111] mb-2">
+                1-Hr Part A CBT
+              </h2>
+              <p className="text-[14.5px] leading-[1.45] text-[#777777] mb-[18px]">
+                Timed official Part A &amp; GAT papers across CEED, UCEED &amp; NIFT.
+              </p>
+              <div className="flex-1" />
+              <button
+                type="button"
+                onClick={() => onNavigate?.('part_a')}
+                className="juice-btn juice-btn-neutral w-full"
+              >
+                Start Mock
+                <ArrowRight className="w-[15px] h-[15px] juice-arrow" />
+              </button>
+            </article>
+          </section>
+
+          {/* Quick Part A Topic Drills */}
+          {partACategories.length > 0 && (
+            <section className="anim-in delay-2" aria-labelledby="drillsHeading">
+              <div className="flex items-center justify-between gap-3 mb-4">
+                <h2
+                  id="drillsHeading"
+                  className="text-[15px] font-semibold text-[#111111] inline-flex items-center gap-2"
+                >
+                  <Zap className="w-4 h-4 text-[#777777]" />
+                  Quick Part A Topic Drills (10–15 min)
                 </h2>
-                <p className="text-xs text-[#57534E] leading-relaxed">
-                  Draws from past papers &amp; 2027 predictions matched to your active exam track.
-                </p>
-                <div className="inline-flex rounded-lg border border-[#D8D4CB] bg-[#FAF9F6] p-0.5">
-                  {(
-                    [
-                      { id: 'nift', label: 'NIFT' },
-                      { id: 'ceed', label: 'CEED' },
-                      { id: 'both', label: 'Both' },
-                    ] as const
-                  ).map((t) => (
+                <button
+                  type="button"
+                  onClick={() => onNavigate?.('part_a')}
+                  className="text-[13px] font-semibold text-[#111111] hover:text-[#df2924] cursor-pointer transition-colors"
+                >
+                  View all {partACategories.reduce((sum, c) => sum + c.total, 0)} →
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                {partACategories.map((cs, idx) => {
+                  const bg = PILL_COLORS[idx % PILL_COLORS.length];
+                  return (
                     <button
-                      key={t.id}
+                      key={cs.category}
                       type="button"
-                      onClick={() => handleSelectExamTrack(t.id)}
-                      className={`text-[11px] font-semibold px-2.5 py-1 rounded-md cursor-pointer transition-colors ${
-                        examTrack === t.id
-                          ? 'bg-[#1E3A5F] text-white'
-                          : 'text-[#57534E] hover:text-[#18181B]'
-                      }`}
+                      onClick={() => onStartPartATopic?.(cs.category)}
+                      style={{ backgroundColor: bg }}
+                      className="juice-pill-card"
                     >
-                      {t.label}
+                      <span className="text-[16px] leading-[1.25] font-semibold tracking-[-0.01em]">
+                        {cs.category}
+                      </span>
+                      <span className="mt-2.5 text-[13px] font-medium opacity-92">
+                        {cs.total} Questions
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
+          {/* Custom Sketch Session Builder */}
+          <section
+            ref={builderRef}
+            className="juice-builder p-6 sm:p-8 anim-in delay-3"
+            aria-labelledby="builderHeading"
+          >
+            <div className="flex flex-wrap items-baseline justify-between gap-4 mb-6">
+              <h2
+                id="builderHeading"
+                className="text-[22px] sm:text-[24px] leading-[1.2] font-medium tracking-[-0.02em] text-[#111111] inline-flex items-center gap-2.5"
+              >
+                <PenTool className="w-5 h-5" />
+                Custom Sketch Session
+              </h2>
+              <span className="text-[13.5px] text-[#777777]">or build your own session</span>
+            </div>
+
+            {/* 4-column Builder Controls */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="builderExamTrack" className="text-[12.5px] font-semibold text-[#111111]">
+                  Exam Track
+                </label>
+                <select
+                  id="builderExamTrack"
+                  value={examTrack}
+                  onChange={(e) => handleSelectExamTrack(e.target.value as 'nift' | 'ceed' | 'both')}
+                  className="h-11 px-3 bg-white border-[1.5px] border-[#dddddd] hover:border-[#dcdbd7] focus:border-[#111111] rounded-[10px] text-sm text-[#111111] outline-none transition-colors"
+                >
+                  <option value="nift">NIFT CAT ({trackInfo?.total_past_nift ?? 25} past)</option>
+                  <option value="ceed">CEED Part B ({trackInfo?.total_past_ceed ?? 35} past)</option>
+                  <option value="both">Both (NIFT + CEED)</option>
+                </select>
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="builderQuestionSource" className="text-[12.5px] font-semibold text-[#111111]">
+                  Question Source
+                </label>
+                <select
+                  id="builderQuestionSource"
+                  value={questionSource}
+                  onChange={(e) => setQuestionSource(e.target.value as QuestionSource)}
+                  className="h-11 px-3 bg-white border-[1.5px] border-[#dddddd] hover:border-[#dcdbd7] focus:border-[#111111] rounded-[10px] text-sm text-[#111111] outline-none transition-colors"
+                >
+                  <option value="mix">Past + 2027 Mix</option>
+                  <option value="past_papers">Past Papers (2019–26)</option>
+                  <option value="predicted_2027">2027 Predicted (Essence)</option>
+                </select>
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="builderQuestionCount" className="text-[12.5px] font-semibold text-[#111111]">
+                  Questions (1–6)
+                </label>
+                <select
+                  id="builderQuestionCount"
+                  value={count}
+                  onChange={(e) => setCount(Number(e.target.value))}
+                  className="h-11 px-3 bg-white border-[1.5px] border-[#dddddd] hover:border-[#dcdbd7] focus:border-[#111111] rounded-[10px] text-sm text-[#111111] outline-none transition-colors"
+                >
+                  {[1, 2, 3, 4, 5, 6].map((n) => (
+                    <option key={n} value={n}>
+                      {n} {n === 1 ? 'Question' : 'Questions'}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="builderMinutesPerQ" className="text-[12.5px] font-semibold text-[#111111]">
+                  Minutes per Question
+                </label>
+                <select
+                  id="builderMinutesPerQ"
+                  value={timeMinutes}
+                  onChange={(e) => setTimeMinutes(Number(e.target.value))}
+                  className="h-11 px-3 bg-white border-[1.5px] border-[#dddddd] hover:border-[#dcdbd7] focus:border-[#111111] rounded-[10px] text-sm text-[#111111] outline-none transition-colors"
+                >
+                  {MINUTE_PRESETS.map((m) => (
+                    <option key={m} value={m}>
+                      {m} min
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            {/* Difficulty & Exam Pillars Chips */}
+            <div className="flex flex-wrap items-start gap-8 mb-[26px]">
+              <div className="flex flex-col gap-2.5">
+                <span className="text-[12.5px] font-semibold text-[#111111]">Difficulty</span>
+                <div className="flex flex-wrap gap-2" role="group" aria-label="Difficulty">
+                  {DIFFICULTY_CHIPS.map((d) => (
+                    <button
+                      key={d}
+                      type="button"
+                      onClick={() => setDifficulty(d)}
+                      className={`juice-chip ${difficulty === d ? 'active' : ''}`}
+                    >
+                      {d}
                     </button>
                   ))}
                 </div>
               </div>
 
+              <div className="flex-1 min-w-[260px] flex flex-col gap-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[12.5px] font-semibold text-[#111111]">
+                    {examTrack === 'ceed'
+                      ? 'CEED Part B Pillars'
+                      : examTrack === 'nift'
+                        ? 'NIFT CAT Pillars'
+                        : 'NIFT & CEED Pillars'}{' '}
+                    ({allSkillsSelected ? 'All Equal' : `${activeSkillsInTrack.length} selected`})
+                  </span>
+                  {!allSkillsSelected && (
+                    <button
+                      type="button"
+                      onClick={selectAllEqual}
+                      className="text-xs font-semibold text-[#df2924] hover:underline cursor-pointer"
+                    >
+                      Select All
+                    </button>
+                  )}
+                </div>
+
+                <div className="flex flex-wrap gap-2" role="group" aria-label="Interactive exam skills">
+                  {availableSkills.map((item) => {
+                    const selected = selectedSkills.includes(item.skill);
+                    return (
+                      <button
+                        key={`${item.exam}-${item.skill}`}
+                        type="button"
+                        onClick={() => toggleSkill(item.skill)}
+                        title={item.summary}
+                        className={`juice-chip rounded-[12px] inline-flex items-center gap-1.5 ${
+                          selected ? 'active' : ''
+                        }`}
+                      >
+                        {selected && <Check className="w-3 h-3" />}
+                        {examTrack === 'both' && (
+                          <span
+                            className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
+                              selected
+                                ? 'bg-white/20 text-white'
+                                : 'bg-[#f5f4f2] text-[#777777]'
+                            }`}
+                          >
+                            {item.exam}
+                          </span>
+                        )}
+                        <span>{item.skill}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
+            {/* Footer */}
+            <div className="flex flex-wrap items-center justify-between gap-4 pt-5 border-t border-[#dddddd]">
+              <div className="space-y-1">
+                <div className="text-[13.5px] text-[#777777]">
+                  <strong className="text-[#111111] font-semibold">{trackLabel}</strong> · {sourceLabel} ·{' '}
+                  {count} {count === 1 ? 'Q' : 'Qs'} · {totalSetMinutes} min total · {difficulty}
+                </div>
+                {!llmConnected && questionSource === 'predicted_2027' && (
+                  <div className="text-xs text-[#df2924] font-medium">
+                    AI engine is reconnecting ({settings.model || 'Gemini'})…
+                  </div>
+                )}
+              </div>
+
               <button
                 type="button"
+                onClick={() => handleGenerate()}
                 disabled={generating}
-                onClick={() => handleGenerate([], 1, 15)}
-                className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-[#1E3A5F] text-white text-xs font-semibold hover:bg-[#162C49] disabled:opacity-60 cursor-pointer transition-colors"
+                className="juice-btn juice-btn-primary min-w-[240px] w-full sm:w-auto"
               >
                 {generating ? (
                   <>
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    Preparing prompt… {genElapsedSec}s
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    {questionSource === 'past_papers'
+                      ? 'Loading past prompt…'
+                      : `Drafting (${settings.model || 'AI'})… ${genElapsedSec}s`}
                   </>
                 ) : (
                   <>
-                    <Play className="w-3.5 h-3.5" />
-                    Start 15-Min Sprint
+                    Start Custom Session
+                    <ArrowRight className="w-[15px] h-[15px] juice-arrow" />
                   </>
                 )}
               </button>
             </div>
-
-            {/* Card 2: 1-Hr CAT Mini-Mock */}
-            <div className="bg-white border border-[#E4E1DA] rounded-xl p-6 flex flex-col justify-between space-y-6 shadow-xs">
-              <div className="space-y-2">
-                <div className="flex items-center justify-between text-xs text-[#78716C]">
-                  <span className="inline-flex items-center gap-1.5 font-semibold text-[#1E3A5F]">
-                    <ClipboardList className="w-3.5 h-3.5" />
-                    Drawing Mock
-                  </span>
-                  <span className="font-mono-exam">60 min • 3 Qs</span>
-                </div>
-                <h2 className="font-serif-editorial text-2xl font-medium text-[#18181B]">
-                  1-Hr CAT Mini-Mock
-                </h2>
-                <p className="text-xs text-[#57534E] leading-relaxed">
-                  Three balanced questions in one hour — storyboard, product &amp; scene.
-                </p>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => onNavigate?.('simulator')}
-                className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg border border-[#1E3A5F] text-[#1E3A5F] bg-white hover:bg-[#1E3A5F]/5 text-xs font-semibold cursor-pointer transition-colors"
-              >
-                <ClipboardList className="w-3.5 h-3.5" />
-                Open 1-Hr Mocks
-              </button>
-            </div>
-
-            {/* Card 3: 1-Hr Part A CBT */}
-            <div className="bg-white border border-[#E4E1DA] rounded-xl p-6 flex flex-col justify-between space-y-6 shadow-xs">
-              <div className="space-y-2">
-                <div className="flex items-center justify-between text-xs text-[#78716C]">
-                  <span className="inline-flex items-center gap-1.5 font-semibold text-[#1E3A5F]">
-                    <MonitorCheck className="w-3.5 h-3.5" />
-                    CEED &amp; NIFT
-                  </span>
-                  <span className="font-mono-exam">60 min • CBT</span>
-                </div>
-                <h2 className="font-serif-editorial text-2xl font-medium text-[#18181B]">
-                  1-Hr Part A CBT
-                </h2>
-                <p className="text-xs text-[#57534E] leading-relaxed">
-                  Official CEED diagram papers &amp; NIFT GAT in the real exam interface.
-                </p>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => onNavigate?.('part_a')}
-                className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg border border-[#1E3A5F] text-[#1E3A5F] bg-white hover:bg-[#1E3A5F]/5 text-xs font-semibold cursor-pointer transition-colors"
-              >
-                <MonitorCheck className="w-3.5 h-3.5" />
-                Open Part A CBT
-              </button>
-            </div>
-          </section>
-
-          {/* 10-Min Part A Topic Quick Drills */}
-          {partACategories.length > 0 && (
-            <section className="space-y-3">
-              <div className="flex items-center justify-between">
-                <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-[#78716C]">
-                  Quick Part A Topic Drills (10–15 min)
-                </h3>
-                <button
-                  type="button"
-                  onClick={() => onNavigate?.('part_a')}
-                  className="text-xs font-medium text-[#1E3A5F] hover:underline cursor-pointer"
-                >
-                  View all {partACategories.reduce((sum, c) => sum + c.total, 0)} →
-                </button>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {partACategories.map((cs) => (
-                  <button
-                    key={cs.category}
-                    type="button"
-                    onClick={() => onStartPartATopic?.(cs.category)}
-                    className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-white border border-[#E4E1DA] hover:border-[#1E3A5F]/50 text-xs font-medium text-[#18181B] cursor-pointer transition-colors"
-                  >
-                    <span>{cs.category}</span>
-                    <span className="font-mono-exam text-[11px] text-[#78716C]">{cs.total}</span>
-                  </button>
-                ))}
-              </div>
-            </section>
-          )}
-
-          {/* Collapsible Custom Sketch Generator */}
-          <section className="bg-white border border-[#E4E1DA] rounded-xl overflow-hidden">
-            <button
-              type="button"
-              onClick={() => setCustomOpen((o) => !o)}
-              className="w-full px-5 py-4 flex items-center justify-between text-left cursor-pointer hover:bg-[#FAF9F6]"
-            >
-              <div className="flex flex-wrap items-center gap-2.5">
-                <Sparkles className="w-4 h-4 text-[#1E3A5F]" />
-                <span className="text-sm font-medium text-[#18181B]">
-                  Custom Sketch Session
-                </span>
-                <span className="text-xs text-[#78716C]">
-                  {examTrack === 'nift'
-                    ? 'NIFT CAT'
-                    : examTrack === 'ceed'
-                      ? 'CEED Part B'
-                      : 'NIFT CAT & CEED Part B'}{' '}
-                  •{' '}
-                  {questionSource === 'past_papers'
-                    ? 'Past Papers'
-                    : questionSource === 'predicted_2027'
-                      ? '2027 Essence'
-                      : 'Past + 2027 Mix'}
-                </span>
-              </div>
-              {customOpen ? (
-                <ChevronDown className="w-4 h-4 text-[#78716C]" />
-              ) : (
-                <ChevronRight className="w-4 h-4 text-[#78716C]" />
-              )}
-            </button>
-
-            {customOpen && (
-              <div className="p-5 sm:p-6 pt-4 space-y-5 border-t border-[#E4E1DA]">
-                {/* Exam Track & Question Source Controls */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="space-y-1.5">
-                    <label className="block text-[11px] font-semibold uppercase tracking-widest text-[#78716C]">
-                      Exam Track
-                    </label>
-                    <div className="inline-flex flex-wrap rounded-lg border border-[#D8D4CB] bg-[#FAF9F6] p-1 gap-1">
-                      {(
-                        [
-                          { id: 'nift', label: `NIFT CAT (${trackInfo?.total_past_nift ?? 25} past)` },
-                          { id: 'ceed', label: `CEED Part B (${trackInfo?.total_past_ceed ?? 35} past)` },
-                          { id: 'both', label: 'Both (NIFT + CEED)' },
-                        ] as const
-                      ).map((opt) => (
-                        <button
-                          key={opt.id}
-                          type="button"
-                          onClick={() => handleSelectExamTrack(opt.id)}
-                          className={`text-xs font-semibold px-3 py-1.5 rounded-md cursor-pointer transition-colors ${
-                            examTrack === opt.id
-                              ? 'bg-[#1E3A5F] text-white'
-                              : 'text-[#44403C] hover:text-[#18181B] hover:bg-white'
-                          }`}
-                        >
-                          {opt.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <label className="block text-[11px] font-semibold uppercase tracking-widest text-[#78716C]">
-                      Question Source
-                    </label>
-                    <div className="inline-flex flex-wrap rounded-lg border border-[#D8D4CB] bg-[#FAF9F6] p-1 gap-1">
-                      {(
-                        [
-                          { id: 'mix', label: 'Past + 2027 Mix' },
-                          { id: 'past_papers', label: 'Past Papers (2019–26)' },
-                          { id: 'predicted_2027', label: '2027 Predicted (Essence)' },
-                        ] as const
-                      ).map((opt) => (
-                        <button
-                          key={opt.id}
-                          type="button"
-                          onClick={() => setQuestionSource(opt.id)}
-                          className={`text-xs font-semibold px-3 py-1.5 rounded-md cursor-pointer transition-colors ${
-                            questionSource === opt.id
-                              ? 'bg-[#1E3A5F] text-white'
-                              : 'text-[#44403C] hover:text-[#18181B] hover:bg-white'
-                          }`}
-                        >
-                          {opt.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end border-t border-[#ECEAE4] pt-4">
-                  <div className="md:col-span-6 space-y-1.5">
-                    <div className="flex items-center justify-between">
-                      <label className="text-[11px] font-semibold uppercase tracking-widest text-[#78716C]">
-                        Questions
-                      </label>
-                      <span className="font-mono-exam text-xs text-[#57534E]">
-                        {count} × {timeMinutes}m = {totalSetMinutes}m
-                      </span>
-                    </div>
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      {COUNT_PRESETS.map((n) => (
-                        <button
-                          key={n}
-                          type="button"
-                          onClick={() => setCount(n)}
-                          className={`font-mono-exam text-xs px-3 py-1.5 rounded-lg border cursor-pointer ${
-                            count === n
-                              ? 'bg-[#1E3A5F] text-white border-[#1E3A5F] font-semibold'
-                              : 'bg-white text-[#44403C] border-[#D8D4CB] hover:bg-stone-50'
-                          }`}
-                        >
-                          {n}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="md:col-span-3">
-                    <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#78716C] mb-1">
-                      Min / Question
-                    </label>
-                    <div className="relative">
-                      <Clock className="w-3.5 h-3.5 text-[#78716C] absolute left-2.5 top-2.5" />
-                      <input
-                        type="number"
-                        min={5}
-                        max={60}
-                        step={5}
-                        value={timeMinutes}
-                        onChange={(e) =>
-                          setTimeMinutes(Math.max(5, Math.min(60, Number(e.target.value) || 15)))
-                        }
-                        className="w-full font-mono-exam text-xs pl-8 pr-2.5 py-2 rounded-lg border border-[#D8D4CB] bg-white"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="md:col-span-3">
-                    <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#78716C] mb-1">
-                      Difficulty
-                    </label>
-                    <select
-                      value={difficulty}
-                      onChange={(e) => setDifficulty(e.target.value as DifficultyLevel)}
-                      className="w-full text-xs px-2.5 py-2 rounded-lg border border-[#D8D4CB] bg-white font-medium"
-                    >
-                      <option value="Random">Random</option>
-                      <option value="Easy">Easy</option>
-                      <option value="Medium">Medium</option>
-                      <option value="Hard">Hard</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div className="space-y-2 border-t border-[#ECEAE4] pt-4">
-                  <div className="flex items-center justify-between">
-                    <label className="text-[11px] font-semibold uppercase tracking-widest text-[#78716C]">
-                      {examTrack === 'ceed'
-                        ? 'CEED Part B Pillars'
-                        : examTrack === 'nift'
-                          ? 'NIFT CAT Pillars'
-                          : 'NIFT & CEED Pillars'}{' '}
-                      (
-                      {allSkillsSelected
-                        ? 'All Equal'
-                        : `${selectedSkills.filter((s) => availableSkills.some((a) => a.skill === s)).length} selected`}
-                      )
-                    </label>
-                    {!allSkillsSelected && (
-                      <button
-                        type="button"
-                        onClick={selectAllEqual}
-                        className="text-[11px] font-medium text-[#1E3A5F] hover:underline cursor-pointer"
-                      >
-                        Select All
-                      </button>
-                    )}
-                  </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {availableSkills.map((item) => {
-                      const selected = selectedSkills.includes(item.skill);
-                      return (
-                        <button
-                          key={`${item.exam}-${item.skill}`}
-                          type="button"
-                          onClick={() => toggleSkill(item.skill)}
-                          title={item.summary}
-                          className={`inline-flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-lg border cursor-pointer ${
-                            selected
-                              ? 'bg-[#1E3A5F] text-white border-[#1E3A5F] font-medium'
-                              : 'bg-white text-[#44403C] border-[#D8D4CB] hover:bg-stone-50'
-                          }`}
-                        >
-                          {selected && <Check className="w-3 h-3" />}
-                          {examTrack === 'both' && (
-                            <span
-                              className={`text-[10px] font-bold px-1 py-0.2 rounded ${
-                                selected
-                                  ? 'bg-white/20 text-white'
-                                  : item.exam === 'CEED'
-                                    ? 'bg-amber-50 text-amber-900'
-                                    : 'bg-sky-50 text-sky-900'
-                              }`}
-                            >
-                              {item.exam}
-                            </span>
-                          )}
-                          <span>{item.skill}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                  <button
-                    type="button"
-                    onClick={() => handleGenerate()}
-                    disabled={generating}
-                    className="inline-flex items-center justify-center gap-2 py-2.5 px-5 rounded-lg bg-[#1E3A5F] text-white text-xs font-semibold hover:bg-[#162C49] disabled:opacity-60 cursor-pointer"
-                  >
-                    {generating ? (
-                      <>
-                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                        {questionSource === 'past_papers'
-                          ? 'Loading past prompt…'
-                          : `Drafting (${settings.model || 'AI'})… ${genElapsedSec}s`}
-                      </>
-                    ) : (
-                      <>
-                        <Sparkles className="w-3.5 h-3.5" />
-                        Start Custom Session ({count}Q • {totalSetMinutes}m)
-                      </>
-                    )}
-                  </button>
-                  {!llmConnected && questionSource === 'predicted_2027' && (
-                    <span className="text-xs text-amber-800">AI engine is reconnecting…</span>
-                  )}
-                </div>
-              </div>
-            )}
           </section>
         </div>
       )}

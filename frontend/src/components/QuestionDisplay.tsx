@@ -158,29 +158,29 @@ export const QuestionDisplay: React.FC<QuestionDisplayProps> = ({
   };
 
   return (
-    <article className="bg-white border border-[#E4E1DA] rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.03)] overflow-hidden">
+    <article className="bg-white border border-[#dddddd] rounded-[18px] overflow-hidden">
       {/* Examination Paper Header Strip */}
-      <div className="border-b border-[#E4E1DA] bg-[#FAF9F6] px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div className="border-b border-[#dddddd] bg-[#f7f6f4] px-6 py-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="font-mono-exam text-xs font-semibold uppercase tracking-wider px-2.5 py-1 rounded bg-[#1E3A5F] text-white">
+          <span className="font-mono-exam text-xs font-semibold uppercase tracking-wider px-2.5 py-1 rounded-[8px] bg-[#111111] text-white">
             Q{questionNumber}
             {totalInBatch ? ` / ${totalInBatch}` : ''}
           </span>
           {question.exam_tag && (
             <span
-              className={`text-[11px] font-bold px-2.5 py-0.5 rounded border ${
+              className={`text-[11px] font-bold px-2.5 py-0.5 rounded-[8px] border ${
                 question.source_type === 'past_paper'
-                  ? 'bg-amber-50 text-amber-900 border-amber-200'
-                  : 'bg-violet-50 text-violet-900 border-violet-200'
+                  ? 'bg-[#faf9f7] text-[#111111] border-[#111111]/25'
+                  : 'bg-[#df2924]/10 text-[#df2924] border-[#df2924]/30'
               }`}
             >
               {question.exam_tag}
             </span>
           )}
-          <span className="text-xs font-medium text-[#57534E]">
+          <span className="text-xs font-medium text-[#555555]">
             {question.category}
           </span>
-          <span className="font-mono-exam text-xs text-[#78716C]">
+          <span className="font-mono-exam text-xs text-[#777777]">
             • {question.time_minutes} min
           </span>
         </div>
@@ -190,10 +190,10 @@ export const QuestionDisplay: React.FC<QuestionDisplayProps> = ({
             type="button"
             onClick={handleToggleBookmark}
             disabled={savingBookmark}
-            className={`inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg border transition-colors cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-[10px] border transition-colors cursor-pointer ${
               isSaved
-                ? 'bg-[#1E3A5F]/10 border-[#1E3A5F]/30 text-[#1E3A5F]'
-                : 'bg-white border-[#D8D4CB] text-[#44403C] hover:bg-stone-50'
+                ? 'bg-[#111111] border-[#111111] text-white'
+                : 'bg-white border-[#dddddd] text-[#111111] hover:border-[#111111]'
             }`}
           >
             {isSaved ? <BookmarkCheck className="w-3.5 h-3.5" /> : <Bookmark className="w-3.5 h-3.5" />}
@@ -204,48 +204,50 @@ export const QuestionDisplay: React.FC<QuestionDisplayProps> = ({
 
       {/* Standalone Question Timer Bar (hidden in Exam Mode where paper-level timer runs) */}
       {!examMode && (
-        <div className="border-b border-[#E4E1DA] bg-white px-6 py-3 flex flex-wrap items-center justify-between gap-4 no-print">
+        <div className="border-b border-[#dddddd] bg-white px-6 py-3 flex flex-wrap items-center justify-between gap-4 no-print">
           <div className="flex items-center gap-4">
-            <FrostedDigitalClock
-              width={185}
-              compact
-              backgroundColor="transparent"
-              frost={0.7}
-              showFrostControl={false}
-              showFocus={false}
-              shadow={false}
-              externalRemainingSeconds={isOvertime ? effectiveElapsed - allocatedSeconds : remainingSeconds}
-              externalTotalSeconds={allocatedSeconds}
-              externalFocusState={
-                !practiceStarted ? 'off' : timerRunning ? 'running' : 'paused'
-              }
-              externalLabel={`Q${questionNumber} • ${question.time_minutes}M`}
-              isOvertime={isOvertime}
-              onClockClick={() => {
-                if (!practiceStarted) {
-                  handleStartPractice();
-                } else {
-                  toggleTimer(timerKey, {
-                    label: `Q${questionNumber} • ${question.time_minutes}M`,
-                    totalSeconds: allocatedSeconds,
-                    tabSection: timerTab,
-                  });
+            <div className="w-[185px] shrink-0">
+              <FrostedDigitalClock
+                width={185}
+                compact
+                backgroundColor="transparent"
+                frost={0.7}
+                showFrostControl={false}
+                showFocus={false}
+                shadow={false}
+                externalRemainingSeconds={isOvertime ? effectiveElapsed - allocatedSeconds : remainingSeconds}
+                externalTotalSeconds={allocatedSeconds}
+                externalFocusState={
+                  !practiceStarted ? 'off' : timerRunning ? 'running' : 'paused'
                 }
-              }}
-            />
-            <span className="text-xs text-[#78716C]">
+                externalLabel={`Q${questionNumber} • ${question.time_minutes}M`}
+                isOvertime={isOvertime}
+                onClockClick={() => {
+                  if (!practiceStarted) {
+                    handleStartPractice();
+                  } else {
+                    toggleTimer(timerKey, {
+                      label: `Q${questionNumber} • ${question.time_minutes}M`,
+                      totalSeconds: allocatedSeconds,
+                      tabSection: timerTab,
+                    });
+                  }
+                }}
+              />
+            </div>
+            <span className="text-xs text-[#777777]">
               {isOvertime
                 ? `+${formatDuration(effectiveElapsed - allocatedSeconds)} over allocated time`
                 : `elapsed ${formatDuration(effectiveElapsed)}`}
             </span>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2.5">
             {!practiceStarted ? (
               <button
                 type="button"
                 onClick={handleStartPractice}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-1.5 rounded-lg bg-[#1E3A5F] text-white hover:bg-[#162C49] transition-colors cursor-pointer"
+                className="juice-btn juice-btn-primary !h-9 !px-4 !text-xs"
               >
                 <Play className="w-3.5 h-3.5" />
                 Start Practice
@@ -261,7 +263,7 @@ export const QuestionDisplay: React.FC<QuestionDisplayProps> = ({
                       tabSection: timerTab,
                     })
                   }
-                  className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg border border-[#D8D4CB] bg-white text-[#18181B] hover:bg-stone-50 cursor-pointer"
+                  className="juice-btn juice-btn-white !h-9 !px-3.5 !text-xs"
                 >
                   {timerRunning ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
                   {timerRunning ? 'Pause Timer' : 'Resume Timer'}
@@ -269,7 +271,7 @@ export const QuestionDisplay: React.FC<QuestionDisplayProps> = ({
                 <button
                   type="button"
                   onClick={() => resetTimer(timerKey, allocatedSeconds)}
-                  className="inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1.5 rounded-lg border border-[#E4E1DA] text-[#57534E] hover:bg-stone-50 cursor-pointer"
+                  className="inline-flex items-center gap-1 text-xs font-medium px-3 py-1.5 rounded-[10px] border border-[#dddddd] text-[#555555] hover:border-[#111111] hover:text-[#111111] cursor-pointer"
                   title="Reset timer"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
@@ -284,7 +286,7 @@ export const QuestionDisplay: React.FC<QuestionDisplayProps> = ({
                 type="button"
                 onClick={onRegenerate}
                 disabled={regenerating}
-                className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg border border-[#D8D4CB] bg-white text-[#44403C] hover:bg-stone-50 disabled:opacity-50 cursor-pointer shadow-xs transition-colors"
+                className="juice-btn juice-btn-white !h-9 !px-3.5 !text-xs disabled:opacity-50"
                 title="Generate another question for this category"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${regenerating ? 'animate-spin' : ''}`} />
@@ -294,9 +296,9 @@ export const QuestionDisplay: React.FC<QuestionDisplayProps> = ({
           </div>
 
           {/* Subtle linear progress indicator */}
-          <div className="w-full h-1 bg-stone-100 rounded-full overflow-hidden">
+          <div className="w-full h-1 bg-[#f5f4f2] rounded-full overflow-hidden">
             <div
-              className={`h-full transition-all duration-500 ${isOvertime ? 'bg-rose-500' : 'bg-[#1E3A5F]'}`}
+              className={`h-full transition-all duration-500 ${isOvertime ? 'bg-[#df2924]' : 'bg-[#111111]'}`}
               style={{ width: `${progressPct}%` }}
             />
           </div>
@@ -307,20 +309,20 @@ export const QuestionDisplay: React.FC<QuestionDisplayProps> = ({
       {/* Main Examination Prompt Body */}
       <div className="px-6 sm:px-8 py-6 space-y-6">
         {question.forecast_meta && (
-          <section className="rounded-lg border border-[#1E3A5F]/20 bg-[#F7F9FC] p-4 space-y-2">
+          <section className="rounded-lg border border-[#111111]/20 bg-[#f5f4f2] p-4 space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-[11px] font-semibold uppercase tracking-widest text-[#1E3A5F]">
+              <span className="text-[11px] font-semibold uppercase tracking-widest text-[#111111]">
                 {question.forecast_meta.pattern_label}
               </span>
               <span className="font-mono-exam text-[11px] px-2 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-800">
                 Novelty {question.forecast_meta.novelty_score.toFixed(0)}% • Checked vs {question.forecast_meta.similarity_checked_against} prompts
               </span>
             </div>
-            <p className="text-xs text-[#44403C] leading-relaxed">
+            <p className="text-xs text-[#444444] leading-relaxed">
               <strong>2026 Pattern Anchor:</strong> {question.forecast_meta.inspired_by_2026}
             </p>
             {question.forecast_meta.why_asked_in_2027 && (
-              <p className="text-xs text-[#57534E] leading-relaxed">
+              <p className="text-xs text-[#666666] leading-relaxed">
                 <strong>2027 Relevance:</strong> {question.forecast_meta.why_asked_in_2027}
               </p>
             )}
@@ -329,8 +331,8 @@ export const QuestionDisplay: React.FC<QuestionDisplayProps> = ({
 
         {/* 2027 Exam Essence / Past Paper Anchor */}
         {!question.forecast_meta && question.essence_note && (
-          <section className="rounded-lg border border-[#1E3A5F]/15 bg-[#F7F9FC] px-4 py-2.5 text-xs text-[#44403C] leading-relaxed">
-            <span className="font-semibold text-[#1E3A5F] uppercase tracking-wider text-[10px] mr-2">
+          <section className="rounded-lg border border-[#111111]/15 bg-[#f5f4f2] px-4 py-2.5 text-xs text-[#444444] leading-relaxed">
+            <span className="font-semibold text-[#111111] uppercase tracking-wider text-[10px] mr-2">
               {question.source_type === 'past_paper' ? 'Official Past Benchmark' : '2027 Core Essence'}
             </span>
             {question.essence_note}
@@ -339,16 +341,16 @@ export const QuestionDisplay: React.FC<QuestionDisplayProps> = ({
 
         {/* Scenario */}
         <section className="space-y-2">
-          <h3 className="text-[11px] font-semibold uppercase tracking-widest text-[#78716C]">
+          <h3 className="text-[11px] font-semibold uppercase tracking-widest text-[#777777]">
             Context & Scenario
           </h3>
-          <p className="text-[15px] leading-relaxed text-[#27272A] whitespace-pre-line">
+          <p className="text-[15px] leading-relaxed text-[#111111] whitespace-pre-line">
             {question.scenario}
           </p>
           {question.image_url && (
             <div className="pt-2">
-              <div className="inline-block rounded-lg border border-[#E4E1DA] bg-white p-3 space-y-1.5 max-w-full">
-                <div className="text-[10px] font-semibold uppercase tracking-widest text-[#78716C]">
+              <div className="inline-block rounded-lg border border-[#dddddd] bg-white p-3 space-y-1.5 max-w-full">
+                <div className="text-[10px] font-semibold uppercase tracking-widest text-[#777777]">
                   Official Reference Stimulus
                 </div>
                 <img
@@ -363,32 +365,32 @@ export const QuestionDisplay: React.FC<QuestionDisplayProps> = ({
 
         {/* Subquestions / Tasks */}
         <section className="space-y-3">
-          <h3 className="text-[11px] font-semibold uppercase tracking-widest text-[#78716C]">
+          <h3 className="text-[11px] font-semibold uppercase tracking-widest text-[#777777]">
             Examination Tasks
           </h3>
-          <div className="divide-y divide-[#E4E1DA] border border-[#E4E1DA] rounded-lg bg-[#FCFBF9]">
+          <div className="divide-y divide-[#dddddd] border border-[#dddddd] rounded-lg bg-[#fafaf8]">
             {question.subquestions.map((sq, idx) => (
               <div key={`${sq.label}-${idx}`} className="p-4 space-y-2">
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex items-start gap-3">
-                    <span className="font-mono-exam text-xs font-semibold w-6 h-6 rounded bg-[#18181B] text-white flex items-center justify-center shrink-0 mt-0.5">
+                    <span className="font-mono-exam text-xs font-semibold min-w-[24px] h-6 px-2 rounded-[6px] bg-[#111111] text-white flex items-center justify-center shrink-0 mt-0.5">
                       {sq.label}
                     </span>
-                    <p className="text-sm text-[#18181B] leading-relaxed">{sq.instruction}</p>
+                    <p className="text-sm text-[#111111] leading-relaxed">{sq.instruction}</p>
                   </div>
-                  <span className="font-mono-exam text-xs font-medium text-[#57534E] shrink-0">
+                  <span className="font-mono-exam text-xs font-medium text-[#666666] shrink-0">
                     [{sq.marks} marks]
                   </span>
                 </div>
                 {sq.deliverables.length > 0 && (
                   <div className="pl-9 flex flex-wrap items-center gap-1.5 pt-1">
-                    <span className="text-[11px] uppercase tracking-wider text-[#78716C] mr-1">
+                    <span className="text-[11px] uppercase tracking-wider text-[#777777] mr-1">
                       Deliverables:
                     </span>
                     {sq.deliverables.map((d, di) => (
                       <span
                         key={di}
-                        className="text-xs px-2 py-0.5 rounded bg-white border border-[#E4E1DA] text-[#44403C]"
+                        className="text-xs px-2 py-0.5 rounded bg-white border border-[#dddddd] text-[#444444]"
                       >
                         {d}
                       </span>
@@ -401,54 +403,54 @@ export const QuestionDisplay: React.FC<QuestionDisplayProps> = ({
         </section>
 
         {/* Collapsible Constraints & Drawing Guidelines */}
-        <div className="border border-[#E4E1DA] rounded-lg bg-[#FAF9F6]/60 overflow-hidden">
+        <div className="border border-[#dddddd] rounded-lg bg-[#f7f6f4]/60 overflow-hidden">
           <button
             type="button"
             onClick={() => setDetailsOpen((o) => !o)}
-            className="w-full px-4 py-2.5 flex items-center justify-between text-left cursor-pointer hover:bg-[#FAF9F6]"
+            className="w-full px-4 py-2.5 flex items-center justify-between text-left cursor-pointer hover:bg-[#f7f6f4]"
           >
-            <span className="text-xs font-semibold text-[#57534E] inline-flex items-center gap-1.5">
-              <PenTool className="w-3.5 h-3.5 text-[#1E3A5F]" />
+            <span className="text-xs font-semibold text-[#666666] inline-flex items-center gap-1.5">
+              <PenTool className="w-3.5 h-3.5 text-[#111111]" />
               Constraints &amp; Drawing Guidelines ({question.constraints.length + question.sketching_requirements.length})
             </span>
             {detailsOpen ? (
-              <ChevronDown className="w-4 h-4 text-[#78716C]" />
+              <ChevronDown className="w-4 h-4 text-[#777777]" />
             ) : (
-              <ChevronRight className="w-4 h-4 text-[#78716C]" />
+              <ChevronRight className="w-4 h-4 text-[#777777]" />
             )}
           </button>
 
           {detailsOpen && (
-            <div className="p-4 pt-1 grid grid-cols-1 md:grid-cols-2 gap-4 border-t border-[#E4E1DA] bg-white">
+            <div className="p-4 pt-1 grid grid-cols-1 md:grid-cols-2 gap-4 border-t border-[#dddddd] bg-white">
               <div className="space-y-1.5">
-                <h3 className="text-[11px] font-semibold uppercase tracking-widest text-[#78716C] flex items-center gap-1.5">
-                  <ShieldAlert className="w-3.5 h-3.5 text-[#1E3A5F]" />
+                <h3 className="text-[11px] font-semibold uppercase tracking-widest text-[#777777] flex items-center gap-1.5">
+                  <ShieldAlert className="w-3.5 h-3.5 text-[#111111]" />
                   Constraints
                 </h3>
                 {question.constraints.length > 0 ? (
-                  <ul className="list-disc pl-4 space-y-1 text-xs text-[#27272A]">
+                  <ul className="list-disc pl-4 space-y-1 text-xs text-[#111111]">
                     {question.constraints.map((c, i) => (
                       <li key={i}>{c}</li>
                     ))}
                   </ul>
                 ) : (
-                  <p className="text-xs text-[#78716C] italic">No additional rigid constraints specified.</p>
+                  <p className="text-xs text-[#777777] italic">No additional rigid constraints specified.</p>
                 )}
               </div>
 
               <div className="space-y-1.5">
-                <h3 className="text-[11px] font-semibold uppercase tracking-widest text-[#78716C] flex items-center gap-1.5">
-                  <PenTool className="w-3.5 h-3.5 text-[#1E3A5F]" />
+                <h3 className="text-[11px] font-semibold uppercase tracking-widest text-[#777777] flex items-center gap-1.5">
+                  <PenTool className="w-3.5 h-3.5 text-[#111111]" />
                   Drawing Guidelines
                 </h3>
                 {question.sketching_requirements.length > 0 ? (
-                  <ul className="list-disc pl-4 space-y-1 text-xs text-[#27272A]">
+                  <ul className="list-disc pl-4 space-y-1 text-xs text-[#111111]">
                     {question.sketching_requirements.map((req, i) => (
                       <li key={i}>{req}</li>
                     ))}
                   </ul>
                 ) : (
-                  <p className="text-xs text-[#78716C] italic">
+                  <p className="text-xs text-[#777777] italic">
                     Written reasoning primary; annotated diagrams optional.
                   </p>
                 )}
@@ -458,10 +460,10 @@ export const QuestionDisplay: React.FC<QuestionDisplayProps> = ({
         </div>
 
         {/* Evaluation Rubric */}
-        <section className="border-t border-[#E4E1DA] pt-4 space-y-3">
+        <section className="border-t border-[#dddddd] pt-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-[11px] font-semibold uppercase tracking-widest text-[#78716C] flex items-center gap-1.5">
-              {canRevealRubric ? <Sparkles className="w-3.5 h-3.5 text-[#1E3A5F]" /> : <Lock className="w-3.5 h-3.5" />}
+            <h3 className="text-[11px] font-semibold uppercase tracking-widest text-[#777777] flex items-center gap-1.5">
+              {canRevealRubric ? <Sparkles className="w-3.5 h-3.5 text-[#111111]" /> : <Lock className="w-3.5 h-3.5" />}
               Evaluation Rubric ({question.total_marks} Marks)
             </h3>
 
@@ -469,32 +471,32 @@ export const QuestionDisplay: React.FC<QuestionDisplayProps> = ({
               <button
                 type="button"
                 onClick={() => setRubricRevealed((v) => !v)}
-                className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg border border-[#1E3A5F]/30 text-[#1E3A5F] bg-[#1E3A5F]/5 hover:bg-[#1E3A5F]/10 cursor-pointer"
+                className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg border border-[#111111]/30 text-[#111111] bg-[#111111]/5 hover:bg-[#111111]/10 cursor-pointer"
               >
                 <Eye className="w-3.5 h-3.5" />
                 {rubricRevealed ? 'Hide Evaluation Criteria' : 'Reveal Evaluation Criteria'}
               </button>
             ) : (
-              <span className="text-xs text-[#78716C]">
+              <span className="text-xs text-[#777777]">
                 Evaluation criteria unlock when the examination paper is submitted.
               </span>
             )}
           </div>
 
           {canRevealRubric && rubricRevealed && (
-            <div className="border border-[#E4E1DA] rounded-lg overflow-hidden">
+            <div className="border border-[#dddddd] rounded-lg overflow-hidden">
               <table className="w-full text-sm">
-                <thead className="bg-[#FAF9F6] text-left text-xs uppercase tracking-wider text-[#57534E]">
+                <thead className="bg-[#f7f6f4] text-left text-xs uppercase tracking-wider text-[#666666]">
                   <tr>
                     <th className="px-4 py-2.5 font-semibold">Evaluation Criterion</th>
                     <th className="px-4 py-2.5 font-semibold text-right w-28">Weight</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E4E1DA]">
+                <tbody className="divide-y divide-[#dddddd]">
                   {question.evaluation_rubric.map((r, i) => (
                     <tr key={i} className="bg-white">
-                      <td className="px-4 py-2.5 text-[#18181B]">{r.criterion}</td>
-                      <td className="px-4 py-2.5 text-right font-mono-exam text-[#44403C]">{r.marks} marks</td>
+                      <td className="px-4 py-2.5 text-[#111111]">{r.criterion}</td>
+                      <td className="px-4 py-2.5 text-right font-mono-exam text-[#444444]">{r.marks} marks</td>
                     </tr>
                   ))}
                 </tbody>
@@ -504,20 +506,20 @@ export const QuestionDisplay: React.FC<QuestionDisplayProps> = ({
         </section>
 
         {/* Visual Reference Solution (Google Gemini) — Collapsible */}
-        <section className="border-t border-[#E4E1DA] pt-4 space-y-3 no-print">
+        <section className="border-t border-[#dddddd] pt-4 space-y-3 no-print">
           <button
             type="button"
             onClick={() => setVisualRefOpen((o) => !o)}
             aria-expanded={visualRefOpen}
             className="w-full flex items-center justify-between gap-2 text-left cursor-pointer group"
           >
-            <span className="text-[11px] font-semibold uppercase tracking-widest text-[#78716C] group-hover:text-[#18181B] flex items-center gap-1.5 transition-colors">
-              <ImageIcon className="w-3.5 h-3.5 text-[#1E3A5F]" />
+            <span className="text-[11px] font-semibold uppercase tracking-widest text-[#777777] group-hover:text-[#111111] flex items-center gap-1.5 transition-colors">
+              <ImageIcon className="w-3.5 h-3.5 text-[#111111]" />
               {question.forecast_meta?.answer_prompts?.length
                 ? 'Topper-Inspired Answer Guide & Sheet Prompts (AIR-2 Style)'
                 : 'Visual Reference Solution (Google Gemini)'}
             </span>
-            <span className="inline-flex items-center gap-1 text-xs font-medium text-[#78716C] group-hover:text-[#18181B] transition-colors">
+            <span className="inline-flex items-center gap-1 text-xs font-medium text-[#777777] group-hover:text-[#111111] transition-colors">
               <span>{visualRefOpen ? 'Hide' : 'Expand'}</span>
               {visualRefOpen ? (
                 <ChevronDown className="w-4 h-4" />
@@ -530,7 +532,7 @@ export const QuestionDisplay: React.FC<QuestionDisplayProps> = ({
           {visualRefOpen && (
             question.forecast_meta?.answer_prompts?.length ? (
               <div className="space-y-5 pt-1">
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#57534E] bg-[#FAF9F6] border border-[#E4E1DA] rounded-lg px-3.5 py-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#666666] bg-[#f7f6f4] border border-[#dddddd] rounded-lg px-3.5 py-2.5">
                   <span>
                     Tailor-made topper-inspired answer approaches and sheet prompts for each part of this question.
                   </span>
@@ -538,10 +540,10 @@ export const QuestionDisplay: React.FC<QuestionDisplayProps> = ({
                     href="https://gemini.google.com/app"
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 text-[11px] font-medium text-[#1E3A5F] px-2.5 py-1 rounded-lg border border-[#D8D4CB] bg-white hover:bg-stone-50 shrink-0"
+                    className="inline-flex items-center gap-1 text-[11px] font-medium text-[#111111] px-2.5 py-1 rounded-lg border border-[#dddddd] bg-white hover:bg-stone-50 shrink-0"
                   >
                     Open Gemini
-                    <ExternalLink className="w-3 h-3 text-[#78716C]" />
+                    <ExternalLink className="w-3 h-3 text-[#777777]" />
                   </a>
                 </div>
 
@@ -567,21 +569,21 @@ export const QuestionDisplay: React.FC<QuestionDisplayProps> = ({
                     return (
                       <div
                         key={grp.partLabel}
-                        className="border border-[#E4E1DA] rounded-lg bg-[#FAF9F6] p-4 space-y-3"
+                        className="border border-[#dddddd] rounded-lg bg-[#f7f6f4] p-4 space-y-3"
                       >
-                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E4E1DA] pb-2.5">
+                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#dddddd] pb-2.5">
                           <div className="space-y-1">
                             <div className="flex flex-wrap items-center gap-2">
-                              <span className="font-mono-exam text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-[#1E3A5F] text-white">
+                              <span className="font-mono-exam text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-[#111111] text-white">
                                 {grp.partLabel}
                               </span>
                               {activeOpt.option_title && (
-                                <span className="text-xs font-semibold text-[#18181B]">
+                                <span className="text-xs font-semibold text-[#111111]">
                                   {activeOpt.option_title}
                                 </span>
                               )}
                             </div>
-                            <div className="text-[11px] text-[#57534E]">
+                            <div className="text-[11px] text-[#666666]">
                               {activeOpt.sheet_archetype}
                             </div>
                           </div>
@@ -589,7 +591,7 @@ export const QuestionDisplay: React.FC<QuestionDisplayProps> = ({
                           <button
                             type="button"
                             onClick={() => handleCopyCustomPrompt(activeOpt.copyable_prompt, copyId)}
-                            className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg border border-[#1E3A5F]/30 bg-white text-[#1E3A5F] hover:bg-[#EEF2F8] cursor-pointer transition-colors"
+                            className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg border border-[#111111]/30 bg-white text-[#111111] hover:bg-[#e1dfd9] cursor-pointer transition-colors"
                           >
                             {isCopied ? (
                               <>
@@ -600,7 +602,7 @@ export const QuestionDisplay: React.FC<QuestionDisplayProps> = ({
                               </>
                             ) : (
                               <>
-                                <Copy className="w-3.5 h-3.5 text-[#1E3A5F]" />
+                                <Copy className="w-3.5 h-3.5 text-[#111111]" />
                                 <span>Copy {grp.partLabel} Prompt</span>
                               </>
                             )}
@@ -609,7 +611,7 @@ export const QuestionDisplay: React.FC<QuestionDisplayProps> = ({
 
                         {grp.options.length > 1 && (
                           <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="text-[11px] font-medium text-[#78716C] mr-1">
+                            <span className="text-[11px] font-medium text-[#777777] mr-1">
                               Prompt Options:
                             </span>
                             {grp.options.map((opt, oIdx) => {
@@ -623,8 +625,8 @@ export const QuestionDisplay: React.FC<QuestionDisplayProps> = ({
                                   }
                                   className={`text-xs px-2.5 py-1 rounded-md border transition-colors cursor-pointer ${
                                     active
-                                      ? 'bg-[#18181B] text-white border-[#18181B] font-medium'
-                                      : 'bg-white text-[#44403C] border-[#D8D4CB] hover:bg-stone-50'
+                                      ? 'bg-[#111111] text-white border-[#111111] font-medium'
+                                      : 'bg-white text-[#444444] border-[#dddddd] hover:bg-stone-50'
                                   }`}
                                 >
                                   {opt.option_label || `Option ${oIdx + 1}`}
@@ -636,11 +638,11 @@ export const QuestionDisplay: React.FC<QuestionDisplayProps> = ({
                         )}
 
                         {activeOpt.written_points && activeOpt.written_points.length > 0 && (
-                          <div className="bg-white border border-[#E4E1DA] rounded p-3 space-y-1.5">
-                            <div className="text-[10px] font-semibold uppercase tracking-wider text-[#78716C]">
+                          <div className="bg-white border border-[#dddddd] rounded p-3 space-y-1.5">
+                            <div className="text-[10px] font-semibold uppercase tracking-wider text-[#777777]">
                               Key Written Points / List for {grp.partLabel}
                             </div>
-                            <ul className="list-disc pl-4 space-y-0.5 text-xs text-[#27272A]">
+                            <ul className="list-disc pl-4 space-y-0.5 text-xs text-[#111111]">
                               {activeOpt.written_points.map((pt, pi) => (
                                 <li key={pi}>{pt}</li>
                               ))}
@@ -649,24 +651,24 @@ export const QuestionDisplay: React.FC<QuestionDisplayProps> = ({
                         )}
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs">
-                          <div className="bg-white border border-[#E4E1DA] rounded p-2.5 space-y-1">
-                            <div className="text-[10px] font-semibold uppercase tracking-wider text-[#78716C]">
+                          <div className="bg-white border border-[#dddddd] rounded p-2.5 space-y-1">
+                            <div className="text-[10px] font-semibold uppercase tracking-wider text-[#777777]">
                               Sketchbook Layout & Craft
                             </div>
-                            <p className="text-[#27272A] leading-snug">{activeOpt.layout_grammar}</p>
-                            <p className="text-[11px] text-[#57534E] pt-0.5">
+                            <p className="text-[#111111] leading-snug">{activeOpt.layout_grammar}</p>
+                            <p className="text-[11px] text-[#666666] pt-0.5">
                               <strong>Medium:</strong> {activeOpt.accent_palette}
                             </p>
                           </div>
-                          <div className="bg-white border border-[#E4E1DA] rounded p-2.5 space-y-1">
-                            <div className="text-[10px] font-semibold uppercase tracking-wider text-[#78716C]">
+                          <div className="bg-white border border-[#dddddd] rounded p-2.5 space-y-1">
+                            <div className="text-[10px] font-semibold uppercase tracking-wider text-[#777777]">
                               Answer Approach
                             </div>
-                            <p className="text-[#27272A] leading-snug">{activeOpt.answer_direction}</p>
+                            <p className="text-[#111111] leading-snug">{activeOpt.answer_direction}</p>
                           </div>
                         </div>
 
-                        <pre className="bg-white border border-[#E4E1DA] rounded p-3 font-mono-exam text-[11px] text-[#27272A] leading-relaxed whitespace-pre-wrap">
+                        <pre className="bg-white border border-[#dddddd] rounded p-3 font-mono-exam text-[11px] text-[#111111] leading-relaxed whitespace-pre-wrap">
                           {activeOpt.copyable_prompt}
                         </pre>
                       </div>
@@ -680,7 +682,7 @@ export const QuestionDisplay: React.FC<QuestionDisplayProps> = ({
                   <button
                     type="button"
                     onClick={handleCopyGeminiPrompt}
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg border border-[#1E3A5F]/30 bg-[#F7F9FC] text-[#1E3A5F] hover:bg-[#EEF2F8] cursor-pointer shadow-xs transition-colors"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg border border-[#111111]/30 bg-[#f5f4f2] text-[#111111] hover:bg-[#e1dfd9] cursor-pointer shadow-xs transition-colors"
                     title="Copy formatted NID Master Prompt to paste into free Google Gemini (gemini.google.com)"
                   >
                     {copiedGeminiPrompt ? (
@@ -690,7 +692,7 @@ export const QuestionDisplay: React.FC<QuestionDisplayProps> = ({
                       </>
                     ) : (
                       <>
-                        <Copy className="w-3.5 h-3.5 text-[#1E3A5F]" />
+                        <Copy className="w-3.5 h-3.5 text-[#111111]" />
                         <span>Copy Prompt for Google Gemini</span>
                       </>
                     )}
@@ -700,24 +702,24 @@ export const QuestionDisplay: React.FC<QuestionDisplayProps> = ({
                     href="https://gemini.google.com/app"
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 text-[11px] font-medium text-[#1E3A5F] px-2.5 py-1.5 rounded-lg border border-[#D8D4CB] bg-white hover:bg-stone-50 cursor-pointer"
+                    className="inline-flex items-center gap-1 text-[11px] font-medium text-[#111111] px-2.5 py-1.5 rounded-lg border border-[#dddddd] bg-white hover:bg-stone-50 cursor-pointer"
                     title="Open Google Gemini in a new browser tab"
                   >
                     Open Gemini
-                    <ExternalLink className="w-3 h-3 text-[#78716C]" />
+                    <ExternalLink className="w-3 h-3 text-[#777777]" />
                   </a>
                 </div>
 
-                <div className="p-4 bg-[#FAF9F6] border border-[#E4E1DA] rounded-lg space-y-2 text-xs text-[#57534E]">
+                <div className="p-4 bg-[#f7f6f4] border border-[#dddddd] rounded-lg space-y-2 text-xs text-[#666666]">
                   <p className="leading-relaxed">
                     <strong>Master Visual Prompt:</strong> Click <em>&ldquo;Copy Prompt for Google Gemini&rdquo;</em> and paste it into{' '}
-                    <a href="https://gemini.google.com/app" target="_blank" rel="noreferrer" className="text-[#1E3A5F] font-semibold underline">
+                    <a href="https://gemini.google.com/app" target="_blank" rel="noreferrer" className="text-[#111111] font-semibold underline">
                       gemini.google.com
                     </a>{' '}
                     to generate an authentic design presentation sheet with 2-point perspective, exploded mechanism assembly, and annotations.
                   </p>
                   {question.visual_sketch_prompt && (
-                    <div className="bg-white border border-[#E4E1DA] rounded p-2.5 font-mono-exam text-[11px] text-[#27272A] leading-normal">
+                    <div className="bg-white border border-[#dddddd] rounded p-2.5 font-mono-exam text-[11px] text-[#111111] leading-normal">
                       {question.visual_sketch_prompt}
                     </div>
                   )}
