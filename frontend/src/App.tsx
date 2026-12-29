@@ -96,19 +96,25 @@ function AppShell() {
     }
   }, [section]);
 
-  const initStudio = async (retriesLeft = 3) => {
+  const initStudio = async (retriesLeft = 10) => {
     try {
       setBootError(null);
-      if (retriesLeft < 3) {
-        setBootingMessage(`Waking backend server (attempt ${4 - retriesLeft}/3)...`);
+      if (retriesLeft < 10) {
+        const attemptNum = 11 - retriesLeft;
+        setBootingMessage(
+          `Waking up cloud backend on Render (attempt ${attemptNum}/10 — usually 15–35s on first visit)...`
+        );
       }
       const [tax, cfg] = await Promise.all([api.getTaxonomy(), api.getSettings()]);
       setTaxonomy(tax);
       setSettings(cfg);
     } catch (err) {
       if (retriesLeft > 1) {
-        setBootingMessage(`Waiting for backend to wake up (attempt ${4 - retriesLeft}/3)...`);
-        await new Promise((r) => setTimeout(r, 2500));
+        const attemptNum = 11 - retriesLeft;
+        setBootingMessage(
+          `Waking up cloud backend on Render (attempt ${attemptNum}/10 — usually 15–35s on first visit)...`
+        );
+        await new Promise((r) => setTimeout(r, 4000));
         return initStudio(retriesLeft - 1);
       }
       setBootError(
@@ -135,7 +141,7 @@ function AppShell() {
   };
 
   useEffect(() => {
-    initStudio(3);
+    initStudio(10);
 
     // Periodically verify LLM connection so status auto-recovers after model load/unload
     const timer = setInterval(async () => {
@@ -258,7 +264,7 @@ function AppShell() {
           <div className="pt-2 flex items-center justify-between">
             <button
               type="button"
-              onClick={() => initStudio(3)}
+              onClick={() => initStudio(10)}
               className="text-xs font-semibold px-4 py-2.5 rounded-lg bg-[#1E3A5F] text-white hover:bg-[#162C49] cursor-pointer transition-colors shadow-sm"
             >
               Retry Connection
