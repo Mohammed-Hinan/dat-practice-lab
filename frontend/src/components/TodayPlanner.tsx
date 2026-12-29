@@ -46,7 +46,7 @@ interface TodayPlannerProps {
   taxonomy: TaxonomyData;
   profileCode?: string;
   refreshTrigger?: number;
-  onLaunchPartADrill: (category: string, taskId?: string) => void;
+  onLaunchPartADrill: (category: string, taskId?: string, isDiagnostic?: boolean) => void;
   onLaunchPartACBT: (exam?: 'CEED' | 'NIFT', taskId?: string) => void;
   onLaunchSketchTask: (payload: LaunchSketchTaskPayload) => void;
   onNavigate: (section: NavSection) => void;
@@ -312,7 +312,11 @@ export const TodayPlanner: React.FC<TodayPlannerProps> = ({
 
   const handleLaunchTask = (task: StudyPlanTask) => {
     if (task.action_type === 'part_a_drill') {
-      onLaunchPartADrill(task.category || 'Visualization & Spatial Ability', task.id);
+      onLaunchPartADrill(
+        task.category || 'Visualization & Spatial Ability',
+        task.id,
+        task.is_diagnostic
+      );
       return;
     }
     if (task.action_type === 'part_a_cbt') {
@@ -680,14 +684,14 @@ export const TodayPlanner: React.FC<TodayPlannerProps> = ({
                 <button
                   key={t.category}
                   type="button"
-                  onClick={() => onLaunchPartADrill(t.category)}
+                  onClick={() => onLaunchPartADrill(t.category, undefined, true)}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[10px] bg-white border border-[#dddddd] hover:border-[#111111] text-xs font-medium text-[#111111] cursor-pointer transition-colors"
                 >
                   <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-900">
                     {t.exam_relevance}
                   </span>
                   <span>{t.category}</span>
-                  <span className="text-[#df2924] font-semibold">10 Qs →</span>
+                  <span className="text-[#df2924] font-semibold">10 Qs (10m) →</span>
                 </button>
               ))}
             </div>
@@ -733,10 +737,12 @@ export const TodayPlanner: React.FC<TodayPlannerProps> = ({
                         </span>
                         <button
                           type="button"
-                          onClick={() => onLaunchPartADrill(t.category)}
+                          onClick={() =>
+                            onLaunchPartADrill(t.category, undefined, t.level === 'unassessed')
+                          }
                           className="text-[11px] font-semibold text-[#111111] hover:text-[#df2924] underline cursor-pointer"
                         >
-                          10 Qs
+                          {t.level === 'unassessed' ? '10 Qs (10m)' : '10 Qs'}
                         </button>
                       </div>
                     </div>

@@ -93,6 +93,7 @@ function AppShell() {
     nonce: number;
     taskId?: string;
     mode?: 'ordered' | 'random80';
+    isDiagnostic?: boolean;
   } | null>(null);
   const [partACbtTrigger, setPartACbtTrigger] = useState<{
     exam: 'CEED' | 'NIFT';
@@ -233,11 +234,16 @@ function AppShell() {
     setPlannerRefreshCounter((n) => n + 1);
   };
 
-  const handleLaunchPartADrillFromToday = (category: string, taskId?: string) => {
+  const handleLaunchPartADrillFromToday = (
+    category: string,
+    taskId?: string,
+    isDiagnostic = false
+  ) => {
     setPartADrillTrigger((prev) => ({
       category,
       taskId,
       mode: 'ordered',
+      isDiagnostic,
       nonce: (prev?.nonce || 0) + 1,
     }));
     handleNavigate('part_a');

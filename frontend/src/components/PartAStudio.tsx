@@ -243,6 +243,7 @@ interface PartAStudioProps {
     nonce: number;
     taskId?: string;
     mode?: 'ordered' | 'random80';
+    isDiagnostic?: boolean;
   } | null;
   cbtTrigger?: { exam: 'CEED' | 'NIFT'; nonce: number; taskId?: string } | null;
   onProgressUpdated?: (meta?: {
@@ -307,6 +308,8 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
     currentIdx: number;
     answers: Record<string, string>;
     checked: Record<string, boolean>;
+    isDiagnostic?: boolean;
+    secondsLeft?: number;
   } | null>(null);
 
   // 80-Second Random Question Rapid-Fire Drill State (launched from Quick Part A Topic cards)
@@ -878,7 +881,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
     }
   };
 
-  const startStudyDrill = (categoryName: string, requestedOffset = 0) => {
+  const startStudyDrill = (categoryName: string, requestedOffset = 0, isDiagnostic = false) => {
     const typeOrder: Record<string, number> = { NAT: 0, MSQ: 1, MCQ: 2 };
     const statusPriority = (qid: string) => {
       const st = questionProgress[qid]?.status;
@@ -909,8 +912,24 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
       currentIdx: 0,
       answers: {},
       checked: {},
+      isDiagnostic,
+      secondsLeft: isDiagnostic ? 600 : undefined,
     });
   };
+
+  const isCalibrationRunning = Boolean(
+    studyDrill?.isDiagnostic && (studyDrill.secondsLeft ?? 0) > 0
+  );
+  useEffect(() => {
+    if (!isCalibrationRunning) return;
+    const id = window.setInterval(() => {
+      setStudyDrill((prev) => {
+        if (!prev || !prev.isDiagnostic || (prev.secondsLeft ?? 0) <= 0) return prev;
+        return { ...prev, secondsLeft: (prev.secondsLeft ?? 600) - 1 };
+      });
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [isCalibrationRunning]);
 
   const shuffleQuestions = (items: PartAQuestion[]): PartAQuestion[] => {
     const arr = [...items];
@@ -1055,7 +1074,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
       if (drillTrigger.mode === 'random80') {
         startRandom80Drill(drillTrigger.category);
       } else {
-        startStudyDrill(drillTrigger.category, 0);
+        startStudyDrill(drillTrigger.category, 0, Boolean(drillTrigger.isDiagnostic));
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1568,20 +1587,53 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5">
-            <span className="text-xs font-mono-exam px-2.5 py-1 rounded-md bg-[#f7f6f4] border border-[#dddddd] text-[#111111]">
-              Score: <strong className="text-[#111111]">{correctCount}</strong>/{checkedCount} checked
-            </span>
-            {hasNextSet && (
-              <button
-                type="button"
-                onClick={() => startStudyDrill(studyDrill.category, nextOffset)}
-                className="juice-btn juice-btn-primary text-xs px-3.5 py-2"
-              >
-                {nextOffset === 0 ? 'Restart Set 1' : 'Next 10 Qs →'}
-              </button>
-            )}
-          </div>
+            <div className="flex flex-wrap items-center gap-2.5">
+              {studyDrill.isDiagnostic && (
+                <div className="flex items-center gap-2">
+                  <div className="w-[170px] shrink-0">
+                    <FrostedDigitalClock
+                      width={170}
+                      compact
+                      backgroundColor="transparent"
+                      frost={0.65}
+                      showFrostControl={false}
+                      showFocus={false}
+                      shadow={false}
+                      externalRemainingSeconds={studyDrill.secondsLeft ?? 600}
+                      externalTotalSeconds={600}
+                      externalFocusState={(studyDrill.secondsLeft ?? 0) <= 0 ? 'done' : 'running'}
+                      externalLabel="10M CALIBRATE"
+                      isOvertime={(studyDrill.secondsLeft ?? 0) <= 0}
+                    />
+                  </div>
+                  <span
+                    className={`font-mono-exam text-xs font-bold px-2.5 py-1 rounded-md border ${
+                      (studyDrill.secondsLeft ?? 0) <= 0
+                        ? 'bg-rose-50 border-rose-300 text-[#df2924]'
+                        : (studyDrill.secondsLeft ?? 600) <= 90
+                          ? 'bg-amber-50 border-amber-300 text-amber-900'
+                          : 'bg-[#f7f6f4] border-[#dddddd] text-[#111111]'
+                    }`}
+                  >
+                    {(studyDrill.secondsLeft ?? 0) <= 0
+                      ? "Time's Up (10m)"
+                      : `${formatDuration(studyDrill.secondsLeft ?? 600)} left`}
+                  </span>
+                </div>
+              )}
+              <span className="text-xs font-mono-exam px-2.5 py-1 rounded-md bg-[#f7f6f4] border border-[#dddddd] text-[#111111]">
+                Score: <strong className="text-[#111111]">{correctCount}</strong>/{checkedCount} checked
+              </span>
+              {hasNextSet && (
+                <button
+                  type="button"
+                  onClick={() => startStudyDrill(studyDrill.category, nextOffset)}
+                  className="juice-btn juice-btn-primary text-xs px-3.5 py-2"
+                >
+                  {nextOffset === 0 ? 'Restart Set 1' : 'Next 10 Qs →'}
+                </button>
+              )}
+            </div>
         </div>
 
         {/* 1..10 Progress Strip */}
