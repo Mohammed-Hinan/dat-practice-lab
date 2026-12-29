@@ -1,5 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Bookmark,
+  BookmarkCheck,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
@@ -12,7 +14,12 @@ import {
   Upload,
   X,
 } from 'lucide-react';
-import { api } from '../api';
+import {
+  api,
+  loadLocalSavedItems,
+  saveLocalSavedItems,
+  toggleLocalSavedItem,
+} from '../api';
 import type { HistoricalQuestion, ParsedQuestionDraft, TaxonomyData } from '../types';
 
 const BANK_PAGE_SIZE = 25;
@@ -31,6 +38,10 @@ export const QuestionBank: React.FC<QuestionBankProps> = ({ taxonomy }) => {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [filterCat, setFilterCat] = useState('');
+  const [onlySaved, setOnlySaved] = useState(false);
+  const [savedHistoricalIds, setSavedHistoricalIds] = useState<Set<string>>(
+    () => new Set(loadLocalSavedItems().historical_ids)
+  );
   const [bankPage, setBankPage] = useState(1);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -60,11 +71,32 @@ export const QuestionBank: React.FC<QuestionBankProps> = ({ taxonomy }) => {
   const loadRecords = async () => {
     setLoading(true);
     try {
-      const list = await api.listHistorical({
-        category: filterCat || undefined,
-        search: search.trim() || undefined,
-      });
+      const [list, savedRes] = await Promise.all([
+        api.listHistorical({
+          category: filterCat || undefined,
+          search: search.trim() || undefined,
+        }),
+        api.getSavedItems().catch(() => loadLocalSavedItems()),
+      ]);
       setRecords(list);
+      const localSaved = loadLocalSavedItems();
+      const missingLocal = localSaved.historical_ids.filter(
+        (id) => !savedRes.historical_ids.includes(id)
+      );
+      let finalSaved = savedRes;
+      if (missingLocal.length > 0) {
+        try {
+          finalSaved = await api.syncSavedItems({
+            part_a_ids: localSaved.part_a_ids,
+            historical_ids: localSaved.historical_ids,
+            dna_ids: localSaved.dna_ids,
+          });
+        } catch {
+          // keep server data
+        }
+      }
+      saveLocalSavedItems(finalSaved);
+      setSavedHistoricalIds(new Set(finalSaved.historical_ids));
       setBankPage(1);
     } finally {
       setLoading(false);
@@ -144,6 +176,28 @@ export const QuestionBank: React.FC<QuestionBankProps> = ({ taxonomy }) => {
     loadRecords();
   };
 
+  const handleToggleSaveHistorical = async (id: string) => {
+    const nextSaved = !savedHistoricalIds.has(id);
+    setSavedHistoricalIds((prev) => {
+      const next = new Set(prev);
+      if (nextSaved) next.add(id);
+      else next.delete(id);
+      return next;
+    });
+    toggleLocalSavedItem('historical', id, nextSaved);
+    try {
+      const res = await api.toggleSavedItem({
+        item_type: 'historical',
+        item_id: id,
+        saved: nextSaved,
+      });
+      saveLocalSavedItems(res);
+      setSavedHistoricalIds(new Set(res.historical_ids));
+    } catch {
+      // local cache already updated
+    }
+  };
+
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -206,15 +260,20 @@ export const QuestionBank: React.FC<QuestionBankProps> = ({ taxonomy }) => {
     URL.revokeObjectURL(url);
   };
 
+  const visibleRecords = useMemo(
+    () => (onlySaved ? records.filter((r) => savedHistoricalIds.has(r.id)) : records),
+    [records, onlySaved, savedHistoricalIds]
+  );
+
   const bankTotalPages = useMemo(
-    () => Math.max(1, Math.ceil(records.length / BANK_PAGE_SIZE)),
-    [records.length]
+    () => Math.max(1, Math.ceil(visibleRecords.length / BANK_PAGE_SIZE)),
+    [visibleRecords.length]
   );
   const safeBankPage = Math.min(bankPage, bankTotalPages);
   const pagedRecords = useMemo(() => {
     const start = (safeBankPage - 1) * BANK_PAGE_SIZE;
-    return records.slice(start, start + BANK_PAGE_SIZE);
-  }, [records, safeBankPage]);
+    return visibleRecords.slice(start, start + BANK_PAGE_SIZE);
+  }, [visibleRecords, safeBankPage]);
 
   return (
     <div className="space-y-6">
@@ -300,6 +359,19 @@ export const QuestionBank: React.FC<QuestionBankProps> = ({ taxonomy }) => {
               >
                 Filter
               </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setOnlySaved((v) => !v);
+                  setBankPage(1);
+                }}
+                className={`juice-chip text-xs px-3 py-1.5 inline-flex items-center gap-1.5 ${
+                  onlySaved ? 'active' : ''
+                }`}
+              >
+                <BookmarkCheck className="w-3.5 h-3.5" />
+                Saved ({savedHistoricalIds.size})
+              </button>
             </div>
 
             <div className="flex items-center gap-2">
@@ -317,38 +389,48 @@ export const QuestionBank: React.FC<QuestionBankProps> = ({ taxonomy }) => {
             <div className="bg-white border border-[#dddddd] rounded-xl p-10 text-center text-xs text-[#777777]">
               Loading historical question bank...
             </div>
-          ) : records.length === 0 ? (
+          ) : visibleRecords.length === 0 ? (
             <div className="bg-white border border-[#dddddd] rounded-xl p-10 text-center space-y-3">
               <h2 className="font-serif-editorial text-xl font-medium text-[#111111]">
-                Your Historical Question Bank is Empty
+                {onlySaved ? 'No Saved Past Questions Yet' : 'Your Historical Question Bank is Empty'}
               </h2>
               <p className="text-sm text-[#666666] max-w-lg mx-auto leading-relaxed">
-                DAT Practice Lab never fabricates past NID exam dates or prompts. Add verified past-paper
-                questions manually or import a CSV / JSON / text file to unlock evidence-backed trend
-                analytics.
+                {onlySaved
+                  ? 'Click the Save icon on any previous-year question in the bank to bookmark it for quick revision.'
+                  : 'DAT Practice Lab never fabricates past NID exam dates or prompts. Add verified past-paper questions manually or import a CSV / JSON / text file to unlock evidence-backed trend analytics.'}
               </p>
-              <div className="flex flex-wrap justify-center gap-2 pt-2">
+              {onlySaved ? (
                 <button
                   type="button"
-                  onClick={() => setTab('import')}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold px-4 py-2 rounded-lg bg-[#111111] text-white cursor-pointer"
+                  onClick={() => setOnlySaved(false)}
+                  className="juice-btn juice-btn-white text-xs px-4 py-2"
                 >
-                  <Upload className="w-3.5 h-3.5" />
-                  Import CSV / JSON / Text
+                  Show All Questions ({records.length})
                 </button>
-                <button
-                  type="button"
-                  onClick={() => setTab('manual')}
-                  className="inline-flex items-center gap-1.5 text-xs font-medium px-4 py-2 rounded-lg border border-[#dddddd] bg-white text-[#111111] cursor-pointer"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                  Enter Manually
-                </button>
-              </div>
+              ) : (
+                <div className="flex flex-wrap justify-center gap-2 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setTab('import')}
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold px-4 py-2 rounded-lg bg-[#111111] text-white cursor-pointer"
+                  >
+                    <Upload className="w-3.5 h-3.5" />
+                    Import CSV / JSON / Text
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setTab('manual')}
+                    className="inline-flex items-center gap-1.5 text-xs font-medium px-4 py-2 rounded-lg border border-[#dddddd] bg-white text-[#111111] cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    Enter Manually
+                  </button>
+                </div>
+              )}
             </div>
           ) : (
             <div className="space-y-3">
-              {records.length > BANK_PAGE_SIZE && (
+              {visibleRecords.length > BANK_PAGE_SIZE && (
                 <div className="flex flex-wrap items-center justify-between gap-2 bg-white border border-[#dddddd] rounded-xl px-4 py-2.5">
                   <button
                     type="button"
@@ -361,7 +443,7 @@ export const QuestionBank: React.FC<QuestionBankProps> = ({ taxonomy }) => {
                   </button>
                   <span className="font-mono-exam text-xs font-semibold text-[#111111]">
                     Page {safeBankPage} of {bankTotalPages} • Showing {(safeBankPage - 1) * BANK_PAGE_SIZE + 1}–
-                    {Math.min(safeBankPage * BANK_PAGE_SIZE, records.length)} of {records.length}
+                    {Math.min(safeBankPage * BANK_PAGE_SIZE, visibleRecords.length)} of {visibleRecords.length}
                   </span>
                   <button
                     type="button"
@@ -425,7 +507,24 @@ export const QuestionBank: React.FC<QuestionBankProps> = ({ taxonomy }) => {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-1 shrink-0">
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => handleToggleSaveHistorical(rec.id)}
+                      className={`inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1.5 rounded-[8px] border cursor-pointer transition-colors ${
+                        savedHistoricalIds.has(rec.id)
+                          ? 'bg-[#111111] border-[#111111] text-white'
+                          : 'bg-white border-[#dddddd] text-[#111111] hover:border-[#111111]'
+                      }`}
+                      title={savedHistoricalIds.has(rec.id) ? 'Remove from Saved' : 'Save question'}
+                    >
+                      {savedHistoricalIds.has(rec.id) ? (
+                        <BookmarkCheck className="w-3.5 h-3.5" />
+                      ) : (
+                        <Bookmark className="w-3.5 h-3.5" />
+                      )}
+                      {savedHistoricalIds.has(rec.id) ? 'Saved' : 'Save'}
+                    </button>
                     <button
                       type="button"
                       onClick={() => startEdit(rec)}
@@ -447,7 +546,7 @@ export const QuestionBank: React.FC<QuestionBankProps> = ({ taxonomy }) => {
               ))}
               </div>
 
-              {records.length > BANK_PAGE_SIZE && (
+              {visibleRecords.length > BANK_PAGE_SIZE && (
                 <div className="flex flex-wrap items-center justify-between gap-2 bg-white border border-[#dddddd] rounded-xl px-4 py-2.5">
                   <button
                     type="button"
@@ -463,7 +562,7 @@ export const QuestionBank: React.FC<QuestionBankProps> = ({ taxonomy }) => {
                   </button>
                   <span className="font-mono-exam text-xs font-semibold text-[#111111]">
                     Page {safeBankPage} of {bankTotalPages} • Showing {(safeBankPage - 1) * BANK_PAGE_SIZE + 1}–
-                    {Math.min(safeBankPage * BANK_PAGE_SIZE, records.length)} of {records.length}
+                    {Math.min(safeBankPage * BANK_PAGE_SIZE, visibleRecords.length)} of {visibleRecords.length}
                   </span>
                   <button
                     type="button"
@@ -597,15 +696,20 @@ export const QuestionBank: React.FC<QuestionBankProps> = ({ taxonomy }) => {
             <div className="p-3 rounded-lg border border-[#dddddd] bg-[#faf9f7] flex flex-wrap gap-1.5">
               {taxonomy.programme_tags.map((p) => {
                 const active = mProgrammes.includes(p);
-                const bankTotalPages = useMemo(
-    () => Math.max(1, Math.ceil(records.length / BANK_PAGE_SIZE)),
-    [records.length]
+                const visibleRecords = useMemo(
+    () => (onlySaved ? records.filter((r) => savedHistoricalIds.has(r.id)) : records),
+    [records, onlySaved, savedHistoricalIds]
+  );
+
+  const bankTotalPages = useMemo(
+    () => Math.max(1, Math.ceil(visibleRecords.length / BANK_PAGE_SIZE)),
+    [visibleRecords.length]
   );
   const safeBankPage = Math.min(bankPage, bankTotalPages);
   const pagedRecords = useMemo(() => {
     const start = (safeBankPage - 1) * BANK_PAGE_SIZE;
-    return records.slice(start, start + BANK_PAGE_SIZE);
-  }, [records, safeBankPage]);
+    return visibleRecords.slice(start, start + BANK_PAGE_SIZE);
+  }, [visibleRecords, safeBankPage]);
 
   return (
                   <button

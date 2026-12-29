@@ -51,6 +51,9 @@ from .schemas import (
     PracticeAttemptCreate,
     PracticeAttemptRecord,
     PracticeAttemptUpdate,
+    SavedItemToggleRequest,
+    SavedItemsResponse,
+    SavedItemsSyncRequest,
     StoredGeneratedQuestion,
     StudyPlanProfile,
     StudyPlanProfileUpdate,
@@ -871,6 +874,32 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
             fixed = [t.model_copy(update={"profile_code": pcode, "plan_date": pdate}) for t in req.tasks]
             db.save_study_plan_tasks_batch(fixed)
         return _compute_today_payload(pcode, pdate, auto_populate=True)
+
+    # ------------------------------------------------------------------
+    # Per-User Saved Part A, Historical & DNA Bookmarks
+    # ------------------------------------------------------------------
+
+    @app.get("/api/saved-items", response_model=SavedItemsResponse)
+    def get_saved_items(request: Request) -> Dict[str, Any]:
+        return db.get_saved_items(profile_code=_profile_code(request))
+
+    @app.put("/api/saved-items", response_model=SavedItemsResponse)
+    def toggle_saved_item(body: SavedItemToggleRequest, request: Request) -> Dict[str, Any]:
+        return db.set_saved_item(
+            item_type=body.item_type,
+            item_id=body.item_id,
+            saved=body.saved,
+            profile_code=_profile_code(request),
+        )
+
+    @app.post("/api/saved-items/sync", response_model=SavedItemsResponse)
+    def sync_saved_items(body: SavedItemsSyncRequest, request: Request) -> Dict[str, Any]:
+        return db.sync_saved_items(
+            part_a_ids=body.part_a_ids,
+            historical_ids=body.historical_ids,
+            dna_ids=body.dna_ids,
+            profile_code=_profile_code(request),
+        )
 
     # ------------------------------------------------------------------
     # Visual Library System

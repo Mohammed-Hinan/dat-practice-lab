@@ -3,9 +3,11 @@ import {
   AlertCircle,
   AlertTriangle,
   ArrowRight,
+  BookmarkCheck,
   Check,
   ChevronDown,
   Clock,
+  Eye,
   Loader2,
   PenTool,
   Trash2,
@@ -13,19 +15,25 @@ import {
 } from 'lucide-react';
 import {
   api,
+  loadLocalSavedItems,
   loadLocalSavedPrompts,
   removeLocalSavedPrompt,
+  saveLocalSavedItems,
   saveLocalSavedPrompts,
   syncLocalSavedPrompt,
+  toggleLocalSavedItem,
 } from '../api';
 import type {
   AppSettings,
+  Benchmark2026Item,
   DifficultyLevel,
   ExamTrack,
   GeneratedQuestion,
   GenerationMode,
+  HistoricalQuestion,
   NavSection,
   PartACategorySummary,
+  PartAQuestion,
   PartBTrackInfo,
   PartBTrackSkill,
   QuestionSource,
@@ -117,7 +125,12 @@ export const QuestionGenerator: React.FC<QuestionGeneratorProps> = ({
   const builderRef = useRef<HTMLElement>(null);
 
   // Saved library state
+  const [savedSection, setSavedSection] = useState<'part_b' | 'part_a' | 'prev_year'>('part_b');
   const [savedQuestions, setSavedQuestions] = useState<GeneratedQuestion[]>([]);
+  const [savedPartAQuestions, setSavedPartAQuestions] = useState<PartAQuestion[]>([]);
+  const [savedHistoricalQuestions, setSavedHistoricalQuestions] = useState<HistoricalQuestion[]>([]);
+  const [savedDnaBenchmarks, setSavedDnaBenchmarks] = useState<Benchmark2026Item[]>([]);
+  const [revealedPartAAnswers, setRevealedPartAAnswers] = useState<Record<string, boolean>>({});
   const [loadingSaved, setLoadingSaved] = useState(false);
   const [savedFilterCat, setSavedFilterCat] = useState('');
   const [viewingSaved, setViewingSaved] = useState<GeneratedQuestion | null>(null);
@@ -213,8 +226,12 @@ export const QuestionGenerator: React.FC<QuestionGeneratorProps> = ({
   const loadSaved = async () => {
     setLoadingSaved(true);
     const localCached = loadLocalSavedPrompts();
+    const localItems = loadLocalSavedItems();
     try {
-      const serverAll = await api.listGeneratedQuestions({ saved_only: true });
+      const [serverAll, savedItemsRes] = await Promise.all([
+        api.listGeneratedQuestions({ saved_only: true }),
+        api.getSavedItems().catch(() => localItems),
+      ]);
       const byId = new Map<string, GeneratedQuestion>();
       for (const item of localCached) byId.set(item.id, item);
       for (const item of serverAll) byId.set(item.id, item);
@@ -223,12 +240,66 @@ export const QuestionGenerator: React.FC<QuestionGeneratorProps> = ({
       setSavedQuestions(
         savedFilterCat ? merged.filter((q) => q.category === savedFilterCat) : merged
       );
+
+      // Sync any missing local IDs for Part A / Historical / DNA
+      let finalItems = savedItemsRes;
+      if (
+        localItems.part_a_ids.some((id) => !savedItemsRes.part_a_ids.includes(id)) ||
+        localItems.historical_ids.some((id) => !savedItemsRes.historical_ids.includes(id)) ||
+        localItems.dna_ids.some((id) => !savedItemsRes.dna_ids.includes(id))
+      ) {
+        try {
+          finalItems = await api.syncSavedItems({
+            part_a_ids: localItems.part_a_ids,
+            historical_ids: localItems.historical_ids,
+            dna_ids: localItems.dna_ids,
+          });
+        } catch {
+          // keep server list
+        }
+      }
+      saveLocalSavedItems(finalItems);
+
+      // Hydrate Part A, Historical & DNA saved items only if there are any saved IDs
+      const [allPa, allHist, patternsRes] = await Promise.all([
+        finalItems.part_a_ids.length > 0 ? api.getPartAQuestions().catch(() => []) : Promise.resolve([]),
+        finalItems.historical_ids.length > 0 ? api.listHistorical().catch(() => []) : Promise.resolve([]),
+        finalItems.dna_ids.length > 0 ? api.getForecast2027Patterns().catch(() => null) : Promise.resolve(null),
+      ]);
+      const paSet = new Set(finalItems.part_a_ids);
+      const histSet = new Set(finalItems.historical_ids);
+      const dnaSet = new Set(finalItems.dna_ids);
+      setSavedPartAQuestions(allPa.filter((q) => paSet.has(q.id)));
+      setSavedHistoricalQuestions(allHist.filter((h) => histSet.has(h.id)));
+      setSavedDnaBenchmarks(
+        (patternsRes?.benchmark_2026 || []).filter((b) => dnaSet.has(b.q_num))
+      );
     } catch {
       setSavedQuestions(
         savedFilterCat ? localCached.filter((q) => q.category === savedFilterCat) : localCached
       );
     } finally {
       setLoadingSaved(false);
+    }
+  };
+
+  const handleRemoveSavedItem = async (
+    itemType: 'part_a' | 'historical' | 'dna',
+    itemId: string
+  ) => {
+    const next = toggleLocalSavedItem(itemType, itemId, false);
+    if (itemType === 'part_a') {
+      setSavedPartAQuestions((prev) => prev.filter((q) => q.id !== itemId));
+    } else if (itemType === 'historical') {
+      setSavedHistoricalQuestions((prev) => prev.filter((h) => h.id !== itemId));
+    } else {
+      setSavedDnaBenchmarks((prev) => prev.filter((d) => d.q_num !== itemId));
+    }
+    try {
+      const res = await api.toggleSavedItem({ item_type: itemType, item_id: itemId, saved: false });
+      saveLocalSavedItems(res);
+    } catch {
+      saveLocalSavedItems(next);
     }
   };
 
@@ -451,67 +522,271 @@ export const QuestionGenerator: React.FC<QuestionGeneratorProps> = ({
           ) : (
             <div className="juice-card rounded-[18px] p-7 space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 className="text-[20px] font-medium tracking-[-0.015em] text-[#111111]">
-                  Saved Prompts
-                </h2>
-                <select
-                  aria-label="Filter saved prompts by category"
-                  value={savedFilterCat}
-                  onChange={(e) => setSavedFilterCat(e.target.value)}
-                  className="h-10 px-3 bg-white border-[1.5px] border-[#dddddd] rounded-[10px] text-[13px] font-medium text-[#111111] focus:outline-none focus:border-[#111111]"
+                <div className="space-y-1">
+                  <h2 className="text-[20px] font-medium tracking-[-0.015em] text-[#111111]">
+                    Saved Questions Hub
+                  </h2>
+                  <p className="text-xs text-[#666666]">
+                    Revisit saved sketching prompts, Part A questions, and previous-year questions.
+                  </p>
+                </div>
+                {savedSection === 'part_b' && (
+                  <select
+                    aria-label="Filter saved prompts by category"
+                    value={savedFilterCat}
+                    onChange={(e) => setSavedFilterCat(e.target.value)}
+                    className="h-10 px-3 bg-white border-[1.5px] border-[#dddddd] rounded-[10px] text-[13px] font-medium text-[#111111] focus:outline-none focus:border-[#111111]"
+                  >
+                    <option value="">All categories</option>
+                    {taxonomy.categories.map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
+                  </select>
+                )}
+              </div>
+
+              <div className="flex flex-wrap gap-2 border-b border-[#dddddd] pb-4">
+                <button
+                  type="button"
+                  onClick={() => setSavedSection('part_b')}
+                  className={`juice-chip text-xs px-3 py-1.5 inline-flex items-center gap-1.5 ${
+                    savedSection === 'part_b' ? 'active' : ''
+                  }`}
                 >
-                  <option value="">All categories</option>
-                  {taxonomy.categories.map((c) => (
-                    <option key={c} value={c}>
-                      {c}
-                    </option>
-                  ))}
-                </select>
+                  <BookmarkCheck className="w-3.5 h-3.5" />
+                  Part B Prompts ({savedQuestions.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSavedSection('part_a')}
+                  className={`juice-chip text-xs px-3 py-1.5 inline-flex items-center gap-1.5 ${
+                    savedSection === 'part_a' ? 'active' : ''
+                  }`}
+                >
+                  <BookmarkCheck className="w-3.5 h-3.5" />
+                  Part A Questions ({savedPartAQuestions.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSavedSection('prev_year')}
+                  className={`juice-chip text-xs px-3 py-1.5 inline-flex items-center gap-1.5 ${
+                    savedSection === 'prev_year' ? 'active' : ''
+                  }`}
+                >
+                  <BookmarkCheck className="w-3.5 h-3.5" />
+                  Previous Year Bank ({savedHistoricalQuestions.length + savedDnaBenchmarks.length})
+                </button>
               </div>
 
               {loadingSaved ? (
                 <div className="py-12 text-center text-sm text-[#777777]">Loading saved questions...</div>
-              ) : savedQuestions.length === 0 ? (
+              ) : savedSection === 'part_b' ? (
+                savedQuestions.length === 0 ? (
+                  <div className="py-12 text-center space-y-4">
+                    <div className="space-y-1.5">
+                      <h3 className="text-[18px] font-medium text-[#111111]">No saved Part B prompts yet</h3>
+                      <p className="text-sm text-[#777777]">
+                        Click Save Question on any Practice or 1-Hr Mock prompt to revisit it here.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('generate')}
+                      className="juice-btn juice-btn-white"
+                    >
+                      Back to Practice
+                    </button>
+                  </div>
+                ) : (
+                  <div className="divide-y divide-[#dddddd]">
+                    {savedQuestions.map((q) => (
+                      <div key={q.id} className="py-3.5 flex items-start justify-between gap-4">
+                        <button
+                          type="button"
+                          onClick={() => setViewingSaved(q)}
+                          className="text-left space-y-1 flex-1 min-w-0 cursor-pointer group"
+                        >
+                          <div className="text-[15px] font-semibold text-[#111111] group-hover:text-[#df2924] transition-colors">
+                            {q.title}
+                          </div>
+                          <div className="text-xs text-[#777777]">
+                            {q.exam_tag ? `${q.exam_tag} • ` : ''}
+                            {q.category} • {q.time_minutes} min
+                          </div>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteSaved(q.id)}
+                          className="p-2 rounded-[8px] text-[#777777] hover:text-[#df2924] hover:bg-[#f5f4f2] cursor-pointer"
+                          title="Delete saved question"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )
+              ) : savedSection === 'part_a' ? (
+                savedPartAQuestions.length === 0 ? (
+                  <div className="py-12 text-center space-y-4">
+                    <div className="space-y-1.5">
+                      <h3 className="text-[18px] font-medium text-[#111111]">No saved Part A questions yet</h3>
+                      <p className="text-sm text-[#777777]">
+                        Click Save inside Part A CBT Topic Prep, Study Drill, or CBT Review to bookmark CEED, UCEED, or NIFT questions.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate?.('part_a')}
+                      className="juice-btn juice-btn-white"
+                    >
+                      Open Part A CBT →
+                    </button>
+                  </div>
+                ) : (
+                  <div className="divide-y divide-[#dddddd]">
+                    {savedPartAQuestions.map((pq) => {
+                      const shown = Boolean(revealedPartAAnswers[pq.id]);
+                      return (
+                        <div key={pq.id} className="py-4 space-y-2.5">
+                          <div className="flex flex-wrap items-start justify-between gap-3">
+                            <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                              <span className="font-bold px-2 py-0.5 rounded bg-[#111111] text-white">
+                                {pq.exam} {pq.year}
+                              </span>
+                              <span className="px-2 py-0.5 rounded bg-amber-50 border border-amber-200 text-amber-900 font-semibold">
+                                {pq.question_type}
+                              </span>
+                              {pq.category && (
+                                <button
+                                  type="button"
+                                  onClick={() => onStartPartATopic?.(pq.category!)}
+                                  className="px-2 py-0.5 rounded bg-[#faf9f7] border border-[#dddddd] text-[#111111] hover:border-[#111111] cursor-pointer"
+                                >
+                                  {pq.category} →
+                                </button>
+                              )}
+                            </div>
+                            <div className="flex items-center gap-2 shrink-0">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setRevealedPartAAnswers((prev) => ({
+                                    ...prev,
+                                    [pq.id]: !prev[pq.id],
+                                  }))
+                                }
+                                className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-[8px] border border-[#dddddd] bg-white hover:border-[#111111] cursor-pointer"
+                              >
+                                <Eye className="w-3.5 h-3.5" />
+                                {shown ? 'Hide Answer' : 'View Answer'}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleRemoveSavedItem('part_a', pq.id)}
+                                className="p-1.5 rounded-[8px] text-[#777777] hover:text-[#df2924] hover:bg-[#f5f4f2] cursor-pointer"
+                                title="Remove bookmark"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
+                            </div>
+                          </div>
+
+                          <p className="text-sm text-[#111111] whitespace-pre-line leading-relaxed">
+                            {pq.question_text}
+                          </p>
+                          {pq.image_url && (
+                            <img
+                              src={pq.image_url}
+                              alt={`${pq.exam} ${pq.year}`}
+                              className="max-h-60 object-contain border border-[#dddddd] rounded-lg bg-white"
+                            />
+                          )}
+                          {shown && (
+                            <div className="rounded-[10px] bg-[#faf9f7] border border-[#dddddd] p-3 text-xs space-y-1">
+                              <div className="font-bold text-[#2f6e49]">
+                                Official Answer: {pq.correct_answer}
+                              </div>
+                              {pq.explanation && (
+                                <p className="text-[#444444] leading-relaxed">{pq.explanation}</p>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )
+              ) : savedHistoricalQuestions.length + savedDnaBenchmarks.length === 0 ? (
                 <div className="py-12 text-center space-y-4">
                   <div className="space-y-1.5">
-                    <h3 className="text-[18px] font-medium text-[#111111]">No saved prompts yet</h3>
+                    <h3 className="text-[18px] font-medium text-[#111111]">
+                      No saved previous-year questions yet
+                    </h3>
                     <p className="text-sm text-[#777777]">
-                      Bookmark any sketch prompt during a session to revisit it here.
+                      Bookmark past NID/design questions from Question Bank or 2026 DNA to keep them here.
                     </p>
                   </div>
                   <button
                     type="button"
-                    onClick={() => setActiveTab('generate')}
+                    onClick={() => onNavigate?.('bank')}
                     className="juice-btn juice-btn-white"
                   >
-                    Back to Practice
+                    Open Question Bank →
                   </button>
                 </div>
               ) : (
                 <div className="divide-y divide-[#dddddd]">
-                  {savedQuestions.map((q) => (
-                    <div key={q.id} className="py-3.5 flex items-start justify-between gap-4">
-                      <button
-                        type="button"
-                        onClick={() => setViewingSaved(q)}
-                        className="text-left space-y-1 flex-1 min-w-0 cursor-pointer group"
-                      >
-                        <div className="text-[15px] font-semibold text-[#111111] group-hover:text-[#df2924] transition-colors">
-                          {q.title}
+                  {savedDnaBenchmarks.map((bm) => (
+                    <div key={`dna-${bm.q_num}`} className="py-4 space-y-2">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex flex-wrap items-center gap-2 text-xs">
+                          <span className="font-mono-exam font-bold px-2 py-0.5 rounded bg-[#111111] text-white">
+                            NID 2026 • {bm.q_num}
+                          </span>
+                          <span className="font-semibold text-sm text-[#111111]">{bm.title}</span>
                         </div>
-                        <div className="text-xs text-[#777777]">
-                          {q.exam_tag ? `${q.exam_tag} • ` : ''}
-                          {q.category} • {q.time_minutes} min
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveSavedItem('dna', bm.q_num)}
+                          className="p-1.5 rounded-[8px] text-[#777777] hover:text-[#df2924] hover:bg-[#f5f4f2] cursor-pointer"
+                          title="Remove bookmark"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                      <p className="text-sm text-[#111111] whitespace-pre-line leading-relaxed">
+                        {bm.exact_prompt}
+                      </p>
+                    </div>
+                  ))}
+                  {savedHistoricalQuestions.map((hq) => (
+                    <div key={hq.id} className="py-4 space-y-2">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex flex-wrap items-center gap-2 text-xs">
+                          <span className="font-mono-exam font-bold px-2 py-0.5 rounded bg-[#f7f6f4] border border-[#dddddd] text-[#111111]">
+                            {hq.year ?? 'Year: Unknown'}
+                          </span>
+                          <span className="px-2 py-0.5 rounded bg-[#111111]/10 text-[#111111] font-medium">
+                            {hq.category}
+                          </span>
+                          {hq.source && <span className="text-[#777777]">{hq.source}</span>}
                         </div>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteSaved(q.id)}
-                        className="p-2 rounded-[8px] text-[#777777] hover:text-[#df2924] hover:bg-[#f5f4f2] cursor-pointer"
-                        title="Delete saved question"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveSavedItem('historical', hq.id)}
+                          className="p-1.5 rounded-[8px] text-[#777777] hover:text-[#df2924] hover:bg-[#f5f4f2] cursor-pointer"
+                          title="Remove bookmark"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                      {hq.title && <div className="text-sm font-semibold text-[#111111]">{hq.title}</div>}
+                      <p className="text-sm text-[#111111] whitespace-pre-line leading-relaxed">
+                        {hq.prompt_text}
+                      </p>
                     </div>
                   ))}
                 </div>

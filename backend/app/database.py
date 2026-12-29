@@ -298,6 +298,15 @@ class Database:
                 );
                 CREATE INDEX IF NOT EXISTS idx_prof_saved_code ON profile_saved_questions(profile_code, saved_at DESC);
 
+                CREATE TABLE IF NOT EXISTS profile_saved_items (
+                    profile_code TEXT NOT NULL,
+                    item_type TEXT NOT NULL,
+                    item_id TEXT NOT NULL,
+                    saved_at TEXT NOT NULL,
+                    PRIMARY KEY (profile_code, item_type, item_id)
+                );
+                CREATE INDEX IF NOT EXISTS idx_prof_saved_items ON profile_saved_items(profile_code, item_type, saved_at DESC);
+
                 CREATE TABLE IF NOT EXISTS study_plan_profiles (
                     profile_code TEXT PRIMARY KEY,
                     daily_hours REAL NOT NULL DEFAULT 3.0,
@@ -1430,6 +1439,94 @@ class Database:
                 (task_id, code),
             )
             return cur.rowcount > 0
+
+    # ------------------------------------------------------------------
+    # Per-User Saved Part A, Historical & DNA Questions
+    # ------------------------------------------------------------------
+
+    def get_saved_items(self, profile_code: Optional[str] = None) -> Dict[str, Any]:
+        code = normalize_profile_code(profile_code)
+        with self.connect() as conn:
+            rows = conn.execute(
+                """
+                SELECT item_type, item_id FROM profile_saved_items
+                WHERE profile_code = ?
+                ORDER BY saved_at DESC
+                """,
+                (code,),
+            ).fetchall()
+        out: Dict[str, Any] = {
+            "profile_code": code,
+            "part_a_ids": [],
+            "historical_ids": [],
+            "dna_ids": [],
+        }
+        for r in rows:
+            t = r["item_type"]
+            iid = str(r["item_id"])
+            if t == "part_a":
+                out["part_a_ids"].append(iid)
+            elif t == "historical":
+                out["historical_ids"].append(iid)
+            elif t == "dna":
+                out["dna_ids"].append(iid)
+        return out
+
+    def set_saved_item(
+        self,
+        item_type: str,
+        item_id: str,
+        saved: bool,
+        profile_code: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        code = normalize_profile_code(profile_code)
+        now = utc_now_iso()
+        with self.connect() as conn:
+            if saved:
+                conn.execute(
+                    """
+                    INSERT OR REPLACE INTO profile_saved_items (profile_code, item_type, item_id, saved_at)
+                    VALUES (?, ?, ?, ?)
+                    """,
+                    (code, item_type, item_id, now),
+                )
+            else:
+                conn.execute(
+                    """
+                    DELETE FROM profile_saved_items
+                    WHERE profile_code = ? AND item_type = ? AND item_id = ?
+                    """,
+                    (code, item_type, item_id),
+                )
+        return self.get_saved_items(code)
+
+    def sync_saved_items(
+        self,
+        part_a_ids: List[str],
+        historical_ids: List[str],
+        dna_ids: List[str],
+        profile_code: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        code = normalize_profile_code(profile_code)
+        now = utc_now_iso()
+        with self.connect() as conn:
+            for item_type, ids in (
+                ("part_a", part_a_ids),
+                ("historical", historical_ids),
+                ("dna", dna_ids),
+            ):
+                for iid in ids:
+                    clean = str(iid or "").strip()
+                    if not clean:
+                        continue
+                    conn.execute(
+                        """
+                        INSERT OR IGNORE INTO profile_saved_items (profile_code, item_type, item_id, saved_at)
+                        VALUES (?, ?, ?, ?)
+                        """,
+                        (code, item_type, clean, now),
+                    )
+        return self.get_saved_items(code)
 
     # ------------------------------------------------------------------
     # Visual Learning Memory (Continuous Student Exemplar Adaptation)

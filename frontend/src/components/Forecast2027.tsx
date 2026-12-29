@@ -3,6 +3,8 @@ import {
   AlertCircle,
   AlertTriangle,
   Archive,
+  Bookmark,
+  BookmarkCheck,
   BookOpen,
   CheckCircle2,
   Clock,
@@ -13,7 +15,12 @@ import {
   Target,
   Trash2,
 } from 'lucide-react';
-import { api } from '../api';
+import {
+  api,
+  loadLocalSavedItems,
+  saveLocalSavedItems,
+  toggleLocalSavedItem,
+} from '../api';
 import type {
   AppSettings,
   Forecast2027PatternsResponse,
@@ -64,20 +71,48 @@ export const Forecast2027: React.FC<Forecast2027Props> = ({
 
   // Deck filter
   const [deckFilterPattern, setDeckFilterPattern] = useState<string>('');
+  const [savedDnaIds, setSavedDnaIds] = useState<Set<string>>(
+    () => new Set(loadLocalSavedItems().dna_ids)
+  );
 
   const loadData = async () => {
     setLoadingDeck(true);
     try {
-      const [patternsRes, questionsRes] = await Promise.all([
+      const [patternsRes, questionsRes, savedRes] = await Promise.all([
         api.getForecast2027Patterns(),
         api.listForecast2027Questions(150),
+        api.getSavedItems().catch(() => loadLocalSavedItems()),
       ]);
       setMeta(patternsRes);
       setDeck(questionsRes);
+      saveLocalSavedItems(savedRes);
+      setSavedDnaIds(new Set(savedRes.dna_ids));
     } catch {
       // keep existing UI usable offline
     } finally {
       setLoadingDeck(false);
+    }
+  };
+
+  const handleToggleSaveDna = async (qNum: string) => {
+    const nextSaved = !savedDnaIds.has(qNum);
+    setSavedDnaIds((prev) => {
+      const next = new Set(prev);
+      if (nextSaved) next.add(qNum);
+      else next.delete(qNum);
+      return next;
+    });
+    toggleLocalSavedItem('dna', qNum, nextSaved);
+    try {
+      const res = await api.toggleSavedItem({
+        item_type: 'dna',
+        item_id: qNum,
+        saved: nextSaved,
+      });
+      saveLocalSavedItems(res);
+      setSavedDnaIds(new Set(res.dna_ids));
+    } catch {
+      // local cache retains it
     }
   };
 
@@ -561,9 +596,27 @@ export const Forecast2027: React.FC<Forecast2027Props> = ({
                       {bm.title}
                     </h3>
                   </div>
-                  <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-[#faf9f7] border border-[#dddddd] text-[#555555]">
-                    {formatPatternTag(bm.pattern_id, meta?.patterns)}
-                  </span>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-[#faf9f7] border border-[#dddddd] text-[#555555]">
+                      {formatPatternTag(bm.pattern_id, meta?.patterns)}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleToggleSaveDna(bm.q_num)}
+                      className={`inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-[8px] border cursor-pointer transition-colors ${
+                        savedDnaIds.has(bm.q_num)
+                          ? 'bg-[#111111] border-[#111111] text-white'
+                          : 'bg-white border-[#dddddd] text-[#111111] hover:border-[#111111]'
+                      }`}
+                    >
+                      {savedDnaIds.has(bm.q_num) ? (
+                        <BookmarkCheck className="w-3.5 h-3.5" />
+                      ) : (
+                        <Bookmark className="w-3.5 h-3.5" />
+                      )}
+                      {savedDnaIds.has(bm.q_num) ? 'Saved' : 'Save'}
+                    </button>
+                  </div>
                 </div>
 
                 <p className="text-xs text-[#111111] bg-[#f7f6f4] border border-[#dddddd] rounded-lg p-3 whitespace-pre-line leading-relaxed">

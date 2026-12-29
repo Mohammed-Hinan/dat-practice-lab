@@ -847,3 +847,12 @@ export interface StudyPlanTodayResponse {
   tasks: StudyPlanTask[];
 }
 
+export type SavedItemType = 'part_a' | 'historical' | 'dna';
+
+export interface SavedItemsResponse {
+  profile_code: string;
+  part_a_ids: string[];
+  historical_ids: string[];
+  dna_ids: string[];
+}
+

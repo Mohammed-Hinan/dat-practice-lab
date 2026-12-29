@@ -468,6 +468,26 @@ export const api = {
       body: JSON.stringify(payload),
     }),
 
+  getSavedItems: () => request<import('./types').SavedItemsResponse>('/saved-items'),
+  toggleSavedItem: (payload: {
+    item_type: import('./types').SavedItemType;
+    item_id: string;
+    saved: boolean;
+  }) =>
+    request<import('./types').SavedItemsResponse>('/saved-items', {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    }),
+  syncSavedItems: (payload: {
+    part_a_ids: string[];
+    historical_ids: string[];
+    dna_ids: string[];
+  }) =>
+    request<import('./types').SavedItemsResponse>('/saved-items/sync', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
   getVisualLibraryCatalogue: () => request<VisualLibraryCatalogue>('/visual-library/catalogue'),
   updateVisualLibraryProgress: (payload: {
     subject_name: string;
@@ -633,4 +653,59 @@ export function saveLocalStudyPlan(
   } catch {
     // ignore storage quota errors
   }
+}
+
+export function loadLocalSavedItems(profileCode?: string): import('./types').SavedItemsResponse {
+  const code = normalizeProfileCode(profileCode || getActiveProfileCode());
+  const empty: import('./types').SavedItemsResponse = {
+    profile_code: code,
+    part_a_ids: [],
+    historical_ids: [],
+    dna_ids: [],
+  };
+  if (typeof window === 'undefined') return empty;
+  try {
+    const raw = window.localStorage.getItem(`dat_saved_items_v1:${code}`);
+    if (!raw) return empty;
+    const parsed = JSON.parse(raw);
+    return {
+      profile_code: code,
+      part_a_ids: Array.isArray(parsed?.part_a_ids) ? parsed.part_a_ids : [],
+      historical_ids: Array.isArray(parsed?.historical_ids) ? parsed.historical_ids : [],
+      dna_ids: Array.isArray(parsed?.dna_ids) ? parsed.dna_ids : [],
+    };
+  } catch {
+    return empty;
+  }
+}
+
+export function saveLocalSavedItems(
+  data: import('./types').SavedItemsResponse,
+  profileCode?: string
+): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const code = normalizeProfileCode(profileCode || data.profile_code || getActiveProfileCode());
+    window.localStorage.setItem(`dat_saved_items_v1:${code}`, JSON.stringify(data));
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
+export function toggleLocalSavedItem(
+  itemType: import('./types').SavedItemType,
+  itemId: string,
+  saved: boolean,
+  profileCode?: string
+): import('./types').SavedItemsResponse {
+  const cur = loadLocalSavedItems(profileCode);
+  const key =
+    itemType === 'part_a' ? 'part_a_ids' : itemType === 'historical' ? 'historical_ids' : 'dna_ids';
+  const prevList = cur[key];
+  const nextList = saved
+    ? [itemId, ...prevList.filter((x) => x !== itemId)]
+    : prevList.filter((x) => x !== itemId);
+  const next = { ...cur, [key]: nextList };
+  saveLocalSavedItems(next, profileCode);
+  return next;
 }

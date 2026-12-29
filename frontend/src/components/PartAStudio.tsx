@@ -2,6 +2,8 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   Award,
+  Bookmark,
+  BookmarkCheck,
   BookOpen,
   CheckCircle2,
   ChevronDown,
@@ -33,7 +35,10 @@ import {
   formatDuration,
   getActiveProfileCode,
   loadLocalProfileCache,
+  loadLocalSavedItems,
   saveLocalProfileCache,
+  saveLocalSavedItems,
+  toggleLocalSavedItem,
 } from '../api';
 import { useActiveTimer } from '../context/ActiveTimerContext';
 import type {
@@ -322,6 +327,10 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
   const [prepStatusFilter, setPrepStatusFilter] = useState<'ALL' | 'UNATTEMPTED' | 'WRONG' | 'CORRECT'>('ALL');
   const [prepVisualOnly, setPrepVisualOnly] = useState(false);
   const [prepAIOnly, setPrepAIOnly] = useState(false);
+  const [prepSavedOnly, setPrepSavedOnly] = useState(false);
+  const [savedPartAIds, setSavedPartAIds] = useState<Set<string>>(
+    () => new Set(loadLocalSavedItems(activeProfileCode).part_a_ids)
+  );
   const [prepFocusMode, setPrepFocusMode] = useState(true);
   const [prepFocusIdx, setPrepFocusIdx] = useState(0);
   const [prepListPage, setPrepListPage] = useState(1);
@@ -346,14 +355,30 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
     setLoading(true);
     try {
       const localCache = loadLocalProfileCache(activeProfileCode);
-      const [pList, qList, cList, nList, aList, progRes] = await Promise.all([
+      const localSaved = loadLocalSavedItems(activeProfileCode);
+      const [pList, qList, cList, nList, aList, progRes, savedRes] = await Promise.all([
         api.getPartAPapers(),
         api.getPartAQuestions(),
         api.getPartACategories(),
         api.getPartAStudyNotes(),
         api.getPartAAttempts(),
         api.getPartAProgress(),
+        api.getSavedItems().catch(() => localSaved),
       ]);
+      let finalSaved = savedRes;
+      if (localSaved.part_a_ids.some((id) => !savedRes.part_a_ids.includes(id))) {
+        try {
+          finalSaved = await api.syncSavedItems({
+            part_a_ids: localSaved.part_a_ids,
+            historical_ids: localSaved.historical_ids,
+            dna_ids: localSaved.dna_ids,
+          });
+        } catch {
+          // keep server list
+        }
+      }
+      saveLocalSavedItems(finalSaved, activeProfileCode);
+      setSavedPartAIds(new Set(finalSaved.part_a_ids));
       setPapers(pList);
       setAllQuestions(qList);
       setCategorySummaries(cList);
@@ -387,8 +412,31 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
       for (const it of localCache.progressItems) map[it.question_id] = it;
       setQuestionProgress(map);
       setAttempts(localCache.attempts);
+      setSavedPartAIds(new Set(loadLocalSavedItems(activeProfileCode).part_a_ids));
     } finally {
       setLoading(false);
+    }
+  };
+
+  const toggleSavePartA = async (qid: string) => {
+    const nextSaved = !savedPartAIds.has(qid);
+    setSavedPartAIds((prev) => {
+      const next = new Set(prev);
+      if (nextSaved) next.add(qid);
+      else next.delete(qid);
+      return next;
+    });
+    toggleLocalSavedItem('part_a', qid, nextSaved, activeProfileCode);
+    try {
+      const res = await api.toggleSavedItem({
+        item_type: 'part_a',
+        item_id: qid,
+        saved: nextSaved,
+      });
+      saveLocalSavedItems(res, activeProfileCode);
+      setSavedPartAIds(new Set(res.part_a_ids));
+    } catch {
+      // local cache retains it
     }
   };
 
@@ -890,14 +938,15 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
       }
       if (prepVisualOnly && !q.image_url) return false;
       if (prepAIOnly && !q.is_ai_generated) return false;
+      if (prepSavedOnly && !savedPartAIds.has(q.id)) return false;
       return true;
     });
-  }, [allQuestions, prepExam, prepCategory, prepSection, prepType, prepStatusFilter, prepVisualOnly, prepAIOnly, questionProgress]);
+  }, [allQuestions, prepExam, prepCategory, prepSection, prepType, prepStatusFilter, prepVisualOnly, prepAIOnly, prepSavedOnly, savedPartAIds, questionProgress]);
 
   useEffect(() => {
     setPrepFocusIdx(0);
     setPrepListPage(1);
-  }, [prepExam, prepCategory, prepSection, prepType, prepStatusFilter, prepVisualOnly, prepAIOnly]);
+  }, [prepExam, prepCategory, prepSection, prepType, prepStatusFilter, prepVisualOnly, prepAIOnly, prepSavedOnly]);
 
   const visualPapers = useMemo(
     () => papers.filter((p) => p.has_diagrams && p.exam === 'CEED'),
@@ -1205,9 +1254,27 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
                 </span>
               )}
             </div>
-            <span className="text-[11px] font-mono-exam text-[#666666]">
-              +{q.marks} / -{q.negative_marks}
-            </span>
+            <div className="flex items-center gap-2.5">
+              <span className="text-[11px] font-mono-exam text-[#666666]">
+                +{q.marks} / -{q.negative_marks}
+              </span>
+              <button
+                type="button"
+                onClick={() => toggleSavePartA(q.id)}
+                className={`inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-[8px] border cursor-pointer transition-colors ${
+                  savedPartAIds.has(q.id)
+                    ? 'bg-[#111111] border-[#111111] text-white'
+                    : 'bg-white border-[#dddddd] text-[#111111] hover:border-[#111111]'
+                }`}
+              >
+                {savedPartAIds.has(q.id) ? (
+                  <BookmarkCheck className="w-3.5 h-3.5" />
+                ) : (
+                  <Bookmark className="w-3.5 h-3.5" />
+                )}
+                {savedPartAIds.has(q.id) ? 'Saved' : 'Save'}
+              </button>
+            </div>
           </div>
 
           {showPromptText && (
@@ -2529,17 +2596,34 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
                     </span>
                   )}
                 </div>
-                <span
-                  className={`inline-flex items-center gap-1 text-xs font-bold px-2.5 py-0.5 rounded-full ${
-                    isDropped
-                      ? 'bg-amber-50 text-amber-800 border border-amber-200'
-                      : status === 'correct'
-                        ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                        : status === 'wrong'
-                          ? 'bg-rose-50 text-rose-800 border border-rose-200'
-                          : 'bg-stone-100 text-stone-700'
-                  }`}
-                >
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => toggleSavePartA(q.id)}
+                    className={`inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-[8px] border cursor-pointer transition-colors ${
+                      savedPartAIds.has(q.id)
+                        ? 'bg-[#111111] border-[#111111] text-white'
+                        : 'bg-white border-[#dddddd] text-[#111111] hover:border-[#111111]'
+                    }`}
+                  >
+                    {savedPartAIds.has(q.id) ? (
+                      <BookmarkCheck className="w-3.5 h-3.5" />
+                    ) : (
+                      <Bookmark className="w-3.5 h-3.5" />
+                    )}
+                    {savedPartAIds.has(q.id) ? 'Saved' : 'Save'}
+                  </button>
+                  <span
+                    className={`inline-flex items-center gap-1 text-xs font-bold px-2.5 py-0.5 rounded-full ${
+                      isDropped
+                        ? 'bg-amber-50 text-amber-800 border border-amber-200'
+                        : status === 'correct'
+                          ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                          : status === 'wrong'
+                            ? 'bg-rose-50 text-rose-800 border border-rose-200'
+                            : 'bg-stone-100 text-stone-700'
+                    }`}
+                  >
                   {status === 'correct' ? (
                     <CheckCircle2 className="w-3.5 h-3.5" />
                   ) : status === 'wrong' ? (
@@ -2555,6 +2639,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
                         ? `${delta} marks`
                         : 'Unattempted'}
                 </span>
+                </div>
               </div>
 
               {q.image_url ? (
@@ -3346,6 +3431,19 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
               With Diagrams ({visualCount})
             </label>
 
+            <button
+              type="button"
+              onClick={() => setPrepSavedOnly((v) => !v)}
+              className={`inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg border cursor-pointer transition-colors ${
+                prepSavedOnly
+                  ? 'bg-[#111111] border-[#111111] text-white'
+                  : 'bg-white border-[#dddddd] text-[#111111] hover:border-[#111111]'
+              }`}
+            >
+              <BookmarkCheck className="w-3.5 h-3.5" />
+              Saved Only ({savedPartAIds.size})
+            </button>
+
             {aiGeneratedCount > 0 && (
               <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-900 bg-emerald-50 border border-emerald-200 px-2.5 py-1.5 rounded-lg cursor-pointer select-none">
                 <input
@@ -3536,9 +3634,27 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
                         </span>
                       )}
                     </div>
-                    <span className="font-mono-exam text-xs text-[#777777]">
-                      +{q.marks} / -{q.negative_marks}
-                    </span>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span className="font-mono-exam text-xs text-[#777777]">
+                        +{q.marks} / -{q.negative_marks}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => toggleSavePartA(q.id)}
+                        className={`inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-[8px] border cursor-pointer transition-colors ${
+                          savedPartAIds.has(q.id)
+                            ? 'bg-[#111111] border-[#111111] text-white'
+                            : 'bg-white border-[#dddddd] text-[#111111] hover:border-[#111111]'
+                        }`}
+                      >
+                        {savedPartAIds.has(q.id) ? (
+                          <BookmarkCheck className="w-3.5 h-3.5" />
+                        ) : (
+                          <Bookmark className="w-3.5 h-3.5" />
+                        )}
+                        {savedPartAIds.has(q.id) ? 'Saved' : 'Save'}
+                      </button>
+                    </div>
                   </div>
 
                   {(!q.image_url || q.is_ai_generated || q.image_url.endsWith('.svg') || q.image_url.startsWith('data:image/svg+xml') || q.image_url.includes('/nift_')) && (

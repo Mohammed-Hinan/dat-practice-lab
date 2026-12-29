@@ -734,3 +734,25 @@ class StudyPlanSyncRequest(BaseModel):
     profile: Optional[StudyPlanProfile] = None
     tasks: List[StudyPlanTask] = Field(default_factory=list)
 
+
+SavedItemType = Literal["part_a", "historical", "dna"]
+
+
+class SavedItemsResponse(BaseModel):
+    profile_code: str
+    part_a_ids: List[str] = Field(default_factory=list)
+    historical_ids: List[str] = Field(default_factory=list)
+    dna_ids: List[str] = Field(default_factory=list)
+
+
+class SavedItemToggleRequest(BaseModel):
+    item_type: SavedItemType
+    item_id: str = Field(..., min_length=1, max_length=160)
+    saved: bool
+
+
+class SavedItemsSyncRequest(BaseModel):
+    part_a_ids: List[str] = Field(default_factory=list)
+    historical_ids: List[str] = Field(default_factory=list)
+    dna_ids: List[str] = Field(default_factory=list)
+
