@@ -11,6 +11,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, Iterator, List, Optional
 
+from .auth import hash_password, validate_username, verify_password
 from .schemas import (
     AppSettings,
     ExamPaperRecord,
@@ -283,6 +284,17 @@ class Database:
                     explanation TEXT NOT NULL DEFAULT '',
                     created_at TEXT NOT NULL
                 );
+
+                CREATE TABLE IF NOT EXISTS users (
+                    id TEXT PRIMARY KEY,
+                    username TEXT NOT NULL UNIQUE,
+                    display_name TEXT NOT NULL,
+                    profile_code TEXT NOT NULL UNIQUE,
+                    password_salt TEXT NOT NULL,
+                    password_hash TEXT NOT NULL,
+                    created_at TEXT NOT NULL
+                );
+                CREATE INDEX IF NOT EXISTS idx_users_username ON users(username);
                 CREATE INDEX IF NOT EXISTS idx_part_a_gen_created ON part_a_generated_questions(created_at DESC);
                 """
             )
@@ -1487,4 +1499,113 @@ class Database:
             }
             for r in rows
         ]
+
+    # ------------------------------------------------------------------
+    # User Accounts (Username & Password Auth)
+    # ------------------------------------------------------------------
+
+    def create_user_account(
+        self,
+        username: str,
+        password: str,
+        display_name: str = "",
+        legacy_code: str = "",
+    ) -> Dict[str, Any]:
+        clean_username = validate_username(username)
+        if len(password or "") < 6:
+            raise ValueError("Password must be at least 6 characters.")
+        clean_display = (display_name or "").strip()[:48] or clean_username
+
+        with self.connect() as conn:
+            existing = conn.execute(
+                "SELECT id FROM users WHERE username = ?", (clean_username,)
+            ).fetchone()
+            if existing:
+                raise ValueError("This username is already taken. Try logging in instead.")
+
+            desired_code = ""
+            if legacy_code and legacy_code.strip():
+                desired_code = normalize_profile_code(legacy_code)
+                taken = conn.execute(
+                    "SELECT id FROM users WHERE profile_code = ?", (desired_code,)
+                ).fetchone()
+                if taken:
+                    raise ValueError(
+                        f"Study code '{desired_code}' is already linked to an account."
+                    )
+
+            if not desired_code:
+                candidate = normalize_profile_code(f"U-{clean_username}")
+                taken = conn.execute(
+                    "SELECT id FROM users WHERE profile_code = ?", (candidate,)
+                ).fetchone()
+                desired_code = (
+                    f"{candidate[:18]}-{uuid.uuid4().hex[:4].upper()}" if taken else candidate
+                )
+
+            salt_hex, pw_hash = hash_password(password)
+            uid = str(uuid.uuid4())
+            created_at = utc_now_iso()
+            conn.execute(
+                """
+                INSERT INTO users (
+                    id, username, display_name, profile_code, password_salt, password_hash, created_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?)
+                """,
+                (uid, clean_username, clean_display, desired_code, salt_hex, pw_hash, created_at),
+            )
+
+        return {
+            "id": uid,
+            "username": clean_username,
+            "display_name": clean_display,
+            "profile_code": desired_code,
+            "created_at": created_at,
+        }
+
+    def authenticate_user(self, username: str, password: str) -> Optional[Dict[str, Any]]:
+        try:
+            clean_username = validate_username(username)
+        except ValueError:
+            return None
+        with self.connect() as conn:
+            row = conn.execute(
+                """
+                SELECT id, username, display_name, profile_code, password_salt, password_hash, created_at
+                FROM users
+                WHERE username = ?
+                """,
+                (clean_username,),
+            ).fetchone()
+        if not row:
+            return None
+        if not verify_password(password or "", row["password_salt"], row["password_hash"]):
+            return None
+        return {
+            "id": row["id"],
+            "username": row["username"],
+            "display_name": row["display_name"],
+            "profile_code": row["profile_code"],
+            "created_at": row["created_at"],
+        }
+
+    def get_user_by_id(self, user_id: str) -> Optional[Dict[str, Any]]:
+        with self.connect() as conn:
+            row = conn.execute(
+                """
+                SELECT id, username, display_name, profile_code, created_at
+                FROM users
+                WHERE id = ?
+                """,
+                (user_id,),
+            ).fetchone()
+        if not row:
+            return None
+        return {
+            "id": row["id"],
+            "username": row["username"],
+            "display_name": row["display_name"],
+            "profile_code": row["profile_code"],
+            "created_at": row["created_at"],
+        }
 

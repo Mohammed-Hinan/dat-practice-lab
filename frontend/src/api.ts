@@ -1,6 +1,8 @@
 import type {
   AnalyticsOverview,
   AppSettings,
+  AuthResponse,
+  AuthUser,
   CraftSketchPromptResponse,
   DashboardData,
   DrawThingsEssence,
@@ -44,6 +46,9 @@ export const API_BASE =
 
 export const DEFAULT_PROFILE_CODE = 'HINAN-27';
 const PROFILE_SESSION_KEY = 'dat_session_profile_code';
+const AUTH_TOKEN_KEY = 'dat_auth_token';
+const AUTH_USER_KEY = 'dat_auth_user';
+const HAD_ACCOUNT_KEY = 'dat_had_account';
 
 export function normalizeProfileCode(raw?: string | null): string {
   const cleaned = String(raw || '')
@@ -55,7 +60,79 @@ export function normalizeProfileCode(raw?: string | null): string {
   return cleaned;
 }
 
+export function getStoredAuthToken(): string | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const tok = window.localStorage.getItem(AUTH_TOKEN_KEY);
+    return tok && tok.trim() ? tok.trim() : null;
+  } catch {
+    return null;
+  }
+}
+
+export function getStoredAuthUser(): AuthUser | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const tok = getStoredAuthToken();
+    const raw = window.localStorage.getItem(AUTH_USER_KEY);
+    if (!tok || !raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || !parsed.username || !parsed.profile_code) return null;
+    return {
+      id: String(parsed.id || ''),
+      username: String(parsed.username),
+      display_name: String(parsed.display_name || parsed.username),
+      profile_code: normalizeProfileCode(parsed.profile_code),
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function saveAuthSession(auth: AuthResponse): AuthUser {
+  const normalizedUser: AuthUser = {
+    id: String(auth.user.id || ''),
+    username: String(auth.user.username),
+    display_name: String(auth.user.display_name || auth.user.username),
+    profile_code: normalizeProfileCode(auth.user.profile_code),
+  };
+  if (typeof window !== 'undefined') {
+    try {
+      window.localStorage.setItem(AUTH_TOKEN_KEY, auth.token);
+      window.localStorage.setItem(AUTH_USER_KEY, JSON.stringify(normalizedUser));
+      window.localStorage.setItem(HAD_ACCOUNT_KEY, '1');
+      window.sessionStorage.setItem(PROFILE_SESSION_KEY, normalizedUser.profile_code);
+    } catch {
+      // ignore storage errors
+    }
+  }
+  return normalizedUser;
+}
+
+export function clearAuthSession(): void {
+  if (typeof window !== 'undefined') {
+    try {
+      window.localStorage.removeItem(AUTH_TOKEN_KEY);
+      window.localStorage.removeItem(AUTH_USER_KEY);
+      window.sessionStorage.removeItem(PROFILE_SESSION_KEY);
+    } catch {
+      // ignore
+    }
+  }
+}
+
+export function hadPriorAccount(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    return window.localStorage.getItem(HAD_ACCOUNT_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
 export function getSessionProfileCode(): string | null {
+  const authUser = getStoredAuthUser();
+  if (authUser?.profile_code) return authUser.profile_code;
   if (typeof window === 'undefined') return null;
   try {
     const stored = window.sessionStorage.getItem(PROFILE_SESSION_KEY);
@@ -67,7 +144,7 @@ export function getSessionProfileCode(): string | null {
 }
 
 export function getActiveProfileCode(): string {
-  return getSessionProfileCode() || DEFAULT_PROFILE_CODE;
+  return getStoredAuthUser()?.profile_code || getSessionProfileCode() || DEFAULT_PROFILE_CODE;
 }
 
 export function setActiveProfileCode(code: string): string {
@@ -130,10 +207,12 @@ export function saveLocalProfileCache(
 
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
   const profileCode = getActiveProfileCode();
+  const token = getStoredAuthToken();
   const resp = await fetch(`${API_BASE}${path}`, {
     headers: {
       'Content-Type': 'application/json',
       'X-Profile-Code': profileCode,
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...(options?.headers || {}),
     },
     ...options,
@@ -158,6 +237,23 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
 }
 
 export const api = {
+  register: (payload: {
+    username: string;
+    password: string;
+    display_name?: string;
+    legacy_code?: string;
+  }) =>
+    request<AuthResponse>('/auth/register', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  login: (payload: { username: string; password: string }) =>
+    request<AuthResponse>('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  getMe: () => request<{ user: AuthUser }>('/auth/me'),
+
   getTaxonomy: () => request<TaxonomyData>('/taxonomy'),
   getDashboard: () => request<DashboardData>('/dashboard'),
   getSettings: () => request<AppSettings>('/settings'),

@@ -8,7 +8,7 @@ from typing import Any, Dict, List, Optional
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, PlainTextResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from .database import Database, normalize_profile_code
 from .drawthings_service import DrawThingsService
@@ -70,6 +70,18 @@ from .taxonomy import (
 )
 
 
+class RegisterRequest(BaseModel):
+    username: str = Field(..., min_length=3, max_length=24)
+    password: str = Field(..., min_length=6, max_length=128)
+    display_name: str = Field(default="", max_length=48)
+    legacy_code: str = Field(default="", max_length=24)
+
+
+class LoginRequest(BaseModel):
+    username: str = Field(..., min_length=1, max_length=48)
+    password: str = Field(..., min_length=1, max_length=128)
+
+
 def create_app(db_instance: Optional[Database] = None) -> FastAPI:
     app = FastAPI(
         title="DAT Practice Lab API",
@@ -103,8 +115,62 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
     app.state.forecast_2027 = forecast_2027
 
     def _profile_code(request: Request) -> str:
+        from .auth import verify_access_token
+
+        auth_hdr = request.headers.get("authorization") or ""
+        if auth_hdr.lower().startswith("bearer "):
+            tok = auth_hdr[7:].strip()
+            claims = verify_access_token(tok)
+            if claims and claims.get("profile_code"):
+                return normalize_profile_code(str(claims["profile_code"]))
         raw = request.headers.get("x-profile-code") or request.query_params.get("profile_code")
         return normalize_profile_code(raw)
+
+    @app.post("/api/auth/register")
+    def auth_register(body: RegisterRequest) -> Dict[str, Any]:
+        from .auth import create_access_token
+
+        try:
+            user = db.create_user_account(
+                username=body.username,
+                password=body.password,
+                display_name=body.display_name,
+                legacy_code=body.legacy_code,
+            )
+        except ValueError as exc:
+            msg = str(exc)
+            status = 409 if "already" in msg.lower() else 400
+            raise HTTPException(status_code=status, detail=msg) from exc
+        return {"token": create_access_token(user), "user": user}
+
+    @app.post("/api/auth/login")
+    def auth_login(body: LoginRequest) -> Dict[str, Any]:
+        from .auth import create_access_token
+
+        user = db.authenticate_user(body.username, body.password)
+        if not user:
+            raise HTTPException(status_code=401, detail="Invalid username or password.")
+        return {"token": create_access_token(user), "user": user}
+
+    @app.get("/api/auth/me")
+    def auth_me(request: Request) -> Dict[str, Any]:
+        from .auth import verify_access_token
+
+        auth_hdr = request.headers.get("authorization") or ""
+        if not auth_hdr.lower().startswith("bearer "):
+            raise HTTPException(status_code=401, detail="Missing session token.")
+        claims = verify_access_token(auth_hdr[7:].strip())
+        if not claims:
+            raise HTTPException(status_code=401, detail="Session expired or invalid.")
+        user = db.get_user_by_id(str(claims["uid"]))
+        if not user:
+            user = {
+                "id": claims["uid"],
+                "username": claims["username"],
+                "display_name": claims["display_name"],
+                "profile_code": claims["profile_code"],
+            }
+        return {"user": user}
 
     # ------------------------------------------------------------------
     # Health & Taxonomy

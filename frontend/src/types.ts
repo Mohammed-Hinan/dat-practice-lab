@@ -767,3 +767,15 @@ export interface PartAProgressResponse {
   by_category: Record<string, PartACategoryProgress>;
 }
 
+export interface AuthUser {
+  id: string;
+  username: string;
+  display_name: string;
+  profile_code: string;
+}
+
+export interface AuthResponse {
+  token: string;
+  user: AuthUser;
+}
+

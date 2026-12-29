@@ -1,21 +1,26 @@
 import React, { useEffect, useState } from 'react';
 import {
   BookOpen,
-  KeyRound,
+  ChevronDown,
+  Eye,
+  EyeOff,
+  LogOut,
   Menu,
   MonitorCheck,
   PenTool,
   TrendingUp,
+  User,
   X,
   Zap,
 } from 'lucide-react';
 import {
   api,
   API_BASE,
-  clearActiveProfileCode,
-  getSessionProfileCode,
-  normalizeProfileCode,
-  setActiveProfileCode,
+  clearAuthSession,
+  getStoredAuthToken,
+  getStoredAuthUser,
+  hadPriorAccount,
+  saveAuthSession,
 } from './api';
 import { ExamSimulator } from './components/ExamSimulator';
 import { Forecast2027 } from './components/Forecast2027';
@@ -27,6 +32,7 @@ import { FrostedDigitalClock } from './components/ui/frosted-digital-clock';
 import { ActiveTimerProvider, useActiveTimer } from './context/ActiveTimerContext';
 import type {
   AppSettings,
+  AuthUser,
   GenerationMode,
   LLMConnectionStatus,
   NavSection,
@@ -73,9 +79,18 @@ function AppShell() {
   const [visitedSections, setVisitedSections] = useState<Set<NavSection>>(() => new Set(['generate']));
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [partAInitialCategory, setPartAInitialCategory] = useState<string | null>(null);
-  const [profileCode, setProfileCode] = useState<string | null>(() => getSessionProfileCode());
-  const [gateInput, setGateInput] = useState('');
-  const [gateError, setGateError] = useState<string | null>(null);
+  const [authUser, setAuthUser] = useState<AuthUser | null>(() => getStoredAuthUser());
+  const [authMode, setAuthMode] = useState<'register' | 'login'>(() =>
+    hadPriorAccount() ? 'login' : 'register'
+  );
+  const [usernameInput, setUsernameInput] = useState('');
+  const [passwordInput, setPasswordInput] = useState('');
+  const [displayNameInput, setDisplayNameInput] = useState('');
+  const [legacyCodeInput, setLegacyCodeInput] = useState('');
+  const [showLegacyField, setShowLegacyField] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [authBusy, setAuthBusy] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
 
   const [taxonomy, setTaxonomy] = useState<TaxonomyData | null>(null);
   const [settings, setSettings] = useState<AppSettings | null>(null);
@@ -155,6 +170,31 @@ function AppShell() {
     return () => clearInterval(timer);
   }, []);
 
+  useEffect(() => {
+    const token = getStoredAuthToken();
+    if (!token) return;
+    let active = true;
+    api
+      .getMe()
+      .then((res) => {
+        if (!active) return;
+        const normalized = saveAuthSession({ token, user: res.user });
+        setAuthUser(normalized);
+      })
+      .catch((err) => {
+        if (!active) return;
+        const msg = err instanceof Error ? err.message.toLowerCase() : '';
+        if (msg.includes('expired') || msg.includes('invalid') || msg.includes('missing session')) {
+          clearAuthSession();
+          setAuthUser(null);
+          setAuthMode('login');
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const handleNavigate = (
     target: NavSection,
     preset?: { mode?: GenerationMode; categories?: string[]; themeId?: string | null }
@@ -173,23 +213,56 @@ function AppShell() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleUnlockCode = (e: React.FormEvent) => {
+  const handleAuthSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const trimmed = gateInput.trim();
-    if (trimmed.length < 3) {
-      setGateError('Please enter your study code (at least 3 characters).');
+    const uname = usernameInput.trim().toLowerCase();
+    const pwd = passwordInput;
+    if (!uname) {
+      setAuthError('Please enter a username.');
       return;
     }
-    const normalized = normalizeProfileCode(trimmed);
-    setActiveProfileCode(normalized);
-    setProfileCode(normalized);
-    setGateInput('');
-    setGateError(null);
+    if (authMode === 'register' && uname.length < 3) {
+      setAuthError('Username must be at least 3 characters (letters, numbers, ., _, -).');
+      return;
+    }
+    if (!pwd || (authMode === 'register' && pwd.length < 6)) {
+      setAuthError(
+        authMode === 'register'
+          ? 'Password must be at least 6 characters.'
+          : 'Please enter your password.'
+      );
+      return;
+    }
+
+    setAuthBusy(true);
+    setAuthError(null);
+    try {
+      const resp =
+        authMode === 'register'
+          ? await api.register({
+              username: uname,
+              password: pwd,
+              display_name: displayNameInput.trim(),
+              legacy_code: legacyCodeInput.trim(),
+            })
+          : await api.login({ username: uname, password: pwd });
+      const user = saveAuthSession(resp);
+      setAuthUser(user);
+      setPasswordInput('');
+      setAuthError(null);
+    } catch (err) {
+      setAuthError(err instanceof Error ? err.message : 'Authentication failed. Please try again.');
+    } finally {
+      setAuthBusy(false);
+    }
   };
 
-  const handleLockProfile = () => {
-    clearActiveProfileCode();
-    setProfileCode(null);
+  const handleLogout = () => {
+    clearAuthSession();
+    setAuthUser(null);
+    setAuthMode('login');
+    setPasswordInput('');
+    setAuthError(null);
     setMobileMenuOpen(false);
   };
 
@@ -291,56 +364,169 @@ function AppShell() {
     );
   }
 
-  if (!profileCode) {
+  if (!authUser) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#faf9f7] px-4">
+      <div className="min-h-screen flex items-center justify-center bg-[#faf9f7] px-4 py-8">
         <form
-          onSubmit={handleUnlockCode}
+          onSubmit={handleAuthSubmit}
           className="max-w-sm w-full juice-card rounded-[18px] p-6 sm:p-7 space-y-5"
         >
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-[10px] bg-[#111111] text-white flex items-center justify-center shrink-0">
-              <KeyRound className="w-5 h-5" />
+              <PenTool className="w-5 h-5" />
             </div>
             <div>
               <h1 className="text-xl font-bold tracking-[-0.02em] text-[#111111]">
                 DAT Practice Lab
               </h1>
               <p className="text-xs text-[#777777]">
-                Enter your private study code to open your studio
+                {authMode === 'register'
+                  ? 'Create an account to save your mock scores & drills'
+                  : 'Sign in to resume your studio progress'}
               </p>
             </div>
           </div>
 
-          <div className="space-y-1.5">
-            <label htmlFor="study-code-input" className="text-xs font-semibold text-[#111111] block">
-              Study Code
-            </label>
-            <input
-              id="study-code-input"
-              type="text"
-              autoFocus
-              autoComplete="off"
-              value={gateInput}
-              onChange={(e) => {
-                setGateInput(e.target.value.toUpperCase());
-                if (gateError) setGateError(null);
+          <div className="flex items-center gap-5 border-b border-[#dddddd]">
+            <button
+              type="button"
+              onClick={() => {
+                setAuthMode('register');
+                setAuthError(null);
               }}
-              placeholder="Enter your code"
-              className="w-full h-11 px-3.5 rounded-[10px] border-[1.5px] border-[#dddddd] bg-white font-mono-exam text-sm uppercase tracking-wider focus:outline-none focus:border-[#111111]"
-            />
-            {gateError && <p className="text-xs text-[#df2924] font-medium">{gateError}</p>}
+              className={`juice-tab-btn pb-2.5 text-sm ${authMode === 'register' ? 'active' : ''}`}
+            >
+              Create Account
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setAuthMode('login');
+                setAuthError(null);
+              }}
+              className={`juice-tab-btn pb-2.5 text-sm ${authMode === 'login' ? 'active' : ''}`}
+            >
+              Sign In
+            </button>
+          </div>
+
+          <div className="space-y-3.5">
+            {authMode === 'register' && (
+              <div className="space-y-1.5">
+                <label htmlFor="auth-display-name" className="text-xs font-semibold text-[#111111] block">
+                  Your Name <span className="text-[#888888] font-normal">(optional)</span>
+                </label>
+                <input
+                  id="auth-display-name"
+                  type="text"
+                  autoComplete="name"
+                  value={displayNameInput}
+                  onChange={(e) => setDisplayNameInput(e.target.value)}
+                  placeholder="e.g. Hinan or Diya"
+                  className="w-full h-10 px-3.5 rounded-[10px] border-[1.5px] border-[#dddddd] bg-white text-sm text-[#111111] focus:outline-none focus:border-[#111111]"
+                />
+              </div>
+            )}
+
+            <div className="space-y-1.5">
+              <label htmlFor="auth-username" className="text-xs font-semibold text-[#111111] block">
+                Username
+              </label>
+              <input
+                id="auth-username"
+                type="text"
+                autoFocus
+                autoComplete="username"
+                value={usernameInput}
+                onChange={(e) => {
+                  setUsernameInput(e.target.value);
+                  if (authError) setAuthError(null);
+                }}
+                placeholder="e.g. hinan.studio"
+                className="w-full h-10 px-3.5 rounded-[10px] border-[1.5px] border-[#dddddd] bg-white text-sm text-[#111111] focus:outline-none focus:border-[#111111]"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label htmlFor="auth-password" className="text-xs font-semibold text-[#111111] block">
+                Password
+              </label>
+              <div className="relative">
+                <input
+                  id="auth-password"
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete={authMode === 'register' ? 'new-password' : 'current-password'}
+                  value={passwordInput}
+                  onChange={(e) => {
+                    setPasswordInput(e.target.value);
+                    if (authError) setAuthError(null);
+                  }}
+                  placeholder={authMode === 'register' ? 'Minimum 6 characters' : 'Enter password'}
+                  className="w-full h-10 pl-3.5 pr-10 rounded-[10px] border-[1.5px] border-[#dddddd] bg-white text-sm text-[#111111] focus:outline-none focus:border-[#111111]"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((v) => !v)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#777777] hover:text-[#111111] p-1"
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+            </div>
+
+            {authMode === 'register' && (
+              <div className="pt-0.5">
+                <button
+                  type="button"
+                  onClick={() => setShowLegacyField((v) => !v)}
+                  className="inline-flex items-center gap-1 text-[11.5px] font-medium text-[#666666] hover:text-[#111111] transition-colors"
+                >
+                  <span>Have an older Study Code (e.g. HINAN-27)?</span>
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 transition-transform ${showLegacyField ? 'rotate-180' : ''}`}
+                  />
+                </button>
+                {showLegacyField && (
+                  <div className="mt-2 space-y-1">
+                    <input
+                      id="auth-legacy-code"
+                      type="text"
+                      autoComplete="off"
+                      value={legacyCodeInput}
+                      onChange={(e) => setLegacyCodeInput(e.target.value.toUpperCase())}
+                      placeholder="Optional study code to import"
+                      className="w-full h-9 px-3 rounded-[10px] border-[1.5px] border-[#dddddd] bg-white font-mono-exam text-xs uppercase tracking-wider focus:outline-none focus:border-[#111111]"
+                    />
+                    <p className="text-[11px] text-[#777777]">
+                      Links your previous practiced questions and mock scores to this account.
+                    </p>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {authError && <p className="text-xs text-[#df2924] font-medium">{authError}</p>}
           </div>
 
           <button
             type="submit"
-            className="juice-btn juice-btn-primary w-full"
+            disabled={authBusy}
+            className="juice-btn juice-btn-primary w-full disabled:opacity-60"
           >
-            Continue to Studio
+            {authBusy
+              ? authMode === 'register'
+                ? 'Creating Account...'
+                : 'Signing In...'
+              : authMode === 'register'
+                ? 'Create Account & Enter Studio'
+                : 'Sign In to Studio'}
           </button>
 
           <p className="text-[11px] text-[#777777] leading-relaxed text-center">
-            Each code keeps its own separate mock scores, practiced questions, and topic analytics.
+            {authMode === 'register'
+              ? 'You stay signed in on this browser until you log out.'
+              : 'Your mock scores, practiced questions, and topic analytics stay private to your account.'}
           </p>
         </form>
       </div>
@@ -364,24 +550,35 @@ function AppShell() {
         </div>
       </div>
 
-      {/* Study Code Pill */}
-      <div className="mt-[18px] mb-[22px] px-3.5 py-3 bg-white border border-[#dddddd] rounded-[14px] flex items-center justify-between gap-2">
-        <div className="min-w-0 flex flex-col gap-0.5">
-          <span className="text-[11px] uppercase tracking-[0.06em] text-[#888888] font-semibold">
-            Study Code
+      {/* Signed-in Account Card */}
+      <div className="mt-[18px] mb-[22px] px-3.5 py-3 bg-white border border-[#dddddd] rounded-[14px] space-y-2">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-[10.5px] uppercase tracking-[0.06em] text-[#888888] font-semibold">
+            Account
           </span>
-          <span className="text-[14px] font-bold tracking-[0.02em] text-[#111111] truncate">
-            {profileCode}
-          </span>
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="inline-flex items-center gap-1 border border-[#dddddd] bg-[#faf9f7] hover:bg-[#111111] hover:text-white hover:border-[#111111] text-[#111111] text-[11px] font-semibold px-2.5 py-1 rounded-full cursor-pointer whitespace-nowrap transition-colors shrink-0"
+            title="Log out and switch accounts"
+          >
+            <LogOut className="w-3 h-3" />
+            <span>Log Out</span>
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={handleLockProfile}
-          className="border-0 bg-[#df2924] hover:bg-[#b81f1c] text-white text-[11.5px] font-semibold px-2.5 py-1.5 rounded-full cursor-pointer whitespace-nowrap transition-colors shrink-0"
-          title="Lock and enter a different study code"
-        >
-          Switch Code
-        </button>
+        <div className="flex items-center gap-2 min-w-0">
+          <div className="w-7 h-7 rounded-full bg-[#faf9f7] border border-[#dddddd] flex items-center justify-center shrink-0 text-[#111111]">
+            <User className="w-3.5 h-3.5" />
+          </div>
+          <div className="min-w-0 flex flex-col">
+            <span className="text-[13.5px] font-bold tracking-[-0.01em] text-[#111111] truncate">
+              {authUser.display_name || authUser.username}
+            </span>
+            <span className="text-[11px] text-[#777777] truncate">
+              @{authUser.username}
+            </span>
+          </div>
+        </div>
       </div>
 
       {/* Navigation */}
@@ -530,7 +727,7 @@ function AppShell() {
           {visitedSections.has('generate') && (
             <div className={section === 'generate' ? 'block' : 'hidden'}>
               <QuestionGenerator
-                key={`gen-${profileCode}`}
+                key={`gen-${authUser.profile_code}`}
                 taxonomy={taxonomy}
                 settings={settings}
                 llmConnected={Boolean(llmStatus?.connected)}
@@ -564,7 +761,7 @@ function AppShell() {
           {visitedSections.has('simulator') && (
             <div className={section === 'simulator' ? 'block' : 'hidden'}>
               <ExamSimulator
-                key={`sim-${profileCode}`}
+                key={`sim-${authUser.profile_code}`}
                 taxonomy={taxonomy}
                 settings={settings}
                 llmConnected={Boolean(llmStatus?.connected)}
@@ -574,9 +771,9 @@ function AppShell() {
           {visitedSections.has('part_a') && (
             <div className={section === 'part_a' ? 'block' : 'hidden'}>
               <PartAStudio
-                key={`parta-${profileCode}`}
+                key={`parta-${authUser.profile_code}`}
                 initialTopicCategory={partAInitialCategory}
-                profileCode={profileCode}
+                profileCode={authUser.profile_code}
               />
             </div>
           )}
