@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import {
   api,
+  API_BASE,
   loadLocalSavedItems,
   saveLocalSavedItems,
   toggleLocalSavedItem,
@@ -376,7 +377,7 @@ export const QuestionBank: React.FC<QuestionBankProps> = ({ taxonomy }) => {
 
             <div className="flex items-center gap-2">
               <a
-                href="/api/historical/export?format=csv"
+                href={`${API_BASE}/historical/export?format=csv`}
                 className="juice-btn juice-btn-white text-xs px-3.5 py-2 no-underline"
               >
                 <Download className="w-3.5 h-3.5" />

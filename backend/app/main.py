@@ -31,8 +31,10 @@ from .schemas import (
     BulkImportCommitRequest,
     BulkParseRequest,
     BulkParseResponse,
+    CalendarMonthResponse,
     CraftSketchPromptRequest,
     CraftSketchPromptResponse,
+    DailyReceiptResponse,
     DrawThingsEssenceResponse,
     DrawThingsGenerateRequest,
     DrawThingsGenerateResponse,
@@ -874,6 +876,42 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
             fixed = [t.model_copy(update={"profile_code": pcode, "plan_date": pdate}) for t in req.tasks]
             db.save_study_plan_tasks_batch(fixed)
         return _compute_today_payload(pcode, pdate, auto_populate=True)
+
+    @app.get("/api/study-plan/daily-receipt", response_model=DailyReceiptResponse)
+    def get_daily_receipt(
+        request: Request,
+        date_str: Optional[str] = Query(default=None, alias="date"),
+        tz_offset: int = Query(default=-330),
+    ) -> DailyReceiptResponse:
+        from datetime import date as _date
+
+        rdate = (date_str or _date.today().isoformat())[:10]
+        summary = db.get_daily_receipt_summary(
+            rdate,
+            profile_code=_profile_code(request),
+            tz_offset_minutes=tz_offset,
+        )
+        return DailyReceiptResponse(**summary)
+
+    @app.get("/api/study-plan/calendar-month", response_model=CalendarMonthResponse)
+    def get_calendar_month(
+        request: Request,
+        year: Optional[int] = Query(default=None),
+        month: Optional[int] = Query(default=None),
+        tz_offset: int = Query(default=-330),
+    ) -> CalendarMonthResponse:
+        from datetime import date as _date
+
+        today = _date.today()
+        y = year if year is not None else today.year
+        m = month if month is not None else today.month
+        summary = db.get_calendar_month_summary(
+            y,
+            m,
+            profile_code=_profile_code(request),
+            tz_offset_minutes=tz_offset,
+        )
+        return CalendarMonthResponse(**summary)
 
     # ------------------------------------------------------------------
     # Per-User Saved Part A, Historical & DNA Bookmarks

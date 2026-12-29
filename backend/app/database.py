@@ -7,7 +7,7 @@ import os
 import sqlite3
 import uuid
 from contextlib import contextmanager
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, Iterator, List, Optional
 
@@ -1442,6 +1442,404 @@ class Database:
                 (task_id, code),
             )
             return cur.rowcount > 0
+
+    def _iso_to_local_date(self, iso_str: str, tz_offset_minutes: int) -> str:
+        raw = str(iso_str or "").strip()
+        if not raw:
+            return ""
+        try:
+            dt = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+            if dt.tzinfo is None:
+                dt = dt.replace(tzinfo=timezone.utc)
+            local_dt = dt - timedelta(minutes=tz_offset_minutes)
+            return local_dt.date().isoformat()
+        except Exception:
+            return raw[:10]
+
+    def get_daily_receipt_summary(
+        self,
+        receipt_date: str,
+        profile_code: Optional[str] = None,
+        tz_offset_minutes: int = -330,
+    ) -> Dict[str, Any]:
+        code = normalize_profile_code(profile_code)
+        target_date = receipt_date[:10]
+        prof = self.get_study_plan_profile(code)
+        offset = max(-840, min(840, int(tz_offset_minutes)))
+
+        items: List[Dict[str, Any]] = []
+        active_dates_set = set()
+        task_minutes = 0
+        cbt_minutes = 0
+        sketch_minutes = 0
+
+        with self.connect() as conn:
+            task_rows = conn.execute(
+                """
+                SELECT title, track, exam, category, target_minutes, plan_date, status
+                FROM study_plan_tasks
+                WHERE profile_code = ? AND status = 'completed'
+                ORDER BY sort_order ASC, updated_at ASC
+                """,
+                (code,),
+            ).fetchall()
+
+            completed_tasks_count = 0
+            for r in task_rows:
+                pdate = str(r["plan_date"] or "")[:10]
+                if pdate:
+                    active_dates_set.add(pdate)
+                if pdate == target_date:
+                    completed_tasks_count += 1
+                    mins = max(1, int(r["target_minutes"] or 0))
+                    task_minutes += mins
+                    detail = str(r["category"] or r["exam"] or r["track"] or "Task").strip()
+                    items.append(
+                        {
+                            "label": str(r["title"]),
+                            "detail": detail,
+                            "minutes": mins,
+                            "kind": "task",
+                        }
+                    )
+
+            cbt_rows = conn.execute(
+                """
+                SELECT paper_title, exam, attempted_count, correct_count, score, max_score,
+                       time_spent_seconds, created_at
+                FROM part_a_attempts
+                WHERE profile_code = ?
+                ORDER BY created_at ASC
+                """,
+                (code,),
+            ).fetchall()
+
+            cbt_mocks_count = 0
+            cbt_q_total = 0
+            for r in cbt_rows:
+                ldate = self._iso_to_local_date(r["created_at"], offset)
+                if ldate:
+                    active_dates_set.add(ldate)
+                if ldate == target_date:
+                    cbt_mocks_count += 1
+                    attempted = int(r["attempted_count"] or 0)
+                    correct = int(r["correct_count"] or 0)
+                    cbt_q_total += attempted
+                    mins = max(1, round(int(r["time_spent_seconds"] or 0) / 60)) if int(r["time_spent_seconds"] or 0) > 0 else 15
+                    cbt_minutes += mins
+                    items.append(
+                        {
+                            "label": f"{r['exam']} CBT · {r['paper_title']}",
+                            "detail": f"{correct}/{attempted} right",
+                            "minutes": mins,
+                            "kind": "cbt",
+                        }
+                    )
+
+            prog_rows = conn.execute(
+                """
+                SELECT category, status, updated_at
+                FROM part_a_question_progress
+                WHERE profile_code = ?
+                """,
+                (code,),
+            ).fetchall()
+
+            part_a_questions_count = 0
+            part_a_correct_count = 0
+            pa_by_cat: Dict[str, Dict[str, int]] = {}
+            for r in prog_rows:
+                ldate = self._iso_to_local_date(r["updated_at"], offset)
+                if ldate:
+                    active_dates_set.add(ldate)
+                if ldate == target_date:
+                    part_a_questions_count += 1
+                    is_correct = str(r["status"] or "").lower() == "correct"
+                    if is_correct:
+                        part_a_correct_count += 1
+                    cat = str(r["category"] or "Part A Drill").strip() or "Part A Drill"
+                    bucket = pa_by_cat.setdefault(cat, {"total": 0, "correct": 0})
+                    bucket["total"] += 1
+                    if is_correct:
+                        bucket["correct"] += 1
+
+            # Summarize standalone Part A drill topics if more Qs were practiced than covered by CBTs
+            if part_a_questions_count > 0:
+                extra_qs = max(0, part_a_questions_count - cbt_q_total)
+                if extra_qs > 0 or cbt_mocks_count == 0:
+                    sorted_cats = sorted(pa_by_cat.items(), key=lambda kv: kv[1]["total"], reverse=True)
+                    for cat, stats in sorted_cats[:3]:
+                        est_mins = max(2, round(stats["total"] * 1.3))
+                        items.append(
+                            {
+                                "label": f"Part A · {cat}",
+                                "detail": f"{stats['correct']}/{stats['total']} right",
+                                "minutes": est_mins,
+                                "kind": "part_a",
+                            }
+                        )
+                    if len(sorted_cats) > 3:
+                        rest_total = sum(s["total"] for _, s in sorted_cats[3:])
+                        rest_correct = sum(s["correct"] for _, s in sorted_cats[3:])
+                        items.append(
+                            {
+                                "label": f"Part A · {len(sorted_cats) - 3} more topics",
+                                "detail": f"{rest_correct}/{rest_total} right",
+                                "minutes": max(2, round(rest_total * 1.3)),
+                                "kind": "part_a",
+                            }
+                        )
+
+            pb_rows = conn.execute(
+                """
+                SELECT question_title, category, time_spent_seconds, attempted_at
+                FROM practice_attempts
+                WHERE profile_code = ?
+                ORDER BY attempted_at ASC
+                """,
+                (code,),
+            ).fetchall()
+
+            sketches_logged_count = 0
+            for r in pb_rows:
+                ldate = self._iso_to_local_date(r["attempted_at"], offset)
+                if ldate:
+                    active_dates_set.add(ldate)
+                if ldate == target_date:
+                    sketches_logged_count += 1
+                    secs = int(r["time_spent_seconds"] or 0)
+                    mins = max(5, round(secs / 60)) if secs > 0 else 15
+                    sketch_minutes += mins
+                    items.append(
+                        {
+                            "label": str(r["question_title"] or "Studio Sketch"),
+                            "detail": str(r["category"] or "Part B Sketch"),
+                            "minutes": mins,
+                            "kind": "sketch",
+                        }
+                    )
+
+        drill_extra_qs = max(0, part_a_questions_count - cbt_q_total)
+        drill_minutes = max(2, round(drill_extra_qs * 1.3)) if drill_extra_qs > 0 else 0
+        logged_work_minutes = cbt_minutes + sketch_minutes + drill_minutes
+        total_minutes = max(task_minutes, logged_work_minutes)
+
+        return {
+            "receipt_date": target_date,
+            "profile": prof,
+            "completed_tasks_count": completed_tasks_count,
+            "part_a_questions_count": part_a_questions_count,
+            "part_a_correct_count": part_a_correct_count,
+            "cbt_mocks_count": cbt_mocks_count,
+            "sketches_logged_count": sketches_logged_count,
+            "total_minutes": total_minutes,
+            "items": items,
+            "active_dates": sorted(active_dates_set),
+        }
+
+    def get_calendar_month_summary(
+        self,
+        year: int,
+        month: int,
+        profile_code: Optional[str] = None,
+        tz_offset_minutes: int = -330,
+    ) -> Dict[str, Any]:
+        from datetime import date as _date
+
+        code = normalize_profile_code(profile_code)
+        prof = self.get_study_plan_profile(code)
+        offset = max(-840, min(840, int(tz_offset_minutes)))
+        safe_y = max(2020, min(2040, int(year)))
+        safe_m = max(1, min(12, int(month)))
+        first_day = _date(safe_y, safe_m, 1)
+        win_start = (first_day - timedelta(days=7)).isoformat()
+        win_end = (first_day + timedelta(days=45)).isoformat()
+
+        buckets: Dict[str, Dict[str, Any]] = {}
+
+        def _ensure(d: str) -> Dict[str, Any]:
+            if d not in buckets:
+                buckets[d] = {
+                    "date": d,
+                    "completed_tasks_count": 0,
+                    "part_a_questions_count": 0,
+                    "part_a_correct_count": 0,
+                    "cbt_mocks_count": 0,
+                    "sketches_logged_count": 0,
+                    "total_minutes": 0,
+                    "items": [],
+                    "_task_mins": 0,
+                    "_cbt_mins": 0,
+                    "_sketch_mins": 0,
+                    "_cbt_q": 0,
+                    "_pa_cats": {},
+                }
+            return buckets[d]
+
+        with self.connect() as conn:
+            task_rows = conn.execute(
+                """
+                SELECT title, track, exam, category, target_minutes, plan_date
+                FROM study_plan_tasks
+                WHERE profile_code = ? AND status = 'completed'
+                  AND plan_date >= ? AND plan_date <= ?
+                ORDER BY sort_order ASC, updated_at ASC
+                """,
+                (code, win_start, win_end),
+            ).fetchall()
+
+            for r in task_rows:
+                pdate = str(r["plan_date"] or "")[:10]
+                if not pdate:
+                    continue
+                b = _ensure(pdate)
+                mins = max(1, int(r["target_minutes"] or 0))
+                b["completed_tasks_count"] += 1
+                b["_task_mins"] += mins
+                b["items"].append(
+                    {
+                        "label": str(r["title"]),
+                        "detail": str(r["category"] or r["exam"] or r["track"] or "Task").strip(),
+                        "minutes": mins,
+                        "kind": "task",
+                    }
+                )
+
+            cbt_rows = conn.execute(
+                """
+                SELECT paper_title, exam, attempted_count, correct_count,
+                       time_spent_seconds, created_at
+                FROM part_a_attempts
+                WHERE profile_code = ?
+                ORDER BY created_at ASC
+                """,
+                (code,),
+            ).fetchall()
+
+            for r in cbt_rows:
+                ldate = self._iso_to_local_date(r["created_at"], offset)
+                if not ldate or ldate < win_start or ldate > win_end:
+                    continue
+                b = _ensure(ldate)
+                attempted = int(r["attempted_count"] or 0)
+                correct = int(r["correct_count"] or 0)
+                mins = (
+                    max(1, round(int(r["time_spent_seconds"] or 0) / 60))
+                    if int(r["time_spent_seconds"] or 0) > 0
+                    else 15
+                )
+                b["cbt_mocks_count"] += 1
+                b["_cbt_q"] += attempted
+                b["_cbt_mins"] += mins
+                b["items"].append(
+                    {
+                        "label": f"{r['exam']} CBT · {r['paper_title']}",
+                        "detail": f"{correct}/{attempted} right",
+                        "minutes": mins,
+                        "kind": "cbt",
+                    }
+                )
+
+            prog_rows = conn.execute(
+                """
+                SELECT category, status, updated_at
+                FROM part_a_question_progress
+                WHERE profile_code = ?
+                """,
+                (code,),
+            ).fetchall()
+
+            for r in prog_rows:
+                ldate = self._iso_to_local_date(r["updated_at"], offset)
+                if not ldate or ldate < win_start or ldate > win_end:
+                    continue
+                b = _ensure(ldate)
+                b["part_a_questions_count"] += 1
+                is_correct = str(r["status"] or "").lower() == "correct"
+                if is_correct:
+                    b["part_a_correct_count"] += 1
+                cat = str(r["category"] or "Part A Drill").strip() or "Part A Drill"
+                cat_stat = b["_pa_cats"].setdefault(cat, {"total": 0, "correct": 0})
+                cat_stat["total"] += 1
+                if is_correct:
+                    cat_stat["correct"] += 1
+
+            pb_rows = conn.execute(
+                """
+                SELECT question_title, category, time_spent_seconds, attempted_at
+                FROM practice_attempts
+                WHERE profile_code = ?
+                ORDER BY attempted_at ASC
+                """,
+                (code,),
+            ).fetchall()
+
+            for r in pb_rows:
+                ldate = self._iso_to_local_date(r["attempted_at"], offset)
+                if not ldate or ldate < win_start or ldate > win_end:
+                    continue
+                b = _ensure(ldate)
+                secs = int(r["time_spent_seconds"] or 0)
+                mins = max(5, round(secs / 60)) if secs > 0 else 15
+                b["sketches_logged_count"] += 1
+                b["_sketch_mins"] += mins
+                b["items"].append(
+                    {
+                        "label": str(r["question_title"] or "Studio Sketch"),
+                        "detail": str(r["category"] or "Part B Sketch"),
+                        "minutes": mins,
+                        "kind": "sketch",
+                    }
+                )
+
+        days_out: Dict[str, Dict[str, Any]] = {}
+        for d, b in buckets.items():
+            pa_total = b["part_a_questions_count"]
+            extra_qs = max(0, pa_total - b["_cbt_q"])
+            if pa_total > 0 and (extra_qs > 0 or b["cbt_mocks_count"] == 0):
+                sorted_cats = sorted(
+                    b["_pa_cats"].items(), key=lambda kv: kv[1]["total"], reverse=True
+                )
+                for cat, stats in sorted_cats[:3]:
+                    b["items"].append(
+                        {
+                            "label": f"Part A · {cat}",
+                            "detail": f"{stats['correct']}/{stats['total']} right",
+                            "minutes": max(2, round(stats["total"] * 1.3)),
+                            "kind": "part_a",
+                        }
+                    )
+                if len(sorted_cats) > 3:
+                    rest_total = sum(s["total"] for _, s in sorted_cats[3:])
+                    rest_correct = sum(s["correct"] for _, s in sorted_cats[3:])
+                    b["items"].append(
+                        {
+                            "label": f"Part A · {len(sorted_cats) - 3} more topics",
+                            "detail": f"{rest_correct}/{rest_total} right",
+                            "minutes": max(2, round(rest_total * 1.3)),
+                            "kind": "part_a",
+                        }
+                    )
+
+            drill_mins = max(2, round(extra_qs * 1.3)) if extra_qs > 0 else 0
+            logged_mins = b["_cbt_mins"] + b["_sketch_mins"] + drill_mins
+            days_out[d] = {
+                "date": b["date"],
+                "completed_tasks_count": b["completed_tasks_count"],
+                "part_a_questions_count": b["part_a_questions_count"],
+                "part_a_correct_count": b["part_a_correct_count"],
+                "cbt_mocks_count": b["cbt_mocks_count"],
+                "sketches_logged_count": b["sketches_logged_count"],
+                "total_minutes": max(b["_task_mins"], logged_mins),
+                "items": b["items"],
+            }
+
+        return {
+            "year": safe_y,
+            "month": safe_m,
+            "profile": prof,
+            "days": days_out,
+        }
 
     # ------------------------------------------------------------------
     # Per-User Saved Part A, Historical & DNA Questions

@@ -421,6 +421,27 @@ export const api = {
     const q = dateStr ? `?date=${encodeURIComponent(dateStr)}` : '';
     return request<import('./types').StudyPlanTodayResponse>(`/study-plan/today${q}`);
   },
+  getDailyReceipt: (dateStr?: string, tzOffsetMinutes?: number) => {
+    const qs = new URLSearchParams();
+    if (dateStr) qs.set('date', dateStr);
+    const offset =
+      typeof tzOffsetMinutes === 'number' ? tzOffsetMinutes : new Date().getTimezoneOffset();
+    qs.set('tz_offset', String(offset));
+    return request<import('./types').DailyReceiptResponse>(
+      `/study-plan/daily-receipt?${qs.toString()}`
+    );
+  },
+  getCalendarMonth: (year: number, month1Based: number, tzOffsetMinutes?: number) => {
+    const qs = new URLSearchParams();
+    qs.set('year', String(year));
+    qs.set('month', String(month1Based));
+    const offset =
+      typeof tzOffsetMinutes === 'number' ? tzOffsetMinutes : new Date().getTimezoneOffset();
+    qs.set('tz_offset', String(offset));
+    return request<import('./types').CalendarMonthResponse>(
+      `/study-plan/calendar-month?${qs.toString()}`
+    );
+  },
   updateStudyPlanProfile: (
     patch: Partial<Pick<import('./types').StudyPlanProfile, 'daily_hours' | 'target_exams' | 'ceed_date' | 'nift_date'>>
   ) =>

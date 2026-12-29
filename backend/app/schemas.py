@@ -735,6 +735,44 @@ class StudyPlanSyncRequest(BaseModel):
     tasks: List[StudyPlanTask] = Field(default_factory=list)
 
 
+class DailyReceiptLineItem(BaseModel):
+    label: str
+    detail: str = ""
+    minutes: int = 0
+    kind: Literal["task", "part_a", "cbt", "sketch"] = "task"
+
+
+class DailyReceiptResponse(BaseModel):
+    receipt_date: str
+    profile: StudyPlanProfile
+    completed_tasks_count: int = 0
+    part_a_questions_count: int = 0
+    part_a_correct_count: int = 0
+    cbt_mocks_count: int = 0
+    sketches_logged_count: int = 0
+    total_minutes: int = 0
+    items: List[DailyReceiptLineItem] = Field(default_factory=list)
+    active_dates: List[str] = Field(default_factory=list)
+
+
+class CalendarDaySummary(BaseModel):
+    date: str
+    completed_tasks_count: int = 0
+    part_a_questions_count: int = 0
+    part_a_correct_count: int = 0
+    cbt_mocks_count: int = 0
+    sketches_logged_count: int = 0
+    total_minutes: int = 0
+    items: List[DailyReceiptLineItem] = Field(default_factory=list)
+
+
+class CalendarMonthResponse(BaseModel):
+    year: int
+    month: int
+    profile: StudyPlanProfile
+    days: Dict[str, CalendarDaySummary] = Field(default_factory=dict)
+
+
 SavedItemType = Literal["part_a", "historical", "dna"]
 
 

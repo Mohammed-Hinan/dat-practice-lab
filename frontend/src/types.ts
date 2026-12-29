@@ -18,6 +18,7 @@ export interface PresenceData {
 
 export type NavSection =
   | 'today'
+  | 'calendar'
   | 'generate'
   | 'forecast_2027'
   | 'visual_library'
@@ -854,5 +855,43 @@ export interface SavedItemsResponse {
   part_a_ids: string[];
   historical_ids: string[];
   dna_ids: string[];
+}
+
+export interface DailyReceiptLineItem {
+  label: string;
+  detail: string;
+  minutes: number;
+  kind: 'task' | 'part_a' | 'cbt' | 'sketch';
+}
+
+export interface DailyReceiptResponse {
+  receipt_date: string;
+  profile: StudyPlanProfile;
+  completed_tasks_count: number;
+  part_a_questions_count: number;
+  part_a_correct_count: number;
+  cbt_mocks_count: number;
+  sketches_logged_count: number;
+  total_minutes: number;
+  items: DailyReceiptLineItem[];
+  active_dates: string[];
+}
+
+export interface CalendarDaySummary {
+  date: string;
+  completed_tasks_count: number;
+  part_a_questions_count: number;
+  part_a_correct_count: number;
+  cbt_mocks_count: number;
+  sketches_logged_count: number;
+  total_minutes: number;
+  items: DailyReceiptLineItem[];
+}
+
+export interface CalendarMonthResponse {
+  year: number;
+  month: number;
+  profile: StudyPlanProfile;
+  days: Record<string, CalendarDaySummary>;
 }
 

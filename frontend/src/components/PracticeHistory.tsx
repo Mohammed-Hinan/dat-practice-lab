@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import {
   AlertCircle,
   BookOpen,
@@ -55,7 +56,25 @@ export const PracticeHistory: React.FC<PracticeHistoryProps> = ({
   onDataChanged,
 }) => {
   const activeProfileCode = profileCode || getActiveProfileCode();
-  const [subTab, setSubTab] = useState<LogTab>('gallery');
+  const location = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [subTab, setSubTab] = useState<LogTab>(() => {
+    const t = searchParams.get('tab');
+    return t === 'attempts' || t === 'part_a' ? t : 'gallery';
+  });
+
+  useEffect(() => {
+    if (!location.pathname.toLowerCase().startsWith('/history')) return;
+    const t = searchParams.get('tab');
+    if (t === 'gallery' || t === 'attempts' || t === 'part_a') {
+      setSubTab(t);
+    }
+  }, [location.pathname, searchParams]);
+
+  const selectSubTab = (tab: LogTab) => {
+    setSubTab(tab);
+    setSearchParams({ tab }, { replace: true });
+  };
 
   // Sketchbook Gallery state (IndexedDB)
   const [sketches, setSketches] = useState<SketchRecord[]>([]);
@@ -344,7 +363,7 @@ export const PracticeHistory: React.FC<PracticeHistoryProps> = ({
             type="button"
             role="tab"
             aria-selected={subTab === 'gallery'}
-            onClick={() => setSubTab('gallery')}
+            onClick={() => selectSubTab('gallery')}
             className={`juice-tab-btn pb-3 text-sm inline-flex items-center gap-1.5 ${
               subTab === 'gallery' ? 'active' : ''
             }`}
@@ -356,7 +375,7 @@ export const PracticeHistory: React.FC<PracticeHistoryProps> = ({
             type="button"
             role="tab"
             aria-selected={subTab === 'attempts'}
-            onClick={() => setSubTab('attempts')}
+            onClick={() => selectSubTab('attempts')}
             className={`juice-tab-btn pb-3 text-sm inline-flex items-center gap-1.5 ${
               subTab === 'attempts' ? 'active' : ''
             }`}
@@ -368,7 +387,7 @@ export const PracticeHistory: React.FC<PracticeHistoryProps> = ({
             type="button"
             role="tab"
             aria-selected={subTab === 'part_a'}
-            onClick={() => setSubTab('part_a')}
+            onClick={() => selectSubTab('part_a')}
             className={`juice-tab-btn pb-3 text-sm inline-flex items-center gap-1.5 ${
               subTab === 'part_a' ? 'active' : ''
             }`}

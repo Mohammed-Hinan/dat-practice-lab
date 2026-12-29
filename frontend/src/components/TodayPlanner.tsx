@@ -10,6 +10,7 @@ import {
   Loader2,
   Play,
   Plus,
+  Receipt,
   RefreshCw,
   Sparkles,
   Target,
@@ -51,6 +52,8 @@ interface TodayPlannerProps {
   onLaunchSketchTask: (payload: LaunchSketchTaskPayload) => void;
   onNavigate: (section: NavSection) => void;
   onSketchSaved?: () => void;
+  onOpenReceipt?: () => void;
+  onOpenCalendar?: () => void;
 }
 
 const HOUR_PRESETS = [1, 1.5, 2, 3, 4, 6];
@@ -85,6 +88,8 @@ export const TodayPlanner: React.FC<TodayPlannerProps> = ({
   onLaunchSketchTask,
   onNavigate,
   onSketchSaved,
+  onOpenReceipt,
+  onOpenCalendar,
 }) => {
   const activeProfileCode = profileCode || getActiveProfileCode();
   const todayStr = getTodayDateString();
@@ -462,6 +467,28 @@ export const TodayPlanner: React.FC<TodayPlannerProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
+          {onOpenReceipt && (
+            <button
+              type="button"
+              onClick={onOpenReceipt}
+              className="inline-flex items-center gap-1.5 h-10 px-3.5 rounded-[10px] bg-[#f7f3e8] border border-dashed border-[#2a2926]/45 text-[#2a2926] hover:bg-[#efe8d5] hover:border-[#2a2926] font-mono-exam text-xs font-semibold cursor-pointer transition-colors"
+              title="Print daily study receipt & countdown calendar"
+            >
+              <Receipt className="w-3.5 h-3.5" />
+              Daily Receipt
+            </button>
+          )}
+          {onOpenCalendar && (
+            <button
+              type="button"
+              onClick={onOpenCalendar}
+              className="juice-btn juice-btn-white !h-10 !px-3.5 !text-xs"
+              title="Open Tear-Off Study Calendar & pin notes"
+            >
+              <Calendar className="w-3.5 h-3.5 text-[#df2924]" />
+              Study Calendar
+            </button>
+          )}
           <button
             type="button"
             onClick={() => onNavigate('history')}

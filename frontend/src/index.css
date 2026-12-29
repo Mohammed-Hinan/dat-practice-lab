@@ -1,5 +1,15 @@
 @import "tailwindcss";
 
+@theme inline {
+  --color-background: #faf9f7;
+  --color-foreground: #111111;
+  --color-card: #ffffff;
+  --color-card-foreground: #111111;
+  --color-muted: #f5f4f2;
+  --color-muted-foreground: #777777;
+  --color-border: #dddddd;
+}
+
 :root {
   --bg-paper: #faf9f7;
   --bg-sheet: #fafaf8;

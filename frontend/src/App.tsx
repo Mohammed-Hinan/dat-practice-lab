@@ -1,6 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   BookOpen,
+  Calendar,
   CalendarCheck,
   ChevronDown,
   Eye,
@@ -24,16 +26,16 @@ import {
   hadPriorAccount,
   saveAuthSession,
 } from './api';
-import { ExamSimulator } from './components/ExamSimulator';
-import { Forecast2027 } from './components/Forecast2027';
-import { PartAStudio } from './components/PartAStudio';
-import { PracticeHistory } from './components/PracticeHistory';
-import { QuestionBank } from './components/QuestionBank';
-import { QuestionGenerator } from './components/QuestionGenerator';
-import { TodayPlanner, type LaunchSketchTaskPayload } from './components/TodayPlanner';
-import { VisualLibrary } from './components/VisualLibrary';
+import { type LaunchSketchTaskPayload } from './components/TodayPlanner';
+import {
+  MidnightReceiptModal,
+  shiftLocalIsoDate,
+  toLocalIsoDate,
+} from './components/MidnightReceiptModal';
+import { listSketchesForProfile } from './utils/sketchStorage';
 import { FrostedDigitalClock } from './components/ui/frosted-digital-clock';
 import { ActiveTimerProvider, useActiveTimer } from './context/ActiveTimerContext';
+import { getRoutePath, matchRouteMeta, normalizePathname } from './routes';
 import type {
   AppSettings,
   AuthUser,
@@ -42,6 +44,43 @@ import type {
   NavSection,
   TaxonomyData,
 } from './types';
+
+const TodayPlanner = lazy(() =>
+  import('./components/TodayPlanner').then((m) => ({ default: m.TodayPlanner }))
+);
+const StudyCalendarView = lazy(() =>
+  import('./components/StudyCalendarView').then((m) => ({ default: m.StudyCalendarView }))
+);
+const QuestionGenerator = lazy(() =>
+  import('./components/QuestionGenerator').then((m) => ({ default: m.QuestionGenerator }))
+);
+const Forecast2027 = lazy(() =>
+  import('./components/Forecast2027').then((m) => ({ default: m.Forecast2027 }))
+);
+const VisualLibrary = lazy(() =>
+  import('./components/VisualLibrary').then((m) => ({ default: m.VisualLibrary }))
+);
+const ExamSimulator = lazy(() =>
+  import('./components/ExamSimulator').then((m) => ({ default: m.ExamSimulator }))
+);
+const PartAStudio = lazy(() =>
+  import('./components/PartAStudio').then((m) => ({ default: m.PartAStudio }))
+);
+const PracticeHistory = lazy(() =>
+  import('./components/PracticeHistory').then((m) => ({ default: m.PracticeHistory }))
+);
+const QuestionBank = lazy(() =>
+  import('./components/QuestionBank').then((m) => ({ default: m.QuestionBank }))
+);
+
+function PageLoadingFallback() {
+  return (
+    <div className="juice-card p-10 text-center space-y-2">
+      <div className="text-sm font-semibold text-[#111111]">Loading page...</div>
+      <div className="text-xs text-[#777777]">Preparing your exam studio view</div>
+    </div>
+  );
+}
 
 const isLocalEnv =
   typeof window !== 'undefined' &&
@@ -54,6 +93,7 @@ const isLocalEnv =
 
 const PRIMARY_NAV_ITEMS: { id: NavSection; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { id: 'today', label: 'Today', icon: CalendarCheck },
+  { id: 'calendar', label: 'Study Calendar', icon: Calendar },
   { id: 'generate', label: 'Practice', icon: PenTool },
   { id: 'simulator', label: '1-Hr Mocks', icon: Zap },
   { id: 'part_a', label: 'Part A CBT', icon: MonitorCheck },
@@ -81,8 +121,16 @@ export default function App() {
 
 function AppShell() {
   const { activeTimer, clearTimer } = useActiveTimer();
-  const [section, setSection] = useState<NavSection>('today');
-  const [visitedSections, setVisitedSections] = useState<Set<NavSection>>(() => new Set(['today']));
+  const location = useLocation();
+  const navigate = useNavigate();
+  const normPath = normalizePathname(location.pathname);
+  const matchedRoute = matchRouteMeta(normPath);
+  const isRootPath = normPath === '/';
+  const isNotFound = !isRootPath && !matchedRoute;
+  const section: NavSection = matchedRoute?.section || 'today';
+  const [visitedSections, setVisitedSections] = useState<Set<NavSection>>(
+    () => new Set([section])
+  );
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [partAInitialCategory, setPartAInitialCategory] = useState<string | null>(null);
   const [resumePartACounter, setResumePartACounter] = useState(0);
@@ -131,12 +179,39 @@ function AppShell() {
     categories?: string[];
     themeId?: string | null;
   } | null>(null);
+  const [receiptModalOpen, setReceiptModalOpen] = useState(false);
+  const [receiptModalDate, setReceiptModalDate] = useState<string>(() => toLocalIsoDate());
+  const [receiptIsMidnightAuto, setReceiptIsMidnightAuto] = useState(false);
 
   useEffect(() => {
-    if (section === 'visual_library' && !isLocalEnv) {
-      setSection('generate');
+    if (isRootPath) {
+      navigate('/today', { replace: true });
+      return;
     }
-  }, [section]);
+    if (!matchedRoute) {
+      document.title = 'Page Not Found · DAT Practice Lab';
+      setMobileMenuOpen(false);
+      return;
+    }
+    if (matchedRoute.section === 'visual_library' && !isLocalEnv) {
+      navigate('/practice', { replace: true });
+      return;
+    }
+    if (matchedRoute.path !== normPath) {
+      navigate(`${matchedRoute.path}${location.search}`, { replace: true });
+      return;
+    }
+
+    document.title = matchedRoute.title;
+    setVisitedSections((prev) => {
+      if (prev.has(matchedRoute.section)) return prev;
+      const next = new Set(prev);
+      next.add(matchedRoute.section);
+      return next;
+    });
+    setMobileMenuOpen(false);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, [isRootPath, matchedRoute, normPath, location.search, navigate]);
 
   const initStudio = async (retriesLeft = 10) => {
     try {
@@ -223,6 +298,102 @@ function AppShell() {
     };
   }, []);
 
+  // 12:00 AM nightly receipt scheduler + morning catch-up if yesterday had logged study work
+  useEffect(() => {
+    if (!authUser?.profile_code || typeof window === 'undefined') return;
+    const pcode = authUser.profile_code;
+    const seenKey = `dat_midnight_receipt_seen_v1:${pcode}`;
+    let active = true;
+    let lastKnownDay = toLocalIsoDate();
+
+    const maybeShowYesterdayCatchup = async () => {
+      const todayIso = toLocalIsoDate();
+      const yesterdayIso = shiftLocalIsoDate(todayIso, -1);
+      if (window.localStorage.getItem(seenKey) === yesterdayIso) return;
+
+      try {
+        const [apiRes, sketchesRes] = await Promise.allSettled([
+          api.getDailyReceipt(yesterdayIso, new Date().getTimezoneOffset()),
+          listSketchesForProfile(pcode),
+        ]);
+        if (!active) return;
+
+        const apiData = apiRes.status === 'fulfilled' ? apiRes.value : null;
+        const hasBackendWork = Boolean(
+          apiData &&
+            (apiData.completed_tasks_count > 0 ||
+              apiData.part_a_questions_count > 0 ||
+              apiData.cbt_mocks_count > 0 ||
+              apiData.sketches_logged_count > 0 ||
+              apiData.total_minutes > 0)
+        );
+        const hasSketchWork =
+          sketchesRes.status === 'fulfilled' &&
+          (sketchesRes.value || []).some(
+            (sk) => toLocalIsoDate(new Date(sk.created_at)) === yesterdayIso
+          );
+
+        if (hasBackendWork || hasSketchWork) {
+          window.localStorage.setItem(seenKey, yesterdayIso);
+          setReceiptModalDate(yesterdayIso);
+          setReceiptIsMidnightAuto(true);
+          setReceiptModalOpen(true);
+        }
+      } catch {
+        // silent catch-up
+      }
+    };
+
+    void maybeShowYesterdayCatchup();
+
+    // Schedule exact wakeup right after next local 12:00 AM (00:00:01)
+    let midnightTimer: number | null = null;
+    const triggerMidnightRecap = (completedDayIso: string) => {
+      if (!active) return;
+      if (window.localStorage.getItem(seenKey) === completedDayIso) return;
+      window.localStorage.setItem(seenKey, completedDayIso);
+      setReceiptModalDate(completedDayIso);
+      setReceiptIsMidnightAuto(true);
+      setReceiptModalOpen(true);
+    };
+
+    const scheduleNextMidnight = () => {
+      const now = new Date();
+      const nextMidnight = new Date(
+        now.getFullYear(),
+        now.getMonth(),
+        now.getDate() + 1,
+        0,
+        0,
+        1
+      );
+      const waitMs = Math.max(1000, nextMidnight.getTime() - now.getTime());
+      midnightTimer = window.setTimeout(() => {
+        const prevDay = lastKnownDay;
+        lastKnownDay = toLocalIsoDate();
+        triggerMidnightRecap(prevDay);
+        scheduleNextMidnight();
+      }, waitMs);
+    };
+    scheduleNextMidnight();
+
+    // Fallback check on visibility/focus or clock drift
+    const dayPoller = window.setInterval(() => {
+      const cur = toLocalIsoDate();
+      if (cur !== lastKnownDay) {
+        const prevDay = lastKnownDay;
+        lastKnownDay = cur;
+        triggerMidnightRecap(prevDay);
+      }
+    }, 30000);
+
+    return () => {
+      active = false;
+      if (midnightTimer !== null) window.clearTimeout(midnightTimer);
+      window.clearInterval(dayPoller);
+    };
+  }, [authUser?.profile_code]);
+
   const markTodayTaskDone = async (taskId?: string) => {
     if (taskId) {
       try {
@@ -283,9 +454,8 @@ function AppShell() {
       next.add(target);
       return next;
     });
-    setSection(target);
+    navigate(getRoutePath(target));
     setMobileMenuOpen(false);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleAuthSubmit = async (e: React.FormEvent) => {
@@ -660,17 +830,27 @@ function AppShell() {
       <nav className="flex-1 flex flex-col gap-1 overflow-y-auto" aria-label="Primary Navigation">
         {PRIMARY_NAV_ITEMS.map((item) => {
           const Icon = item.icon;
-          const active = section === item.id;
+          const path = getRoutePath(item.id);
           return (
-            <button
+            <NavLink
               key={item.id}
-              type="button"
-              onClick={() => handleNavigate(item.id)}
-              className={`juice-nav-link ${active ? 'active' : ''}`}
+              to={path}
+              onClick={() => setMobileMenuOpen(false)}
+              className={({ isActive }) =>
+                `juice-nav-link no-underline ${isActive && !isNotFound ? 'active' : ''}`
+              }
             >
-              <Icon className={`w-[17px] h-[17px] shrink-0 ${active ? 'text-[#111111]' : 'text-[#777777]'}`} />
-              <span>{item.label}</span>
-            </button>
+              {({ isActive }) => (
+                <>
+                  <Icon
+                    className={`w-[17px] h-[17px] shrink-0 ${
+                      isActive && !isNotFound ? 'text-[#111111]' : 'text-[#777777]'
+                    }`}
+                  />
+                  <span>{item.label}</span>
+                </>
+              )}
+            </NavLink>
           );
         })}
 
@@ -680,22 +860,32 @@ function AppShell() {
         </div>
         {SECONDARY_NAV_ITEMS.map((item) => {
           const Icon = item.icon;
-          const active = section === item.id;
+          const path = getRoutePath(item.id);
           return (
-            <button
+            <NavLink
               key={item.id}
-              type="button"
-              onClick={() => handleNavigate(item.id)}
-              className={`juice-nav-link ${active ? 'active' : ''}`}
+              to={path}
+              onClick={() => setMobileMenuOpen(false)}
+              className={({ isActive }) =>
+                `juice-nav-link no-underline ${isActive && !isNotFound ? 'active' : ''}`
+              }
             >
-              <Icon className={`w-[17px] h-[17px] shrink-0 ${active ? 'text-[#111111]' : 'text-[#777777]'}`} />
-              <span>{item.label}</span>
-              {item.badge && (
-                <span className="ml-auto text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#df2924] text-white">
-                  {item.badge}
-                </span>
+              {({ isActive }) => (
+                <>
+                  <Icon
+                    className={`w-[17px] h-[17px] shrink-0 ${
+                      isActive && !isNotFound ? 'text-[#111111]' : 'text-[#777777]'
+                    }`}
+                  />
+                  <span>{item.label}</span>
+                  {item.badge && (
+                    <span className="ml-auto text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#df2924] text-white">
+                      {item.badge}
+                    </span>
+                  )}
+                </>
               )}
-            </button>
+            </NavLink>
           );
         })}
       </nav>
@@ -812,119 +1002,176 @@ function AppShell() {
         </div>
       )}
 
-      {/* Main Content Canvas (visited tabs stay mounted so active sets & timers keep running) */}
+      {/* Main Content Canvas (lazy page chunks, visited routes stay alive so active sets & timers keep running) */}
       <main className="flex-1 min-w-0 pt-16 lg:pt-0 pb-16">
-        <div className="max-w-[1180px] mx-auto px-5 sm:px-11 py-7 sm:py-9">
-          {visitedSections.has('today') && (
-            <div className={section === 'today' ? 'block' : 'hidden'}>
-              <TodayPlanner
-                key={`today-${authUser.profile_code}`}
-                taxonomy={taxonomy}
-                profileCode={authUser.profile_code}
-                refreshTrigger={plannerRefreshCounter}
-                onLaunchPartADrill={handleLaunchPartADrillFromToday}
-                onLaunchPartACBT={handleLaunchPartACbtFromToday}
-                onLaunchSketchTask={handleLaunchSketchFromToday}
-                onNavigate={handleNavigate}
-                onSketchSaved={() => setPlannerRefreshCounter((n) => n + 1)}
-              />
+        <div
+          className={`mx-auto py-7 sm:py-9 ${
+            section === 'calendar' && !isNotFound
+              ? 'max-w-[1280px] px-5 sm:px-8'
+              : 'max-w-[1180px] px-5 sm:px-11'
+          }`}
+        >
+          {isNotFound && (
+            <div className="juice-card p-10 text-center space-y-4 max-w-lg mx-auto my-8">
+              <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#777777]">
+                404 · Route Not Found
+              </div>
+              <h1 className="text-2xl font-semibold tracking-tight text-[#111111]">
+                This studio page does not exist
+              </h1>
+              <p className="text-sm text-[#666666]">
+                No section matches <code className="font-mono-exam text-xs bg-[#f5f4f2] px-1.5 py-0.5 rounded">{location.pathname}</code>.
+              </p>
+              <div className="flex flex-wrap justify-center gap-2.5 pt-2">
+                <Link to="/today" className="juice-btn juice-btn-primary no-underline !h-10 !px-4 !text-xs">
+                  Go to Today&apos;s Plan
+                </Link>
+                <Link to="/calendar" className="juice-btn juice-btn-white no-underline !h-10 !px-4 !text-xs">
+                  Open Study Calendar
+                </Link>
+              </div>
             </div>
           )}
-          {visitedSections.has('generate') && (
-            <div className={section === 'generate' ? 'block' : 'hidden'}>
-              <QuestionGenerator
-                key={`gen-${authUser.profile_code}`}
-                taxonomy={taxonomy}
-                settings={settings}
-                llmConnected={Boolean(llmStatus?.connected)}
-                initialPreset={genPreset}
-                autoLaunchPreset={autoSketchPreset}
-                onNavigate={handleNavigate}
-                onStartPartATopic={(cat) => {
-                  setPartAInitialCategory(cat);
-                  setPartADrillTrigger((prev) => ({
-                    category: cat,
-                    mode: 'random80',
-                    nonce: (prev?.nonce || 0) + 1,
-                  }));
-                  handleNavigate('part_a');
-                }}
-                onAttemptLogged={() => {
-                  void markTodayTaskDone(activeSketchTaskId);
-                  setActiveSketchTaskId(undefined);
-                }}
-              />
-            </div>
-          )}
-          {visitedSections.has('history') && (
-            <div className={section === 'history' ? 'block' : 'hidden'}>
-              <PracticeHistory
-                key={`hist-${authUser.profile_code}-${plannerRefreshCounter}`}
-                taxonomy={taxonomy}
-                profileCode={authUser.profile_code}
-                onDataChanged={() => setPlannerRefreshCounter((n) => n + 1)}
-              />
-            </div>
-          )}
-          {visitedSections.has('forecast_2027') && (
-            <div className={section === 'forecast_2027' ? 'block' : 'hidden'}>
-              <Forecast2027
-                settings={settings}
-                llmConnected={Boolean(llmStatus?.connected)}
-              />
-            </div>
-          )}
-          {visitedSections.has('visual_library') && isLocalEnv && (
-            <div className={section === 'visual_library' ? 'block' : 'hidden'}>
-              <VisualLibrary
-                onNavigateToStudio={(sec, preset) => {
-                  if (preset) setGenPreset(preset);
-                  handleNavigate(sec);
-                }}
-              />
-            </div>
-          )}
-          {visitedSections.has('simulator') && (
-            <div className={section === 'simulator' ? 'block' : 'hidden'}>
-              <ExamSimulator
-                key={`sim-${authUser.profile_code}`}
-                taxonomy={taxonomy}
-                settings={settings}
-                llmConnected={Boolean(llmStatus?.connected)}
-              />
-            </div>
-          )}
-          {visitedSections.has('part_a') && (
-            <div className={section === 'part_a' ? 'block' : 'hidden'}>
-              <PartAStudio
-                key={`parta-${authUser.profile_code}`}
-                initialTopicCategory={partAInitialCategory}
-                profileCode={authUser.profile_code}
-                resumeCbtTrigger={resumePartACounter}
-                drillTrigger={partADrillTrigger}
-                cbtTrigger={partACbtTrigger}
-                onProgressUpdated={(meta) => {
-                  const finishedDiagnostic =
-                    meta?.cbtSubmitted ||
-                    (meta?.drillCheckedCount &&
-                      meta?.drillTotal &&
-                      meta.drillCheckedCount >= Math.min(10, meta.drillTotal));
-                  if (finishedDiagnostic && meta?.taskId) {
-                    void markTodayTaskDone(meta.taskId);
-                  } else {
-                    setPlannerRefreshCounter((n) => n + 1);
-                  }
-                }}
-              />
-            </div>
-          )}
-          {visitedSections.has('bank') && (
-            <div className={section === 'bank' ? 'block' : 'hidden'}>
-              <QuestionBank taxonomy={taxonomy} />
-            </div>
-          )}
+          <Suspense fallback={<PageLoadingFallback />}>
+            {visitedSections.has('today') && (
+              <div className={!isNotFound && section === 'today' ? 'block' : 'hidden'}>
+                <TodayPlanner
+                  key={`today-${authUser.profile_code}`}
+                  taxonomy={taxonomy}
+                  profileCode={authUser.profile_code}
+                  refreshTrigger={plannerRefreshCounter}
+                  onLaunchPartADrill={handleLaunchPartADrillFromToday}
+                  onLaunchPartACBT={handleLaunchPartACbtFromToday}
+                  onLaunchSketchTask={handleLaunchSketchFromToday}
+                  onNavigate={handleNavigate}
+                  onSketchSaved={() => setPlannerRefreshCounter((n) => n + 1)}
+                  onOpenReceipt={() => {
+                    setReceiptModalDate(toLocalIsoDate());
+                    setReceiptIsMidnightAuto(false);
+                    setReceiptModalOpen(true);
+                  }}
+                  onOpenCalendar={() => {
+                    handleNavigate('calendar');
+                  }}
+                />
+              </div>
+            )}
+            {visitedSections.has('calendar') && (
+              <div className={!isNotFound && section === 'calendar' ? 'block' : 'hidden'}>
+                <StudyCalendarView
+                  key={`cal-${authUser.profile_code}`}
+                  profileCode={authUser.profile_code}
+                  displayName={authUser.display_name || authUser.username}
+                  refreshTrigger={plannerRefreshCounter}
+                />
+              </div>
+            )}
+            {visitedSections.has('generate') && (
+              <div className={!isNotFound && section === 'generate' ? 'block' : 'hidden'}>
+                <QuestionGenerator
+                  key={`gen-${authUser.profile_code}`}
+                  taxonomy={taxonomy}
+                  settings={settings}
+                  llmConnected={Boolean(llmStatus?.connected)}
+                  initialPreset={genPreset}
+                  autoLaunchPreset={autoSketchPreset}
+                  onNavigate={handleNavigate}
+                  onStartPartATopic={(cat) => {
+                    setPartAInitialCategory(cat);
+                    setPartADrillTrigger((prev) => ({
+                      category: cat,
+                      mode: 'random80',
+                      nonce: (prev?.nonce || 0) + 1,
+                    }));
+                    handleNavigate('part_a');
+                  }}
+                  onAttemptLogged={() => {
+                    void markTodayTaskDone(activeSketchTaskId);
+                    setActiveSketchTaskId(undefined);
+                  }}
+                />
+              </div>
+            )}
+            {visitedSections.has('history') && (
+              <div className={!isNotFound && section === 'history' ? 'block' : 'hidden'}>
+                <PracticeHistory
+                  key={`hist-${authUser.profile_code}-${plannerRefreshCounter}`}
+                  taxonomy={taxonomy}
+                  profileCode={authUser.profile_code}
+                  onDataChanged={() => setPlannerRefreshCounter((n) => n + 1)}
+                />
+              </div>
+            )}
+            {visitedSections.has('forecast_2027') && (
+              <div className={!isNotFound && section === 'forecast_2027' ? 'block' : 'hidden'}>
+                <Forecast2027
+                  settings={settings}
+                  llmConnected={Boolean(llmStatus?.connected)}
+                />
+              </div>
+            )}
+            {visitedSections.has('visual_library') && isLocalEnv && (
+              <div className={!isNotFound && section === 'visual_library' ? 'block' : 'hidden'}>
+                <VisualLibrary
+                  onNavigateToStudio={(sec, preset) => {
+                    if (preset) setGenPreset(preset);
+                    handleNavigate(sec);
+                  }}
+                />
+              </div>
+            )}
+            {visitedSections.has('simulator') && (
+              <div className={!isNotFound && section === 'simulator' ? 'block' : 'hidden'}>
+                <ExamSimulator
+                  key={`sim-${authUser.profile_code}`}
+                  taxonomy={taxonomy}
+                  settings={settings}
+                  llmConnected={Boolean(llmStatus?.connected)}
+                />
+              </div>
+            )}
+            {visitedSections.has('part_a') && (
+              <div className={!isNotFound && section === 'part_a' ? 'block' : 'hidden'}>
+                <PartAStudio
+                  key={`parta-${authUser.profile_code}`}
+                  initialTopicCategory={partAInitialCategory}
+                  profileCode={authUser.profile_code}
+                  resumeCbtTrigger={resumePartACounter}
+                  drillTrigger={partADrillTrigger}
+                  cbtTrigger={partACbtTrigger}
+                  onProgressUpdated={(meta) => {
+                    const finishedDiagnostic =
+                      meta?.cbtSubmitted ||
+                      (meta?.drillCheckedCount &&
+                        meta?.drillTotal &&
+                        meta.drillCheckedCount >= Math.min(10, meta.drillTotal));
+                    if (finishedDiagnostic && meta?.taskId) {
+                      void markTodayTaskDone(meta.taskId);
+                    } else {
+                      setPlannerRefreshCounter((n) => n + 1);
+                    }
+                  }}
+                />
+              </div>
+            )}
+            {visitedSections.has('bank') && (
+              <div className={!isNotFound && section === 'bank' ? 'block' : 'hidden'}>
+                <QuestionBank taxonomy={taxonomy} />
+              </div>
+            )}
+          </Suspense>
         </div>
       </main>
+
+      <MidnightReceiptModal
+        open={receiptModalOpen}
+        onClose={() => setReceiptModalOpen(false)}
+        initialDateIso={receiptModalDate}
+        todayIso={toLocalIsoDate()}
+        profileCode={authUser.profile_code}
+        displayName={authUser.display_name || authUser.username}
+        isMidnightAuto={receiptIsMidnightAuto}
+      />
     </div>
   );
 }
