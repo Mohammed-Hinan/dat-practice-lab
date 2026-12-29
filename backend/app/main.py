@@ -82,6 +82,20 @@ class LoginRequest(BaseModel):
     password: str = Field(..., min_length=1, max_length=128)
 
 
+class DrawThingsTestBody(BaseModel):
+    base_url: Optional[str] = None
+
+
+class SaveToggleBody(BaseModel):
+    saved: bool
+    question: Optional[Dict[str, Any]] = None
+
+
+class ExamPaperPatch(BaseModel):
+    status: Optional[str] = None
+    elapsed_seconds: Optional[int] = None
+
+
 def create_app(db_instance: Optional[Database] = None) -> FastAPI:
     app = FastAPI(
         title="DAT Practice Lab API",
@@ -256,9 +270,6 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
         settings = db.get_settings()
         return await drawthings_service.test_connection(settings)
 
-    class DrawThingsTestBody(BaseModel):
-        base_url: Optional[str] = None
-
     @app.post("/api/drawthings/test", response_model=DrawThingsStatus)
     async def test_drawthings(body: DrawThingsTestBody) -> DrawThingsStatus:
         settings = db.get_settings()
@@ -335,8 +346,8 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
         historical = db.list_historical_questions()
         attempts = db.list_practice_attempts(limit=500, profile_code=_profile_code(request))
         weak_areas = db.list_weak_areas()
-        recent_questions = db.list_generated_questions(limit=8)
-        saved_questions_count = len(db.list_generated_questions(saved_only=True, limit=500))
+        recent_questions = db.list_generated_questions(limit=8, profile_code=_profile_code(request))
+        saved_questions_count = len(db.list_generated_questions(saved_only=True, limit=500, profile_code=_profile_code(request)))
         exam_papers_count = len(db.list_exam_papers(limit=100))
 
         analytics = compute_analytics_and_predictions(
@@ -445,32 +456,42 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
 
     @app.get("/api/questions", response_model=List[StoredGeneratedQuestion])
     def list_generated_questions(
+        request: Request,
         saved_only: bool = False,
         category: Optional[str] = None,
         limit: int = Query(default=100, ge=1, le=500),
     ) -> List[StoredGeneratedQuestion]:
-        return db.list_generated_questions(saved_only=saved_only, category=category, limit=limit)
+        return db.list_generated_questions(
+            saved_only=saved_only,
+            category=category,
+            limit=limit,
+            profile_code=_profile_code(request),
+        )
 
     @app.get("/api/questions/{question_id}", response_model=StoredGeneratedQuestion)
-    def get_generated_question(question_id: str) -> StoredGeneratedQuestion:
-        q = db.get_generated_question(question_id)
+    def get_generated_question(question_id: str, request: Request) -> StoredGeneratedQuestion:
+        q = db.get_generated_question(question_id, profile_code=_profile_code(request))
         if not q:
             raise HTTPException(status_code=404, detail="Generated question not found.")
         return q
 
-    class SaveToggleBody(BaseModel):
-        saved: bool
-
     @app.patch("/api/questions/{question_id}/save", response_model=StoredGeneratedQuestion)
-    def toggle_save_question(question_id: str, body: SaveToggleBody) -> StoredGeneratedQuestion:
-        q = db.set_question_saved(question_id, body.saved)
+    def toggle_save_question(
+        question_id: str, body: SaveToggleBody, request: Request
+    ) -> StoredGeneratedQuestion:
+        q = db.set_question_saved(
+            question_id,
+            body.saved,
+            profile_code=_profile_code(request),
+            question_payload=body.question,
+        )
         if not q:
             raise HTTPException(status_code=404, detail="Generated question not found.")
         return q
 
     @app.delete("/api/questions/{question_id}")
-    def delete_generated_question(question_id: str) -> Dict[str, bool]:
-        ok = db.delete_generated_question(question_id)
+    def delete_generated_question(question_id: str, request: Request) -> Dict[str, bool]:
+        ok = db.delete_generated_question(question_id, profile_code=_profile_code(request))
         if not ok:
             raise HTTPException(status_code=404, detail="Generated question not found.")
         return {"deleted": True}
@@ -537,19 +558,15 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
             raise HTTPException(status_code=503, detail=str(exc)) from exc
 
     @app.get("/api/exams", response_model=List[ExamPaperRecord])
-    def list_exam_papers() -> List[ExamPaperRecord]:
-        return db.list_exam_papers()
+    def list_exam_papers(request: Request) -> List[ExamPaperRecord]:
+        return db.list_exam_papers(profile_code=_profile_code(request))
 
     @app.get("/api/exams/{paper_id}", response_model=ExamPaperRecord)
-    def get_exam_paper(paper_id: str) -> ExamPaperRecord:
-        paper = db.get_exam_paper(paper_id)
+    def get_exam_paper(paper_id: str, request: Request) -> ExamPaperRecord:
+        paper = db.get_exam_paper(paper_id, profile_code=_profile_code(request))
         if not paper:
             raise HTTPException(status_code=404, detail="Exam paper not found.")
         return paper
-
-    class ExamPaperPatch(BaseModel):
-        status: Optional[str] = None
-        elapsed_seconds: Optional[int] = None
 
     @app.patch("/api/exams/{paper_id}", response_model=ExamPaperRecord)
     def patch_exam_paper(paper_id: str, body: ExamPaperPatch) -> ExamPaperRecord:

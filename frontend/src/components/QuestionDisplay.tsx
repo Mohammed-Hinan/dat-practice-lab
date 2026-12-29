@@ -20,7 +20,7 @@ import {
   ShieldAlert,
   Sparkles,
 } from 'lucide-react';
-import { api, formatDuration } from '../api';
+import { api, formatDuration, syncLocalSavedPrompt } from '../api';
 import type { GeneratedQuestion } from '../types';
 import { FrostedDigitalClock } from './ui/frosted-digital-clock';
 import { useActiveTimer } from '../context/ActiveTimerContext';
@@ -55,6 +55,7 @@ export const QuestionDisplay: React.FC<QuestionDisplayProps> = ({
   const timerTab = question.generation_mode === 'forecast_2027' ? 'forecast_2027' : 'generate';
   const [isSaved, setIsSaved] = useState(question.is_saved);
   const [savingBookmark, setSavingBookmark] = useState(false);
+  const [saveNote, setSaveNote] = useState<string | null>(null);
   const [rubricRevealed, setRubricRevealed] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [visualRefOpen, setVisualRefOpen] = useState(false);
@@ -75,6 +76,7 @@ export const QuestionDisplay: React.FC<QuestionDisplayProps> = ({
   // Reset non-timer per-question UI state when question changes
   useEffect(() => {
     setIsSaved(question.is_saved);
+    setSaveNote(null);
     setRubricRevealed(false);
     setDetailsOpen(false);
     setVisualRefOpen(false);
@@ -107,13 +109,20 @@ export const QuestionDisplay: React.FC<QuestionDisplayProps> = ({
   };
 
   const handleToggleBookmark = async () => {
+    const nextSaved = !isSaved;
     setSavingBookmark(true);
+    setSaveNote(null);
     try {
-      const updated = await api.toggleSaveQuestion(question.id, !isSaved);
+      const updated = await api.toggleSaveQuestion(question.id, nextSaved, question);
       setIsSaved(updated.is_saved);
+      syncLocalSavedPrompt(updated);
       onSaveToggle?.(updated);
     } catch {
-      // handled quietly
+      const fallback: GeneratedQuestion = { ...question, is_saved: nextSaved };
+      setIsSaved(nextSaved);
+      syncLocalSavedPrompt(fallback);
+      onSaveToggle?.(fallback);
+      setSaveNote(nextSaved ? 'Saved on this device' : 'Removed on this device');
     } finally {
       setSavingBookmark(false);
     }
@@ -186,6 +195,9 @@ export const QuestionDisplay: React.FC<QuestionDisplayProps> = ({
         </div>
 
         <div className="flex items-center gap-2 no-print">
+          {saveNote && (
+            <span className="text-[11px] font-medium text-[#777777]">{saveNote}</span>
+          )}
           <button
             type="button"
             onClick={handleToggleBookmark}

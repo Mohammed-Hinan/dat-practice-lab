@@ -333,10 +333,10 @@ export const api = {
     const q = sp.toString();
     return request<GeneratedQuestion[]>(`/questions${q ? `?${q}` : ''}`);
   },
-  toggleSaveQuestion: (id: string, saved: boolean) =>
+  toggleSaveQuestion: (id: string, saved: boolean, question?: GeneratedQuestion) =>
     request<GeneratedQuestion>(`/questions/${id}/save`, {
       method: 'PATCH',
-      body: JSON.stringify({ saved }),
+      body: JSON.stringify(question ? { saved, question } : { saved }),
     }),
   deleteGeneratedQuestion: (id: string) =>
     request<{ deleted: boolean }>(`/questions/${id}`, { method: 'DELETE' }),
@@ -521,4 +521,41 @@ export function formatDuration(totalSeconds: number): string {
     return `${hrs}h ${String(mins).padStart(2, '0')}m`;
   }
   return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+}
+
+function getSavedPromptsCacheKey(): string {
+  return `dat_saved_prompts:${getActiveProfileCode()}`;
+}
+
+export function loadLocalSavedPrompts(): GeneratedQuestion[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = window.localStorage.getItem(getSavedPromptsCacheKey());
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveLocalSavedPrompts(items: GeneratedQuestion[]): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(getSavedPromptsCacheKey(), JSON.stringify(items));
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
+export function syncLocalSavedPrompt(updated: GeneratedQuestion): void {
+  const existing = loadLocalSavedPrompts();
+  const next = updated.is_saved
+    ? [updated, ...existing.filter((q) => q.id !== updated.id)]
+    : existing.filter((q) => q.id !== updated.id);
+  saveLocalSavedPrompts(next);
+}
+
+export function removeLocalSavedPrompt(id: string): void {
+  const next = loadLocalSavedPrompts().filter((q) => q.id !== id);
+  saveLocalSavedPrompts(next);
 }

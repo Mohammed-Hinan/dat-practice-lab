@@ -285,6 +285,14 @@ class Database:
                     created_at TEXT NOT NULL
                 );
 
+                CREATE TABLE IF NOT EXISTS profile_saved_questions (
+                    profile_code TEXT NOT NULL,
+                    question_id TEXT NOT NULL,
+                    saved_at TEXT NOT NULL,
+                    PRIMARY KEY (profile_code, question_id)
+                );
+                CREATE INDEX IF NOT EXISTS idx_prof_saved_code ON profile_saved_questions(profile_code, saved_at DESC);
+
                 CREATE TABLE IF NOT EXISTS users (
                     id TEXT PRIMARY KEY,
                     username TEXT NOT NULL UNIQUE,
@@ -559,7 +567,24 @@ class Database:
     # Generated Questions
     # ------------------------------------------------------------------
 
-    def _row_to_generated(self, row: sqlite3.Row) -> StoredGeneratedQuestion:
+    def _saved_ids_for_profile(
+        self, conn: sqlite3.Connection, profile_code: Optional[str]
+    ) -> Optional[set[str]]:
+        if not profile_code:
+            return None
+        code = normalize_profile_code(profile_code)
+        rows = conn.execute(
+            "SELECT question_id FROM profile_saved_questions WHERE profile_code = ?",
+            (code,),
+        ).fetchall()
+        return {str(r["question_id"]) for r in rows}
+
+    def _row_to_generated(
+        self, row: sqlite3.Row, saved_ids: Optional[set[str]] = None
+    ) -> StoredGeneratedQuestion:
+        is_saved_val = (
+            row["id"] in saved_ids if saved_ids is not None else bool(row["is_saved"])
+        )
         return StoredGeneratedQuestion(
             id=row["id"],
             title=row["title"],
@@ -585,7 +610,7 @@ class Database:
             generation_mode=row["generation_mode"],
             exam_paper_id=row["exam_paper_id"],
             question_order=row["question_order"],
-            is_saved=bool(row["is_saved"]),
+            is_saved=is_saved_val,
             model_used=row["model_used"],
             provider_used=row["provider_used"],
             practice_priority_score=row["practice_priority_score"],
@@ -671,11 +696,19 @@ class Database:
         category: Optional[str] = None,
         generation_mode: Optional[str] = None,
         limit: int = 100,
+        profile_code: Optional[str] = None,
     ) -> List[StoredGeneratedQuestion]:
         clauses: List[str] = []
         params: List[Any] = []
+        code = normalize_profile_code(profile_code) if profile_code else None
         if saved_only:
-            clauses.append("is_saved = 1")
+            if code:
+                clauses.append(
+                    "id IN (SELECT question_id FROM profile_saved_questions WHERE profile_code = ?)"
+                )
+                params.append(code)
+            else:
+                clauses.append("is_saved = 1")
         if category:
             clauses.append("category = ?")
             params.append(category)
@@ -685,30 +718,152 @@ class Database:
         where = f"WHERE {' AND '.join(clauses)}" if clauses else ""
         params.append(limit)
         with self.connect() as conn:
+            saved_ids = self._saved_ids_for_profile(conn, code)
             rows = conn.execute(
                 f"SELECT * FROM generated_questions {where} ORDER BY created_at DESC LIMIT ?",
                 params,
             ).fetchall()
-        return [self._row_to_generated(r) for r in rows]
+        return [self._row_to_generated(r, saved_ids=saved_ids) for r in rows]
 
-    def get_generated_question(self, qid: str) -> Optional[StoredGeneratedQuestion]:
+    def get_generated_question(
+        self, qid: str, profile_code: Optional[str] = None
+    ) -> Optional[StoredGeneratedQuestion]:
+        with self.connect() as conn:
+            saved_ids = self._saved_ids_for_profile(conn, profile_code)
+            row = conn.execute("SELECT * FROM generated_questions WHERE id = ?", (qid,)).fetchone()
+        return self._row_to_generated(row, saved_ids=saved_ids) if row else None
+
+    def set_question_saved(
+        self,
+        qid: str,
+        saved: bool,
+        profile_code: Optional[str] = None,
+        question_payload: Optional[Dict[str, Any]] = None,
+    ) -> Optional[StoredGeneratedQuestion]:
+        code = normalize_profile_code(profile_code)
+        now = utc_now_iso()
         with self.connect() as conn:
             row = conn.execute("SELECT * FROM generated_questions WHERE id = ?", (qid,)).fetchone()
-        return self._row_to_generated(row) if row else None
+            if not row and question_payload:
+                try:
+                    data = dict(question_payload)
+                    data["id"] = qid
+                    data.setdefault("created_at", now)
+                    stored = StoredGeneratedQuestion(**data)
+                    conn.execute(
+                        """
+                        INSERT OR IGNORE INTO generated_questions (
+                            id, title, category, programme_tags, archetypes, competencies,
+                            difficulty, time_minutes, total_marks, scenario, subquestions,
+                            constraints, sketching_requirements, visual_sketch_prompt, visual_negative_prompt,
+                            evaluation_rubric, practice_priority, priority_reason, prediction_confidence,
+                            historical_pattern_references, suggested_time_split,
+                            generation_mode, exam_paper_id, question_order, is_saved,
+                            model_used, provider_used, practice_priority_score,
+                            historical_evidence, model_interpretation, low_confidence_warning,
+                            forecast_meta, image_url, exam_tag, source_type, essence_note,
+                            raw_llm_response, created_at
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        """,
+                        (
+                            stored.id,
+                            stored.title,
+                            stored.category,
+                            json.dumps(stored.programme_tags),
+                            json.dumps(stored.archetypes),
+                            json.dumps(stored.competencies),
+                            stored.difficulty,
+                            stored.time_minutes,
+                            stored.total_marks,
+                            stored.scenario,
+                            json.dumps([sq.model_dump() for sq in stored.subquestions]),
+                            json.dumps(stored.constraints),
+                            json.dumps(stored.sketching_requirements),
+                            stored.visual_sketch_prompt,
+                            stored.visual_negative_prompt,
+                            json.dumps([r.model_dump() for r in stored.evaluation_rubric]),
+                            stored.practice_priority,
+                            stored.priority_reason,
+                            stored.prediction_confidence,
+                            json.dumps(stored.historical_pattern_references),
+                            json.dumps([t.model_dump() for t in stored.suggested_time_split]),
+                            stored.generation_mode,
+                            stored.exam_paper_id,
+                            stored.question_order,
+                            1 if saved else 0,
+                            stored.model_used,
+                            stored.provider_used,
+                            stored.practice_priority_score,
+                            json.dumps(stored.historical_evidence),
+                            stored.model_interpretation,
+                            stored.low_confidence_warning,
+                            stored.forecast_meta.model_dump_json() if stored.forecast_meta else "",
+                            stored.image_url,
+                            stored.exam_tag,
+                            stored.source_type,
+                            stored.essence_note,
+                            stored.raw_llm_response,
+                            stored.created_at,
+                        ),
+                    )
+                    row = conn.execute(
+                        "SELECT * FROM generated_questions WHERE id = ?", (qid,)
+                    ).fetchone()
+                except Exception:
+                    row = None
 
-    def set_question_saved(self, qid: str, saved: bool) -> Optional[StoredGeneratedQuestion]:
-        with self.connect() as conn:
+            if not row:
+                return None
+
+            if saved:
+                conn.execute(
+                    """
+                    INSERT OR REPLACE INTO profile_saved_questions (profile_code, question_id, saved_at)
+                    VALUES (?, ?, ?)
+                    """,
+                    (code, qid, now),
+                )
+            else:
+                conn.execute(
+                    "DELETE FROM profile_saved_questions WHERE profile_code = ? AND question_id = ?",
+                    (code, qid),
+                )
+
             conn.execute(
                 "UPDATE generated_questions SET is_saved = ? WHERE id = ?",
                 (1 if saved else 0, qid),
             )
             row = conn.execute("SELECT * FROM generated_questions WHERE id = ?", (qid,)).fetchone()
-        return self._row_to_generated(row) if row else None
+            saved_ids = self._saved_ids_for_profile(conn, code)
+        return self._row_to_generated(row, saved_ids=saved_ids) if row else None
 
-    def delete_generated_question(self, qid: str) -> bool:
+    def delete_generated_question(self, qid: str, profile_code: Optional[str] = None) -> bool:
         with self.connect() as conn:
+            removed_profile_save = False
+            if profile_code:
+                code = normalize_profile_code(profile_code)
+                cur_save = conn.execute(
+                    "DELETE FROM profile_saved_questions WHERE profile_code = ? AND question_id = ?",
+                    (code, qid),
+                )
+                removed_profile_save = cur_save.rowcount > 0
+
+            row = conn.execute(
+                "SELECT exam_paper_id FROM generated_questions WHERE id = ?", (qid,)
+            ).fetchone()
+            if not row:
+                return removed_profile_save
+
+            still_saved = conn.execute(
+                "SELECT 1 FROM profile_saved_questions WHERE question_id = ? LIMIT 1",
+                (qid,),
+            ).fetchone()
+            if row["exam_paper_id"] or still_saved:
+                return removed_profile_save or True
+
+            conn.execute("DELETE FROM profile_saved_questions WHERE question_id = ?", (qid,))
             cur = conn.execute("DELETE FROM generated_questions WHERE id = ?", (qid,))
-            return cur.rowcount > 0
+            return cur.rowcount > 0 or removed_profile_save
 
     # ------------------------------------------------------------------
     # Exam Papers
@@ -741,8 +896,11 @@ class Database:
             )
         return paper
 
-    def list_exam_papers(self, limit: int = 30) -> List[ExamPaperRecord]:
+    def list_exam_papers(
+        self, limit: int = 30, profile_code: Optional[str] = None
+    ) -> List[ExamPaperRecord]:
         with self.connect() as conn:
+            saved_ids = self._saved_ids_for_profile(conn, profile_code)
             rows = conn.execute(
                 "SELECT * FROM exam_papers ORDER BY created_at DESC LIMIT ?", (limit,)
             ).fetchall()
@@ -766,13 +924,16 @@ class Database:
                         elapsed_seconds=r["elapsed_seconds"],
                         warnings=json.loads(r["warnings"] or "[]"),
                         created_at=r["created_at"],
-                        questions=[self._row_to_generated(qr) for qr in q_rows],
+                        questions=[self._row_to_generated(qr, saved_ids=saved_ids) for qr in q_rows],
                     )
                 )
         return papers
 
-    def get_exam_paper(self, paper_id: str) -> Optional[ExamPaperRecord]:
+    def get_exam_paper(
+        self, paper_id: str, profile_code: Optional[str] = None
+    ) -> Optional[ExamPaperRecord]:
         with self.connect() as conn:
+            saved_ids = self._saved_ids_for_profile(conn, profile_code)
             r = conn.execute("SELECT * FROM exam_papers WHERE id = ?", (paper_id,)).fetchone()
             if not r:
                 return None
@@ -793,7 +954,7 @@ class Database:
             elapsed_seconds=r["elapsed_seconds"],
             warnings=json.loads(r["warnings"] or "[]"),
             created_at=r["created_at"],
-            questions=[self._row_to_generated(qr) for qr in q_rows],
+            questions=[self._row_to_generated(qr, saved_ids=saved_ids) for qr in q_rows],
         )
 
     def update_exam_paper_state(

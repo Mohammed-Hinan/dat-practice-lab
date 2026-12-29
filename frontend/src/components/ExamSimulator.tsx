@@ -437,6 +437,18 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
               examMode
               externalRubricUnlocked={examFinished}
               externalElapsedSeconds={elapsedSeconds}
+              onSaveToggle={(updated) => {
+                setActivePaper((prev) =>
+                  prev
+                    ? {
+                        ...prev,
+                        questions: prev.questions.map((item) =>
+                          item.id === updated.id ? updated : item
+                        ),
+                      }
+                    : prev
+                );
+              }}
             />
 
             {/* Question Navigation Stepper Footer */}

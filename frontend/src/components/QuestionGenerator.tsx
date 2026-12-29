@@ -11,7 +11,13 @@ import {
   Trash2,
   Zap,
 } from 'lucide-react';
-import { api, getActiveProfileCode } from '../api';
+import {
+  api,
+  loadLocalSavedPrompts,
+  removeLocalSavedPrompt,
+  saveLocalSavedPrompts,
+  syncLocalSavedPrompt,
+} from '../api';
 import type {
   AppSettings,
   DifficultyLevel,
@@ -60,30 +66,6 @@ const PILL_THEMES = [
   { bg: '#1d4ed8', text: '#ffffff' }, // deep cobalt blue (>= 4.5:1)
   { bg: '#111111', text: '#ffffff' }, // studio ink
 ];
-
-function getSavedCacheKey(): string {
-  return `dat_saved_prompts:${getActiveProfileCode()}`;
-}
-
-function loadLocalSavedPrompts(): GeneratedQuestion[] {
-  if (typeof window === 'undefined') return [];
-  try {
-    const raw = window.localStorage.getItem(getSavedCacheKey());
-    const parsed = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
-}
-
-function saveLocalSavedPrompts(items: GeneratedQuestion[]): void {
-  if (typeof window === 'undefined') return;
-  try {
-    window.localStorage.setItem(getSavedCacheKey(), JSON.stringify(items));
-  } catch {
-    // ignore storage quota errors
-  }
-}
 
 const MINUTE_PRESETS = [10, 15, 20, 24, 30, 45];
 const DIFFICULTY_CHIPS: DifficultyLevel[] = ['Easy', 'Medium', 'Hard', 'Random'];
@@ -326,18 +308,13 @@ export const QuestionGenerator: React.FC<QuestionGeneratorProps> = ({
     } catch {
       // still clear local backup if server recycled
     }
-    const nextCache = loadLocalSavedPrompts().filter((q) => q.id !== id);
-    saveLocalSavedPrompts(nextCache);
+    removeLocalSavedPrompt(id);
     if (viewingSaved?.id === id) setViewingSaved(null);
     loadSaved();
   };
 
   const syncSavedPromptCache = (updated: GeneratedQuestion) => {
-    const existing = loadLocalSavedPrompts();
-    const nextCache = updated.is_saved
-      ? [updated, ...existing.filter((q) => q.id !== updated.id)]
-      : existing.filter((q) => q.id !== updated.id);
-    saveLocalSavedPrompts(nextCache);
+    syncLocalSavedPrompt(updated);
   };
 
   const activeQuestion = batch[activeIdx] || null;
