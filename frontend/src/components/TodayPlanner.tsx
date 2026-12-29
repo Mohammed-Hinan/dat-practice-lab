@@ -104,7 +104,7 @@ export const TodayPlanner: React.FC<TodayPlannerProps> = ({
   // Editable profile draft fields
   const [customHours, setCustomHours] = useState<string>('3');
   const [ceedDateInput, setCeedDateInput] = useState('2027-01-17');
-  const [niftDateInput, setNiftDateInput] = useState('2027-02-07');
+  const [niftDateInput, setNiftDateInput] = useState('2027-01-10');
 
   // Add Custom Task form
   const [addingTask, setAddingTask] = useState(false);
@@ -130,7 +130,11 @@ export const TodayPlanner: React.FC<TodayPlannerProps> = ({
 
   const syncFromServer = async () => {
     setError(null);
-    const cached = loadLocalStudyPlan(activeProfileCode);
+    const rawCached = loadLocalStudyPlan(activeProfileCode);
+    const cached =
+      rawCached && rawCached.profile?.nift_date === '2027-02-07'
+        ? { ...rawCached, profile: { ...rawCached.profile, nift_date: '2027-01-10' } }
+        : rawCached;
     try {
       let data: StudyPlanTodayResponse;
       if (cached && cached.plan_date === todayStr && cached.tasks.length > 0) {
@@ -146,7 +150,7 @@ export const TodayPlanner: React.FC<TodayPlannerProps> = ({
       saveLocalStudyPlan(data, activeProfileCode);
       setCustomHours(String(data.profile.daily_hours));
       setCeedDateInput(data.profile.ceed_date || '2027-01-17');
-      setNiftDateInput(data.profile.nift_date || '2027-02-07');
+      setNiftDateInput(data.profile.nift_date || '2027-01-10');
     } catch (err) {
       if (cached) {
         setPlan(cached);

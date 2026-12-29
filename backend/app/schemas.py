@@ -632,7 +632,7 @@ class StudyPlanProfile(BaseModel):
     daily_hours: float = Field(default=3.0, ge=0.5, le=12.0)
     target_exams: TargetExamsFocus = "both"
     ceed_date: str = "2027-01-17"
-    nift_date: str = "2027-02-07"
+    nift_date: str = "2027-01-10"
     updated_at: str = ""
 
 

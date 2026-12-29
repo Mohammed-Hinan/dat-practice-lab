@@ -312,7 +312,7 @@ class Database:
                     daily_hours REAL NOT NULL DEFAULT 3.0,
                     target_exams TEXT NOT NULL DEFAULT 'both',
                     ceed_date TEXT NOT NULL DEFAULT '2027-01-17',
-                    nift_date TEXT NOT NULL DEFAULT '2027-02-07',
+                    nift_date TEXT NOT NULL DEFAULT '2027-01-10',
                     updated_at TEXT NOT NULL
                 );
 
@@ -390,6 +390,9 @@ class Database:
                 conn.execute(
                     "ALTER TABLE weak_areas ADD COLUMN profile_code TEXT NOT NULL DEFAULT 'HINAN-27'"
                 )
+            conn.execute(
+                "UPDATE study_plan_profiles SET nift_date = '2027-01-10' WHERE nift_date = '2027-02-07'"
+            )
             cols = {
                 r["name"] for r in conn.execute("PRAGMA table_info(generated_questions)").fetchall()
             }
@@ -1234,7 +1237,7 @@ class Database:
             daily_hours=float(row["daily_hours"]),
             target_exams=row["target_exams"],
             ceed_date=row["ceed_date"] or "2027-01-17",
-            nift_date=row["nift_date"] or "2027-02-07",
+            nift_date=row["nift_date"] or "2027-01-10",
             updated_at=row["updated_at"],
         )
 
