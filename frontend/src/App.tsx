@@ -92,6 +92,7 @@ function AppShell() {
     category: string;
     nonce: number;
     taskId?: string;
+    mode?: 'ordered' | 'random80';
   } | null>(null);
   const [partACbtTrigger, setPartACbtTrigger] = useState<{
     exam: 'CEED' | 'NIFT';
@@ -236,6 +237,7 @@ function AppShell() {
     setPartADrillTrigger((prev) => ({
       category,
       taskId,
+      mode: 'ordered',
       nonce: (prev?.nonce || 0) + 1,
     }));
     handleNavigate('part_a');
@@ -834,6 +836,11 @@ function AppShell() {
                 onNavigate={handleNavigate}
                 onStartPartATopic={(cat) => {
                   setPartAInitialCategory(cat);
+                  setPartADrillTrigger((prev) => ({
+                    category: cat,
+                    mode: 'random80',
+                    nonce: (prev?.nonce || 0) + 1,
+                  }));
                   handleNavigate('part_a');
                 }}
                 onAttemptLogged={() => {

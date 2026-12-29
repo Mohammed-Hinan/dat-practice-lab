@@ -989,7 +989,7 @@ export const QuestionGenerator: React.FC<QuestionGeneratorProps> = ({
                   className="text-[15px] font-semibold text-[#111111] inline-flex items-center gap-2"
                 >
                   <Zap className="w-4 h-4 text-[#777777] shrink-0" />
-                  Quick Part A Topic Drills (10–15 min)
+                  Quick Part A Topic Drills (80s Random Qs)
                 </h2>
                 <button
                   type="button"

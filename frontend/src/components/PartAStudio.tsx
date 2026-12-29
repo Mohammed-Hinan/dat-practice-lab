@@ -40,6 +40,7 @@ import {
   saveLocalSavedItems,
   toggleLocalSavedItem,
 } from '../api';
+import { FrostedDigitalClock } from './ui/frosted-digital-clock';
 import { useActiveTimer } from '../context/ActiveTimerContext';
 import type {
   PartAAttemptRecord,
@@ -237,7 +238,12 @@ interface PartAStudioProps {
   initialTopicCategory?: string | null;
   profileCode?: string;
   resumeCbtTrigger?: number;
-  drillTrigger?: { category: string; nonce: number; taskId?: string } | null;
+  drillTrigger?: {
+    category: string;
+    nonce: number;
+    taskId?: string;
+    mode?: 'ordered' | 'random80';
+  } | null;
   cbtTrigger?: { exam: 'CEED' | 'NIFT'; nonce: number; taskId?: string } | null;
   onProgressUpdated?: (meta?: {
     taskId?: string;
@@ -301,6 +307,18 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
     currentIdx: number;
     answers: Record<string, string>;
     checked: Record<string, boolean>;
+  } | null>(null);
+
+  // 80-Second Random Question Rapid-Fire Drill State (launched from Quick Part A Topic cards)
+  const [random80Drill, setRandom80Drill] = useState<{
+    category: string;
+    queue: PartAQuestion[];
+    idx: number;
+    answer: string;
+    checked: boolean;
+    secondsLeft: number;
+    attemptedCount: number;
+    correctCount: number;
   } | null>(null);
 
   // TCS iON Shell State
@@ -882,6 +900,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
     const safeOffset = requestedOffset >= allInCat.length ? 0 : requestedOffset;
     const slice = allInCat.slice(safeOffset, safeOffset + 10);
     setActivePaper(null);
+    setRandom80Drill(null);
     setStudyDrill({
       category: categoryName,
       offset: safeOffset,
@@ -892,6 +911,48 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
       checked: {},
     });
   };
+
+  const shuffleQuestions = (items: PartAQuestion[]): PartAQuestion[] => {
+    const arr = [...items];
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  };
+
+  const startRandom80Drill = (categoryName: string) => {
+    const allInCat = allQuestions.filter((q) => q.category === categoryName);
+    if (allInCat.length === 0) return;
+    const shuffled = shuffleQuestions(allInCat);
+    setActivePaper(null);
+    setStudyDrill(null);
+    setTab('prep');
+    setRandom80Drill({
+      category: categoryName,
+      queue: shuffled,
+      idx: 0,
+      answer: '',
+      checked: false,
+      secondsLeft: 80,
+      attemptedCount: 0,
+      correctCount: 0,
+    });
+  };
+
+  const isRandom80Active = random80Drill !== null;
+  const isRandom80Checked = Boolean(random80Drill?.checked);
+  const random80Idx = random80Drill?.idx ?? 0;
+  useEffect(() => {
+    if (!isRandom80Active || isRandom80Checked) return;
+    const id = window.setInterval(() => {
+      setRandom80Drill((prev) => {
+        if (!prev || prev.checked || prev.secondsLeft <= 0) return prev;
+        return { ...prev, secondsLeft: prev.secondsLeft - 1 };
+      });
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [isRandom80Active, isRandom80Checked, random80Idx]);
 
   const startCategoryCBTDrill = (categoryName: string, limit?: number) => {
     const typeOrder: Record<string, number> = { NAT: 0, MSQ: 1, MCQ: 2 };
@@ -991,7 +1052,11 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
       allQuestions.length > 0
     ) {
       handledDrillNonceRef.current = drillTrigger.nonce;
-      startStudyDrill(drillTrigger.category, 0);
+      if (drillTrigger.mode === 'random80') {
+        startRandom80Drill(drillTrigger.category);
+      } else {
+        startStudyDrill(drillTrigger.category, 0);
+      }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [drillTrigger, loading, allQuestions.length]);
@@ -1079,6 +1144,333 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
       </div>
     </div>
   ) : null;
+
+  // ============================================================================
+  // 80-SECOND RANDOM QUESTION SPRINT (Launched from Quick Part A Topic Pills)
+  // ============================================================================
+  if (random80Drill) {
+    const q = random80Drill.queue[random80Drill.idx];
+    const userAns = random80Drill.answer.trim();
+    const isChecked = random80Drill.checked;
+    const isCorrect = isChecked && userAns.length > 0 && isAnswerCorrect(q, userAns);
+    const timedOut = random80Drill.secondsLeft <= 0 && !isChecked;
+
+    const setR80Answer = (val: string) => {
+      if (isChecked) return;
+      setRandom80Drill((prev) => (prev ? { ...prev, answer: val } : null));
+    };
+
+    const toggleR80MSQ = (letter: string) => {
+      if (isChecked) return;
+      const cur = random80Drill.answer
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const next = cur.includes(letter) ? cur.filter((x) => x !== letter) : [...cur, letter].sort();
+      setR80Answer(next.join(','));
+    };
+
+    const checkR80Answer = () => {
+      if (isChecked) return;
+      const ok = userAns.length > 0 && isAnswerCorrect(q, userAns);
+      setRandom80Drill((prev) =>
+        prev
+          ? {
+              ...prev,
+              checked: true,
+              attemptedCount: prev.attemptedCount + 1,
+              correctCount: prev.correctCount + (ok ? 1 : 0),
+            }
+          : null
+      );
+      const st: 'correct' | 'wrong' | 'revealed' =
+        userAns.length > 0 ? (ok ? 'correct' : 'wrong') : 'revealed';
+      void recordQuestionProgress({
+        question_id: q.id,
+        category: q.category || random80Drill.category,
+        status: st,
+        last_answer: userAns,
+      });
+    };
+
+    const nextRandomQuestion = () => {
+      setRandom80Drill((prev) => {
+        if (!prev) return null;
+        const nextIdx = prev.idx + 1;
+        if (nextIdx >= prev.queue.length) {
+          return {
+            ...prev,
+            queue: shuffleQuestions(prev.queue),
+            idx: 0,
+            answer: '',
+            checked: false,
+            secondsLeft: 80,
+          };
+        }
+        return {
+          ...prev,
+          idx: nextIdx,
+          answer: '',
+          checked: false,
+          secondsLeft: 80,
+        };
+      });
+    };
+
+    const showPromptText =
+      !q.image_url ||
+      q.is_ai_generated ||
+      q.image_url.endsWith('.svg') ||
+      q.image_url.startsWith('data:image/svg+xml') ||
+      q.image_url.includes('/nift_');
+
+    return (
+      <div className="space-y-5 max-w-4xl mx-auto">
+        {/* Top Bar with 80s Frosted Digital Clock */}
+        <div className="flex flex-wrap items-center justify-between gap-3 bg-white border border-[#dddddd] rounded-xl px-4 py-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setRandom80Drill(null)}
+              className="text-xs font-semibold text-[#111111] hover:text-[#df2924] cursor-pointer"
+            >
+              ← Exit Drill
+            </button>
+            <span className="text-[#dddddd]">|</span>
+            <div>
+              <h2 className="text-sm font-bold text-[#111111]">{random80Drill.category}</h2>
+              <p className="text-[11px] text-[#777777]">
+                Random 80-Second Sprint • Solved {random80Drill.attemptedCount} ({random80Drill.correctCount} correct)
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <div className="w-[170px] shrink-0">
+              <FrostedDigitalClock
+                width={170}
+                compact
+                backgroundColor="transparent"
+                frost={0.65}
+                showFrostControl={false}
+                showFocus={false}
+                shadow={false}
+                externalRemainingSeconds={random80Drill.secondsLeft}
+                externalTotalSeconds={80}
+                externalFocusState={
+                  isChecked ? 'paused' : random80Drill.secondsLeft <= 0 ? 'done' : 'running'
+                }
+                externalLabel="80S LIMIT"
+                isOvertime={timedOut}
+              />
+            </div>
+            <span
+              className={`font-mono-exam text-xs font-bold px-2.5 py-1 rounded-md border ${
+                timedOut
+                  ? 'bg-rose-50 border-rose-300 text-[#df2924]'
+                  : random80Drill.secondsLeft <= 15 && !isChecked
+                    ? 'bg-amber-50 border-amber-300 text-amber-900'
+                    : 'bg-[#f7f6f4] border-[#dddddd] text-[#111111]'
+              }`}
+            >
+              {timedOut ? "Time's Up (80s)" : `${random80Drill.secondsLeft}s left`}
+            </span>
+          </div>
+        </div>
+
+        {/* Active Random Question Card */}
+        <div className="bg-white border border-[#dddddd] rounded-xl p-5 sm:p-6 space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#F0EDE6]">
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <span className="font-bold px-2.5 py-1 rounded bg-[#111111] text-white">
+                {q.exam} {q.year}{q.is_ai_generated ? ' (AI-Modeled)' : ' Paper'}
+              </span>
+              <span className="font-semibold px-2 py-0.5 rounded bg-stone-100 text-stone-700 border border-stone-200">
+                {q.question_type}
+              </span>
+              {q.section && <span className="text-[#666666] font-medium">{q.section}</span>}
+              {q.subtopic && <span className="text-[#777777]">• {q.subtopic}</span>}
+            </div>
+
+            <div className="flex items-center gap-2.5">
+              <span className="text-[11px] font-mono-exam text-[#666666]">
+                +{q.marks} / -{q.negative_marks}
+              </span>
+              <button
+                type="button"
+                onClick={() => toggleSavePartA(q.id)}
+                className={`inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-[8px] border cursor-pointer transition-colors ${
+                  savedPartAIds.has(q.id)
+                    ? 'bg-[#111111] border-[#111111] text-white'
+                    : 'bg-white border-[#dddddd] text-[#111111] hover:border-[#111111]'
+                }`}
+              >
+                {savedPartAIds.has(q.id) ? (
+                  <BookmarkCheck className="w-3.5 h-3.5" />
+                ) : (
+                  <Bookmark className="w-3.5 h-3.5" />
+                )}
+                {savedPartAIds.has(q.id) ? 'Saved' : 'Save'}
+              </button>
+            </div>
+          </div>
+
+          {showPromptText && (
+            <p className="text-[15px] leading-relaxed text-[#111111] whitespace-pre-line">
+              {q.question_text}
+            </p>
+          )}
+
+          {q.image_url && (
+            <div className="relative inline-block max-w-full">
+              <img
+                src={q.image_url}
+                alt={`${q.exam} ${q.year} question diagram`}
+                onClick={() => openImageZoom(q.image_url!, `${q.exam} ${q.year} — ${q.category}`)}
+                className="max-w-full max-h-[420px] object-contain border border-[#dddddd] rounded-lg cursor-zoom-in"
+              />
+              <button
+                type="button"
+                onClick={() => openImageZoom(q.image_url!, `${q.exam} ${q.year} — ${q.category}`)}
+                className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-semibold text-[#111111] hover:underline cursor-pointer"
+              >
+                <ZoomIn className="w-3.5 h-3.5" />
+                Zoom diagram
+              </button>
+            </div>
+          )}
+
+          {/* Answer Input */}
+          {q.question_type === 'NAT' ? (
+            <div className="space-y-1.5 max-w-xs">
+              <label className="text-xs font-semibold text-[#666666]">Your Numerical Answer</label>
+              <input
+                type="text"
+                value={userAns}
+                disabled={isChecked}
+                onChange={(e) => setR80Answer(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && !isChecked) checkR80Answer();
+                }}
+                placeholder="Type number..."
+                className="w-full px-3 py-2 rounded-lg border border-[#D6D3CD] font-mono-exam text-sm bg-white disabled:bg-[#f7f6f4]"
+              />
+            </div>
+          ) : (
+            <div className="space-y-2">
+              {q.options.map((opt, oIdx) => {
+                const letter = ['A', 'B', 'C', 'D'][oIdx];
+                const selected =
+                  q.question_type === 'MSQ'
+                    ? userAns.split(',').map((s) => s.trim()).includes(letter)
+                    : userAns === letter;
+                const corrLetters = q.correct_answer.split(',').map((s) => s.trim().toUpperCase());
+                const isRightOpt = corrLetters.includes(letter);
+
+                let optCls = selected
+                  ? 'border-[#111111] bg-[#111111]/5'
+                  : 'border-[#dddddd] hover:border-[#BDB8AE]';
+                if (isChecked) {
+                  if (isRightOpt) {
+                    optCls = 'border-emerald-500 bg-emerald-50 text-emerald-950';
+                  } else if (selected && !isRightOpt) {
+                    optCls = 'border-rose-500 bg-rose-50 text-rose-950';
+                  }
+                }
+
+                return (
+                  <button
+                    key={letter}
+                    type="button"
+                    disabled={isChecked}
+                    onClick={() =>
+                      q.question_type === 'MSQ' ? toggleR80MSQ(letter) : setR80Answer(letter)
+                    }
+                    className={`w-full flex items-start gap-3 p-3 rounded-lg border text-left text-sm transition-colors cursor-pointer disabled:cursor-default ${optCls}`}
+                  >
+                    <span className="font-mono-exam font-bold text-xs px-1.5 py-0.5 rounded bg-white border border-[#D6D3CD] shrink-0 mt-0.5">
+                      {letter}
+                    </span>
+                    <span className="flex-1">{stripOptionPrefix(opt)}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          {/* Action Bar */}
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#F0EDE6]">
+            <div className="flex flex-wrap items-center gap-2">
+              {!isChecked ? (
+                <button
+                  type="button"
+                  onClick={checkR80Answer}
+                  className="juice-btn juice-btn-primary text-xs px-4 py-2"
+                >
+                  <CheckCircle2 className="w-4 h-4" />
+                  Submit &amp; Show Answer
+                </button>
+              ) : (
+                <span
+                  className={`inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-lg ${
+                    isCorrect
+                      ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                      : userAns
+                        ? 'bg-rose-50 text-rose-800 border border-rose-200'
+                        : 'bg-amber-50 text-amber-800 border border-amber-200'
+                  }`}
+                >
+                  {isCorrect ? (
+                    <>
+                      <CheckCircle2 className="w-4 h-4" /> Correct!
+                    </>
+                  ) : userAns ? (
+                    <>
+                      <XCircle className="w-4 h-4" /> Incorrect • Answer: {q.correct_answer}
+                    </>
+                  ) : (
+                    <>
+                      <Info className="w-4 h-4" /> Answer: {q.correct_answer}
+                    </>
+                  )}
+                </span>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={nextRandomQuestion}
+              className={
+                isChecked
+                  ? 'juice-btn juice-btn-primary text-xs px-4 py-2'
+                  : 'juice-btn juice-btn-white text-xs px-4 py-2'
+              }
+            >
+              {isChecked ? 'Next Random Question (80s)' : 'Skip to Next Random'}
+              <ChevronRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+
+          {/* Solution & Source Year Box */}
+          {isChecked && (
+            <div className="bg-[#f7f6f4] border border-[#dddddd] rounded-lg p-4 space-y-1.5">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-[#111111]">
+                <span>
+                  Step-by-Step Solution ({q.exam} {q.year})
+                </span>
+                <span className="font-mono-exam">Official Answer: {q.correct_answer}</span>
+              </div>
+              <p className="text-xs leading-relaxed text-[#111111] whitespace-pre-line">
+                {q.explanation || `Official Answer Key: ${q.correct_answer}`}
+              </p>
+            </div>
+          )}
+        </div>
+
+        {ZoomLightbox}
+      </div>
+    );
+  }
 
   // ============================================================================
   // TOPIC STUDY DRILL (10-Question Bite-Sized Practice with Instant Solutions)
