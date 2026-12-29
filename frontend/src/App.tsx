@@ -423,7 +423,7 @@ function AppShell() {
                   autoComplete="name"
                   value={displayNameInput}
                   onChange={(e) => setDisplayNameInput(e.target.value)}
-                  placeholder="e.g. Hinan or Diya"
+                  placeholder="e.g. Peter Bhaskaran"
                   className="w-full h-10 px-3.5 rounded-[10px] border-[1.5px] border-[#dddddd] bg-white text-sm text-[#111111] focus:outline-none focus:border-[#111111]"
                 />
               </div>
@@ -443,7 +443,7 @@ function AppShell() {
                   setUsernameInput(e.target.value);
                   if (authError) setAuthError(null);
                 }}
-                placeholder="e.g. hinan.studio"
+                placeholder="e.g. peter.bhaskaran"
                 className="w-full h-10 px-3.5 rounded-[10px] border-[1.5px] border-[#dddddd] bg-white text-sm text-[#111111] focus:outline-none focus:border-[#111111]"
               />
             </div>
