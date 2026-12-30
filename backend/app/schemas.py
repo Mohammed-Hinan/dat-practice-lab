@@ -676,7 +676,7 @@ class StudyPlanTask(BaseModel):
     track: Literal["part_a", "part_b", "cbt", "custom"] = "part_a"
     exam: str = "BOTH"
     category: str = ""
-    target_minutes: int = Field(default=20, ge=5, le=240)
+    target_minutes: int = Field(default=20, ge=1, le=240)
     target_questions: int = Field(default=10, ge=0, le=200)
     action_type: Literal["part_a_drill", "part_b_sketch", "part_a_cbt", "part_b_mock", "custom"] = "custom"
     is_diagnostic: bool = False
@@ -694,7 +694,7 @@ class StudyPlanTaskCreate(BaseModel):
     track: Literal["part_a", "part_b", "cbt", "custom"] = "custom"
     exam: str = Field(default="BOTH", max_length=16)
     category: str = Field(default="", max_length=80)
-    target_minutes: int = Field(default=25, ge=5, le=240)
+    target_minutes: int = Field(default=25, ge=1, le=240)
     target_questions: int = Field(default=0, ge=0, le=200)
     action_type: Literal["part_a_drill", "part_b_sketch", "part_a_cbt", "part_b_mock", "custom"] = "custom"
     is_diagnostic: bool = False
@@ -706,7 +706,7 @@ class StudyPlanTaskUpdate(BaseModel):
     track: Optional[Literal["part_a", "part_b", "cbt", "custom"]] = None
     exam: Optional[str] = Field(default=None, max_length=16)
     category: Optional[str] = Field(default=None, max_length=80)
-    target_minutes: Optional[int] = Field(default=None, ge=5, le=240)
+    target_minutes: Optional[int] = Field(default=None, ge=1, le=240)
     target_questions: Optional[int] = Field(default=None, ge=0, le=200)
     action_type: Optional[Literal["part_a_drill", "part_b_sketch", "part_a_cbt", "part_b_mock", "custom"]] = None
     status: Optional[StudyTaskStatus] = None

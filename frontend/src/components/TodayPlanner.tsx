@@ -47,8 +47,13 @@ interface TodayPlannerProps {
   taxonomy: TaxonomyData;
   profileCode?: string;
   refreshTrigger?: number;
-  onLaunchPartADrill: (category: string, taskId?: string, isDiagnostic?: boolean) => void;
-  onLaunchPartACBT: (exam?: 'CEED' | 'NIFT', taskId?: string) => void;
+  onLaunchPartADrill: (
+    category: string,
+    taskId?: string,
+    isDiagnostic?: boolean,
+    targetMinutes?: number
+  ) => void;
+  onLaunchPartACBT: (exam?: 'CEED' | 'NIFT', taskId?: string, targetMinutes?: number) => void;
   onLaunchSketchTask: (payload: LaunchSketchTaskPayload) => void;
   onNavigate: (section: NavSection) => void;
   onSketchSaved?: () => void;
@@ -126,6 +131,10 @@ export const TodayPlanner: React.FC<TodayPlannerProps> = ({
   const [editMinutes, setEditMinutes] = useState(20);
   const [editExam, setEditExam] = useState('BOTH');
   const [editNotes, setEditNotes] = useState('');
+
+  // Quick inline timer-only edit state on checklist cards
+  const [editingTimerTaskId, setEditingTimerTaskId] = useState<string | null>(null);
+  const [timerDraftMinutes, setTimerDraftMinutes] = useState('15');
 
   // Quick Upload Sketch directly from a Today task
   const [uploadTargetTask, setUploadTargetTask] = useState<StudyPlanTask | null>(null);
@@ -270,7 +279,7 @@ export const TodayPlanner: React.FC<TodayPlannerProps> = ({
     if (!plan || !editTitle.trim()) return;
     const patch = {
       title: editTitle.trim(),
-      target_minutes: Math.max(5, Math.min(240, Number(editMinutes) || 20)),
+      target_minutes: Math.max(1, Math.min(240, Number(editMinutes) || 20)),
       exam: editExam,
       notes: editNotes.trim(),
     };
@@ -289,6 +298,25 @@ export const TodayPlanner: React.FC<TodayPlannerProps> = ({
     setEditingTaskId(null);
   };
 
+  const handleSaveInlineTimer = async (taskId: string) => {
+    if (!plan) return;
+    const parsed = Math.max(1, Math.min(240, Math.round(Number(timerDraftMinutes) || 15)));
+    setEditingTimerTaskId(null);
+    commitPlanState({
+      ...plan,
+      tasks: plan.tasks.map((t) => (t.id === taskId ? { ...t, target_minutes: parsed } : t)),
+    });
+    try {
+      const updated = await api.updateStudyPlanTask(taskId, { target_minutes: parsed });
+      commitPlanState({
+        ...plan,
+        tasks: plan.tasks.map((t) => (t.id === taskId ? updated : t)),
+      });
+    } catch {
+      // keep optimistic local update
+    }
+  };
+
   const handleCreateCustomTask = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!plan || newTitle.trim().length < 2) return;
@@ -300,7 +328,7 @@ export const TodayPlanner: React.FC<TodayPlannerProps> = ({
         track: newTrack,
         exam: newExam,
         category: newCat,
-        target_minutes: Math.max(5, Math.min(240, Number(newMinutes) || 25)),
+        target_minutes: Math.max(1, Math.min(240, Number(newMinutes) || 25)),
         action_type: newTrack === 'part_a' ? 'part_a_drill' : newTrack === 'part_b' ? 'part_b_sketch' : 'custom',
         notes: newNotes.trim(),
       });
@@ -320,12 +348,17 @@ export const TodayPlanner: React.FC<TodayPlannerProps> = ({
       onLaunchPartADrill(
         task.category || 'Visualization & Spatial Ability',
         task.id,
-        task.is_diagnostic
+        task.is_diagnostic,
+        task.target_minutes
       );
       return;
     }
     if (task.action_type === 'part_a_cbt') {
-      onLaunchPartACBT(task.exam === 'NIFT' ? 'NIFT' : 'CEED', task.id);
+      onLaunchPartACBT(
+        task.exam === 'NIFT' ? 'NIFT' : 'CEED',
+        task.id,
+        task.target_minutes
+      );
       return;
     }
     if (task.action_type === 'part_b_sketch') {
@@ -334,7 +367,7 @@ export const TodayPlanner: React.FC<TodayPlannerProps> = ({
       onLaunchSketchTask({
         categories: task.category ? [task.category] : ['Product sketch'],
         examTrack: ex,
-        timeMinutes: Math.min(45, Math.max(15, task.target_minutes || 25)),
+        timeMinutes: Math.min(240, Math.max(1, task.target_minutes || 25)),
         taskId: task.id,
       });
       return;
@@ -894,7 +927,7 @@ export const TodayPlanner: React.FC<TodayPlannerProps> = ({
               <input
                 aria-label="Task duration in minutes"
                 type="number"
-                min={5}
+                min={1}
                 max={240}
                 value={newMinutes}
                 onChange={(e) => setNewMinutes(Number(e.target.value))}
@@ -975,14 +1008,18 @@ export const TodayPlanner: React.FC<TodayPlannerProps> = ({
                         <option value="CEED">CEED</option>
                         <option value="NIFT">NIFT</option>
                       </select>
-                      <input
-                        type="number"
-                        min={5}
-                        max={240}
-                        value={editMinutes}
-                        onChange={(e) => setEditMinutes(Number(e.target.value))}
-                        className="sm:col-span-2 h-9 px-2.5 bg-white border border-[#dddddd] rounded-[8px] font-mono-exam text-xs"
-                      />
+                      <div className="sm:col-span-2 flex items-center gap-1">
+                        <input
+                          aria-label="Edit task timer in minutes"
+                          type="number"
+                          min={1}
+                          max={240}
+                          value={editMinutes}
+                          onChange={(e) => setEditMinutes(Number(e.target.value))}
+                          className="w-full h-9 px-2.5 bg-white border border-[#dddddd] rounded-[8px] font-mono-exam text-xs"
+                        />
+                        <span className="text-[11px] font-mono-exam text-[#666666] shrink-0">min</span>
+                      </div>
                     </div>
                     <input
                       type="text"
@@ -1039,12 +1076,66 @@ export const TodayPlanner: React.FC<TodayPlannerProps> = ({
                               Calibration
                             </span>
                           )}
-                          <span className="font-mono-exam text-[11px] font-semibold text-[#666666]">
-                            {task.target_minutes} min
-                            {task.target_questions > 0 && task.track !== 'part_b'
-                              ? ` · ${task.target_questions} Qs`
-                              : ''}
-                          </span>
+                          {editingTimerTaskId === task.id ? (
+                            <span className="inline-flex items-center gap-1 bg-white border border-[#111111] rounded-[7px] px-1.5 py-0.5">
+                              <Clock className="w-3 h-3 text-[#df2924] shrink-0" />
+                              <input
+                                type="number"
+                                min={1}
+                                max={240}
+                                autoFocus
+                                aria-label={`Edit timer for ${task.title} in minutes`}
+                                value={timerDraftMinutes}
+                                onChange={(e) => setTimerDraftMinutes(e.target.value)}
+                                onKeyDown={(e) => {
+                                  if (e.key === 'Enter') {
+                                    e.preventDefault();
+                                    void handleSaveInlineTimer(task.id);
+                                  } else if (e.key === 'Escape') {
+                                    setEditingTimerTaskId(null);
+                                  }
+                                }}
+                                className="w-12 h-5 px-1 bg-transparent font-mono-exam text-[11px] font-bold text-[#111111] text-center focus:outline-none"
+                              />
+                              <span className="font-mono-exam text-[10.5px] text-[#666666]">min</span>
+                              <button
+                                type="button"
+                                onClick={() => void handleSaveInlineTimer(task.id)}
+                                aria-label="Save timer"
+                                className="w-5 h-5 rounded bg-[#2f6e49] text-white inline-flex items-center justify-center cursor-pointer hover:opacity-90"
+                              >
+                                <Check className="w-3 h-3 stroke-[3]" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setEditingTimerTaskId(null)}
+                                aria-label="Cancel timer edit"
+                                className="w-5 h-5 rounded text-[#666666] hover:text-[#111111] inline-flex items-center justify-center cursor-pointer"
+                              >
+                                <X className="w-3 h-3" />
+                              </button>
+                            </span>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setEditingTimerTaskId(task.id);
+                                setTimerDraftMinutes(String(task.target_minutes));
+                              }}
+                              title="Click to edit timer duration"
+                              aria-label={`Edit timer duration (${task.target_minutes} minutes)`}
+                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[7px] bg-[#faf9f7] border border-dashed border-[#cccccc] hover:border-[#111111] hover:bg-white font-mono-exam text-[11px] font-semibold text-[#444444] hover:text-[#111111] cursor-pointer transition-colors"
+                            >
+                              <Clock className="w-3 h-3 text-[#777777]" />
+                              <span>{task.target_minutes} min</span>
+                              <Edit3 className="w-2.5 h-2.5 text-[#888888]" />
+                            </button>
+                          )}
+                          {task.target_questions > 0 && task.track !== 'part_b' && (
+                            <span className="font-mono-exam text-[11px] font-semibold text-[#666666]">
+                              · {task.target_questions} Qs
+                            </span>
+                          )}
                         </div>
 
                         <div

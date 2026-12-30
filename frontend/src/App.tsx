@@ -142,11 +142,13 @@ function AppShell() {
     taskId?: string;
     mode?: 'ordered' | 'random80';
     isDiagnostic?: boolean;
+    targetMinutes?: number;
   } | null>(null);
   const [partACbtTrigger, setPartACbtTrigger] = useState<{
     exam: 'CEED' | 'NIFT';
     nonce: number;
     taskId?: string;
+    targetMinutes?: number;
   } | null>(null);
   const [autoSketchPreset, setAutoSketchPreset] = useState<{
     examTrack: 'nid' | 'ceed' | 'nift' | 'both';
@@ -408,22 +410,29 @@ function AppShell() {
   const handleLaunchPartADrillFromToday = (
     category: string,
     taskId?: string,
-    isDiagnostic = false
+    isDiagnostic = false,
+    targetMinutes?: number
   ) => {
     setPartADrillTrigger((prev) => ({
       category,
       taskId,
       mode: 'ordered',
       isDiagnostic,
+      targetMinutes,
       nonce: (prev?.nonce || 0) + 1,
     }));
     handleNavigate('part_a');
   };
 
-  const handleLaunchPartACbtFromToday = (exam: 'CEED' | 'NIFT' = 'CEED', taskId?: string) => {
+  const handleLaunchPartACbtFromToday = (
+    exam: 'CEED' | 'NIFT' = 'CEED',
+    taskId?: string,
+    targetMinutes?: number
+  ) => {
     setPartACbtTrigger((prev) => ({
       exam,
       taskId,
+      targetMinutes,
       nonce: (prev?.nonce || 0) + 1,
     }));
     handleNavigate('part_a');

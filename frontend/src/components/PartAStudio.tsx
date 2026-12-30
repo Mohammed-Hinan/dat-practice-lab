@@ -5,11 +5,14 @@ import {
   Bookmark,
   BookmarkCheck,
   BookOpen,
+  Check,
   CheckCircle2,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
   ClipboardCheck,
+  Clock,
+  Edit3,
   FileText,
   Filter,
   HelpCircle,
@@ -244,8 +247,14 @@ interface PartAStudioProps {
     taskId?: string;
     mode?: 'ordered' | 'random80';
     isDiagnostic?: boolean;
+    targetMinutes?: number;
   } | null;
-  cbtTrigger?: { exam: 'CEED' | 'NIFT'; nonce: number; taskId?: string } | null;
+  cbtTrigger?: {
+    exam: 'CEED' | 'NIFT';
+    nonce: number;
+    taskId?: string;
+    targetMinutes?: number;
+  } | null;
   onProgressUpdated?: (meta?: {
     taskId?: string;
     drillCheckedCount?: number;
@@ -309,8 +318,11 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
     answers: Record<string, string>;
     checked: Record<string, boolean>;
     isDiagnostic?: boolean;
+    totalSeconds?: number;
     secondsLeft?: number;
   } | null>(null);
+  const [editingCalTimer, setEditingCalTimer] = useState(false);
+  const [calMinsDraft, setCalMinsDraft] = useState('10');
 
   // 80-Second Random Question Rapid-Fire Drill State (launched from Quick Part A Topic cards)
   const [random80Drill, setRandom80Drill] = useState<{
@@ -821,12 +833,19 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
     [allQuestions]
   );
 
-  const launchInstantPredictedMock = async (exam: 'CEED' | 'NIFT') => {
+  const launchInstantPredictedMock = async (
+    exam: 'CEED' | 'NIFT',
+    durationMinutes?: number
+  ) => {
     setLaunchingPredicted(exam);
     setPredictedError(null);
     try {
       const paper = await api.getPredictedPartAMock(exam);
-      startCBTExam(paper);
+      const customPaper =
+        durationMinutes && durationMinutes >= 1
+          ? { ...paper, duration_minutes: Math.round(durationMinutes) }
+          : paper;
+      startCBTExam(customPaper);
     } catch (err) {
       setPredictedError(err instanceof Error ? err.message : `Could not build ${exam} predicted mock.`);
     } finally {
@@ -881,7 +900,12 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
     }
   };
 
-  const startStudyDrill = (categoryName: string, requestedOffset = 0, isDiagnostic = false) => {
+  const startStudyDrill = (
+    categoryName: string,
+    requestedOffset = 0,
+    isDiagnostic = false,
+    durationMinutes?: number
+  ) => {
     const typeOrder: Record<string, number> = { NAT: 0, MSQ: 1, MCQ: 2 };
     const statusPriority = (qid: string) => {
       const st = questionProgress[qid]?.status;
@@ -902,8 +926,12 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
     if (allInCat.length === 0) return;
     const safeOffset = requestedOffset >= allInCat.length ? 0 : requestedOffset;
     const slice = allInCat.slice(safeOffset, safeOffset + 10);
+    const calTotalSecs = isDiagnostic
+      ? Math.max(1, Math.min(240, Math.round(durationMinutes ?? 10))) * 60
+      : undefined;
     setActivePaper(null);
     setRandom80Drill(null);
+    setEditingCalTimer(false);
     setStudyDrill({
       category: categoryName,
       offset: safeOffset,
@@ -913,7 +941,8 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
       answers: {},
       checked: {},
       isDiagnostic,
-      secondsLeft: isDiagnostic ? 600 : undefined,
+      totalSeconds: calTotalSecs,
+      secondsLeft: calTotalSecs,
     });
   };
 
@@ -1074,7 +1103,12 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
       if (drillTrigger.mode === 'random80') {
         startRandom80Drill(drillTrigger.category);
       } else {
-        startStudyDrill(drillTrigger.category, 0, Boolean(drillTrigger.isDiagnostic));
+        startStudyDrill(
+          drillTrigger.category,
+          0,
+          Boolean(drillTrigger.isDiagnostic),
+          drillTrigger.targetMinutes
+        );
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1084,7 +1118,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
   useEffect(() => {
     if (cbtTrigger && cbtTrigger.nonce !== handledCbtNonceRef.current && !loading) {
       handledCbtNonceRef.current = cbtTrigger.nonce;
-      void launchInstantPredictedMock(cbtTrigger.exam);
+      void launchInstantPredictedMock(cbtTrigger.exam, cbtTrigger.targetMinutes);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cbtTrigger, loading]);
@@ -1588,39 +1622,103 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
           </div>
 
             <div className="flex flex-wrap items-center gap-2.5">
-              {studyDrill.isDiagnostic && (
-                <div className="flex items-center gap-2">
-                  <div className="w-[170px] shrink-0">
-                    <FrostedDigitalClock
-                      width={170}
-                      compact
-                      backgroundColor="transparent"
-                      frost={0.65}
-                      showFrostControl={false}
-                      showFocus={false}
-                      shadow={false}
-                      externalRemainingSeconds={studyDrill.secondsLeft ?? 600}
-                      externalTotalSeconds={600}
-                      externalFocusState={(studyDrill.secondsLeft ?? 0) <= 0 ? 'done' : 'running'}
-                      externalLabel="10M CALIBRATE"
-                      isOvertime={(studyDrill.secondsLeft ?? 0) <= 0}
-                    />
+              {studyDrill.isDiagnostic && (() => {
+                const calTotalSec = studyDrill.totalSeconds ?? 600;
+                const calTotalMins = Math.max(1, Math.round(calTotalSec / 60));
+                const calLeft = studyDrill.secondsLeft ?? calTotalSec;
+                const applyCalibrationMinutes = () => {
+                  const nextM = Math.max(1, Math.min(240, Math.round(Number(calMinsDraft) || calTotalMins)));
+                  const nextSec = nextM * 60;
+                  setStudyDrill((prev) =>
+                    prev ? { ...prev, totalSeconds: nextSec, secondsLeft: nextSec } : null
+                  );
+                  setEditingCalTimer(false);
+                };
+                return (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <div className="w-[170px] shrink-0">
+                      <FrostedDigitalClock
+                        width={170}
+                        compact
+                        backgroundColor="transparent"
+                        frost={0.65}
+                        showFrostControl={false}
+                        showFocus={false}
+                        shadow={false}
+                        externalRemainingSeconds={calLeft}
+                        externalTotalSeconds={calTotalSec}
+                        externalFocusState={calLeft <= 0 ? 'done' : 'running'}
+                        externalLabel={`${calTotalMins}M CALIBRATE`}
+                        isOvertime={calLeft <= 0}
+                      />
+                    </div>
+                    {editingCalTimer ? (
+                      <span className="inline-flex items-center gap-1 bg-white border border-[#111111] rounded-md px-2 py-1">
+                        <Clock className="w-3 h-3 text-[#df2924]" />
+                        <input
+                          type="number"
+                          min={1}
+                          max={240}
+                          autoFocus
+                          aria-label="Edit calibration timer in minutes"
+                          value={calMinsDraft}
+                          onChange={(e) => setCalMinsDraft(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                              e.preventDefault();
+                              applyCalibrationMinutes();
+                            } else if (e.key === 'Escape') {
+                              setEditingCalTimer(false);
+                            }
+                          }}
+                          className="w-12 h-5 font-mono-exam text-xs font-bold text-center bg-transparent focus:outline-none"
+                        />
+                        <span className="font-mono-exam text-[11px] text-[#666666]">m</span>
+                        <button
+                          type="button"
+                          onClick={applyCalibrationMinutes}
+                          aria-label="Apply calibration timer"
+                          className="w-5 h-5 rounded bg-[#2f6e49] text-white inline-flex items-center justify-center cursor-pointer"
+                        >
+                          <Check className="w-3 h-3 stroke-[3]" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setEditingCalTimer(false)}
+                          aria-label="Cancel timer edit"
+                          className="w-5 h-5 rounded text-[#666666] hover:text-[#111111] inline-flex items-center justify-center cursor-pointer"
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCalMinsDraft(String(calTotalMins));
+                          setEditingCalTimer(true);
+                        }}
+                        title="Edit calibration timer"
+                        aria-label={`Edit calibration timer (${calTotalMins} minutes)`}
+                        className={`inline-flex items-center gap-1.5 font-mono-exam text-xs font-bold px-2.5 py-1 rounded-md border cursor-pointer transition-colors ${
+                          calLeft <= 0
+                            ? 'bg-rose-50 border-rose-300 text-[#df2924]'
+                            : calLeft <= 90
+                              ? 'bg-amber-50 border-amber-300 text-amber-900'
+                              : 'bg-[#f7f6f4] border-[#dddddd] text-[#111111] hover:border-[#111111]'
+                        }`}
+                      >
+                        <span>
+                          {calLeft <= 0
+                            ? `Time's Up (${calTotalMins}m)`
+                            : `${formatDuration(calLeft)} left`}
+                        </span>
+                        <Edit3 className="w-3 h-3 opacity-70" />
+                      </button>
+                    )}
                   </div>
-                  <span
-                    className={`font-mono-exam text-xs font-bold px-2.5 py-1 rounded-md border ${
-                      (studyDrill.secondsLeft ?? 0) <= 0
-                        ? 'bg-rose-50 border-rose-300 text-[#df2924]'
-                        : (studyDrill.secondsLeft ?? 600) <= 90
-                          ? 'bg-amber-50 border-amber-300 text-amber-900'
-                          : 'bg-[#f7f6f4] border-[#dddddd] text-[#111111]'
-                    }`}
-                  >
-                    {(studyDrill.secondsLeft ?? 0) <= 0
-                      ? "Time's Up (10m)"
-                      : `${formatDuration(studyDrill.secondsLeft ?? 600)} left`}
-                  </span>
-                </div>
-              )}
+                );
+              })()}
               <span className="text-xs font-mono-exam px-2.5 py-1 rounded-md bg-[#f7f6f4] border border-[#dddddd] text-[#111111]">
                 Score: <strong className="text-[#111111]">{correctCount}</strong>/{checkedCount} checked
               </span>
