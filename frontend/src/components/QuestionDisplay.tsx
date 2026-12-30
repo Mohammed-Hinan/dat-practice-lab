@@ -393,11 +393,79 @@ export const QuestionDisplay: React.FC<QuestionDisplayProps> = ({
                 }}
               />
             </div>
-            <span className="text-xs text-[#777777]">
-              {isOvertime
-                ? `+${formatDuration(effectiveElapsed - allocatedSeconds)} over allocated time`
-                : `elapsed ${formatDuration(effectiveElapsed)}`}
-            </span>
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="text-xs text-[#777777]">
+                {isOvertime
+                  ? `+${formatDuration(effectiveElapsed - allocatedSeconds)} over allocated time`
+                  : `elapsed ${formatDuration(effectiveElapsed)}`}
+              </span>
+              {editingSketchTimer ? (
+                <span className="inline-flex items-center gap-1 bg-white border border-[#111111] rounded-[8px] px-2 py-1 shadow-xs">
+                  <Clock className="w-3.5 h-3.5 text-[#df2924]" />
+                  <input
+                    type="number"
+                    min={1}
+                    max={240}
+                    autoFocus
+                    aria-label="Set practice timer minutes"
+                    value={sketchTimerDraft}
+                    onChange={(e) => setSketchTimerDraft(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        const nextM = Math.max(
+                          1,
+                          Math.min(240, Math.round(Number(sketchTimerDraft) || editedMinutes))
+                        );
+                        setEditedMinutes(nextM);
+                        setEditingSketchTimer(false);
+                      } else if (e.key === 'Escape') {
+                        setEditingSketchTimer(false);
+                      }
+                    }}
+                    className="w-12 h-5 font-mono-exam text-xs font-bold text-center bg-transparent focus:outline-none"
+                  />
+                  <span className="font-mono-exam text-[11px] text-[#666666]">min</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const nextM = Math.max(
+                        1,
+                        Math.min(240, Math.round(Number(sketchTimerDraft) || editedMinutes))
+                      );
+                      setEditedMinutes(nextM);
+                      setEditingSketchTimer(false);
+                    }}
+                    aria-label="Apply practice timer"
+                    className="w-5 h-5 rounded bg-[#2f6e49] text-white inline-flex items-center justify-center cursor-pointer"
+                  >
+                    <Check className="w-3 h-3 stroke-[3]" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setEditingSketchTimer(false)}
+                    aria-label="Cancel practice timer edit"
+                    className="w-5 h-5 rounded text-[#666666] hover:text-[#111111] inline-flex items-center justify-center cursor-pointer"
+                  >
+                    <X className="w-3 h-3" />
+                  </button>
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSketchTimerDraft(String(editedMinutes));
+                    setEditingSketchTimer(true);
+                  }}
+                  title="Edit countdown timer duration"
+                  aria-label={`Edit timer (${editedMinutes} minutes)`}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[8px] border border-dashed border-[#cccccc] bg-[#faf9f7] hover:bg-white hover:border-[#111111] font-mono-exam text-xs font-semibold text-[#333333] hover:text-[#111111] cursor-pointer transition-colors"
+                >
+                  <Edit3 className="w-3 h-3 text-[#777777]" />
+                  <span>{editedMinutes} min</span>
+                </button>
+              )}
+            </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
@@ -416,7 +484,7 @@ export const QuestionDisplay: React.FC<QuestionDisplayProps> = ({
                   type="button"
                   onClick={() =>
                     toggleTimer(timerKey, {
-                      label: `Q${questionNumber} • ${question.time_minutes}M`,
+                      label: `Q${questionNumber} • ${editedMinutes}M`,
                       totalSeconds: allocatedSeconds,
                       tabSection: timerTab,
                     })
