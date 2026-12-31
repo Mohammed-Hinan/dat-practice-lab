@@ -37,12 +37,14 @@ interface ExamSimulatorProps {
   taxonomy: TaxonomyData;
   settings: AppSettings;
   llmConnected: boolean;
+  onAttemptLogged?: () => void;
 }
 
 export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
   taxonomy,
   settings,
   llmConnected,
+  onAttemptLogged,
 }) => {
   // Paper configuration (defaults to authentic 5-hour CAT test preset)
   const [title, setTitle] = useState('');
@@ -232,6 +234,7 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
         });
       }
       await loadPapers();
+      onAttemptLogged?.();
     } finally {
       setSubmittingExam(false);
     }

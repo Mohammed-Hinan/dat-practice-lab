@@ -673,12 +673,14 @@ class StudyPlanTask(BaseModel):
     profile_code: str
     plan_date: str
     title: str
-    track: Literal["part_a", "part_b", "cbt", "custom"] = "part_a"
+    track: Literal["part_a", "part_b", "cbt", "gk", "custom"] = "part_a"
     exam: str = "BOTH"
     category: str = ""
     target_minutes: int = Field(default=20, ge=1, le=240)
     target_questions: int = Field(default=10, ge=0, le=200)
-    action_type: Literal["part_a_drill", "part_b_sketch", "part_a_cbt", "part_b_mock", "custom"] = "custom"
+    action_type: Literal[
+        "part_a_drill", "part_b_sketch", "part_a_cbt", "part_b_mock", "current_gk", "custom"
+    ] = "custom"
     is_diagnostic: bool = False
     status: StudyTaskStatus = "pending"
     source: Literal["auto", "manual"] = "auto"
@@ -691,24 +693,28 @@ class StudyPlanTask(BaseModel):
 class StudyPlanTaskCreate(BaseModel):
     plan_date: Optional[str] = None
     title: str = Field(..., min_length=2, max_length=200)
-    track: Literal["part_a", "part_b", "cbt", "custom"] = "custom"
+    track: Literal["part_a", "part_b", "cbt", "gk", "custom"] = "custom"
     exam: str = Field(default="BOTH", max_length=16)
     category: str = Field(default="", max_length=80)
     target_minutes: int = Field(default=25, ge=1, le=240)
     target_questions: int = Field(default=0, ge=0, le=200)
-    action_type: Literal["part_a_drill", "part_b_sketch", "part_a_cbt", "part_b_mock", "custom"] = "custom"
+    action_type: Literal[
+        "part_a_drill", "part_b_sketch", "part_a_cbt", "part_b_mock", "current_gk", "custom"
+    ] = "custom"
     is_diagnostic: bool = False
     notes: str = Field(default="", max_length=1000)
 
 
 class StudyPlanTaskUpdate(BaseModel):
     title: Optional[str] = Field(default=None, min_length=2, max_length=200)
-    track: Optional[Literal["part_a", "part_b", "cbt", "custom"]] = None
+    track: Optional[Literal["part_a", "part_b", "cbt", "gk", "custom"]] = None
     exam: Optional[str] = Field(default=None, max_length=16)
     category: Optional[str] = Field(default=None, max_length=80)
     target_minutes: Optional[int] = Field(default=None, ge=1, le=240)
     target_questions: Optional[int] = Field(default=None, ge=0, le=200)
-    action_type: Optional[Literal["part_a_drill", "part_b_sketch", "part_a_cbt", "part_b_mock", "custom"]] = None
+    action_type: Optional[
+        Literal["part_a_drill", "part_b_sketch", "part_a_cbt", "part_b_mock", "current_gk", "custom"]
+    ] = None
     status: Optional[StudyTaskStatus] = None
     sort_order: Optional[int] = None
     notes: Optional[str] = Field(default=None, max_length=1000)
@@ -721,6 +727,11 @@ class StudyPlanTodayResponse(BaseModel):
     part_b_topics: List[TopicReadinessItem]
     readiness_summary: ReadinessSummary
     tasks: List[StudyPlanTask]
+    strategy_phase: str = ""
+    strategy_headline: str = ""
+    gat_focus: str = ""
+    cat_focus: str = ""
+    auto_synced_from_insights: bool = False
 
 
 class StudyPlanRegenerateRequest(BaseModel):

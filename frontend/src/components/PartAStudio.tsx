@@ -504,7 +504,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
     } catch {
       // local cache already retains it
     }
-    onProgressUpdated?.();
+    onProgressUpdated?.({ regenerateTodayPlan: true });
   };
 
   // Keep CBT timer label updated in Side Menu Panel
@@ -828,7 +828,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
     } catch {
       // non-fatal
     }
-    onProgressUpdated?.({ taskId: cbtTrigger?.taskId, cbtSubmitted: true });
+    onProgressUpdated?.({ taskId: cbtTrigger?.taskId, cbtSubmitted: true, regenerateTodayPlan: true });
   };
 
   // Filtered Prep Lab questions
@@ -2025,6 +2025,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
         taskId: drillTrigger?.taskId,
         drillCheckedCount: nextCheckedCount,
         drillTotal: studyDrill.questions.length,
+        regenerateTodayPlan: true,
       });
     };
 

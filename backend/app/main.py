@@ -943,7 +943,12 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
     # ------------------------------------------------------------------
 
     def _compute_today_payload(pcode: str, plan_date: str, auto_populate: bool = True) -> StudyPlanTodayResponse:
-        from .study_planner import compute_section_readiness, generate_daily_tasks
+        from .study_planner import (
+            compute_insights_signature,
+            compute_section_readiness,
+            compute_today_score_strategy,
+            generate_daily_tasks,
+        )
 
         prof = db.get_study_plan_profile(pcode)
         prog = db.list_part_a_progress(profile_code=pcode)
@@ -960,10 +965,45 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
             nift_date=prof.nift_date,
             today_iso=plan_date,
         )
+        current_sig = compute_insights_signature(prof, readiness, plan_date)
+        strategy = compute_today_score_strategy(prof, readiness)
         tasks = db.list_study_plan_tasks(plan_date, pcode)
-        if auto_populate and not tasks:
-            tasks = generate_daily_tasks(prof, readiness, plan_date)
-            db.save_study_plan_tasks_batch(tasks)
+        last_date, last_sig = db.get_study_plan_insights_state(pcode)
+        auto_synced = False
+
+        if auto_populate:
+            if not tasks:
+                tasks = generate_daily_tasks(prof, readiness, plan_date)
+                db.save_study_plan_tasks_batch(tasks)
+                db.set_study_plan_insights_state(plan_date, current_sig, pcode)
+            elif last_date != plan_date or last_sig != current_sig:
+                db.clear_pending_auto_tasks(
+                    plan_date,
+                    profile_code=pcode,
+                    keep_completed=True,
+                    keep_manual=True,
+                )
+                kept = db.list_study_plan_tasks(plan_date, pcode)
+                reserved_min = sum(t.target_minutes for t in kept)
+                next_order = max((t.sort_order for t in kept), default=-1) + 1
+                completed_keys = {
+                    f"{t.track}:{t.category}"
+                    for t in kept
+                    if t.status == "completed" and t.category
+                }
+                new_tasks = generate_daily_tasks(
+                    prof,
+                    readiness,
+                    plan_date,
+                    existing_reserved_minutes=reserved_min,
+                    start_sort_order=next_order,
+                    completed_keys=completed_keys,
+                )
+                db.save_study_plan_tasks_batch(new_tasks)
+                db.set_study_plan_insights_state(plan_date, current_sig, pcode)
+                tasks = db.list_study_plan_tasks(plan_date, pcode)
+                auto_synced = bool(last_sig)
+
         return StudyPlanTodayResponse(
             plan_date=plan_date,
             profile=prof,
@@ -971,6 +1011,11 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
             part_b_topics=readiness["part_b_topics"],
             readiness_summary=readiness["summary"],
             tasks=tasks,
+            strategy_phase=strategy["phase"],
+            strategy_headline=strategy["headline"],
+            gat_focus=strategy["gat_focus"],
+            cat_focus=strategy["cat_focus"],
+            auto_synced_from_insights=auto_synced,
         )
 
     @protected.get("/api/study-plan/today", response_model=StudyPlanTodayResponse)
@@ -994,7 +1039,11 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
         req: StudyPlanRegenerateRequest, request: Request
     ) -> StudyPlanTodayResponse:
         from datetime import date as _date
-        from .study_planner import compute_section_readiness, generate_daily_tasks
+        from .study_planner import (
+            compute_insights_signature,
+            compute_section_readiness,
+            generate_daily_tasks,
+        )
 
         pcode = _profile_code(request)
         pdate = (req.plan_date or _date.today().isoformat())[:10]
@@ -1023,14 +1072,23 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
             nift_date=prof.nift_date,
             today_iso=pdate,
         )
+        completed_keys = {
+            f"{t.track}:{t.category}"
+            for t in kept
+            if t.status == "completed" and t.category
+        }
         new_tasks = generate_daily_tasks(
             prof,
             readiness,
             pdate,
             existing_reserved_minutes=reserved_min,
             start_sort_order=next_order,
+            completed_keys=completed_keys,
         )
         db.save_study_plan_tasks_batch(new_tasks)
+        db.set_study_plan_insights_state(
+            pdate, compute_insights_signature(prof, readiness, pdate), pcode
+        )
         return _compute_today_payload(pcode, pdate, auto_populate=False)
 
     @protected.post("/api/study-plan/tasks", response_model=StudyPlanTask)

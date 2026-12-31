@@ -1108,6 +1108,7 @@ function AppShell() {
                   taxonomy={taxonomy}
                   profileCode={authUser.profile_code}
                   refreshTrigger={plannerRefreshCounter}
+                  isVisible={!isNotFound && section === 'today'}
                   onLaunchPartADrill={handleLaunchPartADrillFromToday}
                   onLaunchPartACBT={handleLaunchPartACbtFromToday}
                   onLaunchSketchTask={handleLaunchSketchFromToday}
@@ -1223,6 +1224,7 @@ function AppShell() {
                   taxonomy={taxonomy}
                   settings={settings}
                   llmConnected={Boolean(llmStatus?.connected)}
+                  onAttemptLogged={() => setPlannerRefreshCounter((n) => n + 1)}
                 />
               </div>
             )}

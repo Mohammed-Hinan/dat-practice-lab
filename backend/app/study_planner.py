@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 from datetime import date, datetime, timedelta
-from typing import Any, Dict, List, Optional
+import hashlib
+import json
+from typing import Any, Dict, List, Optional, Set
 import uuid
 
 from .part_a_store import PART_A_CATEGORIES, build_present_gk_overview
@@ -28,6 +30,20 @@ PART_A_EXAM_RELEVANCE: Dict[str, str] = {
     "Language, Verbal & Comprehension": "NIFT",
     "GK, Culture, Textiles & Current Affairs": "NIFT",
     "Environment, Society & Design Thinking": "CEED",
+}
+
+# Strategic ROI weightage for maximum GAT / Part A score per study hour
+_PART_A_SCORE_WEIGHT: Dict[str, float] = {
+    "Language, Verbal & Comprehension": 1.35,  # Huge share of NIFT GAT (passages + vocab)
+    "Quantitative & Mathematical Ability": 1.25,  # High certainty +ve marks in NIFT & CEED NAT
+    "Analytical & Logical Reasoning": 1.25,
+    "GK, Culture, Textiles & Current Affairs": 1.20,  # Fastest seconds-per-mark gain in NIFT GAT
+    "Visualization & Spatial Ability": 1.30,  # Core CEED +4 NAT/MSQ high-yield section
+    "Observation, Patterns & Visual Counting": 1.20,  # Fast +4 NAT payoff in CEED
+    "Art, Design, Color & Typography": 1.15,
+    "Physics, Mechanics & Ergonomics": 1.05,
+    "Materials, Manufacturing & Processes": 1.05,
+    "Environment, Society & Design Thinking": 1.0,
 }
 
 # Canonical Part B / CAT sketching categories mapped to CEED Part B & NIFT CAT tracks
@@ -132,6 +148,18 @@ def compute_section_readiness(
     days_nift = _days_until(nift_date, ref_day)
 
     manual_weak_names = {w.name.strip().lower() for w in weak_areas}
+
+    # Aggregate marks lost & CBT question results per Part A category
+    marks_lost_by_cat: Dict[str, float] = {cat: 0.0 for cat in PART_A_CATEGORIES}
+    for att in part_a_attempts or []:
+        tb = att.get("topic_breakdown") or {}
+        for cat, st in tb.items():
+            if cat in marks_lost_by_cat:
+                marks_lost_by_cat[cat] = round(
+                    marks_lost_by_cat[cat] + float(st.get("marks_lost") or 0.0), 2
+                )
+
+    present_gk = build_present_gk_overview(part_a_progress or {})
 
     # Merge Part A progress map + any extra graded answers inside part_a_attempts
     merged_q: Dict[str, Dict[str, str]] = {}
@@ -270,42 +298,82 @@ def compute_section_readiness(
         "part_a_topics": part_a_topics,
         "part_b_topics": part_b_topics,
         "summary": summary,
+        "marks_lost_by_cat": marks_lost_by_cat,
+        "present_gk": present_gk,
+        "cbt_count": len(part_a_attempts or []),
+        "manual_weak_names": sorted(manual_weak_names),
     }
 
 
-def generate_daily_tasks(
+def _resolve_closer_exam(target_exams: str, days_ceed: Optional[int], days_nift: Optional[int]) -> tuple[str, Optional[int]]:
+    if target_exams == "ceed":
+        return "CEED", days_ceed
+    if target_exams == "nift":
+        return "NIFT", days_nift
+    if days_ceed is not None and days_nift is not None:
+        if days_nift >= 0 and (days_ceed < 0 or days_nift <= days_ceed):
+            return "NIFT", days_nift
+        if days_ceed >= 0:
+            return "CEED", days_ceed
+    if days_nift is not None and days_nift >= 0:
+        return "NIFT", days_nift
+    if days_ceed is not None and days_ceed >= 0:
+        return "CEED", days_ceed
+    return "NIFT", None
+
+
+def compute_insights_signature(
     profile: StudyPlanProfile,
     readiness: Dict[str, Any],
     plan_date: str,
-    existing_reserved_minutes: int = 0,
-    start_sort_order: int = 0,
-) -> List[StudyPlanTask]:
-    """Build a balanced, editable daily study checklist fitted to user hours & weak/unassessed topics."""
+) -> str:
+    """Deterministic fingerprint of all readiness/insight signals driving Today's score-maximizing plan."""
+    marks_lost = readiness.get("marks_lost_by_cat") or {}
+    gk = readiness.get("present_gk") or {}
+    payload = {
+        "plan_date": plan_date[:10],
+        "hours": round(float(profile.daily_hours or 3.0), 2),
+        "target_exams": profile.target_exams or "both",
+        "ceed_date": profile.ceed_date or "",
+        "nift_date": profile.nift_date or "",
+        "manual_weak": readiness.get("manual_weak_names") or [],
+        "cbt_count": int(readiness.get("cbt_count") or 0),
+        "part_a": [
+            (
+                t.category,
+                t.level,
+                t.attempted_count,
+                t.correct_count,
+                t.wrong_count,
+                round(float(marks_lost.get(t.category, 0.0)), 1),
+            )
+            for t in readiness["part_a_topics"]
+        ],
+        "part_b": [
+            (t.category, t.level, t.attempted_count) for t in readiness["part_b_topics"]
+        ],
+        "gk": (
+            int(gk.get("practiced_count") or 0),
+            int(gk.get("correct_count") or 0),
+            [(c.get("cluster"), c.get("practiced"), c.get("correct")) for c in (gk.get("clusters") or [])],
+        ),
+    }
+    raw = json.dumps(payload, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:24]
+
+
+def compute_today_score_strategy(
+    profile: StudyPlanProfile,
+    readiness: Dict[str, Any],
+) -> Dict[str, Any]:
+    """Summarize exact GAT & CAT score-maximization levers for Today based on live Insights."""
     target_exams = profile.target_exams or "both"
     summary: ReadinessSummary = readiness["summary"]
     days_ceed = summary.days_to_ceed
     days_nift = summary.days_to_nift
-
-    # Decide which exam is closer / primary when target is "both"
-    if target_exams == "ceed":
-        closer_exam = "CEED"
-    elif target_exams == "nift":
-        closer_exam = "NIFT"
-    else:
-        if days_ceed is not None and days_nift is not None:
-            if days_ceed >= 0 and (days_nift < 0 or days_ceed <= days_nift):
-                closer_exam = "CEED"
-            else:
-                closer_exam = "NIFT"
-        elif days_ceed is not None and days_ceed >= 0:
-            closer_exam = "CEED"
-        elif days_nift is not None and days_nift >= 0:
-            closer_exam = "NIFT"
-        else:
-            closer_exam = "CEED"
-
-    total_budget = max(30, int(round(profile.daily_hours * 60)))
-    budget = max(25, total_budget - max(0, existing_reserved_minutes))
+    closer_exam, closer_days = _resolve_closer_exam(target_exams, days_ceed, days_nift)
+    marks_lost_by_cat: Dict[str, float] = readiness.get("marks_lost_by_cat") or {}
+    present_gk: Dict[str, Any] = readiness.get("present_gk") or {}
 
     part_a_topics: List[TopicReadinessItem] = [
         t for t in readiness["part_a_topics"] if t.relevant_to_target
@@ -323,19 +391,163 @@ def generate_daily_tasks(
             return 2
         return 0 if rel == target_exams.upper() else 1
 
-    part_a_unassessed = sorted(
+    pa_weak = sorted(
+        [t for t in part_a_topics if t.level == "weak"],
+        key=lambda t: (-marks_lost_by_cat.get(t.category, 0.0), _exam_sort_boost(t.exam_relevance), t.accuracy if t.accuracy is not None else 0.0),
+    )
+    pa_unassessed = sorted(
         [t for t in part_a_topics if t.level == "unassessed"],
+        key=lambda t: (_exam_sort_boost(t.exam_relevance), -_PART_A_SCORE_WEIGHT.get(t.category, 1.0), t.attempted_count),
+    )
+    pa_mod = sorted(
+        [t for t in part_a_topics if t.level == "moderate"],
+        key=lambda t: (_exam_sort_boost(t.exam_relevance), -_PART_A_SCORE_WEIGHT.get(t.category, 1.0), t.accuracy if t.accuracy is not None else 60.0),
+    )
+    pb_weak = sorted(
+        [t for t in part_b_topics if t.level == "weak"],
         key=lambda t: (_exam_sort_boost(t.exam_relevance), t.attempted_count),
     )
+    pb_unassessed = sorted(
+        [t for t in part_b_topics if t.level == "unassessed"],
+        key=lambda t: (_exam_sort_boost(t.exam_relevance), t.category),
+    )
+    pb_mod = sorted(
+        [t for t in part_b_topics if t.level == "moderate"],
+        key=lambda t: (t.attempted_count, _exam_sort_boost(t.exam_relevance)),
+    )
+
+    is_exam_day = (days_nift == 0 and target_exams in ("nift", "both")) or (
+        days_ceed == 0 and target_exams in ("ceed", "both")
+    )
+    is_exam_eve = not is_exam_day and (
+        (days_nift == 1 and target_exams in ("nift", "both"))
+        or (days_ceed == 1 and target_exams in ("ceed", "both"))
+    )
+
+    if is_exam_day:
+        phase = f"{closer_exam} Exam Day"
+        headline = f"Protect Focus & Negative Marks for {closer_exam}"
+    elif is_exam_eve:
+        phase = "Final Revision & Taper"
+        headline = f"{closer_exam} Exam Eve — Saved Mistakes & Light Polish"
+    elif closer_days is not None and closer_days <= 10:
+        phase = "Final High-Yield Sprint"
+        headline = f"Max-Score Push ({closer_exam} in {closer_days}d): Plug Leaks & Lock GK/CAT"
+    elif pa_weak:
+        phase = "Weak-Area Remediation"
+        headline = f"Recover Lost GAT Marks & Push Weak Topics Above 75%"
+    elif pa_unassessed:
+        phase = "Calibrate & Baseline"
+        headline = f"Map {len(pa_unassessed)} Uncalibrated Section{'s' if len(pa_unassessed) != 1 else ''} in 10m Sprints"
+    else:
+        phase = "Competence & Speed"
+        headline = "Convert 60–75% Sections into 80%+ Positive Net Score"
+
+    # Concrete GAT lever
+    top_pa = pa_weak[0] if pa_weak else (pa_unassessed[0] if pa_unassessed else (pa_mod[0] if pa_mod else None))
+    gk_left = max(0, int(present_gk.get("total_present_gk") or 0) - int(present_gk.get("practiced_count") or 0))
+    if is_exam_day:
+        gat_focus = "Skim saved bookmarks only; skip doubtful MCQs to protect -0.25 / -1 negative marks."
+    elif is_exam_eve:
+        gat_focus = "Review Saved wrong answers + flash-scan Current GK (2026–27) without heavy drills."
+    elif top_pa and top_pa.level == "weak":
+        loss = marks_lost_by_cat.get(top_pa.category, 0.0)
+        loss_txt = f" (-{loss} marks lost in CBT)" if loss > 0 else ""
+        gat_focus = f"Prioritizing {top_pa.category} ({top_pa.accuracy:.0f}% acc{loss_txt}) + {gk_left} Current GK Qs left." if gk_left > 0 else f"Prioritizing {top_pa.category} ({top_pa.accuracy:.0f}% acc{loss_txt}) to turn negative leaks positive."
+    elif top_pa and top_pa.level == "unassessed":
+        gat_focus = f"Calibrate {top_pa.category} (10m) to remove blind spots" + (f" & capture {gk_left} high-yield Present GK Qs." if gk_left > 0 else ".")
+    elif gk_left > 0 and target_exams in ("nift", "both"):
+        gat_focus = f"Push Moderate topics above 80% + complete {gk_left} Current GK (2026–27) rapid-score Qs."
+    elif top_pa:
+        gat_focus = f"Sharpen {top_pa.category} ({top_pa.accuracy:.0f}% -> 80%+) under 80s exam pacing."
+    else:
+        gat_focus = "All calibrated GAT topics are >= 75%; maintain speed via timed 1-Hr CBT mocks."
+
+    # Concrete CAT / Part B lever
+    top_pb = pb_weak[0] if pb_weak else (pb_unassessed[0] if pb_unassessed else (pb_mod[0] if pb_mod else (part_b_topics[0] if part_b_topics else None)))
+    if is_exam_day:
+        cat_focus = "Warm up strokes for 5 mins; read prompt constraints twice & manage sheet time strictly."
+    elif top_pb:
+        spec_hint = next(
+            (s["skill_hint"] for s in PART_B_PLAN_CATEGORIES if s["category"] == top_pb.category),
+            "Clear perspective, proportions & 3 functional callouts",
+        )
+        cat_focus = f"Target {top_pb.category} ({spec_hint})."
+    else:
+        cat_focus = "Daily timed sheet + photo upload to lock speed and callout clarity."
+
+    return {
+        "phase": phase,
+        "headline": headline,
+        "gat_focus": gat_focus,
+        "cat_focus": cat_focus,
+        "closer_exam": closer_exam,
+        "closer_days": closer_days,
+    }
+
+
+def generate_daily_tasks(
+    profile: StudyPlanProfile,
+    readiness: Dict[str, Any],
+    plan_date: str,
+    existing_reserved_minutes: int = 0,
+    start_sort_order: int = 0,
+    completed_keys: Optional[Set[str]] = None,
+) -> List[StudyPlanTask]:
+    """Build an insights-driven, score-maximizing daily checklist fitted to user hours & exam proximity."""
+    target_exams = profile.target_exams or "both"
+    summary: ReadinessSummary = readiness["summary"]
+    days_ceed = summary.days_to_ceed
+    days_nift = summary.days_to_nift
+    closer_exam, closer_days = _resolve_closer_exam(target_exams, days_ceed, days_nift)
+
+    marks_lost_by_cat: Dict[str, float] = readiness.get("marks_lost_by_cat") or {}
+    present_gk: Dict[str, Any] = readiness.get("present_gk") or {}
+    strategy = compute_today_score_strategy(profile, readiness)
+
+    total_budget = max(30, int(round(profile.daily_hours * 60)))
+    budget = max(15, total_budget - max(0, existing_reserved_minutes))
+
+    done_keys = completed_keys or set()
+
+    part_a_topics: List[TopicReadinessItem] = [
+        t for t in readiness["part_a_topics"] if t.relevant_to_target
+    ]
+    part_b_topics: List[TopicReadinessItem] = [
+        t for t in readiness["part_b_topics"] if t.relevant_to_target
+    ]
+
+    def _exam_sort_boost(rel: str) -> int:
+        if target_exams == "both":
+            if rel == closer_exam:
+                return 0
+            if rel == "BOTH":
+                return 1
+            return 2
+        return 0 if rel == target_exams.upper() else 1
+
+    def _roi_key_pa(t: TopicReadinessItem) -> float:
+        w = _PART_A_SCORE_WEIGHT.get(t.category, 1.0)
+        loss = float(marks_lost_by_cat.get(t.category, 0.0))
+        acc_gap = max(0.0, 80.0 - (t.accuracy if t.accuracy is not None else 45.0))
+        return -(loss * 4.0 + acc_gap * w)
+
     part_a_weak = sorted(
         [t for t in part_a_topics if t.level == "weak"],
-        key=lambda t: (t.accuracy if t.accuracy is not None else 0.0, _exam_sort_boost(t.exam_relevance)),
+        key=lambda t: (_roi_key_pa(t), _exam_sort_boost(t.exam_relevance)),
+    )
+    part_a_unassessed = sorted(
+        [t for t in part_a_topics if t.level == "unassessed"],
+        key=lambda t: (_exam_sort_boost(t.exam_relevance), -_PART_A_SCORE_WEIGHT.get(t.category, 1.0), t.attempted_count),
     )
     part_a_moderate = sorted(
         [t for t in part_a_topics if t.level == "moderate"],
-        key=lambda t: (t.accuracy if t.accuracy is not None else 60.0, _exam_sort_boost(t.exam_relevance)),
+        key=lambda t: (_roi_key_pa(t), _exam_sort_boost(t.exam_relevance)),
     )
-    part_a_strong = [t for t in part_a_topics if t.level == "strong"]
+    part_a_strong = sorted(
+        [t for t in part_a_topics if t.level == "strong"],
+        key=lambda t: (_exam_sort_boost(t.exam_relevance), t.attempted_count),
+    )
 
     part_b_weak = sorted(
         [t for t in part_b_topics if t.level == "weak"],
@@ -352,7 +564,7 @@ def generate_daily_tasks(
 
     now = datetime.utcnow().isoformat() + "Z"
     tasks: List[StudyPlanTask] = []
-    used_categories: set[str] = set()
+    used_categories: set[str] = set(done_keys)
 
     def _add(
         title: str,
@@ -391,45 +603,155 @@ def generate_daily_tasks(
         if category:
             used_categories.add(f"{track}:{category}")
 
-    # 1. Calibrate unassessed Part A topic (strictly 10 past Qs under 10m)
-    if part_a_unassessed and budget >= 10:
-        pick = part_a_unassessed[0]
-        ex = _pick_exam_tag(pick.exam_relevance, target_exams, closer_exam)
-        _add(
-            title=f"Calibrate (10 Qs • 10m): {pick.category}",
-            track="part_a",
-            exam=ex,
-            category=pick.category,
-            minutes=10,
-            questions=10,
-            action_type="part_a_drill",
-            is_diagnostic=True,
-            notes=f"Unassessed ({pick.attempted_count}/3 graded Qs). Solve 10 non-2027 past-paper Qs under 10 mins for full calibration analysis.",
-        )
+    is_exam_day = strategy["phase"].endswith("Exam Day")
+    is_exam_eve = strategy["phase"] == "Final Revision & Taper"
 
-    # 2. Weak Part A remediation drill (10 Qs)
-    if part_a_weak and budget >= 20:
-        pick = part_a_weak[0]
-        ex = _pick_exam_tag(pick.exam_relevance, target_exams, closer_exam)
+    if is_exam_day:
+        if "custom:Exam Readiness" not in used_categories:
+            _add(
+                title=f"15-Min Light Visual & Formula Warm-Up before {closer_exam}",
+                track="custom",
+                exam=closer_exam,
+                category="Exam Readiness",
+                minutes=15,
+                questions=0,
+                action_type="custom",
+                is_diagnostic=False,
+                notes="Zero cramming — skim Saved bookmarks, verify negative-marking cutoffs & keep your hand loose.",
+            )
+        return tasks
+
+    if is_exam_eve:
+        if "part_a:Saved Questions" not in used_categories and budget >= 20:
+            _add(
+                title="Review Saved Mistakes & High-Yield Formulas",
+                track="part_a",
+                exam=closer_exam,
+                category="Saved Questions",
+                minutes=min(30, budget),
+                questions=15,
+                action_type="part_a_drill",
+                is_diagnostic=False,
+                notes="Open Saved tab and eliminate repeat mistakes without fatiguing yourself before tomorrow.",
+            )
+        if closer_exam == "NIFT" and budget >= 15 and "gk:Present-Context GK" not in used_categories:
+            _add(
+                title="Current GK (2026–27) Rapid Flash Scan",
+                track="gk",
+                exam="NIFT",
+                category="Present-Context GK",
+                minutes=min(20, budget),
+                questions=10,
+                action_type="current_gk",
+                is_diagnostic=False,
+                notes="Final memory refresh of GI tags, recent UNESCO sites, literary/design awards & Summits.",
+            )
+        first_sketch = (part_b_weak + part_b_unassessed + part_b_moderate + part_b_topics)[0] if part_b_topics else None
+        if first_sketch and budget >= 20 and f"part_b:{first_sketch.category}" not in used_categories:
+            _add(
+                title=f"Confidence Sketch ({closer_exam}): Light Warmup ({first_sketch.category})",
+                track="part_b",
+                exam=closer_exam,
+                category=first_sketch.category,
+                minutes=min(25, budget),
+                questions=1,
+                action_type="part_b_sketch",
+                is_diagnostic=False,
+                notes="1 clean, relaxed sheet focusing on line confidence & 3 legible callout labels.",
+            )
+        return tasks
+
+    # Check if Present-Context GK still has unpracticed items (high-yield GAT marks!)
+    gk_clusters = present_gk.get("clusters") or []
+    gk_remaining = max(0, int(present_gk.get("total_present_gk") or 0) - int(present_gk.get("practiced_count") or 0))
+    least_gk_cluster = (
+        sorted(gk_clusters, key=lambda c: (int(c.get("practiced") or 0), -int(c.get("total") or 0)))[0]["cluster"]
+        if gk_clusters
+        else "Crafts & GI Tags"
+    )
+
+    # 1. Highest-ROI Leak Fix FIRST during Final Sprint or whenever Weak topics exist with high marks lost
+    first_weak = next((t for t in part_a_weak if f"part_a:{t.category}" not in used_categories), None)
+    first_unassessed = next((t for t in part_a_unassessed if f"part_a:{t.category}" not in used_categories), None)
+
+    is_high_yield_sprint = closer_days is not None and closer_days <= 14
+
+    if is_high_yield_sprint and first_weak and budget >= 20:
+        ex = _pick_exam_tag(first_weak.exam_relevance, target_exams, closer_exam)
+        loss = marks_lost_by_cat.get(first_weak.category, 0.0)
+        loss_note = f"-{loss} marks lost in CBT. " if loss > 0 else ""
         _add(
-            title=f"Strengthen Weak Topic (10 Qs): {pick.category}",
+            title=f"Fix Score Leak (10 Qs): {first_weak.category}",
             track="part_a",
             exam=ex,
-            category=pick.category,
+            category=first_weak.category,
             minutes=20,
             questions=10,
             action_type="part_a_drill",
             is_diagnostic=False,
-            notes=f"Prioritized because accuracy is {pick.accuracy:.0f}%. Aim for >= 75% carefully reading explanations.",
+            notes=f"{loss_note}Accuracy is {first_weak.accuracy:.0f}%. Aim for >= 80% and skip doubtful guesses to convert negative marks into net gain.",
         )
 
-    # 3. Primary Part B / CAT Sketch Task (always include sketching + photo upload!)
+    # 2. Calibrate top ROI unassessed Part A topic (strictly 10 past Qs under 10m)
+    if first_unassessed and budget >= 10 and f"part_a:{first_unassessed.category}" not in used_categories:
+        ex = _pick_exam_tag(first_unassessed.exam_relevance, target_exams, closer_exam)
+        _add(
+            title=f"Calibrate (10 Qs • 10m): {first_unassessed.category}",
+            track="part_a",
+            exam=ex,
+            category=first_unassessed.category,
+            minutes=10,
+            questions=10,
+            action_type="part_a_drill",
+            is_diagnostic=True,
+            notes=f"Unassessed ({first_unassessed.attempted_count}/3 graded Qs). Solve 10 non-2027 past Qs under 10 mins to unlock full score diagnostics.",
+        )
+
+    # 3. Non-sprint Weak Part A remediation (if not already added above)
+    if not is_high_yield_sprint:
+        rem_weak = next((t for t in part_a_weak if f"part_a:{t.category}" not in used_categories), None)
+        if rem_weak and budget >= 20:
+            ex = _pick_exam_tag(rem_weak.exam_relevance, target_exams, closer_exam)
+            loss = marks_lost_by_cat.get(rem_weak.category, 0.0)
+            loss_note = f"-{loss} marks lost in CBT. " if loss > 0 else ""
+            _add(
+                title=f"Strengthen Weak Topic (10 Qs): {rem_weak.category}",
+                track="part_a",
+                exam=ex,
+                category=rem_weak.category,
+                minutes=20,
+                questions=10,
+                action_type="part_a_drill",
+                is_diagnostic=False,
+                notes=f"{loss_note}Accuracy is {rem_weak.accuracy:.0f}%. Aim for >= 80% carefully reading explanations.",
+            )
+
+    # 4. Present-Context GK (2026-27) fast-score sprint when NIFT GAT matters & items remain
+    if (
+        target_exams in ("nift", "both")
+        and gk_remaining > 0
+        and budget >= 15
+        and "gk:Present-Context GK" not in used_categories
+    ):
+        _add(
+            title=f"Current GK (2026–27): {least_gk_cluster} ({min(10, gk_remaining)} Qs)",
+            track="gk",
+            exam="NIFT",
+            category="Present-Context GK",
+            minutes=15,
+            questions=min(10, gk_remaining),
+            action_type="current_gk",
+            is_diagnostic=False,
+            notes=f"{gk_remaining}/{present_gk.get('total_present_gk', 30)} current-context GK items left. Fastest free-marks ROI in NIFT GAT.",
+        )
+
+    # 5. Primary Part B / CAT Sketch Task (always include sketching + photo upload!)
     sketch_pool = part_b_weak + part_b_unassessed + part_b_moderate + part_b_topics
-    first_sketch = sketch_pool[0] if sketch_pool else None
+    first_sketch = next((t for t in sketch_pool if f"part_b:{t.category}" not in used_categories), None)
     if first_sketch and budget >= 25:
         sketch_min = 30 if budget >= 45 else 25
         ex = _pick_exam_tag(first_sketch.exam_relevance, target_exams, closer_exam)
-        medium_note = "HB pencil linework & tonal shading" if ex == "CEED" else "dry colours & clear callout notes"
+        medium_note = "HB pencil linework, proportions & tonal shading" if ex == "CEED" else "dry colours, dynamic layout & 3 callout notes"
         status_reason = (
             "flagged weak — re-practice on paper and upload photo"
             if first_sketch.level == "weak"
@@ -446,15 +768,15 @@ def generate_daily_tasks(
             questions=1,
             action_type="part_b_sketch",
             is_diagnostic=(first_sketch.level == "unassessed"),
-            notes=f"Use {medium_note}. {first_sketch.category} is {status_reason}.",
+            notes=f"CAT/Part B mark maximizer: use {medium_note}. {first_sketch.category} is {status_reason}.",
         )
 
-    # 4. If budget >= 60m remaining (2+ hr sessions), include a second Part A calibration/drill
-    if budget >= 60:
+    # 6. If budget >= 55m remaining (2+ hr sessions), include another high-ROI Weak/Moderate/Calibrate Part A drill
+    if budget >= 55:
         second_pa = next(
             (
                 t
-                for t in (part_a_weak[1:] + part_a_unassessed[1:] + part_a_moderate)
+                for t in (part_a_weak + part_a_unassessed + part_a_moderate)
                 if f"part_a:{t.category}" not in used_categories
             ),
             None,
@@ -466,7 +788,7 @@ def generate_daily_tasks(
                 title=(
                     f"Calibrate (10 Qs • 10m): {second_pa.category}"
                     if is_diag
-                    else f"Topic Drill (10 Qs): {second_pa.category}"
+                    else f"Push Above 80% (10 Qs): {second_pa.category}"
                 ),
                 track="part_a",
                 exam=ex,
@@ -478,8 +800,8 @@ def generate_daily_tasks(
                 notes=second_pa.note,
             )
 
-    # 5. For 2.5h+ budgets, add a 1-Hr CBT Mock (closer exam) or Part B Mini-Mock
-    if budget >= 75:
+    # 7. For 2.5h+ sessions, add a 1-Hr CBT Mock (closer exam) for full scoring stamina
+    if budget >= 75 and "cbt:Full Mock" not in used_categories:
         _add(
             title=f"1-Hr {closer_exam} Part A Timed CBT Mock",
             track="cbt",
@@ -489,10 +811,10 @@ def generate_daily_tasks(
             questions=40 if closer_exam == "NIFT" else 44,
             action_type="part_a_cbt",
             is_diagnostic=False,
-            notes=f"Exam stamina simulation under real {closer_exam} marking & timer pressure.",
+            notes=f"Exam stamina simulation under real {closer_exam} negative-marking rules (+1/-0.25 NIFT or CEED NAT/MSQ/MCQ).",
         )
 
-    # 6. Second distinct sketch task (contrasting exam when target_exams == 'both')
+    # 8. Second distinct sketch task (contrasting exam when target_exams == 'both')
     second_sketch = next(
         (
             t
@@ -523,14 +845,14 @@ def generate_daily_tasks(
             questions=1,
             action_type="part_b_sketch",
             is_diagnostic=(second_sketch.level == "unassessed"),
-            notes=f"Balanced cross-exam sheet practice ({second_sketch.category}). Draw on paper and attach to your Sketchbook.",
+            notes=f"Cross-exam sheet practice ({second_sketch.category}). Draw on paper and attach to your Sketchbook.",
         )
 
-    # 7. Fill remaining >= 15m with third unassessed calibration or strong speed review
+    # 9. Fill remaining >= 10m with next unassessed calibration or moderate/strong accuracy lock
     extra_pa = next(
         (
             t
-            for t in (part_a_unassessed + part_a_moderate + part_a_strong)
+            for t in (part_a_weak + part_a_unassessed + part_a_moderate + part_a_strong)
             if f"part_a:{t.category}" not in used_categories
         ),
         None,
@@ -829,6 +1151,7 @@ def compute_readiness_insights(
     gk_clusters = [c["cluster"] for c in present_gk["clusters"]] or ["Crafts & GI Tags", "Awards & Culture"]
 
     roadmap: List[Dict[str, Any]] = []
+    strategy_today = compute_today_score_strategy(profile, readiness)
     cal_cursor = 0
     weak_cursor = 0
     mod_cursor = 0
@@ -855,7 +1178,31 @@ def compute_readiness_insights(
         blocks: List[Dict[str, Any]] = []
         rem = budget_mins
 
-        if is_nift_day or is_ceed_day:
+        if d_idx == 0:
+            today_tasks = generate_daily_tasks(profile, readiness, cur_day.isoformat())
+            phase = strategy_today["phase"]
+            headline = strategy_today["headline"]
+            goal = f"GAT: {strategy_today['gat_focus']} | CAT: {strategy_today['cat_focus']}"
+            for t in today_tasks:
+                blocks.append(
+                    {
+                        "track": t.track,
+                        "exam": t.exam,
+                        "category": t.category or t.title,
+                        "title": t.title,
+                        "minutes": t.target_minutes,
+                        "action_hint": t.notes,
+                    }
+                )
+                if t.track == "part_a" and t.is_diagnostic:
+                    cal_cursor += 1
+                elif t.track == "part_a":
+                    weak_cursor += 1
+                elif t.track == "part_b":
+                    pb_cursor += 1
+                elif t.track == "gk":
+                    gk_cursor += 1
+        elif is_nift_day or is_ceed_day:
             ex_name = "NIFT" if is_nift_day else "CEED"
             phase = f"{ex_name} Exam Day"
             headline = f"Execute Calmly: {ex_name} Test Day"

@@ -47,6 +47,7 @@ interface TodayPlannerProps {
   taxonomy: TaxonomyData;
   profileCode?: string;
   refreshTrigger?: number;
+  isVisible?: boolean;
   onLaunchPartADrill: (
     category: string,
     taskId?: string,
@@ -89,6 +90,7 @@ export const TodayPlanner: React.FC<TodayPlannerProps> = ({
   taxonomy,
   profileCode,
   refreshTrigger = 0,
+  isVisible = true,
   onLaunchPartADrill,
   onLaunchPartACBT,
   onLaunchSketchTask,
@@ -143,7 +145,7 @@ export const TodayPlanner: React.FC<TodayPlannerProps> = ({
   const [uploadingSketch, setUploadingSketch] = useState(false);
   const sketchInputRef = useRef<HTMLInputElement>(null);
 
-  const syncFromServer = async () => {
+  const syncFromServer = async (preferDirectGet = false) => {
     setError(null);
     const rawCached = loadLocalStudyPlan(activeProfileCode);
     const cached =
@@ -152,7 +154,7 @@ export const TodayPlanner: React.FC<TodayPlannerProps> = ({
         : rawCached;
     try {
       let data: StudyPlanTodayResponse;
-      if (cached && cached.plan_date === todayStr && cached.tasks.length > 0) {
+      if (!preferDirectGet && cached && cached.plan_date === todayStr && cached.tasks.length > 0) {
         data = await api.syncStudyPlan({
           plan_date: todayStr,
           profile: cached.profile,
@@ -166,6 +168,9 @@ export const TodayPlanner: React.FC<TodayPlannerProps> = ({
       setCustomHours(String(data.profile.daily_hours));
       setCeedDateInput(data.profile.ceed_date || '2027-01-17');
       setNiftDateInput(data.profile.nift_date || '2027-01-10');
+      if (data.auto_synced_from_insights) {
+        setStatusMsg('Plan dynamically updated from your latest Readiness Insights to maximize GAT & CAT score.');
+      }
     } catch (err) {
       if (cached) {
         setPlan(cached);
@@ -179,9 +184,16 @@ export const TodayPlanner: React.FC<TodayPlannerProps> = ({
   };
 
   useEffect(() => {
-    syncFromServer();
+    syncFromServer(refreshTrigger > 0);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeProfileCode, refreshTrigger]);
+
+  useEffect(() => {
+    if (isVisible) {
+      void syncFromServer(true);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isVisible]);
 
   const commitPlanState = (next: StudyPlanTodayResponse) => {
     setPlan(next);
@@ -375,6 +387,10 @@ export const TodayPlanner: React.FC<TodayPlannerProps> = ({
       });
       return;
     }
+    if (task.action_type === 'current_gk') {
+      onNavigate('current_gk');
+      return;
+    }
     if (task.action_type === 'part_b_mock') {
       onNavigate('simulator');
     }
@@ -562,6 +578,48 @@ export const TodayPlanner: React.FC<TodayPlannerProps> = ({
         </div>
       )}
 
+      {/* Insights-Driven Max Score Strategy Banner */}
+      {plan?.strategy_headline && (
+        <section className="rounded-[16px] border border-[#111111]/15 bg-[#faf9f7] p-4 sm:p-5 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[10.5px] font-mono-exam font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#111111] text-white">
+                {plan.strategy_phase || 'Adaptive Strategy'}
+              </span>
+              <span className="text-[11px] font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+                Auto-Synced with Insights
+              </span>
+              <span className="text-sm font-bold text-[#111111]">{plan.strategy_headline}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigate('insights')}
+              className="text-xs font-bold text-[#df2924] hover:underline cursor-pointer shrink-0"
+            >
+              Readiness &amp; Graphs →
+            </button>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+            {plan.gat_focus && (
+              <div className="bg-white border border-[#dddddd] rounded-[10px] px-3.5 py-2.5">
+                <div className="text-[10px] font-mono-exam uppercase tracking-wider text-[#666666] font-bold">
+                  GAT / Part A Score Maximizer
+                </div>
+                <div className="text-[#111111] font-medium mt-0.5">{plan.gat_focus}</div>
+              </div>
+            )}
+            {plan.cat_focus && (
+              <div className="bg-white border border-[#dddddd] rounded-[10px] px-3.5 py-2.5">
+                <div className="text-[10px] font-mono-exam uppercase tracking-wider text-[#666666] font-bold">
+                  CAT / Part B Score Maximizer
+                </div>
+                <div className="text-[#111111] font-medium mt-0.5">{plan.cat_focus}</div>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
+
       {/* Time Budget & Exam Controls Bar */}
       <section className="juice-builder p-5 sm:p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
@@ -707,7 +765,7 @@ export const TodayPlanner: React.FC<TodayPlannerProps> = ({
               Your Topic Strengths &amp; Calibration
             </h2>
             <p className="text-xs text-[#666666]">
-              Evaluated from your past Part A accuracy (`3+` Qs/topic) &amp; completed sketches (`1+`/skill).
+              Evaluated from your past Part A accuracy (3+ Qs/topic) &amp; completed sketches (1+/skill).
             </p>
           </div>
 
@@ -1086,7 +1144,9 @@ export const TodayPlanner: React.FC<TodayPlannerProps> = ({
                                 ? 'Part A'
                                 : task.track === 'cbt'
                                   ? '1-Hr CBT'
-                                  : 'Custom'}
+                                  : task.track === 'gk'
+                                    ? 'Current GK'
+                                    : 'Custom'}
                           </span>
                           {task.is_diagnostic && (
                             <span className="text-[10.5px] font-bold px-2 py-0.5 rounded bg-amber-100 border border-amber-300 text-amber-950">

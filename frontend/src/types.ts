@@ -826,12 +826,12 @@ export interface StudyPlanTask {
   profile_code: string;
   plan_date: string;
   title: string;
-  track: 'part_a' | 'part_b' | 'cbt' | 'custom';
+  track: 'part_a' | 'part_b' | 'cbt' | 'gk' | 'custom';
   exam: string;
   category: string;
   target_minutes: number;
   target_questions: number;
-  action_type: 'part_a_drill' | 'part_b_sketch' | 'part_a_cbt' | 'part_b_mock' | 'custom';
+  action_type: 'part_a_drill' | 'part_b_sketch' | 'part_a_cbt' | 'part_b_mock' | 'current_gk' | 'custom';
   is_diagnostic: boolean;
   status: StudyTaskStatus;
   source: 'auto' | 'manual';
@@ -848,6 +848,11 @@ export interface StudyPlanTodayResponse {
   part_b_topics: TopicReadinessItem[];
   readiness_summary: ReadinessSummary;
   tasks: StudyPlanTask[];
+  strategy_phase?: string;
+  strategy_headline?: string;
+  gat_focus?: string;
+  cat_focus?: string;
+  auto_synced_from_insights?: boolean;
 }
 
 export type SavedItemType = 'part_a' | 'historical' | 'dna';

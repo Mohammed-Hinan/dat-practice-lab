@@ -1406,6 +1406,73 @@ def test_no_hindi_no_missing_visuals_and_new_insights_and_present_gk_endpoints(t
     assert len(ins_data["executive_insights"]) >= 1
 
 
+def test_today_plan_dynamically_adapts_to_insights_and_preserves_custom_edits(tmp_path: Path):
+    db = Database(tmp_path / "dynamic_today.db")
+    client = _make_authed_client(create_app(db_instance=db))
+
+    # 1. Initial load creates Today plan + score strategy
+    t1 = client.get("/api/study-plan/today?date=2026-12-31").json()
+    assert t1["strategy_phase"]
+    assert t1["gat_focus"]
+    assert t1["cat_focus"]
+    assert t1["auto_synced_from_insights"] is False
+    assert any(t["action_type"] == "current_gk" for t in t1["tasks"])
+
+    # Customize one task's minutes (should promote it to manual & preserve it) and delete one if >=2 tasks
+    first_id = t1["tasks"][0]["id"]
+    patched = client.patch(
+        f"/api/study-plan/tasks/{first_id}",
+        json={"target_minutes": 42},
+    ).json()
+    assert patched["source"] == "manual"
+    assert patched["target_minutes"] == 42
+
+    # 2. Record a weak Part A streak (0/4 on Quantitative & Mathematical Ability) + CBT attempt with marks_lost
+    prog_items = [
+        {
+            "question_id": f"q-quant-{i}",
+            "category": "Quantitative & Mathematical Ability",
+            "status": "wrong",
+            "last_answer": "A",
+        }
+        for i in range(4)
+    ]
+    assert client.post("/api/part-a/progress", json={"items": prog_items}).status_code == 200
+    assert client.post(
+        "/api/attempts",
+        json={
+            "question_title": "CAT Product Sketch Drill",
+            "category": "Product sketch",
+            "programme_tags": ["Product Design"],
+            "time_allocated_minutes": 30,
+            "time_spent_seconds": 1200,
+            "self_difficulty": "Hard",
+            "status": "completed",
+        },
+    ).status_code == 200
+
+    # 3. Fetching Today plan automatically detects insight change & rebalances untouched pending auto tasks
+    t2 = client.get("/api/study-plan/today?date=2026-12-31").json()
+    assert t2["auto_synced_from_insights"] is True
+    # User-edited task (42 min) is preserved untouched
+    kept_custom = [t for t in t2["tasks"] if t["id"] == first_id]
+    assert len(kept_custom) == 1
+    assert kept_custom[0]["target_minutes"] == 42
+    # Weak Quant topic is now explicitly targeted in the refreshed plan & strategy
+    assert "Quantitative" in t2["gat_focus"]
+    assert any(t["category"] == "Quantitative & Mathematical Ability" for t in t2["tasks"])
+
+    # 4. Deleting a pending auto task without further insight changes stays deleted on next fetch
+    auto_tasks = [t for t in t2["tasks"] if t["source"] == "auto"]
+    if auto_tasks:
+        del_id = auto_tasks[-1]["id"]
+        assert client.delete(f"/api/study-plan/tasks/{del_id}").status_code == 200
+        t3 = client.get("/api/study-plan/today?date=2026-12-31").json()
+        assert t3["auto_synced_from_insights"] is False
+        assert all(t["id"] != del_id for t in t3["tasks"])
+
+
+
 
 
 

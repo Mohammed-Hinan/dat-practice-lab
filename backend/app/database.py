@@ -488,6 +488,15 @@ class Database:
                 conn.execute(
                     "ALTER TABLE part_a_attempts ADD COLUMN topic_breakdown TEXT NOT NULL DEFAULT '{}'"
                 )
+            study_prof_cols = self._table_columns(conn, "study_plan_profiles")
+            if "last_plan_date" not in study_prof_cols:
+                conn.execute(
+                    "ALTER TABLE study_plan_profiles ADD COLUMN last_plan_date TEXT NOT NULL DEFAULT ''"
+                )
+            if "last_insights_sig" not in study_prof_cols:
+                conn.execute(
+                    "ALTER TABLE study_plan_profiles ADD COLUMN last_insights_sig TEXT NOT NULL DEFAULT ''"
+                )
             if "question_results" not in attempt_cols:
                 conn.execute(
                     "ALTER TABLE part_a_attempts ADD COLUMN question_results TEXT NOT NULL DEFAULT '[]'"
@@ -1464,6 +1473,48 @@ class Database:
             )
         return self.get_study_plan_profile(code)
 
+    def get_study_plan_insights_state(
+        self, profile_code: Optional[str] = None
+    ) -> tuple[str, str]:
+        code = normalize_profile_code(profile_code)
+        with self.connect() as conn:
+            row = conn.execute(
+                "SELECT last_plan_date, last_insights_sig FROM study_plan_profiles WHERE profile_code = ?",
+                (code,),
+            ).fetchone()
+        if not row:
+            return ("", "")
+        return (str(row["last_plan_date"] or ""), str(row["last_insights_sig"] or ""))
+
+    def set_study_plan_insights_state(
+        self, plan_date: str, insights_sig: str, profile_code: Optional[str] = None
+    ) -> None:
+        code = normalize_profile_code(profile_code)
+        prof = self.get_study_plan_profile(code)
+        now = utc_now_iso()
+        with self.connect() as conn:
+            conn.execute(
+                """
+                INSERT INTO study_plan_profiles (
+                    profile_code, daily_hours, target_exams, ceed_date, nift_date, updated_at,
+                    last_plan_date, last_insights_sig
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(profile_code) DO UPDATE SET
+                    last_plan_date = excluded.last_plan_date,
+                    last_insights_sig = excluded.last_insights_sig
+                """,
+                (
+                    code,
+                    float(prof.daily_hours),
+                    prof.target_exams,
+                    prof.ceed_date,
+                    prof.nift_date,
+                    now,
+                    plan_date[:10],
+                    insights_sig,
+                ),
+            )
+
     def _row_to_study_task(self, row: sqlite3.Row) -> StudyPlanTask:
         return StudyPlanTask(
             id=row["id"],
@@ -1609,13 +1660,25 @@ class Database:
             if not row:
                 return None
             cur = self._row_to_study_task(row)
-            merged = cur.model_copy(update=patch.model_dump(exclude_unset=True))
+            patch_dict = patch.model_dump(exclude_unset=True)
+            content_keys = {
+                "title",
+                "track",
+                "exam",
+                "category",
+                "target_minutes",
+                "target_questions",
+                "action_type",
+                "notes",
+            }
+            next_source = "manual" if any(k in patch_dict for k in content_keys) else cur.source
+            merged = cur.model_copy(update={**patch_dict, "source": next_source})
             now = utc_now_iso()
             conn.execute(
                 """
                 UPDATE study_plan_tasks
                 SET title=?, track=?, exam=?, category=?, target_minutes=?, target_questions=?,
-                    action_type=?, status=?, sort_order=?, notes=?, updated_at=?
+                    action_type=?, status=?, source=?, sort_order=?, notes=?, updated_at=?
                 WHERE id=? AND profile_code=?
                 """,
                 (
@@ -1627,6 +1690,7 @@ class Database:
                     merged.target_questions,
                     merged.action_type,
                     merged.status,
+                    merged.source,
                     merged.sort_order,
                     merged.notes,
                     now,

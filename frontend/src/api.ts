@@ -487,12 +487,12 @@ export const api = {
   createStudyPlanTask: (payload: {
     plan_date?: string;
     title: string;
-    track?: 'part_a' | 'part_b' | 'cbt' | 'custom';
+    track?: 'part_a' | 'part_b' | 'cbt' | 'gk' | 'custom';
     exam?: string;
     category?: string;
     target_minutes?: number;
     target_questions?: number;
-    action_type?: 'part_a_drill' | 'part_b_sketch' | 'part_a_cbt' | 'part_b_mock' | 'custom';
+    action_type?: 'part_a_drill' | 'part_b_sketch' | 'part_a_cbt' | 'part_b_mock' | 'current_gk' | 'custom';
     notes?: string;
   }) =>
     request<import('./types').StudyPlanTask>('/study-plan/tasks', {
