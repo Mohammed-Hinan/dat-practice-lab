@@ -51,7 +51,8 @@ interface TodayPlannerProps {
     category: string,
     taskId?: string,
     isDiagnostic?: boolean,
-    targetMinutes?: number
+    targetMinutes?: number,
+    targetExam?: 'CEED' | 'NIFT'
   ) => void;
   onLaunchPartACBT: (exam?: 'CEED' | 'NIFT', taskId?: string, targetMinutes?: number) => void;
   onLaunchSketchTask: (payload: LaunchSketchTaskPayload) => void;
@@ -345,11 +346,13 @@ export const TodayPlanner: React.FC<TodayPlannerProps> = ({
 
   const handleLaunchTask = (task: StudyPlanTask) => {
     if (task.action_type === 'part_a_drill') {
+      const targetEx = task.exam === 'NIFT' ? 'NIFT' : task.exam === 'CEED' ? 'CEED' : undefined;
       onLaunchPartADrill(
         task.category || 'Visualization & Spatial Ability',
         task.id,
         task.is_diagnostic,
-        task.target_minutes
+        task.is_diagnostic ? 10 : task.target_minutes,
+        targetEx
       );
       return;
     }
@@ -744,7 +747,15 @@ export const TodayPlanner: React.FC<TodayPlannerProps> = ({
                 <button
                   key={t.category}
                   type="button"
-                  onClick={() => onLaunchPartADrill(t.category, undefined, true)}
+                  onClick={() =>
+                    onLaunchPartADrill(
+                      t.category,
+                      undefined,
+                      true,
+                      10,
+                      t.exam_relevance === 'NIFT' ? 'NIFT' : t.exam_relevance === 'CEED' ? 'CEED' : undefined
+                    )
+                  }
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[10px] bg-white border border-[#dddddd] hover:border-[#111111] text-xs font-medium text-[#111111] cursor-pointer transition-colors"
                 >
                   <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-900">
@@ -798,7 +809,13 @@ export const TodayPlanner: React.FC<TodayPlannerProps> = ({
                         <button
                           type="button"
                           onClick={() =>
-                            onLaunchPartADrill(t.category, undefined, t.level === 'unassessed')
+                            onLaunchPartADrill(
+                              t.category,
+                              undefined,
+                              t.level === 'unassessed',
+                              t.level === 'unassessed' ? 10 : undefined,
+                              t.exam_relevance === 'NIFT' ? 'NIFT' : t.exam_relevance === 'CEED' ? 'CEED' : undefined
+                            )
                           }
                           className="text-[11px] font-semibold text-[#111111] hover:text-[#df2924] underline cursor-pointer"
                         >

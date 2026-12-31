@@ -83,12 +83,14 @@ def filter_part_a_questions(
     year: Optional[int] = None,
     category: Optional[str] = None,
     include_visual: bool = True,
+    authentic_only: bool = False,
     generated_questions: Optional[List[Dict[str, Any]]] = None,
 ) -> List[Dict[str, Any]]:
     qs: List[Dict[str, Any]] = []
-    if generated_questions:
-        qs.extend(generated_questions)
-    qs.extend(load_part_a_generated_seed())
+    if not authentic_only:
+        if generated_questions:
+            qs.extend(generated_questions)
+        qs.extend(load_part_a_generated_seed())
     if include_visual:
         for paper in load_ceed_visual_papers():
             qs.extend(paper.get("questions", []))
@@ -97,6 +99,15 @@ def filter_part_a_questions(
     for paper in load_nift_full_papers():
         qs.extend(paper.get("questions", []))
     qs.extend(load_part_a_questions())
+
+    if authentic_only:
+        qs = [
+            q
+            for q in qs
+            if not q.get("is_ai_generated")
+            and (q.get("year") is None or int(q.get("year") or 0) < 2027)
+            and not str(q.get("id") or "").startswith(("pred-", "parta-ai-"))
+        ]
 
     if exam and exam.upper() != "ALL":
         qs = [q for q in qs if q["exam"].upper() == exam.upper()]

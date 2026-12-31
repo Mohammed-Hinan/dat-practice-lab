@@ -12,9 +12,9 @@ import {
   ChevronRight,
   ClipboardCheck,
   Clock,
-  Edit3,
   FileText,
   Filter,
+  Flag,
   HelpCircle,
   History,
   Image as ImageIcon,
@@ -44,6 +44,7 @@ import {
   toggleLocalSavedItem,
 } from '../api';
 import { FrostedDigitalClock } from './ui/frosted-digital-clock';
+import { CalibrationAnalysisReport } from './CalibrationAnalysisReport';
 import { useActiveTimer } from '../context/ActiveTimerContext';
 import type {
   PartAAttemptRecord,
@@ -248,6 +249,7 @@ interface PartAStudioProps {
     mode?: 'ordered' | 'random80';
     isDiagnostic?: boolean;
     targetMinutes?: number;
+    targetExam?: 'CEED' | 'NIFT';
   } | null;
   cbtTrigger?: {
     exam: 'CEED' | 'NIFT';
@@ -255,11 +257,13 @@ interface PartAStudioProps {
     taskId?: string;
     targetMinutes?: number;
   } | null;
+  onBackToToday?: () => void;
   onProgressUpdated?: (meta?: {
     taskId?: string;
     drillCheckedCount?: number;
     drillTotal?: number;
     cbtSubmitted?: boolean;
+    regenerateTodayPlan?: boolean;
   }) => void;
 }
 
@@ -269,6 +273,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
   resumeCbtTrigger = 0,
   drillTrigger,
   cbtTrigger,
+  onBackToToday,
   onProgressUpdated,
 }) => {
   const activeProfileCode = profileCode || getActiveProfileCode();
@@ -308,7 +313,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
   const [reviewTopicFilter, setReviewTopicFilter] = useState<string>('all');
   const [expandedAttemptId, setExpandedAttemptId] = useState<string | null>(null);
 
-  // Study Card Drill State (10-question bite-sized topic practice with instant solutions)
+  // Study Card Drill & Strict 10-Min Calibration State
   const [studyDrill, setStudyDrill] = useState<{
     category: string;
     offset: number;
@@ -317,12 +322,20 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
     currentIdx: number;
     answers: Record<string, string>;
     checked: Record<string, boolean>;
+    markedForReview?: Record<string, boolean>;
     isDiagnostic?: boolean;
+    targetExam?: 'CEED' | 'NIFT';
+    taskId?: string;
+    startedAtMs?: number;
     totalSeconds?: number;
     secondsLeft?: number;
+    activeQStartedAtMs?: number;
+    timeSpentMsByQid?: Record<string, number>;
+    submitted?: boolean;
+    submittedReason?: 'manual' | 'timeout';
+    totalElapsedSeconds?: number;
   } | null>(null);
-  const [editingCalTimer, setEditingCalTimer] = useState(false);
-  const [calMinsDraft, setCalMinsDraft] = useState('10');
+  const [confirmCalSubmitOpen, setConfirmCalSubmitOpen] = useState(false);
 
   // 80-Second Random Question Rapid-Fire Drill State (launched from Quick Part A Topic cards)
   const [random80Drill, setRandom80Drill] = useState<{
@@ -900,11 +913,91 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
     }
   };
 
+  const isAuthenticPastQuestion = (q: PartAQuestion): boolean => {
+    if (q.is_ai_generated) return false;
+    if (q.year != null && q.year >= 2027) return false;
+    const qid = String(q.id || '');
+    if (qid.startsWith('pred-') || qid.startsWith('parta-ai-')) return false;
+    return true;
+  };
+
+  const buildCalibrationDeck = (
+    categoryName: string,
+    targetExam?: 'CEED' | 'NIFT',
+    excludeIds?: Set<string>
+  ): PartAQuestion[] => {
+    const statusPriority = (qid: string) => {
+      const st = questionProgress[qid]?.status;
+      if (!st) return 0;
+      if (st === 'wrong') return 1;
+      if (st === 'revealed') return 2;
+      return 3;
+    };
+    const matchesTargetExam = (q: PartAQuestion) => {
+      if (!targetExam) return 0;
+      if (targetExam === 'NIFT') return q.exam === 'NIFT' ? 0 : 1;
+      return q.exam === 'CEED' || q.exam === 'UCEED' ? 0 : 1;
+    };
+
+    const authentic = allQuestions.filter(
+      (q) => q.category === categoryName && isAuthenticPastQuestion(q)
+    );
+    let candidates =
+      excludeIds && excludeIds.size > 0
+        ? authentic.filter((q) => !excludeIds.has(q.id))
+        : authentic;
+    if (candidates.length < 10) {
+      // Top up with unseen first then earlier authentic Qs so we always hit 10
+      const remaining = authentic.filter((q) => !candidates.some((c) => c.id === q.id));
+      candidates = [...candidates, ...remaining];
+    }
+
+    const sorted = [...candidates].sort((a, b) => {
+      const sDiff = statusPriority(a.id) - statusPriority(b.id);
+      if (sDiff !== 0) return sDiff;
+      const eDiff = matchesTargetExam(a) - matchesTargetExam(b);
+      if (eDiff !== 0) return eDiff;
+      return (b.year ?? 0) - (a.year ?? 0);
+    });
+
+    // Round-robin across distinct subtopics so 10 questions probe breadth across the section
+    const bySub = new Map<string, PartAQuestion[]>();
+    for (const q of sorted) {
+      const key = (q.subtopic || q.section || 'Core').trim().toLowerCase();
+      const arr = bySub.get(key) || [];
+      arr.push(q);
+      bySub.set(key, arr);
+    }
+
+    const picked: PartAQuestion[] = [];
+    const seenIds = new Set<string>();
+    const queues = Array.from(bySub.values());
+    while (picked.length < 10) {
+      let progressed = false;
+      for (const qList of queues) {
+        while (qList.length > 0 && seenIds.has(qList[0].id)) qList.shift();
+        if (qList.length > 0) {
+          const item = qList.shift()!;
+          picked.push(item);
+          seenIds.add(item.id);
+          progressed = true;
+          if (picked.length >= 10) break;
+        }
+      }
+      if (!progressed) break;
+    }
+    return picked.slice(0, 10);
+  };
+
   const startStudyDrill = (
     categoryName: string,
     requestedOffset = 0,
     isDiagnostic = false,
-    durationMinutes?: number
+    durationMinutes?: number,
+    targetExam?: 'CEED' | 'NIFT',
+    excludeIds?: Set<string>,
+    taskId?: string,
+    customQuestions?: PartAQuestion[]
   ) => {
     const typeOrder: Record<string, number> = { NAT: 0, MSQ: 1, MCQ: 2 };
     const statusPriority = (qid: string) => {
@@ -914,50 +1007,279 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
       if (st === 'revealed') return 2;
       return 3; // Already correct last
     };
-    const allInCat = allQuestions
-      .filter((q) => q.category === categoryName)
-      .sort((a, b) => {
-        const sDiff = statusPriority(a.id) - statusPriority(b.id);
-        if (sDiff !== 0) return sDiff;
-        const yDiff = (b.year ?? 0) - (a.year ?? 0);
-        if (yDiff !== 0) return yDiff;
-        return (typeOrder[a.question_type] ?? 3) - (typeOrder[b.question_type] ?? 3);
+
+    if (isDiagnostic) {
+      const slice = buildCalibrationDeck(categoryName, targetExam, excludeIds);
+      if (slice.length === 0) return;
+      // Strict cap: calibration is ALWAYS 10 questions under 10 minutes max
+      const calTotalSecs = Math.min(10, Math.max(1, Math.round(durationMinutes ?? 10))) * 60;
+      const nowMs = Date.now();
+      setActivePaper(null);
+      setRandom80Drill(null);
+      setConfirmCalSubmitOpen(false);
+      setStudyDrill({
+        category: categoryName,
+        offset: 0,
+        totalInCategory: slice.length,
+        questions: slice,
+        currentIdx: 0,
+        answers: {},
+        checked: {},
+        markedForReview: {},
+        isDiagnostic: true,
+        targetExam,
+        taskId,
+        startedAtMs: nowMs,
+        activeQStartedAtMs: nowMs,
+        timeSpentMsByQid: {},
+        totalSeconds: calTotalSecs,
+        secondsLeft: calTotalSecs,
+        submitted: false,
       });
-    if (allInCat.length === 0) return;
-    const safeOffset = requestedOffset >= allInCat.length ? 0 : requestedOffset;
-    const slice = allInCat.slice(safeOffset, safeOffset + 10);
-    const calTotalSecs = isDiagnostic
-      ? Math.max(1, Math.min(240, Math.round(durationMinutes ?? 10))) * 60
-      : undefined;
+      return;
+    }
+
+    const basePool =
+      customQuestions && customQuestions.length > 0
+        ? customQuestions
+        : allQuestions
+            .filter((q) => q.category === categoryName)
+            .sort((a, b) => {
+              const sDiff = statusPriority(a.id) - statusPriority(b.id);
+              if (sDiff !== 0) return sDiff;
+              const yDiff = (b.year ?? 0) - (a.year ?? 0);
+              if (yDiff !== 0) return yDiff;
+              return (typeOrder[a.question_type] ?? 3) - (typeOrder[b.question_type] ?? 3);
+            });
+    if (basePool.length === 0) return;
+    const safeOffset = requestedOffset >= basePool.length ? 0 : requestedOffset;
+    const slice = basePool.slice(safeOffset, safeOffset + 10);
     setActivePaper(null);
     setRandom80Drill(null);
-    setEditingCalTimer(false);
+    setConfirmCalSubmitOpen(false);
     setStudyDrill({
       category: categoryName,
       offset: safeOffset,
-      totalInCategory: allInCat.length,
+      totalInCategory: basePool.length,
       questions: slice,
       currentIdx: 0,
       answers: {},
       checked: {},
-      isDiagnostic,
-      totalSeconds: calTotalSecs,
-      secondsLeft: calTotalSecs,
+      isDiagnostic: false,
+    });
+  };
+
+  const persistCalibrationOutcome = async (params: {
+    category: string;
+    questions: PartAQuestion[];
+    answers: Record<string, string>;
+    timeSpentMsByQid: Record<string, number>;
+    totalElapsedSeconds: number;
+    targetExam?: 'CEED' | 'NIFT';
+    taskId?: string;
+  }) => {
+    const progressItems: PartAQuestionProgressItem[] = [];
+    const questionResults: PartAQuestionResult[] = [];
+    let attemptedCount = 0;
+    let correctCount = 0;
+    let wrongCount = 0;
+    let unattemptedCount = 0;
+    let score = 0;
+    let maxScore = 0;
+    let negDeducted = 0;
+
+    params.questions.forEach((item, idx) => {
+      const ua = (params.answers[item.id] || '').trim();
+      maxScore = Math.round((maxScore + item.marks) * 100) / 100;
+      let status: PartAQuestionResult['status'] = 'unattempted';
+      let delta = 0;
+
+      if (item.is_dropped) {
+        status = 'dropped';
+        correctCount += 1;
+        delta = item.marks;
+        score = Math.round((score + item.marks) * 100) / 100;
+      } else if (!ua) {
+        unattemptedCount += 1;
+      } else {
+        attemptedCount += 1;
+        if (isAnswerCorrect(item, ua)) {
+          status = 'correct';
+          correctCount += 1;
+          delta = item.marks;
+          score = Math.round((score + item.marks) * 100) / 100;
+          progressItems.push({
+            question_id: item.id,
+            category: item.category || params.category,
+            status: 'correct',
+            last_answer: ua,
+          });
+        } else {
+          status = 'wrong';
+          wrongCount += 1;
+          delta = -item.negative_marks;
+          score = Math.round((score - item.negative_marks) * 100) / 100;
+          negDeducted = Math.round((negDeducted + item.negative_marks) * 100) / 100;
+          progressItems.push({
+            question_id: item.id,
+            category: item.category || params.category,
+            status: 'wrong',
+            last_answer: ua,
+          });
+        }
+      }
+
+      questionResults.push({
+        question_id: item.id,
+        question_no: idx + 1,
+        question_type: item.question_type,
+        category: item.category || params.category,
+        subtopic: item.subtopic || '',
+        user_answer: ua,
+        correct_answer: item.correct_answer,
+        status,
+        marks: item.marks,
+        negative_marks: item.negative_marks,
+        delta,
+      });
+    });
+
+    if (progressItems.length > 0) {
+      const nextMap = { ...questionProgress };
+      for (const pi of progressItems) nextMap[pi.question_id] = pi;
+      setQuestionProgress(nextMap);
+      saveLocalProfileCache(activeProfileCode, Object.values(nextMap), attempts);
+      try {
+        const res = await api.savePartAProgress(progressItems);
+        if (res?.by_question) {
+          setQuestionProgress(res.by_question);
+          saveLocalProfileCache(activeProfileCode, Object.values(res.by_question), attempts);
+        }
+      } catch {
+        // local cache retains it
+      }
+    }
+
+    const dominantExam =
+      params.targetExam ||
+      (params.questions.filter((q) => q.exam === 'NIFT').length >
+      params.questions.length / 2
+        ? 'NIFT'
+        : 'CEED');
+
+    try {
+      await api.savePartAAttempt({
+        paper_id: `calibration-${params.category.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${Date.now()}`,
+        paper_title: `10-Min Calibration: ${params.category}`,
+        exam: dominantExam,
+        total_questions: params.questions.length,
+        attempted_count: attemptedCount,
+        correct_count: correctCount,
+        wrong_count: wrongCount,
+        score,
+        max_score: maxScore,
+        time_spent_seconds: params.totalElapsedSeconds,
+        section_breakdown: {
+          [params.category]: {
+            total: params.questions.length,
+            correct: correctCount,
+            wrong: wrongCount,
+            score,
+          },
+        },
+        topic_breakdown: {
+          [params.category]: {
+            total: params.questions.length,
+            attempted: attemptedCount,
+            correct: correctCount,
+            wrong: wrongCount,
+            unattempted: unattemptedCount,
+            score,
+            max_score: maxScore,
+            negative_deducted: negDeducted,
+            marks_lost: Math.round((maxScore - score) * 100) / 100,
+          },
+        },
+        question_results: questionResults,
+      });
+      const updatedAttempts = await api.getPartAAttempts();
+      setAttempts(updatedAttempts);
+    } catch {
+      // non-fatal
+    }
+
+    onProgressUpdated?.({
+      taskId: params.taskId,
+      drillCheckedCount: params.questions.length,
+      drillTotal: params.questions.length,
+      regenerateTodayPlan: true,
+    });
+  };
+
+  const finishCalibration = (reason: 'manual' | 'timeout') => {
+    setConfirmCalSubmitOpen(false);
+    setStudyDrill((prev) => {
+      if (!prev || !prev.isDiagnostic || prev.submitted) return prev;
+      const nowMs = Date.now();
+      const totalSec = prev.totalSeconds ?? 600;
+      const curQ = prev.questions[prev.currentIdx];
+      const deltaMs = prev.activeQStartedAtMs ? Math.max(0, nowMs - prev.activeQStartedAtMs) : 0;
+      const nextTimings = {
+        ...(prev.timeSpentMsByQid || {}),
+        ...(curQ ? { [curQ.id]: ((prev.timeSpentMsByQid || {})[curQ.id] || 0) + deltaMs } : {}),
+      };
+      const elapsedSec =
+        reason === 'timeout'
+          ? totalSec
+          : Math.min(
+              totalSec,
+              Math.max(1, Math.round((nowMs - (prev.startedAtMs || nowMs)) / 1000))
+            );
+      void persistCalibrationOutcome({
+        category: prev.category,
+        questions: prev.questions,
+        answers: prev.answers,
+        timeSpentMsByQid: nextTimings,
+        totalElapsedSeconds: elapsedSec,
+        targetExam: prev.targetExam,
+        taskId: prev.taskId,
+      });
+      return {
+        ...prev,
+        timeSpentMsByQid: nextTimings,
+        activeQStartedAtMs: nowMs,
+        secondsLeft: reason === 'timeout' ? 0 : Math.max(0, totalSec - elapsedSec),
+        totalElapsedSeconds: elapsedSec,
+        submitted: true,
+        submittedReason: reason,
+      };
     });
   };
 
   const isCalibrationRunning = Boolean(
-    studyDrill?.isDiagnostic && (studyDrill.secondsLeft ?? 0) > 0
+    studyDrill?.isDiagnostic && !studyDrill.submitted && (studyDrill.secondsLeft ?? 0) > 0
   );
   useEffect(() => {
     if (!isCalibrationRunning) return;
     const id = window.setInterval(() => {
+      let timedOut = false;
       setStudyDrill((prev) => {
-        if (!prev || !prev.isDiagnostic || (prev.secondsLeft ?? 0) <= 0) return prev;
-        return { ...prev, secondsLeft: (prev.secondsLeft ?? 600) - 1 };
+        if (!prev || !prev.isDiagnostic || prev.submitted) return prev;
+        const totalSec = prev.totalSeconds ?? 600;
+        const started = prev.startedAtMs || Date.now();
+        const nextLeft = Math.max(0, totalSec - Math.floor((Date.now() - started) / 1000));
+        if (nextLeft <= 0) {
+          timedOut = true;
+          return { ...prev, secondsLeft: 0 };
+        }
+        return nextLeft !== prev.secondsLeft ? { ...prev, secondsLeft: nextLeft } : prev;
       });
-    }, 1000);
+      if (timedOut) {
+        finishCalibration('timeout');
+      }
+    }, 500);
     return () => window.clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isCalibrationRunning]);
 
   const shuffleQuestions = (items: PartAQuestion[]): PartAQuestion[] => {
@@ -1107,7 +1429,10 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
           drillTrigger.category,
           0,
           Boolean(drillTrigger.isDiagnostic),
-          drillTrigger.targetMinutes
+          drillTrigger.targetMinutes,
+          drillTrigger.targetExam,
+          undefined,
+          drillTrigger.taskId
         );
       }
     }
@@ -1526,21 +1851,102 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
   }
 
   // ============================================================================
-  // TOPIC STUDY DRILL (10-Question Bite-Sized Practice with Instant Solutions)
+  // TOPIC STUDY DRILL & STRICT 10-MIN CALIBRATION DIAGNOSTIC
   // ============================================================================
   if (studyDrill) {
+    if (studyDrill.isDiagnostic && studyDrill.submitted) {
+      return (
+        <>
+          <CalibrationAnalysisReport
+            category={studyDrill.category}
+            questions={studyDrill.questions}
+            answers={studyDrill.answers}
+            timeSpentMsByQid={studyDrill.timeSpentMsByQid || {}}
+            totalElapsedSeconds={studyDrill.totalElapsedSeconds ?? (studyDrill.totalSeconds ?? 600)}
+            submittedReason={studyDrill.submittedReason || 'manual'}
+            savedPartAIds={savedPartAIds}
+            onToggleSave={toggleSavePartA}
+            onZoomImage={openImageZoom}
+            onRecalibrate={() => {
+              const seen = new Set(studyDrill.questions.map((item) => item.id));
+              startStudyDrill(
+                studyDrill.category,
+                0,
+                true,
+                10,
+                studyDrill.targetExam,
+                seen,
+                studyDrill.taskId
+              );
+            }}
+            onPracticeWeakest={(cat) => startStudyDrill(cat, 0, false)}
+            onRetryMissed={(missed) =>
+              startStudyDrill(studyDrill.category, 0, false, undefined, undefined, undefined, undefined, missed)
+            }
+            onBackToToday={
+              onBackToToday
+                ? () => {
+                    setStudyDrill(null);
+                    onBackToToday();
+                  }
+                : undefined
+            }
+            onBackToPrep={() => {
+              setStudyDrill(null);
+              setTab('prep');
+            }}
+            getOfficialOptionLetters={getOfficialOptionLetters}
+            isAnswerCorrect={isAnswerCorrect}
+            stripOptionPrefix={stripOptionPrefix}
+          />
+          {ZoomLightbox}
+        </>
+      );
+    }
+
     const q = studyDrill.questions[studyDrill.currentIdx];
     const userAns = (studyDrill.answers[q.id] || '').trim();
-    const isChecked = Boolean(studyDrill.checked[q.id]);
+    const isCal = Boolean(studyDrill.isDiagnostic);
+    const isChecked = !isCal && Boolean(studyDrill.checked[q.id]);
     const isCorrect = isChecked && userAns.length > 0 && isAnswerCorrect(q, userAns);
     const checkedCount = studyDrill.questions.filter((item) => studyDrill.checked[item.id]).length;
     const correctCount = studyDrill.questions.filter(
-      (item) => studyDrill.checked[item.id] && (studyDrill.answers[item.id] || '').trim().length > 0 && isAnswerCorrect(item, studyDrill.answers[item.id])
+      (item) =>
+        studyDrill.checked[item.id] &&
+        (studyDrill.answers[item.id] || '').trim().length > 0 &&
+        isAnswerCorrect(item, studyDrill.answers[item.id])
+    ).length;
+    const answeredCount = studyDrill.questions.filter(
+      (item) => (studyDrill.answers[item.id] || '').trim().length > 0
     ).length;
     const setNum = Math.floor(studyDrill.offset / 10) + 1;
     const totalSets = Math.max(1, Math.ceil(studyDrill.totalInCategory / 10));
-    const hasNextSet = studyDrill.totalInCategory > 10;
-    const nextOffset = studyDrill.offset + 10 >= studyDrill.totalInCategory ? 0 : studyDrill.offset + 10;
+    const hasNextSet = !isCal && studyDrill.totalInCategory > 10;
+    const nextOffset =
+      studyDrill.offset + 10 >= studyDrill.totalInCategory ? 0 : studyDrill.offset + 10;
+
+    const switchDrillQuestion = (targetIdx: number) => {
+      setStudyDrill((prev) => {
+        if (!prev) return null;
+        const clamped = Math.max(0, Math.min(prev.questions.length - 1, targetIdx));
+        if (clamped === prev.currentIdx) return prev;
+        const nowMs = Date.now();
+        const curItem = prev.questions[prev.currentIdx];
+        const deltaMs = prev.activeQStartedAtMs ? Math.max(0, nowMs - prev.activeQStartedAtMs) : 0;
+        const nextTimings = curItem
+          ? {
+              ...(prev.timeSpentMsByQid || {}),
+              [curItem.id]: ((prev.timeSpentMsByQid || {})[curItem.id] || 0) + deltaMs,
+            }
+          : prev.timeSpentMsByQid;
+        return {
+          ...prev,
+          currentIdx: clamped,
+          activeQStartedAtMs: nowMs,
+          timeSpentMsByQid: nextTimings,
+        };
+      });
+    };
 
     const setDrillAnswer = (val: string) => {
       if (isChecked) return;
@@ -1557,6 +1963,20 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
         .filter(Boolean);
       const next = cur.includes(letter) ? cur.filter((x) => x !== letter) : [...cur, letter].sort();
       setDrillAnswer(next.join(','));
+    };
+
+    const toggleFlagForReview = () => {
+      setStudyDrill((prev) =>
+        prev
+          ? {
+              ...prev,
+              markedForReview: {
+                ...(prev.markedForReview || {}),
+                [q.id]: !(prev.markedForReview || {})[q.id],
+              },
+            }
+          : null
+      );
     };
 
     const checkCurrentDrillQ = () => {
@@ -1593,6 +2013,14 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
       });
     };
 
+    const requestSubmitCalibration = () => {
+      if (answeredCount < studyDrill.questions.length) {
+        setConfirmCalSubmitOpen(true);
+      } else {
+        finishCalibration('manual');
+      }
+    };
+
     const showPromptText =
       !q.image_url ||
       q.is_ai_generated ||
@@ -1607,142 +2035,142 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
           <div className="flex flex-wrap items-center gap-3">
             <button
               type="button"
-              onClick={() => setStudyDrill(null)}
+              onClick={() => {
+                setConfirmCalSubmitOpen(false);
+                setStudyDrill(null);
+                if (isCal && onBackToToday && studyDrill.taskId) {
+                  onBackToToday();
+                }
+              }}
               className="text-xs font-semibold text-[#111111] hover:underline cursor-pointer"
             >
-              ← Back to Topic Prep
+              ← {isCal && onBackToToday ? "Back to Today's Plan" : 'Back to Topic Prep'}
             </button>
             <span className="text-[#D6D3CD]">|</span>
             <div>
               <div className="text-sm font-semibold text-[#111111]">{studyDrill.category}</div>
               <div className="text-[11px] text-[#777777]">
-                Set {setNum} of {totalSets} • Questions {studyDrill.offset + 1}–{studyDrill.offset + studyDrill.questions.length} of {studyDrill.totalInCategory}
+                {isCal
+                  ? `10-Min Diagnostic Calibration • ${studyDrill.questions.length} Authentic Past Qs (No 2027 Predictions)`
+                  : `Set ${setNum} of ${totalSets} • Questions ${studyDrill.offset + 1}–${studyDrill.offset + studyDrill.questions.length} of ${studyDrill.totalInCategory}`}
               </div>
             </div>
           </div>
 
-            <div className="flex flex-wrap items-center gap-2.5">
-              {studyDrill.isDiagnostic && (() => {
-                const calTotalSec = studyDrill.totalSeconds ?? 600;
-                const calTotalMins = Math.max(1, Math.round(calTotalSec / 60));
-                const calLeft = studyDrill.secondsLeft ?? calTotalSec;
-                const applyCalibrationMinutes = () => {
-                  const nextM = Math.max(1, Math.min(240, Math.round(Number(calMinsDraft) || calTotalMins)));
-                  const nextSec = nextM * 60;
-                  setStudyDrill((prev) =>
-                    prev ? { ...prev, totalSeconds: nextSec, secondsLeft: nextSec } : null
-                  );
-                  setEditingCalTimer(false);
-                };
-                return (
-                  <div className="flex flex-wrap items-center gap-2">
-                    <div className="w-[170px] shrink-0">
-                      <FrostedDigitalClock
-                        width={170}
-                        compact
-                        backgroundColor="transparent"
-                        frost={0.65}
-                        showFrostControl={false}
-                        showFocus={false}
-                        shadow={false}
-                        externalRemainingSeconds={calLeft}
-                        externalTotalSeconds={calTotalSec}
-                        externalFocusState={calLeft <= 0 ? 'done' : 'running'}
-                        externalLabel={`${calTotalMins}M CALIBRATE`}
-                        isOvertime={calLeft <= 0}
-                      />
-                    </div>
-                    {editingCalTimer ? (
-                      <span className="inline-flex items-center gap-1 bg-white border border-[#111111] rounded-md px-2 py-1">
-                        <Clock className="w-3 h-3 text-[#df2924]" />
-                        <input
-                          type="number"
-                          min={1}
-                          max={240}
-                          autoFocus
-                          aria-label="Edit calibration timer in minutes"
-                          value={calMinsDraft}
-                          onChange={(e) => setCalMinsDraft(e.target.value)}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter') {
-                              e.preventDefault();
-                              applyCalibrationMinutes();
-                            } else if (e.key === 'Escape') {
-                              setEditingCalTimer(false);
-                            }
-                          }}
-                          className="w-12 h-5 font-mono-exam text-xs font-bold text-center bg-transparent focus:outline-none"
-                        />
-                        <span className="font-mono-exam text-[11px] text-[#666666]">m</span>
-                        <button
-                          type="button"
-                          onClick={applyCalibrationMinutes}
-                          aria-label="Apply calibration timer"
-                          className="w-5 h-5 rounded bg-[#2f6e49] text-white inline-flex items-center justify-center cursor-pointer"
-                        >
-                          <Check className="w-3 h-3 stroke-[3]" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setEditingCalTimer(false)}
-                          aria-label="Cancel timer edit"
-                          className="w-5 h-5 rounded text-[#666666] hover:text-[#111111] inline-flex items-center justify-center cursor-pointer"
-                        >
-                          <X className="w-3 h-3" />
-                        </button>
-                      </span>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setCalMinsDraft(String(calTotalMins));
-                          setEditingCalTimer(true);
-                        }}
-                        title="Edit calibration timer"
-                        aria-label={`Edit calibration timer (${calTotalMins} minutes)`}
-                        className={`inline-flex items-center gap-1.5 font-mono-exam text-xs font-bold px-2.5 py-1 rounded-md border cursor-pointer transition-colors ${
-                          calLeft <= 0
-                            ? 'bg-rose-50 border-rose-300 text-[#df2924]'
-                            : calLeft <= 90
-                              ? 'bg-amber-50 border-amber-300 text-amber-900'
-                              : 'bg-[#f7f6f4] border-[#dddddd] text-[#111111] hover:border-[#111111]'
-                        }`}
-                      >
-                        <span>
-                          {calLeft <= 0
-                            ? `Time's Up (${calTotalMins}m)`
-                            : `${formatDuration(calLeft)} left`}
-                        </span>
-                        <Edit3 className="w-3 h-3 opacity-70" />
-                      </button>
-                    )}
+          <div className="flex flex-wrap items-center gap-2.5">
+            {isCal && (() => {
+              const calTotalSec = studyDrill.totalSeconds ?? 600;
+              const calTotalMins = Math.max(1, Math.round(calTotalSec / 60));
+              const calLeft = studyDrill.secondsLeft ?? calTotalSec;
+              return (
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="w-[170px] shrink-0">
+                    <FrostedDigitalClock
+                      width={170}
+                      compact
+                      backgroundColor="transparent"
+                      frost={0.65}
+                      showFrostControl={false}
+                      showFocus={false}
+                      shadow={false}
+                      externalRemainingSeconds={calLeft}
+                      externalTotalSeconds={calTotalSec}
+                      externalFocusState={calLeft <= 0 ? 'done' : 'running'}
+                      externalLabel={`${calTotalMins}M CALIBRATE`}
+                      isOvertime={calLeft <= 0}
+                    />
                   </div>
-                );
-              })()}
-              <span className="text-xs font-mono-exam px-2.5 py-1 rounded-md bg-[#f7f6f4] border border-[#dddddd] text-[#111111]">
-                Score: <strong className="text-[#111111]">{correctCount}</strong>/{checkedCount} checked
-              </span>
-              {hasNextSet && (
+                  <span
+                    className={`inline-flex items-center gap-1.5 font-mono-exam text-xs font-bold px-2.5 py-1 rounded-md border ${
+                      calLeft <= 30
+                        ? 'bg-rose-50 border-rose-300 text-[#df2924]'
+                        : calLeft <= 90
+                          ? 'bg-amber-50 border-amber-300 text-amber-900'
+                          : 'bg-[#f7f6f4] border-[#dddddd] text-[#111111]'
+                    }`}
+                  >
+                    <Clock className="w-3 h-3" />
+                    {calLeft <= 0 ? 'Submitting...' : `${formatDuration(calLeft)} left`}
+                  </span>
+                </div>
+              );
+            })()}
+            {isCal ? (
+              <>
+                <span className="text-xs font-mono-exam px-2.5 py-1 rounded-md bg-[#f7f6f4] border border-[#dddddd] text-[#111111]">
+                  Answered: <strong>{answeredCount}</strong>/{studyDrill.questions.length}
+                </span>
                 <button
                   type="button"
-                  onClick={() => startStudyDrill(studyDrill.category, nextOffset)}
+                  onClick={requestSubmitCalibration}
                   className="juice-btn juice-btn-primary text-xs px-3.5 py-2"
                 >
-                  {nextOffset === 0 ? 'Restart Set 1' : 'Next 10 Qs →'}
+                  Submit Calibration
                 </button>
-              )}
-            </div>
+              </>
+            ) : (
+              <>
+                <span className="text-xs font-mono-exam px-2.5 py-1 rounded-md bg-[#f7f6f4] border border-[#dddddd] text-[#111111]">
+                  Score: <strong className="text-[#111111]">{correctCount}</strong>/{checkedCount} checked
+                </span>
+                {hasNextSet && (
+                  <button
+                    type="button"
+                    onClick={() => startStudyDrill(studyDrill.category, nextOffset)}
+                    className="juice-btn juice-btn-primary text-xs px-3.5 py-2"
+                  >
+                    {nextOffset === 0 ? 'Restart Set 1' : 'Next 10 Qs →'}
+                  </button>
+                )}
+              </>
+            )}
+          </div>
         </div>
+
+        {isCal && confirmCalSubmitOpen && (
+          <div className="bg-amber-50 border border-amber-300 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <span className="font-medium text-amber-950">
+              You have{' '}
+              <strong>{studyDrill.questions.length - answeredCount} unanswered question(s)</strong>.
+              Submit now to generate your detailed diagnostic analysis?
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setConfirmCalSubmitOpen(false)}
+                className="juice-btn juice-btn-white !h-8 !px-3 !text-xs"
+              >
+                Keep Answering
+              </button>
+              <button
+                type="button"
+                onClick={() => finishCalibration('manual')}
+                className="juice-btn juice-btn-primary !h-8 !px-3 !text-xs"
+              >
+                Submit &amp; View Analysis
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* 1..10 Progress Strip */}
         <div className="flex flex-wrap items-center gap-1.5">
           {studyDrill.questions.map((item, idx) => {
-            const itemChecked = Boolean(studyDrill.checked[item.id]);
+            const itemChecked = !isCal && Boolean(studyDrill.checked[item.id]);
             const itemAns = (studyDrill.answers[item.id] || '').trim();
+            const itemFlagged = Boolean((studyDrill.markedForReview || {})[item.id]);
             const itemOk = itemChecked && itemAns.length > 0 && isAnswerCorrect(item, itemAns);
             const isCur = idx === studyDrill.currentIdx;
             let cls = 'bg-white border-[#dddddd] text-[#666666] hover:border-[#111111]';
-            if (itemChecked) {
+            if (isCal) {
+              if (itemAns && itemFlagged) {
+                cls = 'bg-amber-100 border-amber-500 text-amber-950 font-semibold';
+              } else if (itemAns) {
+                cls = 'bg-[#111111] border-[#111111] text-white font-semibold';
+              } else if (itemFlagged) {
+                cls = 'bg-amber-50 border-amber-400 text-amber-900 font-semibold';
+              }
+            } else if (itemChecked) {
               cls = itemOk
                 ? 'bg-emerald-50 border-emerald-400 text-emerald-800'
                 : itemAns
@@ -1750,15 +2178,13 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
                   : 'bg-amber-50 border-amber-400 text-amber-800';
             }
             if (isCur) {
-              cls += ' ring-2 ring-[#111111] font-bold';
+              cls += ' ring-2 ring-[#df2924] ring-offset-1 font-bold';
             }
             return (
               <button
                 key={item.id}
                 type="button"
-                onClick={() =>
-                  setStudyDrill((prev) => (prev ? { ...prev, currentIdx: idx } : null))
-                }
+                onClick={() => switchDrillQuestion(idx)}
                 className={`w-8 h-8 rounded-lg border text-xs font-mono-exam cursor-pointer transition-all ${cls}`}
               >
                 {idx + 1}
@@ -1778,7 +2204,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
                 {q.exam} {q.year} • {q.question_type}
               </span>
               {q.subtopic && <span className="text-[#777777]">{q.subtopic}</span>}
-              {questionProgress[q.id] && (
+              {!isCal && questionProgress[q.id] && (
                 <span
                   className={`text-[10px] font-bold px-1.5 py-0.5 rounded border ${
                     questionProgress[q.id].status === 'correct'
@@ -1819,6 +2245,12 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
             </div>
           </div>
 
+          {q.is_dropped && (
+            <div className="px-3.5 py-2 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-900">
+              Note: This official past question was dropped by examiners; full marks are awarded automatically.
+            </div>
+          )}
+
           {showPromptText && (
             <p className="text-[15px] leading-relaxed text-[#111111] whitespace-pre-line">
               {q.question_text}
@@ -1850,9 +2282,20 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
               <label className="text-xs font-semibold text-[#666666]">Your Numerical Answer</label>
               <input
                 type="text"
+                inputMode="decimal"
                 value={userAns}
                 disabled={isChecked}
-                onChange={(e) => setDrillAnswer(e.target.value)}
+                onChange={(e) => setDrillAnswer(e.target.value.replace(/[^0-9.\-]/g, ''))}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && isCal) {
+                    e.preventDefault();
+                    if (studyDrill.currentIdx < studyDrill.questions.length - 1) {
+                      switchDrillQuestion(studyDrill.currentIdx + 1);
+                    } else {
+                      requestSubmitCalibration();
+                    }
+                  }
+                }}
                 placeholder="Type number..."
                 className="w-full px-3 py-2 rounded-lg border border-[#D6D3CD] font-mono-exam text-sm bg-white disabled:bg-[#f7f6f4]"
               />
@@ -1865,7 +2308,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
                   q.question_type === 'MSQ'
                     ? userAns.split(',').map((s) => s.trim()).includes(letter)
                     : userAns === letter;
-                const corrLetters = q.correct_answer.split(',').map((s) => s.trim().toUpperCase());
+                const corrLetters = getOfficialOptionLetters(q.correct_answer);
                 const isRightOpt = corrLetters.includes(letter);
 
                 let optCls = selected
@@ -1899,10 +2342,34 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
             </div>
           )}
 
-          {/* Action Bar: Check Answer & Solution */}
+          {/* Action Bar */}
           <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#F0EDE6]">
             <div className="flex flex-wrap items-center gap-2">
-              {!isChecked ? (
+              {isCal ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={toggleFlagForReview}
+                    className={`juice-btn text-xs px-3 py-1.5 ${
+                      (studyDrill.markedForReview || {})[q.id]
+                        ? 'juice-btn-primary'
+                        : 'juice-btn-white'
+                    }`}
+                  >
+                    <Flag className="w-3.5 h-3.5" />
+                    {(studyDrill.markedForReview || {})[q.id] ? 'Flagged' : 'Flag for Review'}
+                  </button>
+                  {userAns && (
+                    <button
+                      type="button"
+                      onClick={() => setDrillAnswer('')}
+                      className="juice-btn juice-btn-white text-xs px-3 py-1.5"
+                    >
+                      Clear
+                    </button>
+                  )}
+                </>
+              ) : !isChecked ? (
                 <button
                   type="button"
                   onClick={checkCurrentDrillQ}
@@ -1952,11 +2419,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
               <button
                 type="button"
                 disabled={studyDrill.currentIdx === 0}
-                onClick={() =>
-                  setStudyDrill((prev) =>
-                    prev ? { ...prev, currentIdx: Math.max(0, prev.currentIdx - 1) } : null
-                  )
-                }
+                onClick={() => switchDrillQuestion(studyDrill.currentIdx - 1)}
                 className="juice-btn juice-btn-white text-xs px-3.5 py-2 disabled:opacity-40"
               >
                 <ChevronLeft className="w-3.5 h-3.5" />
@@ -1965,17 +2428,19 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
               {studyDrill.currentIdx < studyDrill.questions.length - 1 ? (
                 <button
                   type="button"
-                  onClick={() =>
-                    setStudyDrill((prev) =>
-                      prev
-                        ? { ...prev, currentIdx: Math.min(prev.questions.length - 1, prev.currentIdx + 1) }
-                        : null
-                    )
-                  }
+                  onClick={() => switchDrillQuestion(studyDrill.currentIdx + 1)}
                   className="juice-btn juice-btn-primary text-xs px-4 py-2"
                 >
-                  Next
+                  {isCal ? 'Save & Next' : 'Next'}
                   <ChevronRight className="w-3.5 h-3.5" />
+                </button>
+              ) : isCal ? (
+                <button
+                  type="button"
+                  onClick={requestSubmitCalibration}
+                  className="juice-btn juice-btn-primary text-xs px-4 py-2"
+                >
+                  Submit &amp; View Analysis
                 </button>
               ) : (
                 hasNextSet && (
@@ -1991,7 +2456,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
             </div>
           </div>
 
-          {/* Step-by-Step Solution Box */}
+          {/* Step-by-Step Solution Box (Practice mode only; Calibration shows full report after submit) */}
           {isChecked && (
             <div className="bg-[#f7f6f4] border border-[#dddddd] rounded-lg p-4 space-y-1.5">
               <div className="flex items-center justify-between text-xs font-bold text-[#111111]">
@@ -3862,7 +4327,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
                         </div>
                       </button>
 
-                      <div className="pt-2 border-t border-[#dddddd] flex items-center justify-between gap-1.5">
+                      <div className="pt-2 border-t border-[#dddddd] flex flex-wrap items-center justify-between gap-1.5">
                         <button
                           type="button"
                           onClick={() => startStudyDrill(cs.category, 0)}
@@ -3874,11 +4339,11 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
                         </button>
                         <button
                           type="button"
-                          onClick={() => startCategoryCBTDrill(cs.category, 10)}
+                          onClick={() => startStudyDrill(cs.category, 0, true, 10)}
                           className="juice-chip text-[11px] font-semibold px-2.5 py-1 whitespace-nowrap cursor-pointer"
-                          title="10 questions, 15 min timed CBT"
+                          title="Strict 10 non-2027 past-paper Qs under 10 mins + detailed analysis"
                         >
-                          15m Timed
+                          10m Calibrate
                         </button>
                       </div>
                     </div>

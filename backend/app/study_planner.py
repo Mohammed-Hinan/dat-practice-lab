@@ -175,9 +175,9 @@ def compute_section_readiness(
         if graded < 3:
             level = "unassessed"
             note = (
-                f"{graded}/3 graded Qs — solve 10 Qs to calibrate"
+                f"{graded}/3 graded Qs — solve 10 past Qs under 10 mins to calibrate"
                 if graded > 0
-                else "Not tested yet — solve 10 Qs to calibrate"
+                else "Not tested yet — solve 10 past Qs under 10 mins to calibrate"
             )
         elif flagged_weak or (acc is not None and acc < 55.0):
             level = "weak"
@@ -391,20 +391,20 @@ def generate_daily_tasks(
         if category:
             used_categories.add(f"{track}:{category}")
 
-    # 1. Calibrate unassessed Part A topic (10 Qs diagnostic) if budget allows
-    if part_a_unassessed and budget >= 15:
+    # 1. Calibrate unassessed Part A topic (strictly 10 past Qs under 10m)
+    if part_a_unassessed and budget >= 10:
         pick = part_a_unassessed[0]
         ex = _pick_exam_tag(pick.exam_relevance, target_exams, closer_exam)
         _add(
-            title=f"Calibrate (10 Qs): {pick.category}",
+            title=f"Calibrate (10 Qs • 10m): {pick.category}",
             track="part_a",
             exam=ex,
             category=pick.category,
-            minutes=15,
+            minutes=10,
             questions=10,
             action_type="part_a_drill",
             is_diagnostic=True,
-            notes=f"Unassessed ({pick.attempted_count}/3 graded Qs). Solve 10 questions so the planner can evaluate your strength.",
+            notes=f"Unassessed ({pick.attempted_count}/3 graded Qs). Solve 10 non-2027 past-paper Qs under 10 mins for full calibration analysis.",
         )
 
     # 2. Weak Part A remediation drill (10 Qs)
@@ -464,14 +464,14 @@ def generate_daily_tasks(
             is_diag = second_pa.level == "unassessed"
             _add(
                 title=(
-                    f"Calibrate (10 Qs): {second_pa.category}"
+                    f"Calibrate (10 Qs • 10m): {second_pa.category}"
                     if is_diag
                     else f"Topic Drill (10 Qs): {second_pa.category}"
                 ),
                 track="part_a",
                 exam=ex,
                 category=second_pa.category,
-                minutes=15,
+                minutes=10 if is_diag else 15,
                 questions=10,
                 action_type="part_a_drill",
                 is_diagnostic=is_diag,
@@ -535,19 +535,19 @@ def generate_daily_tasks(
         ),
         None,
     )
-    if extra_pa and budget >= 15:
+    if extra_pa and budget >= (10 if extra_pa.level == "unassessed" else 15):
         ex = _pick_exam_tag(extra_pa.exam_relevance, target_exams, closer_exam)
         is_diag = extra_pa.level == "unassessed"
         _add(
             title=(
-                f"Calibrate (10 Qs): {extra_pa.category}"
+                f"Calibrate (10 Qs • 10m): {extra_pa.category}"
                 if is_diag
                 else f"Speed Drill (10 Qs): {extra_pa.category}"
             ),
             track="part_a",
             exam=ex,
             category=extra_pa.category,
-            minutes=15,
+            minutes=10 if is_diag else 15,
             questions=10,
             action_type="part_a_drill",
             is_diagnostic=is_diag,

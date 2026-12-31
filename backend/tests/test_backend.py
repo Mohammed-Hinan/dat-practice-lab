@@ -1300,3 +1300,29 @@ def test_security_legacy_takeover_blocked_and_sanitization_and_rate_limit(tmp_pa
     assert "<circle" in cleaned
 
 
+def test_calibration_pool_excludes_2027_and_tasks_are_10_minutes(tmp_path: Path):
+    from app.part_a_store import PART_A_CATEGORIES, filter_part_a_questions
+    from app.study_planner import compute_section_readiness, generate_daily_tasks
+    from app.schemas import StudyPlanProfile
+
+    # 1. Verify authentic_only=True excludes all 2027/AI questions and has >=10 per category
+    for cat in PART_A_CATEGORIES:
+        qs = filter_part_a_questions(category=cat, authentic_only=True)
+        assert len(qs) >= 10, f"Expected >= 10 authentic non-2027 Qs in {cat}, got {len(qs)}"
+        for q in qs:
+            assert not q.get("is_ai_generated")
+            assert (q.get("year") or 0) < 2027
+            assert not str(q.get("id") or "").startswith(("pred-", "parta-ai-"))
+
+    # 2. Verify StudyPlanner calibration tasks are strictly 10 questions under 10 minutes
+    profile = StudyPlanProfile(profile_code="CALTEST", daily_hours=3.0, target_exams="both")
+    readiness = compute_section_readiness({}, [], [], [], target_exams="both")
+    tasks = generate_daily_tasks(profile, readiness, "2026-12-31")
+    cal_tasks = [t for t in tasks if t.action_type == "part_a_drill" and t.is_diagnostic]
+    assert len(cal_tasks) >= 1
+    for t in cal_tasks:
+        assert t.target_minutes == 10
+        assert t.target_questions == 10
+
+
+

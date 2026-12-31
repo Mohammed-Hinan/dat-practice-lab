@@ -144,6 +144,7 @@ function AppShell() {
     mode?: 'ordered' | 'random80';
     isDiagnostic?: boolean;
     targetMinutes?: number;
+    targetExam?: 'CEED' | 'NIFT';
   } | null>(null);
   const [partACbtTrigger, setPartACbtTrigger] = useState<{
     exam: 'CEED' | 'NIFT';
@@ -433,7 +434,8 @@ function AppShell() {
     category: string,
     taskId?: string,
     isDiagnostic = false,
-    targetMinutes?: number
+    targetMinutes?: number,
+    targetExam?: 'CEED' | 'NIFT'
   ) => {
     setPartADrillTrigger((prev) => ({
       category,
@@ -441,6 +443,7 @@ function AppShell() {
       mode: 'ordered',
       isDiagnostic,
       targetMinutes,
+      targetExam,
       nonce: (prev?.nonce || 0) + 1,
     }));
     handleNavigate('part_a');
@@ -1175,17 +1178,28 @@ function AppShell() {
                   resumeCbtTrigger={resumePartACounter}
                   drillTrigger={partADrillTrigger}
                   cbtTrigger={partACbtTrigger}
-                  onProgressUpdated={(meta) => {
+                  onBackToToday={() => handleNavigate('today')}
+                  onProgressUpdated={async (meta) => {
                     const finishedDiagnostic =
                       meta?.cbtSubmitted ||
                       (meta?.drillCheckedCount &&
                         meta?.drillTotal &&
                         meta.drillCheckedCount >= Math.min(10, meta.drillTotal));
                     if (finishedDiagnostic && meta?.taskId) {
-                      void markTodayTaskDone(meta.taskId);
-                    } else {
-                      setPlannerRefreshCounter((n) => n + 1);
+                      await markTodayTaskDone(meta.taskId);
                     }
+                    if (meta?.regenerateTodayPlan) {
+                      try {
+                        await api.regenerateStudyPlan({
+                          plan_date: toLocalIsoDate(),
+                          keep_completed: true,
+                          keep_manual: true,
+                        });
+                      } catch {
+                        // non-fatal; readiness matrix still updates live
+                      }
+                    }
+                    setPlannerRefreshCounter((n) => n + 1);
                   }}
                 />
               </div>

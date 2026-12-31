@@ -1138,6 +1138,7 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
         question_type: Optional[str] = None,
         year: Optional[int] = None,
         category: Optional[str] = None,
+        authentic_only: bool = False,
     ) -> List[Dict[str, Any]]:
         from .part_a_store import filter_part_a_questions
         return filter_part_a_questions(
@@ -1146,7 +1147,8 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
             question_type=question_type,
             year=year,
             category=category,
-            generated_questions=db.list_part_a_generated_questions(),
+            authentic_only=authentic_only,
+            generated_questions=None if authentic_only else db.list_part_a_generated_questions(),
         )
 
     @protected.get("/api/part-a/categories")
