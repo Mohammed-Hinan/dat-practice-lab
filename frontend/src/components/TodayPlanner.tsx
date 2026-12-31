@@ -48,6 +48,7 @@ interface TodayPlannerProps {
   profileCode?: string;
   refreshTrigger?: number;
   isVisible?: boolean;
+  calibratePromptNonce?: number;
   onLaunchPartADrill: (
     category: string,
     taskId?: string,
@@ -91,6 +92,7 @@ export const TodayPlanner: React.FC<TodayPlannerProps> = ({
   profileCode,
   refreshTrigger = 0,
   isVisible = true,
+  calibratePromptNonce = 0,
   onLaunchPartADrill,
   onLaunchPartACBT,
   onLaunchSketchTask,
@@ -113,6 +115,7 @@ export const TodayPlanner: React.FC<TodayPlannerProps> = ({
   // Setup & matrix toggles
   const [setupOpen, setSetupOpen] = useState(false);
   const [matrixOpen, setMatrixOpen] = useState(false);
+  const [calibrationPromptVisible, setCalibrationPromptVisible] = useState(false);
 
   // Editable profile draft fields
   const [customHours, setCustomHours] = useState<string>('3');
@@ -194,6 +197,14 @@ export const TodayPlanner: React.FC<TodayPlannerProps> = ({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isVisible]);
+
+  useEffect(() => {
+    if (calibratePromptNonce > 0) {
+      setCalibrationPromptVisible(true);
+      setMatrixOpen(true);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }, [calibratePromptNonce]);
 
   const commitPlanState = (next: StudyPlanTodayResponse) => {
     setPlan(next);
@@ -576,6 +587,77 @@ export const TodayPlanner: React.FC<TodayPlannerProps> = ({
             <X className="w-3.5 h-3.5" />
           </button>
         </div>
+      )}
+
+      {calibrationPromptVisible && (summary?.unassessed_count ?? 0) > 0 && (
+        <section
+          aria-label="Uncalibrated Topics Prompt"
+          className="rounded-[16px] border-2 border-[#df2924] bg-amber-50/80 p-5 space-y-3"
+        >
+          <div className="flex items-start justify-between gap-3">
+            <div className="space-y-1">
+              <div className="inline-flex items-center gap-1.5 text-[11px] font-mono-exam font-bold uppercase tracking-wider text-[#df2924]">
+                <Sparkles className="w-3.5 h-3.5" />
+                Action Requested • {summary?.unassessed_count} Uncalibrated Areas
+              </div>
+              <h2 className="text-base font-bold text-[#111111]">
+                Calibrate these unassessed topics now to unlock your exact exam readiness score
+              </h2>
+              <p className="text-xs text-[#555555]">
+                Pick any unassessed Part A topic below for a strict 10-question diagnostic under 10 mins, or sketch one baseline Part B skill.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setCalibrationPromptVisible(false)}
+              aria-label="Dismiss calibration prompt"
+              className="p-1.5 rounded-lg text-[#555555] hover:text-[#111111] hover:bg-white cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {unassessedPartA.map((t) => (
+              <button
+                key={`prompt-pa-${t.category}`}
+                type="button"
+                onClick={() =>
+                  onLaunchPartADrill(
+                    t.category,
+                    undefined,
+                    true,
+                    10,
+                    t.exam_relevance === 'NIFT' ? 'NIFT' : t.exam_relevance === 'CEED' ? 'CEED' : undefined
+                  )
+                }
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[10px] bg-white border border-[#111111] hover:bg-[#111111] hover:text-white text-xs font-semibold cursor-pointer transition-colors"
+              >
+                <span>{t.category}</span>
+                <span className="text-[#df2924] font-mono-exam">10m →</span>
+              </button>
+            ))}
+            {partBTopics
+              .filter((t) => t.level === 'unassessed')
+              .map((t) => (
+                <button
+                  key={`prompt-pb-${t.category}`}
+                  type="button"
+                  onClick={() =>
+                    onLaunchSketchTask({
+                      categories: [t.category],
+                      examTrack:
+                        t.exam_relevance === 'CEED' ? 'ceed' : t.exam_relevance === 'NIFT' ? 'nift' : 'both',
+                      timeMinutes: 25,
+                    })
+                  }
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[10px] bg-white border border-[#dddddd] hover:border-[#111111] text-xs font-semibold text-[#111111] cursor-pointer transition-colors"
+                >
+                  <span>Sketch: {t.category}</span>
+                  <span className="font-mono-exam text-[#666666]">25m →</span>
+                </button>
+              ))}
+          </div>
+        </section>
       )}
 
       {/* Insights-Driven Max Score Strategy Banner */}

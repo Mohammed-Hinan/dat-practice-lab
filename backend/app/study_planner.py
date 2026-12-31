@@ -1524,6 +1524,12 @@ def compute_readiness_insights(
         "overview": {
             "overall_competence_score": overall_competence_score,
             "competence_tier": competence_tier,
+            "gat_readiness_pct": round(pa_readiness_avg, 1),
+            "cat_readiness_pct": round(pb_readiness_avg, 1),
+            "part_a_calibrated_count": sum(1 for t in rel_pa if t.level != "unassessed"),
+            "part_a_total_count": len(rel_pa),
+            "part_b_calibrated_count": sum(1 for t in rel_pb if t.level != "unassessed"),
+            "part_b_total_count": len(rel_pb),
             "strong_count": len(strong_areas),
             "needs_work_count": len(needs_work_areas),
             "weak_count": len(weak_areas_list),

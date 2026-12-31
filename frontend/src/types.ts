@@ -1007,6 +1007,12 @@ export interface ReadinessInsightsResponse {
   overview: {
     overall_competence_score: number;
     competence_tier: string;
+    gat_readiness_pct?: number;
+    cat_readiness_pct?: number;
+    part_a_calibrated_count?: number;
+    part_a_total_count?: number;
+    part_b_calibrated_count?: number;
+    part_b_total_count?: number;
     strong_count: number;
     needs_work_count: number;
     weak_count: number;

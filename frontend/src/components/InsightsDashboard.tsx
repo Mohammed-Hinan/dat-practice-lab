@@ -6,7 +6,6 @@ import {
   CheckCircle2,
   Compass,
   Flame,
-  Globe,
   RefreshCw,
   Sparkles,
   Target,
@@ -30,6 +29,7 @@ interface InsightsDashboardProps {
   onCalibratePartA: (category: string) => void;
   onDrillPartA: (category: string) => void;
   onPracticeSketch: (category: string) => void;
+  onOpenTodayToCalibrate?: () => void;
   onNavigate: (section: NavSection) => void;
 }
 
@@ -77,9 +77,7 @@ const DIST_PIE_CONFIG = {
 } satisfies ChartConfig;
 
 const COMPETENCE_RADIAL_CONFIG = {
-  Competence: { label: 'Overall Readiness', colors: { light: ['#111111', '#444444'] } },
-  PartA: { label: 'Part A Accuracy', colors: { light: ['#16a34a', '#22c55e'] } },
-  CurrentGK: { label: 'Current GK', colors: { light: ['#2563eb', '#60a5fa'] } },
+  Competence: { label: 'Overall Competency', colors: { light: ['#111111', '#444444'] } },
 } satisfies ChartConfig;
 
 export const InsightsDashboard: React.FC<InsightsDashboardProps> = ({
@@ -89,6 +87,7 @@ export const InsightsDashboard: React.FC<InsightsDashboardProps> = ({
   onCalibratePartA,
   onDrillPartA,
   onPracticeSketch,
+  onOpenTodayToCalibrate,
   onNavigate,
 }) => {
   const activeProfileCode = profileCode || getActiveProfileCode();
@@ -131,8 +130,6 @@ export const InsightsDashboard: React.FC<InsightsDashboardProps> = ({
 
     const radialData = [
       { metric: 'Competence', value: Math.round(overview.overall_competence_score) },
-      { metric: 'PartA', value: Math.round(overview.overall_part_a_accuracy) },
-      { metric: 'CurrentGK', value: gkPct },
     ];
 
     const pieData = data.level_distribution
@@ -169,6 +166,45 @@ export const InsightsDashboard: React.FC<InsightsDashboardProps> = ({
 
   const { overview } = data;
   const activeDay = data.daily_roadmap[selectedDayIdx] || data.daily_roadmap[0];
+  const gatPct = Math.round(overview.gat_readiness_pct ?? overview.overall_part_a_accuracy ?? 0);
+  const catPct = Math.round(overview.cat_readiness_pct ?? 0);
+  const paCal = overview.part_a_calibrated_count ?? 0;
+  const paTotal = overview.part_a_total_count ?? 10;
+  const pbCal = overview.part_b_calibrated_count ?? 0;
+  const pbTotal = overview.part_b_total_count ?? 8;
+
+  const handlePrioritySignalClick = (title: string) => {
+    const low = title.toLowerCase();
+    if (low.includes('uncalibrated')) {
+      if (onOpenTodayToCalibrate) {
+        onOpenTodayToCalibrate();
+      } else {
+        onNavigate('today');
+      }
+      return;
+    }
+    if (low.includes('gk')) {
+      onNavigate('current_gk');
+      return;
+    }
+    if (low.includes('sketch')) {
+      onNavigate('generate');
+      return;
+    }
+    const colonIdx = title.indexOf(':');
+    if (colonIdx !== -1) {
+      const cat = title.slice(colonIdx + 1).trim();
+      const matched = [...data.weak_areas, ...data.needs_work_areas, ...data.strong_areas].find(
+        (a) => a.category.toLowerCase() === cat.toLowerCase()
+      );
+      if (matched) {
+        if (matched.track === 'part_b') onPracticeSketch(matched.category);
+        else onDrillPartA(matched.category);
+        return;
+      }
+    }
+    onNavigate('today');
+  };
 
   const handleActionArea = (area: InsightsAreaItem) => {
     if (area.track === 'part_b') {
@@ -222,14 +258,14 @@ export const InsightsDashboard: React.FC<InsightsDashboardProps> = ({
         </div>
       </header>
 
-      {/* Row 1: Concentric Readiness Gauge + Distribution Donut + Executive Insights */}
+      {/* Row 1: Overall Competency Solely + GAT & CAT Readiness + Headline Priority Signals */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        {/* Readiness Gauge */}
+        {/* Card 1: Overall Competency Solely */}
         <section className="lg:col-span-4 juice-featured-grid rounded-[18px] p-5 flex flex-col justify-between gap-3">
           <div className="flex items-start justify-between gap-2">
             <div>
               <div className="text-[10.5px] font-mono-exam uppercase tracking-[0.08em] text-[#666666] font-semibold">
-                Competence Verdict
+                Overall Competency
               </div>
               <h2 className="text-lg font-bold text-[#111111] mt-0.5">{overview.competence_tier}</h2>
             </div>
@@ -245,137 +281,130 @@ export const InsightsDashboard: React.FC<InsightsDashboardProps> = ({
               config={COMPETENCE_RADIAL_CONFIG}
               variant="semi"
               max={100}
-              innerRadius="64%"
+              innerRadius="68%"
               outerRadius="100%"
-              className="h-[195px] w-full aspect-auto"
+              className="h-[185px] w-full aspect-auto"
             >
               <EvilRadialChart.Tooltip variant="frosted-glass" />
-              <EvilRadialChart.RadialBar dataKey="value" cornerRadius={6} barSize={9} />
-              <EvilRadialChart.Legend variant="circle" verticalAlign="bottom" />
+              <EvilRadialChart.RadialBar dataKey="value" cornerRadius={8} barSize={16} />
             </EvilRadialChart>
-            <div className="pointer-events-none absolute top-[57%] left-1/2 -translate-x-1/2 -translate-y-1/2 text-center">
-              <div className="text-2xl font-bold font-mono-exam text-[#111111] leading-none">
+            <div className="pointer-events-none absolute top-[62%] left-1/2 -translate-x-1/2 -translate-y-1/2 text-center">
+              <div className="text-3xl font-bold font-mono-exam text-[#111111] leading-none">
                 {Math.round(overview.overall_competence_score)}%
               </div>
-              <div className="text-[10px] font-mono-exam uppercase tracking-wider text-[#666666] mt-0.5">
-                Readiness
+              <div className="text-[10px] font-mono-exam uppercase tracking-wider text-[#666666] mt-1">
+                Overall Competency
               </div>
             </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-2 pt-1">
-            <div className="bg-white border border-[#dddddd] rounded-[10px] px-2.5 py-2 text-center">
-              <div className="text-[10px] text-[#666666]">Part A Acc</div>
-              <div className="font-mono-exam text-xs font-bold text-[#111111]">
-                {overview.overall_part_a_accuracy}%
-              </div>
-            </div>
-            <div className="bg-white border border-[#dddddd] rounded-[10px] px-2.5 py-2 text-center">
-              <div className="text-[10px] text-[#666666]">Sketches</div>
-              <div className="font-mono-exam text-xs font-bold text-[#111111]">
-                {overview.total_part_b_sketches}
-              </div>
-            </div>
-            <div className="bg-white border border-[#dddddd] rounded-[10px] px-2.5 py-2 text-center">
-              <div className="text-[10px] text-[#666666]">GK 2026</div>
-              <div className="font-mono-exam text-xs font-bold text-[#111111]">
-                {overview.present_gk_practiced}/{overview.present_gk_total}
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Portfolio Split Donut */}
-        <section className="lg:col-span-4 juice-card p-5 flex flex-col justify-between gap-3">
-          <div>
-            <h2 className="text-sm font-bold text-[#111111]">Area Readiness Distribution</h2>
-            <p className="text-xs text-[#666666]">
-              Across {overview.strong_count + overview.needs_work_count + overview.weak_count + overview.unassessed_count}{' '}
-              relevant Part A &amp; Sketch topics
-            </p>
-          </div>
-
-          {derived.pieData.length > 0 ? (
-            <EvilPieChart
-              data={derived.pieData}
-              dataKey="count"
-              nameKey="bucket"
-              config={DIST_PIE_CONFIG}
-              className="h-[195px] w-full aspect-auto"
-            >
-              <EvilPieChart.Tooltip variant="frosted-glass" />
-              <EvilPieChart.Pie
-                variant="gradient"
-                innerRadius="54%"
-                outerRadius="86%"
-                cornerRadius={5}
-                paddingAngle={4}
-                pieProps={{ cx: '50%', cy: '50%', isAnimationActive: false }}
-              />
-              <EvilPieChart.Legend variant="circle" verticalAlign="bottom" />
-            </EvilPieChart>
-          ) : (
-            <div className="h-[195px] flex items-center justify-center text-xs text-[#777777]">
-              No topic data yet.
-            </div>
-          )}
-
-          <div className="grid grid-cols-4 gap-1.5 text-center font-mono-exam text-[11px]">
-            <div className="rounded-lg bg-emerald-50 border border-emerald-200 py-1.5 text-emerald-900 font-bold">
+          <div className="grid grid-cols-4 gap-1.5 text-center font-mono-exam text-[10.5px] pt-1">
+            <div className="rounded-lg bg-white border border-[#dddddd] py-1.5 text-emerald-800 font-bold">
               {overview.strong_count} Strong
             </div>
-            <div className="rounded-lg bg-amber-50 border border-amber-200 py-1.5 text-amber-900 font-bold">
+            <div className="rounded-lg bg-white border border-[#dddddd] py-1.5 text-amber-800 font-bold">
               {overview.needs_work_count} Work
             </div>
-            <div className="rounded-lg bg-rose-50 border border-rose-200 py-1.5 text-rose-900 font-bold">
+            <div className="rounded-lg bg-white border border-[#dddddd] py-1.5 text-[#df2924] font-bold">
               {overview.weak_count} Weak
             </div>
-            <div className="rounded-lg bg-stone-100 border border-stone-200 py-1.5 text-stone-700 font-bold">
+            <div className="rounded-lg bg-white border border-[#dddddd] py-1.5 text-[#666666] font-bold">
               {overview.unassessed_count} Uncal
             </div>
           </div>
         </section>
 
-        {/* Executive Intelligent Insights */}
+        {/* Card 2: Dedicated GAT & CAT Readiness Section */}
+        <section className="lg:col-span-4 juice-card p-5 flex flex-col justify-between gap-3.5">
+          <div>
+            <div className="text-[10.5px] font-mono-exam uppercase tracking-[0.08em] text-[#666666] font-semibold">
+              Track Breakdown
+            </div>
+            <h2 className="text-lg font-bold text-[#111111] mt-0.5">GAT &amp; CAT Readiness</h2>
+          </div>
+
+          <div className="space-y-3 flex-1 flex flex-col justify-center">
+            {/* GAT / Part A Track */}
+            <button
+              type="button"
+              onClick={() => onNavigate('part_a')}
+              className="w-full text-left rounded-xl border border-[#dddddd] bg-[#faf9f7] hover:border-[#111111] p-3.5 space-y-2 transition-colors cursor-pointer"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-bold text-[#111111]">GAT / Part A Readiness</span>
+                <span className="font-mono-exam text-sm font-bold text-[#111111]">{gatPct}%</span>
+              </div>
+              <div className="h-2 w-full rounded-full bg-white border border-[#dddddd] overflow-hidden">
+                <div
+                  className="h-full bg-[#111111] rounded-full transition-all duration-300"
+                  style={{ width: `${Math.min(100, Math.max(0, gatPct))}%` }}
+                />
+              </div>
+              <div className="flex items-center justify-between text-[11px] font-mono-exam text-[#666666]">
+                <span>{paCal}/{paTotal} sections calibrated</span>
+                <span>{overview.overall_part_a_accuracy}% avg acc</span>
+              </div>
+            </button>
+
+            {/* CAT / Part B Track */}
+            <button
+              type="button"
+              onClick={() => onNavigate('generate')}
+              className="w-full text-left rounded-xl border border-[#dddddd] bg-[#faf9f7] hover:border-[#111111] p-3.5 space-y-2 transition-colors cursor-pointer"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-bold text-[#111111]">CAT / Part B Readiness</span>
+                <span className="font-mono-exam text-sm font-bold text-[#df2924]">{catPct}%</span>
+              </div>
+              <div className="h-2 w-full rounded-full bg-white border border-[#dddddd] overflow-hidden">
+                <div
+                  className="h-full bg-[#df2924] rounded-full transition-all duration-300"
+                  style={{ width: `${Math.min(100, Math.max(0, catPct))}%` }}
+                />
+              </div>
+              <div className="flex items-center justify-between text-[11px] font-mono-exam text-[#666666]">
+                <span>{pbCal}/{pbTotal} sketch skills</span>
+                <span>{overview.total_part_b_sketches} sketches logged</span>
+              </div>
+            </button>
+          </div>
+        </section>
+
+        {/* Card 3: Intelligent Priority Signals (Main Headings Only + Interactive Calibration Navigation) */}
         <section className="lg:col-span-4 juice-card p-5 flex flex-col justify-between gap-3">
           <div className="flex items-center justify-between gap-2">
             <div>
-              <h2 className="text-sm font-bold text-[#111111]">Intelligent Priority Signals</h2>
-              <p className="text-xs text-[#666666]">What moves your score fastest right now</p>
+              <div className="text-[10.5px] font-mono-exam uppercase tracking-[0.08em] text-[#666666] font-semibold">
+                Next Best Actions
+              </div>
+              <h2 className="text-lg font-bold text-[#111111] mt-0.5">Priority Signals</h2>
             </div>
             <Sparkles className="w-4 h-4 text-[#df2924]" />
           </div>
 
-          <div className="space-y-2.5 flex-1 overflow-y-auto pr-1">
+          <div className="space-y-2.5 flex-1 flex flex-col justify-center">
             {data.executive_insights.map((ins, i) => {
               const cls =
                 ins.severity === 'critical'
-                  ? 'bg-rose-50 border-rose-200 text-rose-950'
+                  ? 'bg-rose-50 border-rose-200 text-rose-950 hover:border-rose-400'
                   : ins.severity === 'warning'
-                    ? 'bg-amber-50 border-amber-200 text-amber-950'
+                    ? 'bg-amber-50 border-amber-200 text-amber-950 hover:border-amber-400'
                     : ins.severity === 'positive'
-                      ? 'bg-emerald-50 border-emerald-200 text-emerald-950'
-                      : 'bg-[#eef4fa] border-[#c5d9ec] text-[#1e4d78]';
+                      ? 'bg-emerald-50 border-emerald-200 text-emerald-950 hover:border-emerald-400'
+                      : 'bg-[#eef4fa] border-[#c5d9ec] text-[#1e4d78] hover:border-[#2c5d8a]';
               return (
-                <div key={i} className={`rounded-xl border p-3 space-y-1 ${cls}`}>
-                  <div className="text-xs font-bold">{ins.title}</div>
-                  <p className="text-[11.5px] leading-snug opacity-90">{ins.detail}</p>
-                </div>
+                <button
+                  key={i}
+                  type="button"
+                  onClick={() => handlePrioritySignalClick(ins.title)}
+                  className={`w-full text-left rounded-xl border px-3.5 py-3 flex items-center justify-between gap-3 transition-colors cursor-pointer ${cls}`}
+                >
+                  <span className="text-xs font-bold leading-snug">{ins.title}</span>
+                  <ArrowRight className="w-3.5 h-3.5 shrink-0 opacity-80" />
+                </button>
               );
             })}
           </div>
-
-          <button
-            type="button"
-            onClick={() => onNavigate('current_gk')}
-            className="juice-btn juice-btn-white !h-9 !text-xs w-full justify-between"
-          >
-            <span className="inline-flex items-center gap-1.5">
-              <Globe className="w-3.5 h-3.5 text-[#1e4d78]" />
-              Open Current GK (2026–27) Section
-            </span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </button>
         </section>
       </div>
 
@@ -456,14 +485,14 @@ export const InsightsDashboard: React.FC<InsightsDashboardProps> = ({
         </section>
       </div>
 
-      {/* Row 3: CBT Score Trajectory & Negative-Mark Leakage */}
+      {/* Row 3: Reflection Chart + Marks Left Unrealized + Area Readiness Donut */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <section className="lg:col-span-7 juice-card p-5 space-y-3">
+        <section className="lg:col-span-5 juice-card p-5 space-y-3">
           <div className="flex items-center justify-between gap-2">
             <div>
               <h2 className="text-sm font-bold text-[#111111]">All Practice, Mock Test &amp; CBT Reflection Chart</h2>
               <p className="text-xs text-[#666666]">
-                Chronological Net Score % vs Accuracy % across Part A Drills, Current GK, CBT Mocks &amp; CAT Sketches
+                Chronological Net Score % vs Accuracy % across Drills, Current GK, CBT &amp; CAT
               </p>
             </div>
             <TrendingUp className="w-4 h-4 text-[#111111]" />
@@ -496,7 +525,7 @@ export const InsightsDashboard: React.FC<InsightsDashboardProps> = ({
           )}
         </section>
 
-        <section className="lg:col-span-5 juice-card p-5 space-y-3">
+        <section className="lg:col-span-4 juice-card p-5 space-y-3">
           <div>
             <h2 className="text-sm font-bold text-[#111111]">Marks Left Unrealized by Section</h2>
             <p className="text-xs text-[#666666]">
@@ -521,12 +550,47 @@ export const InsightsDashboard: React.FC<InsightsDashboardProps> = ({
                 <EvilBarChart.XAxis tick={{ fontSize: 11, fill: '#555555' }} />
                 <EvilBarChart.YAxis
                   dataKey="short_label"
-                  width={95}
-                  tick={{ fontSize: 11, fill: '#111111' }}
+                  width={90}
+                  tick={{ fontSize: 10.5, fill: '#111111' }}
                 />
                 <EvilBarChart.Tooltip variant="frosted-glass" />
                 <EvilBarChart.Bar dataKey="marks_lost" variant="hatched" enableHoverHighlight />
               </EvilBarChart>
+            </div>
+          )}
+        </section>
+
+        <section className="lg:col-span-3 juice-card p-5 space-y-3 flex flex-col justify-between">
+          <div>
+            <h2 className="text-sm font-bold text-[#111111]">Area Distribution</h2>
+            <p className="text-xs text-[#666666]">
+              {overview.strong_count + overview.needs_work_count + overview.weak_count + overview.unassessed_count}{' '}
+              tracked topics
+            </p>
+          </div>
+
+          {derived.pieData.length > 0 ? (
+            <EvilPieChart
+              data={derived.pieData}
+              dataKey="count"
+              nameKey="bucket"
+              config={DIST_PIE_CONFIG}
+              className="h-[215px] w-full aspect-auto"
+            >
+              <EvilPieChart.Tooltip variant="frosted-glass" />
+              <EvilPieChart.Pie
+                variant="gradient"
+                innerRadius="52%"
+                outerRadius="84%"
+                cornerRadius={5}
+                paddingAngle={4}
+                pieProps={{ cx: '50%', cy: '50%', isAnimationActive: false }}
+              />
+              <EvilPieChart.Legend variant="circle" verticalAlign="bottom" />
+            </EvilPieChart>
+          ) : (
+            <div className="h-[215px] flex items-center justify-center text-xs text-[#777777]">
+              No topic data yet.
             </div>
           )}
         </section>

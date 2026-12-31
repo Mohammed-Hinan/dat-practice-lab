@@ -146,6 +146,11 @@ function AppShell() {
   const [partAInitialCategory, setPartAInitialCategory] = useState<string | null>(null);
   const [resumePartACounter, setResumePartACounter] = useState(0);
   const [plannerRefreshCounter, setPlannerRefreshCounter] = useState(0);
+  const [calibratePromptNonce, setCalibratePromptNonce] = useState(0);
+  const [gkBubbleStats, setGkBubbleStats] = useState<{ practiced: number; total: number }>({
+    practiced: 0,
+    total: 30,
+  });
   const [activeSketchTaskId, setActiveSketchTaskId] = useState<string | undefined>(undefined);
   const [partADrillTrigger, setPartADrillTrigger] = useState<{
     category: string;
@@ -308,6 +313,26 @@ function AppShell() {
     return () => clearInterval(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [authUser?.profile_code]);
+
+  useEffect(() => {
+    if (!authUser) return;
+    let active = true;
+    api
+      .getPresentGkOverview()
+      .then((res) => {
+        if (!active) return;
+        setGkBubbleStats({
+          practiced: res.practiced_count || 0,
+          total: res.total_present_gk || 30,
+        });
+      })
+      .catch(() => {
+        // non-fatal
+      });
+    return () => {
+      active = false;
+    };
+  }, [authUser, plannerRefreshCounter]);
 
   useEffect(() => {
     const token = getStoredAuthToken();
@@ -1092,6 +1117,45 @@ function AppShell() {
               : 'max-w-[1180px] px-5 sm:px-11'
           }`}
         >
+          {/* Persistent Top-Right Cutout Bubble for Current GK 2026-27 across every page */}
+          {(() => {
+            const gkRemaining = Math.max(0, gkBubbleStats.total - gkBubbleStats.practiced);
+            const onGkPage = !isNotFound && section === 'current_gk';
+            return (
+              <div className="flex justify-end mb-4 no-print">
+                <button
+                  type="button"
+                  onClick={() => handleNavigate('current_gk')}
+                  aria-label="Open Current GK 2026-27 Spotlight"
+                  className={`group relative inline-flex items-center gap-2.5 pl-4 pr-3.5 py-2 rounded-full border-2 border-dashed transition-all cursor-pointer shadow-sm ${
+                    onGkPage
+                      ? 'bg-[#111111] border-amber-300 text-white'
+                      : 'bg-[#fff7e6] border-[#df2924] text-[#111111] hover:bg-[#111111] hover:text-white hover:border-[#111111] hover:-translate-y-0.5'
+                  }`}
+                >
+                  <span
+                    aria-hidden="true"
+                    className="w-2.5 h-2.5 rounded-full bg-[#faf9f7] border-r border-[#df2924]/50 -ml-5 shrink-0"
+                  />
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#df2924] text-white font-mono-exam text-[10px] font-bold uppercase tracking-wider shrink-0">
+                    <span className="w-1.5 h-1.5 rounded-full bg-amber-300 animate-pulse" />
+                    GK 2026–27
+                  </span>
+                  <span className="text-xs font-bold whitespace-nowrap">
+                    {gkRemaining > 0
+                      ? `${gkRemaining} Present-Context GK Qs Left`
+                      : `All ${gkBubbleStats.total} GK Done ✓`}
+                  </span>
+                  <Globe className={`w-3.5 h-3.5 shrink-0 ${onGkPage ? 'text-amber-300' : 'text-[#df2924] group-hover:text-amber-300'}`} />
+                  <span
+                    aria-hidden="true"
+                    className="w-2.5 h-2.5 rounded-full bg-[#faf9f7] border-l border-[#df2924]/50 -mr-5 shrink-0"
+                  />
+                </button>
+              </div>
+            );
+          })()}
+
           {isNotFound && (
             <div className="juice-card p-10 text-center space-y-4 max-w-lg mx-auto my-8">
               <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#777777]">
@@ -1122,6 +1186,7 @@ function AppShell() {
                   profileCode={authUser.profile_code}
                   refreshTrigger={plannerRefreshCounter}
                   isVisible={!isNotFound && section === 'today'}
+                  calibratePromptNonce={calibratePromptNonce}
                   onLaunchPartADrill={handleLaunchPartADrillFromToday}
                   onLaunchPartACBT={handleLaunchPartACbtFromToday}
                   onLaunchSketchTask={handleLaunchSketchFromToday}
@@ -1154,6 +1219,10 @@ function AppShell() {
                       timeMinutes: 30,
                     })
                   }
+                  onOpenTodayToCalibrate={() => {
+                    setCalibratePromptNonce((n) => n + 1);
+                    handleNavigate('today');
+                  }}
                   onNavigate={handleNavigate}
                 />
               </div>

@@ -1529,6 +1529,10 @@ def test_year_paper_catalog_open_year_paper_and_all_attempts_on_reflection_chart
     ).status_code == 200
 
     ins = client.get("/api/insights/readiness?date=2026-12-31").json()
+    # GAT & CAT readiness metrics are exposed for the dedicated first-row breakdown
+    assert "gat_readiness_pct" in ins["overview"]
+    assert "cat_readiness_pct" in ins["overview"]
+    assert ins["overview"]["cat_readiness_pct"] > 0
     # Marks lost reflects non-CBT wrong answer on Language, Verbal & Comprehension
     verbal_row = next(r for r in ins["part_a_chart"] if r["category"] == "Language, Verbal & Comprehension")
     assert verbal_row["marks_lost"] > 0
