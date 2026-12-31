@@ -21,6 +21,8 @@ import {
   Info,
   Layers,
   Loader2,
+  Maximize2,
+  Minimize2,
   MonitorCheck,
   Pause,
   Play,
@@ -242,6 +244,7 @@ function normalizeSectionLabel(raw: string): string {
 interface PartAStudioProps {
   initialTopicCategory?: string | null;
   profileCode?: string;
+  isVisible?: boolean;
   resumeCbtTrigger?: number;
   drillTrigger?: {
     category: string;
@@ -272,6 +275,7 @@ interface PartAStudioProps {
 export const PartAStudio: React.FC<PartAStudioProps> = ({
   initialTopicCategory,
   profileCode,
+  isVisible = true,
   resumeCbtTrigger = 0,
   drillTrigger,
   cbtTrigger,
@@ -280,7 +284,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
 }) => {
   const activeProfileCode = profileCode || getActiveProfileCode();
   const [tab, setTab] = useState<StudioTab>('cbt');
-  const [archivesOpen, setArchivesOpen] = useState(false);
+  const [archivesOpen, setArchivesOpen] = useState(true);
   const [archiveExamFilter, setArchiveExamFilter] = useState<'ALL' | 'UCEED' | 'NIFT' | 'CEED'>('ALL');
   const [papers, setPapers] = useState<PartACBTPaper[]>([]);
   const [allQuestions, setAllQuestions] = useState<PartAQuestion[]>([]);
@@ -359,8 +363,10 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
   const [instructionsModalOpen, setInstructionsModalOpen] = useState(false);
   const [zoomedImage, setZoomedImage] = useState<{ src: string; title: string } | null>(null);
   const [zoomScale, setZoomScale] = useState(1);
+  const [isCbtFullscreen, setIsCbtFullscreen] = useState(false);
 
   const questionScrollRef = useRef<HTMLDivElement>(null);
+  const cbtWindowRef = useRef<HTMLDivElement>(null);
 
   const cbtTimerKey = activePaper ? `part_a:${activePaper.id}` : '';
   const cbtEntry = cbtTimerKey ? getTimer(cbtTimerKey) : undefined;
@@ -544,18 +550,57 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
     }
   }, [currentIdx]);
 
-  // Lock body scroll during full-screen CBT exam
+  // Track browser fullscreen state for the CBT exam window
   useEffect(() => {
-    if (activePaper && !examSubmitted) {
-      const prev = document.body.style.overflow;
-      document.body.style.overflow = 'hidden';
-      return () => {
-        document.body.style.overflow = prev;
-      };
+    const onFsChange = () => {
+      setIsCbtFullscreen(Boolean(document.fullscreenElement));
+    };
+    document.addEventListener('fullscreenchange', onFsChange);
+    return () => document.removeEventListener('fullscreenchange', onFsChange);
+  }, []);
+
+  useEffect(() => {
+    if (!isVisible && document.fullscreenElement) {
+      document.exitFullscreen?.().catch(() => {});
     }
-  }, [activePaper, examSubmitted]);
+  }, [isVisible]);
+
+  const toggleCbtFullscreen = async () => {
+    try {
+      if (document.fullscreenElement) {
+        await document.exitFullscreen();
+      } else if (cbtWindowRef.current?.requestFullscreen) {
+        await cbtWindowRef.current.requestFullscreen();
+      }
+    } catch {
+      // ignore if fullscreen denied by browser policy
+    }
+  };
+
+  // Lock body scroll ONLY while /part-a is visible AND the full-screen CBT window is active
+  useEffect(() => {
+    const shouldLock = Boolean(
+      isVisible && activePaper && !examSubmitted && !studyDrill && !random80Drill
+    );
+    document.body.style.overflow = shouldLock ? 'hidden' : '';
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [isVisible, activePaper, examSubmitted, studyDrill, random80Drill]);
+
+  const pauseActivePaperIfAny = () => {
+    if (activePaper && !examSubmitted) {
+      if (cbtTimerKey) pauseTimer(cbtTimerKey);
+      setPausedPaper(activePaper);
+    }
+    setActivePaper(null);
+  };
 
   const startCBTExam = (paper: PartACBTPaper) => {
+    setStudyDrill(null);
+    setRandom80Drill(null);
+    setConfirmCalSubmitOpen(false);
+    setTab('cbt');
     setPausedPaper(null);
     setActivePaper(paper);
     setCurrentIdx(0);
@@ -594,6 +639,9 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
   const resumePausedCBT = () => {
     const target = resumablePaper;
     if (!target) return;
+    setStudyDrill(null);
+    setRandom80Drill(null);
+    setConfirmCalSubmitOpen(false);
     setTab('cbt');
     setActivePaper(target);
     setPausedPaper(null);
@@ -791,6 +839,9 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
 
   const handleSubmitExam = async () => {
     if (!activePaper) return;
+    if (document.fullscreenElement) {
+      document.exitFullscreen?.().catch(() => {});
+    }
     if (cbtTimerKey) {
       finishTimer(cbtTimerKey);
     }
@@ -1045,9 +1096,10 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
       // Strict cap: calibration is ALWAYS 10 questions under 10 minutes max
       const calTotalSecs = Math.min(10, Math.max(1, Math.round(durationMinutes ?? 10))) * 60;
       const nowMs = Date.now();
-      setActivePaper(null);
+      pauseActivePaperIfAny();
       setRandom80Drill(null);
       setConfirmCalSubmitOpen(false);
+      setTab('prep');
       setStudyDrill({
         category: categoryName,
         offset: 0,
@@ -1085,9 +1137,10 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
     if (basePool.length === 0) return;
     const safeOffset = requestedOffset >= basePool.length ? 0 : requestedOffset;
     const slice = basePool.slice(safeOffset, safeOffset + 10);
-    setActivePaper(null);
+    pauseActivePaperIfAny();
     setRandom80Drill(null);
     setConfirmCalSubmitOpen(false);
+    setTab('prep');
     setStudyDrill({
       category: categoryName,
       offset: safeOffset,
@@ -1326,7 +1379,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
     const allInCat = allQuestions.filter((q) => q.category === categoryName);
     if (allInCat.length === 0) return;
     const shuffled = shuffleQuestions(allInCat);
-    setActivePaper(null);
+    pauseActivePaperIfAny();
     setStudyDrill(null);
     setTab('prep');
     setRandom80Drill({
@@ -2611,7 +2664,8 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
 
     return (
       <div
-        className="fixed inset-0 z-50 flex flex-col bg-white text-[#222222]"
+        ref={cbtWindowRef}
+        className="fixed inset-0 z-50 h-[100dvh] w-screen flex flex-col overflow-hidden bg-white text-[#222222]"
         style={{ fontFamily: 'Arial, Helvetica, sans-serif' }}
       >
         {/* TCS iON Top Dark / Blue Exam Strip */}
@@ -2624,6 +2678,21 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0 text-[12px]">
+            <button
+              type="button"
+              onClick={toggleCbtFullscreen}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[2px] hover:bg-white/15 cursor-pointer font-medium"
+              title={isCbtFullscreen ? 'Exit Fullscreen' : 'Enter Real Fullscreen Exam Window'}
+            >
+              {isCbtFullscreen ? (
+                <Minimize2 className="w-3.5 h-3.5" />
+              ) : (
+                <Maximize2 className="w-3.5 h-3.5" />
+              )}
+              <span className="hidden sm:inline">
+                {isCbtFullscreen ? 'Windowed' : 'Fullscreen'}
+              </span>
+            </button>
             <button
               type="button"
               onClick={() => setQuestionPaperModalOpen(true)}
@@ -2644,6 +2713,9 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
             <button
               type="button"
               onClick={() => {
+                if (document.fullscreenElement) {
+                  document.exitFullscreen?.().catch(() => {});
+                }
                 if (cbtTimerKey) pauseTimer(cbtTimerKey);
                 setPausedPaper(activePaper);
                 setActivePaper(null);
@@ -2658,7 +2730,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
         {/* Main Split Body */}
         <div className="flex-1 flex min-h-0 overflow-hidden relative">
           {/* LEFT: Sections + Sub-bar + Question Canvas + Footer */}
-          <div className="flex-1 flex flex-col min-w-0 bg-white relative">
+          <div className="flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden bg-white relative">
             {/* Section Tabs + Time Left Strip */}
             <div className="shrink-0 bg-[#f4f4f4] border-b border-[#c5c5c5] px-2 pt-1.5 flex items-end justify-between gap-2">
               <div className="flex items-end gap-1 min-w-0 flex-1 overflow-x-auto">
@@ -2760,7 +2832,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
             {/* Scrollable Question Canvas */}
             <div
               ref={questionScrollRef}
-              className="flex-1 overflow-y-auto px-5 py-4 bg-white"
+              className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-5 py-4 bg-white"
             >
               {currentQ && (
                 <div
@@ -2803,7 +2875,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
                                 `${activePaper.exam} ${currentQ.year} — Question No. ${currentIdx + 1}`
                               )
                             }
-                            className="block max-w-full max-h-[54vh] w-auto h-auto object-contain bg-white border border-[#e3e3e3] cursor-zoom-in"
+                            className="block max-w-full w-auto h-auto object-contain bg-white border border-[#e3e3e3] cursor-zoom-in"
                           />
                           <button
                             type="button"
@@ -3077,7 +3149,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
 
           {/* RIGHT: Authentic TCS iON Sky-Blue Palette Panel */}
           {paletteOpen && (
-            <aside className="w-[252px] shrink-0 bg-[#e5f0f9] border-l border-[#a3c2db] flex flex-col max-sm:absolute max-sm:inset-y-0 max-sm:right-0 max-sm:z-20 max-sm:shadow-xl">
+            <aside className="w-[252px] shrink-0 min-h-0 overflow-hidden bg-[#e5f0f9] border-l border-[#a3c2db] flex flex-col max-sm:absolute max-sm:inset-y-0 max-sm:right-0 max-sm:z-20 max-sm:shadow-xl">
               {/* Candidate Profile Bar */}
               <div className="shrink-0 bg-white border-b border-[#c5d7e6] p-2.5 flex items-center gap-2.5">
                 <div className="w-[44px] h-[50px] bg-[#edf2f7] border border-[#b5c4d0] flex items-center justify-center shrink-0">
@@ -3128,7 +3200,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
               </div>
 
               {/* Question Number Grid */}
-              <div className="flex-1 overflow-y-auto px-3 py-2.5 bg-[#e5f0f9]">
+              <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-3 py-2.5 bg-[#e5f0f9]">
                 <div className="text-[11.5px] font-bold text-[#1f3b54] mb-2">Choose a Question</div>
                 <div className="grid grid-cols-4 gap-2.5 justify-items-center">
                   {paletteQuestions.map(({ q, idx }) => {

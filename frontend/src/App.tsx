@@ -1318,6 +1318,7 @@ function AppShell() {
                   key={`parta-${authUser.profile_code}`}
                   initialTopicCategory={partAInitialCategory}
                   profileCode={authUser.profile_code}
+                  isVisible={!isNotFound && section === 'part_a'}
                   resumeCbtTrigger={resumePartACounter}
                   drillTrigger={partADrillTrigger}
                   cbtTrigger={partACbtTrigger}
