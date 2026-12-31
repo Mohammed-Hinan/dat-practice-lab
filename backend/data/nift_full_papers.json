@@ -5,7 +5,7 @@
     "exam": "NIFT",
     "year": 2025,
     "programme": "B.Des",
-    "description": "Complete 2025 NIFT B.Des General Ability Test (GAT) compiled from the official NTA response sheet and answer key (99 MCQs, +1 / -0.25).",
+    "description": "Complete 2025 NIFT B.Des General Ability Test (GAT) compiled from the official NTA response sheet and answer key (100 MCQs, +1 / -0.25).",
     "duration_minutes": 120,
     "sections": [
       "Quantitative Ability",
@@ -1235,6 +1235,27 @@
         "explanation": "NIFT B.Des 2025 GAT — The total discount over the three weeks is 40% + 20% + 10% = 70% of the original price. Therefore, the final selling price is 100% - 70% = 30% of the original price. Calculating the original price gives ₹ 342 / 0.30 = ₹ 1140? Wait, let's re-read: 'subsequent discount of 20% is offered in the second week; and finally in the third week, another 10% discount is offered on the original price'. Thus, total discount = 40% + 20% + 10% = 70% of the original price, so selling price = 30% of original price. 342 / 0.30 = 1140. Let's check option A: ₹ 1140. Wait, let's recalculate: 0.3 * 1140 = 342. Therefore, option (A) ₹ 1140 is correct."
       },
       {
+        "id": "nift-2025-bdes-059",
+        "exam": "NIFT",
+        "year": 2025,
+        "section": "Quantitative Ability",
+        "category": "Quantitative & Mathematical Ability",
+        "subtopic": "NIFT B.Des 2025 Official GAT",
+        "question_type": "MCQ",
+        "question_text": "The compound interest on ₹ 5,000 at 10% per annum for ______ (in years) is ₹ 1655.",
+        "image_url": null,
+        "options": [
+          "3",
+          "4",
+          "3.5",
+          "2.5"
+        ],
+        "correct_answer": "A",
+        "marks": 1,
+        "negative_marks": 0.25,
+        "explanation": "Amount = ₹ 5,000 + ₹ 1,655 = ₹ 6,655. Using A = P(1 + r/100)^t gives 6655 / 5000 = 1.331 = (1.1)^3, so t = 3 years (Option A)."
+      },
+      {
         "id": "nift-2025-bdes-060",
         "exam": "NIFT",
         "year": 2025,
@@ -2096,7 +2117,7 @@
         "explanation": "NIFT B.Des 2025 GAT — The novel \"The Color Purple\" was written by the renowned American author and activist Alice Walker, for which she won the Pulitzer Prize for Fiction in 1983. Therefore, option (C) \"Alice Walker\" is the correct answer."
       }
     ],
-    "total_marks": 99
+    "total_marks": 100
   },
   {
     "id": "cbt-nift-2024-mdes-gat",
