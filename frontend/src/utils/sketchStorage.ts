@@ -230,8 +230,18 @@ function blobToDataUrl(blob: Blob): Promise<string> {
 }
 
 async function dataUrlToBlob(dataUrl: string): Promise<Blob> {
-  const resp = await fetch(dataUrl);
-  return resp.blob();
+  const m = String(dataUrl || '').match(/^data:image\/(png|jpeg|jpg|webp|gif);base64,([A-Za-z0-9+/=\s]+)$/i);
+  if (!m) {
+    throw new Error('Invalid or unsupported image data URL in backup.');
+  }
+  const mime = `image/${m[1].toLowerCase() === 'jpg' ? 'jpeg' : m[1].toLowerCase()}`;
+  const b64 = m[2].replace(/\s+/g, '');
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i += 1) {
+    bytes[i] = bin.charCodeAt(i);
+  }
+  return new Blob([bytes], { type: mime });
 }
 
 export async function exportSketchbookBackup(profileCode: string): Promise<number> {

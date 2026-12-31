@@ -18,7 +18,14 @@ import httpx
 from PIL import Image, ImageOps
 
 from .database import Database
-from .llm_service import LLMService, VISUAL_PROMPT_PAIR_JSON_SCHEMA, validate_local_endpoint
+from .llm_service import (
+    LLMService,
+    VISUAL_PROMPT_PAIR_JSON_SCHEMA,
+    sanitize_secret_text,
+    validate_local_endpoint,
+)
+
+Image.MAX_IMAGE_PIXELS = 25_000_000
 from .nid_sketch_knowledge import (
     CATEGORY_SKETCH_KNOWLEDGE,
     PINTEREST_RESEARCH_PILLARS,
@@ -695,6 +702,9 @@ def normalize_init_image_for_diffusion(
     if "," in clean_b64 and clean_b64.startswith("data:"):
         clean_b64 = clean_b64.split(",", 1)[1]
 
+    if len(clean_b64) > 16_000_000:
+        raise LLMProviderError("Uploaded sketch photo is too large (max ~12 MB).")
+
     try:
         img_data = base64.b64decode(clean_b64)
         image = Image.open(io.BytesIO(img_data))
@@ -1358,9 +1368,9 @@ class DrawThingsService:
         last_error_msg = ""
         is_quota_exhausted = False
 
-        # Attempt 1: Try Gemini native image generation models (including user-account nano-banana-2.1)
+        # Attempt 1: Try Gemini native image generation models (API key passed in header, never query string)
         for model_name in ["gemini-nano-banana-2.1", "gemini-2.5-flash-image", "gemini-3-pro-image"]:
-            content_url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={api_key}"
+            content_url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent"
             payload = {
                 "contents": [
                     {
@@ -1374,7 +1384,11 @@ class DrawThingsService:
             }
             try:
                 async with httpx.AsyncClient(timeout=httpx.Timeout(45.0, connect=10.0)) as client:
-                    resp = await client.post(content_url, json=payload)
+                    resp = await client.post(
+                        content_url,
+                        json=payload,
+                        headers={"x-goog-api-key": api_key},
+                    )
                     if resp.status_code == 200:
                         data = resp.json()
                         candidates = data.get("candidates") if isinstance(data, dict) else None
@@ -1390,16 +1404,19 @@ class DrawThingsService:
                             break
                     elif resp.status_code == 429:
                         is_quota_exhausted = True
-                        last_error_msg = resp.text[:250]
+                        last_error_msg = sanitize_secret_text(resp.text[:250], [api_key])
                         break
                     else:
-                        last_error_msg = f"{model_name} HTTP {resp.status_code}: {resp.text[:200]}"
+                        last_error_msg = sanitize_secret_text(
+                            f"{model_name} HTTP {resp.status_code}: {resp.text[:200]}",
+                            [api_key],
+                        )
             except Exception as exc:
-                last_error_msg = str(exc)
+                last_error_msg = sanitize_secret_text(str(exc), [api_key])
 
         # Attempt 2: If generateContent wasn't successful and not 429, try standard Imagen 3 predict endpoint
         if not img_bytes and not is_quota_exhausted:
-            predict_url = f"https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict?key={api_key}"
+            predict_url = "https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict"
             aspect_ratio = "3:4" if (req.height or 0) > (req.width or 0) else "1:1"
             predict_payload = {
                 "instances": [{"prompt": full_prompt}],
@@ -1411,7 +1428,11 @@ class DrawThingsService:
             }
             try:
                 async with httpx.AsyncClient(timeout=httpx.Timeout(45.0, connect=10.0)) as client:
-                    resp = await client.post(predict_url, json=predict_payload)
+                    resp = await client.post(
+                        predict_url,
+                        json=predict_payload,
+                        headers={"x-goog-api-key": api_key},
+                    )
                     if resp.status_code == 200:
                         data = resp.json()
                         preds = data.get("predictions") if isinstance(data, dict) else None
@@ -1421,9 +1442,9 @@ class DrawThingsService:
                                 img_bytes = base64.b64decode(b64)
                     elif resp.status_code == 429:
                         is_quota_exhausted = True
-                        last_error_msg = resp.text[:250]
+                        last_error_msg = sanitize_secret_text(resp.text[:250], [api_key])
             except Exception as exc:
-                last_error_msg = str(exc)
+                last_error_msg = sanitize_secret_text(str(exc), [api_key])
 
         # If Google image generation did not succeed, do NOT fallback to external services
         if not img_bytes:
@@ -1433,7 +1454,8 @@ class DrawThingsService:
                     "which has a daily quota limit of 0 for image models (gemini-nano-banana-2.1 / nano-banana-pro / imagen). "
                     "To unlock Google image generation via API, link a billing account on https://aistudio.google.com/."
                 )
-            raise LLMProviderError(f"Google Gemini image generation failed: {last_error_msg}")
+            safe_err = sanitize_secret_text(last_error_msg, [api_key])
+            raise LLMProviderError(f"Google Gemini image generation failed: {safe_err}")
 
         filename = f"sketch_{uuid.uuid4().hex[:12]}.jpg"
         out_path = self.sketches_dir / filename
@@ -1543,12 +1565,15 @@ class DrawThingsService:
                     headers={"Authorization": f"Bearer {api_key}"},
                 )
                 if resp.status_code != 200:
-                    raise LLMProviderError(f"OpenAI DALL-E 3 error ({resp.status_code}): {resp.text[:300]}")
+                    safe_resp = sanitize_secret_text(resp.text[:300], [api_key])
+                    raise LLMProviderError(f"OpenAI DALL-E 3 error ({resp.status_code}): {safe_resp}")
                 data = resp.json()
         except httpx.TimeoutException as exc:
             raise LLMProviderError("OpenAI DALL-E 3 timed out (60s).") from exc
         except httpx.HTTPError as exc:
-            raise LLMProviderError(f"Network error reaching OpenAI API: {exc}") from exc
+            raise LLMProviderError(
+                f"Network error reaching OpenAI API: {sanitize_secret_text(str(exc), [api_key])}"
+            ) from exc
 
         data_list = data.get("data") if isinstance(data, dict) else None
         if not data_list or not isinstance(data_list, list):

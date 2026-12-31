@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import ipaddress
 import json
 import re
+import socket
 from typing import Dict, List, Optional, Tuple
 from urllib.parse import urlparse
 
@@ -14,15 +16,79 @@ from .ollama_provider import LLMProviderError, OllamaProvider
 from .schemas import AppSettings, GeneratedQuestionPayload, LLMConnectionStatus, ProviderType
 
 
-def validate_endpoint(url: str) -> str:
-    """Validate that the given LLM base URL is a syntactically valid http or https URL."""
-    parsed = urlparse(url.strip())
-    if parsed.scheme not in ("http", "https") or not parsed.netloc:
-        raise LLMProviderError(f"Invalid endpoint URL: '{url}'. Expected http://... or https://...")
-    return url.strip().rstrip("/")
+def sanitize_secret_text(text: str, extra_secrets: Optional[List[str]] = None) -> str:
+    """Scrub API keys, Bearer tokens, and query-string ?key=... from error strings."""
+    cleaned = str(text or "")
+    for sec in extra_secrets or []:
+        s = (sec or "").strip()
+        if s and len(s) >= 6:
+            cleaned = cleaned.replace(s, "[REDACTED]")
+    cleaned = re.sub(r"([?&]key=)[^&\s\"']+", r"\1[REDACTED]", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"(Bearer\s+)[A-Za-z0-9._\-]+", r"\1[REDACTED]", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"\bAIza[0-9A-Za-z_\-]{16,}\b", "[REDACTED]", cleaned)
+    cleaned = re.sub(r"\bgsk_[0-9A-Za-z_\-]{16,}\b", "[REDACTED]", cleaned)
+    cleaned = re.sub(r"\bsk-[0-9A-Za-z_\-]{16,}\b", "[REDACTED]", cleaned)
+    return cleaned
 
 
-validate_local_endpoint = validate_endpoint
+def _is_forbidden_ip(ip_obj: ipaddress._BaseAddress, *, allow_loopback: bool) -> bool:
+    if ip_obj.is_link_local or ip_obj.is_multicast or ip_obj.is_reserved or ip_obj.is_unspecified:
+        return True
+    if ip_obj.is_loopback:
+        return not allow_loopback
+    if ip_obj.is_private:
+        return True
+    return False
+
+
+def validate_endpoint(url: str, *, allow_local: bool = False) -> str:
+    """Validate endpoint URL syntax and block SSRF to metadata/private/internal hosts."""
+    raw = (url or "").strip()
+    parsed = urlparse(raw)
+    if parsed.scheme not in ("http", "https") or not parsed.netloc or not parsed.hostname:
+        raise LLMProviderError("Invalid endpoint URL: expected http:// or https:// URL.")
+    if parsed.username or parsed.password:
+        raise LLMProviderError("Endpoint URL must not embed credentials.")
+
+    host = parsed.hostname.strip().lower()
+    if host in ("metadata.google.internal", "metadata", "169.254.169.254"):
+        raise LLMProviderError("Blocked restricted metadata host.")
+
+    is_localhost_name = host in ("localhost", "localhost.localdomain")
+    if is_localhost_name and not allow_local:
+        raise LLMProviderError("Localhost endpoints are only allowed for local providers.")
+
+    try:
+        ip_literal = ipaddress.ip_address(host)
+        if _is_forbidden_ip(ip_literal, allow_loopback=allow_local):
+            raise LLMProviderError("Blocked private or restricted IP endpoint.")
+    except ValueError:
+        if not is_localhost_name:
+            try:
+                infos = socket.getaddrinfo(host, None)
+                for info in infos:
+                    addr_str = info[4][0]
+                    ip_obj = ipaddress.ip_address(addr_str.split("%")[0])
+                    if _is_forbidden_ip(ip_obj, allow_loopback=allow_local):
+                        raise LLMProviderError("Blocked endpoint resolving to private/internal IP.")
+            except socket.gaierror:
+                pass
+
+    return raw.rstrip("/")
+
+
+def validate_local_endpoint(url: str) -> str:
+    """Validate strictly local loopback endpoint URLs (Ollama, LM Studio, Draw Things)."""
+    safe = validate_endpoint(url, allow_local=True)
+    host = (urlparse(safe).hostname or "").strip().lower()
+    if host in ("localhost", "localhost.localdomain"):
+        return safe
+    try:
+        if ipaddress.ip_address(host).is_loopback:
+            return safe
+    except ValueError:
+        pass
+    raise LLMProviderError("Local endpoint must target localhost or a loopback IP.")
 
 
 def extract_json_object(raw_text: str) -> str:
@@ -172,7 +238,7 @@ class LLMService:
         api_key: str = "",
         timeout_seconds: int = 120,
     ):
-        safe_url = validate_endpoint(base_url)
+        safe_url = validate_endpoint(base_url, allow_local=(provider in ("ollama", "lmstudio")))
         if provider == "ollama":
             return OllamaProvider(base_url=safe_url, timeout_seconds=timeout_seconds)
         if provider == "gemini":
@@ -269,6 +335,10 @@ class LLMService:
                 message=msg,
             )
         except LLMProviderError as exc:
+            safe_msg = sanitize_secret_text(
+                str(exc),
+                [settings.gemini_api_key, settings.groq_api_key, settings.custom_api_key, api_key],
+            )
             return LLMConnectionStatus(
                 connected=False,
                 provider=prov,
@@ -276,7 +346,7 @@ class LLMService:
                 models=[],
                 selected_model=selected_model,
                 latency_ms=None,
-                message=str(exc),
+                message=safe_msg,
             )
 
     async def generate_structured_question(

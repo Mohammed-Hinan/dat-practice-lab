@@ -25,6 +25,7 @@ import {
   getStoredAuthUser,
   hadPriorAccount,
   saveAuthSession,
+  setUnauthorizedHandler,
 } from './api';
 import { type LaunchSketchTaskPayload } from './components/TodayPlanner';
 import {
@@ -260,6 +261,26 @@ function AppShell() {
   };
 
   useEffect(() => {
+    setUnauthorizedHandler(() => {
+      setAuthUser(null);
+      setTaxonomy(null);
+      setSettings(null);
+      setLlmStatus(null);
+      setBootError(null);
+      setAuthMode('login');
+    });
+    return () => setUnauthorizedHandler(null);
+  }, []);
+
+  useEffect(() => {
+    if (!authUser) {
+      setTaxonomy(null);
+      setSettings(null);
+      setLlmStatus(null);
+      setBootError(null);
+      return;
+    }
+
     initStudio(10);
 
     // Periodically verify LLM connection so status auto-recovers after model load/unload
@@ -273,7 +294,8 @@ function AppShell() {
     }, 12000);
 
     return () => clearInterval(timer);
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [authUser?.profile_code]);
 
   useEffect(() => {
     const token = getStoredAuthToken();
@@ -514,111 +536,18 @@ function AppShell() {
   const handleLogout = () => {
     clearAuthSession();
     setAuthUser(null);
+    setTaxonomy(null);
+    setSettings(null);
+    setLlmStatus(null);
+    setBootError(null);
     setAuthMode('login');
     setPasswordInput('');
     setAuthError(null);
     setMobileMenuOpen(false);
   };
 
-  if (bootError) {
-    const isCloudHost = typeof window !== 'undefined' && 
-      window.location.hostname !== 'localhost' && 
-      window.location.hostname !== '127.0.0.1';
-    const isMixedContent = typeof window !== 'undefined' && 
-      window.location.protocol === 'https:' && 
-      API_BASE.startsWith('http://');
-    const isMissingCloudEnv = isCloudHost && API_BASE === '/api';
-
-    return (
-      <div className="min-h-screen flex items-center justify-center p-6 bg-[#faf9f7]">
-        <div className="max-w-lg w-full juice-card p-6 sm:p-8 space-y-4">
-          <div className="flex items-center gap-3 border-b border-[#dddddd] pb-4">
-            <div className="w-10 h-10 rounded-[10px] bg-[#df2924] text-white flex items-center justify-center font-bold text-lg border border-[#111111]">
-              !
-            </div>
-            <div>
-              <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-[#111111]">
-                Backend Not Reachable
-              </h1>
-              <p className="text-xs text-[#777777] font-mono-exam mt-0.5">
-                Target endpoint: {API_BASE.startsWith('http') ? API_BASE : `${typeof window !== 'undefined' ? window.location.origin : ''}${API_BASE}`}
-              </p>
-            </div>
-          </div>
-
-          <div className="rounded-[10px] bg-[#faf9f7] border border-[#dddddd] p-3.5 text-xs text-[#111111] leading-relaxed font-mono-exam">
-            Error: {bootError}
-          </div>
-
-          {isMixedContent ? (
-            <div className="space-y-2 text-xs text-[#444444] bg-amber-50 border border-amber-200 rounded-lg p-3.5">
-              <p className="font-semibold text-amber-900">⚠️ Browser Security Block (Mixed Content):</p>
-              <p>Your web app is loaded securely over <strong>HTTPS</strong>, but your API endpoint is configured with insecure <code>http://</code>. Web browsers automatically block this.</p>
-              <p className="font-mono-exam text-[11px] bg-white/70 p-2 rounded border border-amber-200">
-                Change your <code>VITE_API_BASE_URL</code> environment variable to use <code>https://</code>.
-              </p>
-            </div>
-          ) : isMissingCloudEnv ? (
-            <div className="space-y-2 text-xs text-[#444444] bg-sky-50 border border-sky-200 rounded-lg p-3.5">
-              <p className="font-semibold text-sky-950">🌐 Missing Backend Cloud URL on Vercel:</p>
-              <p>Your frontend is deployed to the cloud, but doesn't know where your backend lives yet.</p>
-              <ol className="list-decimal list-inside space-y-1 font-sans text-sky-900 pl-1">
-                <li>Copy your <strong>Render Web Service URL</strong> (e.g. <code>https://dat-practice-lab-backend.onrender.com</code>).</li>
-                <li>Go to <strong>Vercel &rarr; Your Project &rarr; Settings &rarr; Environment Variables</strong>.</li>
-                <li>Add variable: <code>VITE_API_BASE_URL</code> with your Render URL.</li>
-                <li>Click <strong>Redeploy</strong> in Vercel.</li>
-              </ol>
-            </div>
-          ) : (
-            <div className="space-y-2 text-xs text-[#444444] bg-[#faf9f7] border border-[#dddddd] rounded-lg p-3.5">
-              <p className="font-semibold text-[#111111]">💡 How to resolve:</p>
-              {isCloudHost ? (
-                <p className="leading-relaxed">
-                  If your backend is hosted on Render (free tier), it may take <strong>30–50 seconds</strong> to wake up from idle on the first request.
-                </p>
-              ) : (
-                <>
-                  <p>Ensure your local backend server is running in terminal:</p>
-                  <pre className="font-mono-exam text-[11px] bg-white p-2.5 rounded border border-[#dddddd] text-[#111111] overflow-x-auto">
-                    cd backend && .venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8000
-                  </pre>
-                </>
-              )}
-            </div>
-          )}
-
-          <div className="pt-2 flex items-center justify-between gap-4">
-            <button
-              type="button"
-              onClick={() => initStudio(10)}
-              className="juice-btn juice-btn-primary px-5"
-            >
-              Retry Connection
-            </button>
-            <span className="text-xs text-[#777777]">
-              {bootingMessage}
-            </span>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (!taxonomy || !settings) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-[#faf9f7]">
-        <div className="text-center space-y-3">
-          <div className="text-2xl font-semibold tracking-tight text-[#111111]">DAT Practice Lab</div>
-          <div className="inline-flex items-center gap-2 text-xs text-[#777777] bg-white px-3.5 py-2 rounded-full border border-[#dddddd]">
-            <span className="w-2 h-2 rounded-full bg-[#4c9a6a] animate-pulse" />
-            <span>{bootingMessage}</span>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
   if (!authUser) {
+    const allowLegacyImport = import.meta.env.VITE_ALLOW_LEGACY_IMPORT === 'true';
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#faf9f7] px-4 py-8">
         <form
@@ -729,14 +658,14 @@ function AppShell() {
               </div>
             </div>
 
-            {authMode === 'register' && (
+            {authMode === 'register' && allowLegacyImport && (
               <div className="pt-0.5">
                 <button
                   type="button"
                   onClick={() => setShowLegacyField((v) => !v)}
                   className="inline-flex items-center gap-1 text-[11.5px] font-medium text-[#666666] hover:text-[#111111] transition-colors"
                 >
-                  <span>Have an older Study Code (e.g. HINAN-27)?</span>
+                  <span>Have an older Study Code?</span>
                   <ChevronDown
                     className={`w-3.5 h-3.5 transition-transform ${showLegacyField ? 'rotate-180' : ''}`}
                   />
@@ -783,6 +712,104 @@ function AppShell() {
               : 'Your mock scores, practiced questions, and topic analytics stay private to your account.'}
           </p>
         </form>
+      </div>
+    );
+  }
+
+  if (bootError) {
+    const isCloudHost = typeof window !== 'undefined' && 
+      window.location.hostname !== 'localhost' && 
+      window.location.hostname !== '127.0.0.1';
+    const isMixedContent = typeof window !== 'undefined' && 
+      window.location.protocol === 'https:' && 
+      API_BASE.startsWith('http://');
+    const isMissingCloudEnv = isCloudHost && API_BASE === '/api';
+
+    return (
+      <div className="min-h-screen flex items-center justify-center p-6 bg-[#faf9f7]">
+        <div className="max-w-lg w-full juice-card p-6 sm:p-8 space-y-4">
+          <div className="flex items-center gap-3 border-b border-[#dddddd] pb-4">
+            <div className="w-10 h-10 rounded-[10px] bg-[#df2924] text-white flex items-center justify-center font-bold text-lg border border-[#111111]">
+              !
+            </div>
+            <div>
+              <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-[#111111]">
+                Backend Not Reachable
+              </h1>
+              <p className="text-xs text-[#777777] font-mono-exam mt-0.5">
+                Target endpoint: {API_BASE.startsWith('http') ? API_BASE : `${typeof window !== 'undefined' ? window.location.origin : ''}${API_BASE}`}
+              </p>
+            </div>
+          </div>
+
+          <div className="rounded-[10px] bg-[#faf9f7] border border-[#dddddd] p-3.5 text-xs text-[#111111] leading-relaxed font-mono-exam">
+            Error: {bootError}
+          </div>
+
+          {isMixedContent ? (
+            <div className="space-y-2 text-xs text-[#444444] bg-amber-50 border border-amber-200 rounded-lg p-3.5">
+              <p className="font-semibold text-amber-900">⚠️ Browser Security Block (Mixed Content):</p>
+              <p>Your web app is loaded securely over <strong>HTTPS</strong>, but your API endpoint is configured with insecure <code>http://</code>. Web browsers automatically block this.</p>
+              <p className="font-mono-exam text-[11px] bg-white/70 p-2 rounded border border-amber-200">
+                Change your <code>VITE_API_BASE_URL</code> environment variable to use <code>https://</code>.
+              </p>
+            </div>
+          ) : isMissingCloudEnv ? (
+            <div className="space-y-2 text-xs text-[#444444] bg-sky-50 border border-sky-200 rounded-lg p-3.5">
+              <p className="font-semibold text-sky-950">🌐 Missing Backend Cloud URL on Vercel:</p>
+              <p>Your frontend is deployed to the cloud, but doesn't know where your backend lives yet.</p>
+              <ol className="list-decimal list-inside space-y-1 font-sans text-sky-900 pl-1">
+                <li>Copy your <strong>Render Web Service URL</strong> (e.g. <code>https://dat-practice-lab-backend.onrender.com</code>).</li>
+                <li>Go to <strong>Vercel &rarr; Your Project &rarr; Settings &rarr; Environment Variables</strong>.</li>
+                <li>Add variable: <code>VITE_API_BASE_URL</code> with your Render URL.</li>
+                <li>Click <strong>Redeploy</strong> in Vercel.</li>
+              </ol>
+            </div>
+          ) : (
+            <div className="space-y-2 text-xs text-[#444444] bg-[#faf9f7] border border-[#dddddd] rounded-lg p-3.5">
+              <p className="font-semibold text-[#111111]">💡 How to resolve:</p>
+              {isCloudHost ? (
+                <p className="leading-relaxed">
+                  If your backend is hosted on Render (free tier), it may take <strong>30–50 seconds</strong> to wake up from idle on the first request.
+                </p>
+              ) : (
+                <>
+                  <p>Ensure your local backend server is running in terminal:</p>
+                  <pre className="font-mono-exam text-[11px] bg-white p-2.5 rounded border border-[#dddddd] text-[#111111] overflow-x-auto">
+                    cd backend && .venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8000
+                  </pre>
+                </>
+              )}
+            </div>
+          )}
+
+          <div className="pt-2 flex items-center justify-between gap-4">
+            <button
+              type="button"
+              onClick={() => initStudio(10)}
+              className="juice-btn juice-btn-primary px-5"
+            >
+              Retry Connection
+            </button>
+            <span className="text-xs text-[#777777]">
+              {bootingMessage}
+            </span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!taxonomy || !settings) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#faf9f7]">
+        <div className="text-center space-y-3">
+          <div className="text-2xl font-semibold tracking-tight text-[#111111]">DAT Practice Lab</div>
+          <div className="inline-flex items-center gap-2 text-xs text-[#777777] bg-white px-3.5 py-2 rounded-full border border-[#dddddd]">
+            <span className="w-2 h-2 rounded-full bg-[#4c9a6a] animate-pulse" />
+            <span>{bootingMessage}</span>
+          </div>
+        </div>
       </div>
     );
   }

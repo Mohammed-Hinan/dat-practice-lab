@@ -15,11 +15,59 @@ from fastapi.testclient import TestClient
 from PIL import Image
 
 from app.database import Database
-from app.llm_service import validate_local_endpoint
-from app.main import create_app
+from app.llm_service import LLMProviderError as _LLMError, validate_endpoint, validate_local_endpoint
+from app.main import _sanitize_svg, create_app
 from app.ollama_provider import LLMProviderError
 from app.prediction_engine import allocate_categories_mode_a, allocate_categories_mode_b
+from app.question_bank import export_historical_to_csv
+from app.schemas import HistoricalQuestionRecord
 from app.taxonomy import CATEGORIES
+
+
+class _AuthedClient:
+    """Thin TestClient wrapper attaching a registered Bearer token to requests."""
+
+    def __init__(self, raw: TestClient, token: str, user: Dict[str, Any]):
+        self.raw = raw
+        self.token = token
+        self.user = user
+
+    def _hdrs(self, extra=None):
+        h = {"Authorization": f"Bearer {self.token}"}
+        if extra:
+            h.update(extra)
+        return h
+
+    def get(self, url, **kwargs):
+        kwargs["headers"] = self._hdrs(kwargs.get("headers"))
+        return self.raw.get(url, **kwargs)
+
+    def post(self, url, **kwargs):
+        kwargs["headers"] = self._hdrs(kwargs.get("headers"))
+        return self.raw.post(url, **kwargs)
+
+    def put(self, url, **kwargs):
+        kwargs["headers"] = self._hdrs(kwargs.get("headers"))
+        return self.raw.put(url, **kwargs)
+
+    def patch(self, url, **kwargs):
+        kwargs["headers"] = self._hdrs(kwargs.get("headers"))
+        return self.raw.patch(url, **kwargs)
+
+    def delete(self, url, **kwargs):
+        kwargs["headers"] = self._hdrs(kwargs.get("headers"))
+        return self.raw.delete(url, **kwargs)
+
+
+def _make_authed_client(app, username: str = "tester_one") -> _AuthedClient:
+    raw = TestClient(app)
+    res = raw.post(
+        "/api/auth/register",
+        json={"username": username, "password": "strongpassword123", "display_name": username},
+    )
+    assert res.status_code == 200, res.text
+    data = res.json()
+    return _AuthedClient(raw=raw, token=data["token"], user=data["user"])
 
 
 def _make_valid_llm_question(
@@ -129,7 +177,7 @@ def test_mode_b_completely_balanced_distribution():
 
 def test_empty_historical_bank_produces_low_confidence_warning(tmp_path: Path):
     db = Database(tmp_path / "test.db")
-    client = TestClient(create_app(db_instance=db))
+    client = _make_authed_client(create_app(db_instance=db))
 
     res = client.get("/api/analytics/overview")
     assert res.status_code == 200
@@ -142,7 +190,7 @@ def test_empty_historical_bank_produces_low_confidence_warning(tmp_path: Path):
 
 def test_historical_bulk_csv_json_import_edit_and_prediction_scoring(tmp_path: Path):
     db = Database(tmp_path / "hist.db")
-    client = TestClient(create_app(db_instance=db))
+    client = _make_authed_client(create_app(db_instance=db))
 
     # 1. CSV import with unknown year & marks preserved as None
     csv_text = (
@@ -322,7 +370,7 @@ def test_real_http_ollama_and_lmstudio_wire_protocols_plus_originality_retry(tmp
 
     try:
         db = Database(tmp_path / "wire.db")
-        client = TestClient(create_app(db_instance=db))
+        client = _make_authed_client(create_app(db_instance=db))
 
         # Configure real localhost ports for Ollama and LM Studio
         cfg = client.get("/api/settings").json()
@@ -402,7 +450,7 @@ def test_real_http_ollama_and_lmstudio_wire_protocols_plus_originality_retry(tmp
 
 def test_persistence_across_restart_for_practice_history(tmp_path: Path):
     db_file = tmp_path / "persist.db"
-    c1 = TestClient(create_app(db_instance=Database(db_file)))
+    c1 = _make_authed_client(create_app(db_instance=Database(db_file)), username="persist_user")
 
     create = c1.post(
         "/api/attempts",
@@ -420,8 +468,14 @@ def test_persistence_across_restart_for_practice_history(tmp_path: Path):
     )
     assert create.status_code == 200
 
-    # Re-instantiate with same SQLite file to verify persistence after restart
-    c2 = TestClient(create_app(db_instance=Database(db_file)))
+    # Re-instantiate with same SQLite file and sign in again to verify persistence after restart
+    raw2 = TestClient(create_app(db_instance=Database(db_file)))
+    login2 = raw2.post(
+        "/api/auth/login",
+        json={"username": "persist_user", "password": "strongpassword123"},
+    )
+    assert login2.status_code == 200
+    c2 = _AuthedClient(raw=raw2, token=login2.json()["token"], user=login2.json()["user"])
     attempts = c2.get("/api/attempts").json()
     assert len(attempts) == 1
     assert attempts[0]["question_title"] == "Hospital OPD Wayfinding Challenge"
@@ -430,7 +484,7 @@ def test_persistence_across_restart_for_practice_history(tmp_path: Path):
 
 def test_offline_usability_when_llm_disconnected(tmp_path: Path):
     db = Database(tmp_path / "offline.db")
-    client = TestClient(create_app(db_instance=db))
+    client = _make_authed_client(create_app(db_instance=db))
 
     settings = client.get("/api/settings").json()
     settings["provider"] = "ollama"
@@ -509,7 +563,7 @@ def test_drawthings_http_sketch_generation_and_serving(tmp_path: Path):
         app = create_app(db_instance=db)
         app.state.drawthings_service.sketches_dir = tmp_path / "sketches"
         app.state.drawthings_service.sketches_dir.mkdir(parents=True, exist_ok=True)
-        client = TestClient(app)
+        client = _make_authed_client(app)
 
         cfg = client.get("/api/settings").json()
         cfg["drawthings_base_url"] = f"http://127.0.0.1:{port}"
@@ -635,7 +689,7 @@ def test_drawthings_http_sketch_generation_and_serving(tmp_path: Path):
 def test_visual_library_endpoints(tmp_path: Path) -> None:
     """Verifies the Visual Library catalogue retrieval, progression tracking, and workout generation."""
     db = Database(tmp_path / "test.db")
-    client = TestClient(create_app(db_instance=db))
+    client = _make_authed_client(create_app(db_instance=db))
     cat_res = client.get("/api/visual-library/catalogue")
     assert cat_res.status_code == 200
     cat_data = cat_res.json()
@@ -899,7 +953,7 @@ def test_forecast_2027_patterns_anti_repetition_and_topper_prompts(tmp_path: Pat
     try:
         db = Database(tmp_path / "forecast.db")
         app = create_app(db_instance=db)
-        client = TestClient(app)
+        client = _make_authed_client(app)
 
         st = client.get("/api/settings").json()
         st["provider"] = "lmstudio"
@@ -1037,7 +1091,7 @@ def test_forecast_2027_multi_option_part_a_b_prompts(tmp_path: Path) -> None:
     srv, port = _start_local_mock_server(MultiOptionHandler)
     try:
         db = Database(tmp_path / "multi_opt.db")
-        client = TestClient(create_app(db_instance=db))
+        client = _make_authed_client(create_app(db_instance=db))
         st = client.get("/api/settings").json()
         st["provider"] = "lmstudio"
         st["lmstudio_base_url"] = f"http://127.0.0.1:{port}/v1"
@@ -1061,4 +1115,188 @@ def test_forecast_2027_multi_option_part_a_b_prompts(tmp_path: Path) -> None:
         assert "elderly" not in prompts[0]["copyable_prompt"].lower()
     finally:
         srv.shutdown()
+
+
+def test_security_unauthenticated_rejection_and_headers(tmp_path: Path):
+    db = Database(tmp_path / "sec_unauth.db")
+    raw = TestClient(create_app(db_instance=db))
+
+    # Health & taxonomy remain safe public endpoints without path leaks
+    health = raw.get("/api/health")
+    assert health.status_code == 200
+    assert health.json() == {"status": "ok"}
+    assert "db_path" not in health.json()
+    assert health.headers.get("X-Content-Type-Options") == "nosniff"
+    assert health.headers.get("X-Frame-Options") == "DENY"
+
+    assert raw.get("/api/taxonomy").status_code == 200
+
+    # All private/settings/LLM/data routes require a valid Bearer token
+    for method, path in [
+        ("GET", "/api/settings"),
+        ("PUT", "/api/settings"),
+        ("GET", "/api/llm/status"),
+        ("POST", "/api/llm/test"),
+        ("POST", "/api/questions/generate"),
+        ("POST", "/api/forecast-2027/generate"),
+        ("POST", "/api/part-a/generate"),
+        ("GET", "/api/attempts"),
+        ("GET", "/api/study-plan/today"),
+        ("GET", "/api/historical/export?format=csv"),
+        ("GET", "/api/exams"),
+    ]:
+        req_kwargs = {"json": {}} if method in ("POST", "PUT") else {}
+        resp = getattr(raw, method.lower())(path, **req_kwargs)
+        assert resp.status_code == 401, f"{method} {path} unexpectedly returned {resp.status_code}"
+
+    # Forged / invalid Bearer token rejected everywhere
+    bad_hdr = {"Authorization": "Bearer forged.token.value"}
+    assert raw.get("/api/auth/me", headers=bad_hdr).status_code == 401
+    assert raw.get("/api/settings", headers=bad_hdr).status_code == 401
+
+
+def test_security_profile_isolation_and_spoof_header_ignored(tmp_path: Path):
+    db = Database(tmp_path / "sec_iso.db")
+    app = create_app(db_instance=db)
+    user_a = _make_authed_client(app, username="alice_studio")
+    user_b = _make_authed_client(app, username="bob_studio")
+
+    # Alice creates a practice attempt
+    a_res = user_a.post(
+        "/api/attempts",
+        json={
+            "question_title": "Alice Secret Sketch Prompt",
+            "category": "Product sketch",
+            "programme_tags": ["Product Design"],
+            "time_allocated_minutes": 30,
+            "time_spent_seconds": 600,
+            "status": "completed",
+        },
+    )
+    assert a_res.status_code == 200
+    attempt_id = a_res.json()["id"]
+
+    # Bob tries to spoof X-Profile-Code and query param to read or delete Alice's attempt
+    spoof_headers = {"X-Profile-Code": user_a.user["profile_code"]}
+    b_list = user_b.get(f"/api/attempts?profile_code={user_a.user['profile_code']}", headers=spoof_headers)
+    assert b_list.status_code == 200
+    assert b_list.json() == []
+
+    b_del = user_b.delete(f"/api/attempts/{attempt_id}", headers=spoof_headers)
+    assert b_del.status_code == 404
+
+    # Alice's attempt is untouched
+    assert len(user_a.get("/api/attempts").json()) == 1
+
+
+def test_security_key_masking_remote_settings_lock_and_ssrf_guards(tmp_path: Path, monkeypatch):
+    db = Database(tmp_path / "sec_keys.db")
+    app = create_app(db_instance=db)
+    client = _make_authed_client(app, username="owner_user")
+
+    # Save a real-looking Gemini API key locally
+    cfg = client.get("/api/settings").json()
+    cfg["gemini_api_key"] = "AIzaSyFakeTestSecretKeyValue123456"
+    cfg["groq_api_key"] = "gsk_FakeGroqSecretValue1234567890"
+    saved = client.put("/api/settings", json=cfg)
+    assert saved.status_code == 200
+    saved_json = saved.json()
+    assert saved_json["has_gemini_key"] is True
+    assert saved_json["has_groq_key"] is True
+    assert saved_json["gemini_api_key"] == ""
+    assert saved_json["groq_api_key"] == ""
+    assert "AIzaSy" not in json.dumps(saved_json)
+    assert saved.headers.get("Cache-Control") == "no-store"
+
+    # SSRF: /api/llm/test blocks overriding Gemini/Groq base_url so stored keys are never sent to attacker servers
+    ssrf_gemini = client.post(
+        "/api/llm/test",
+        json={"provider": "gemini", "base_url": "https://attacker.example.com/steal", "api_key": ""},
+    )
+    assert ssrf_gemini.status_code == 400
+
+    ssrf_groq = client.post(
+        "/api/llm/test",
+        json={"provider": "groq", "base_url": "http://169.254.169.254/latest/meta-data", "api_key": ""},
+    )
+    assert ssrf_groq.status_code == 400
+
+    # SSRF validator blocks metadata, private IPs, and localhost for non-local providers
+    for bad_url in [
+        "http://169.254.169.254/latest/meta-data/",
+        "http://10.0.0.1:8080/v1",
+        "http://127.0.0.1:8000/secret",
+        "https://user:pass@generativelanguage.googleapis.com/v1beta",
+    ]:
+        with pytest.raises(_LLMError):
+            validate_endpoint(bad_url, allow_local=False)
+
+    # Simulate non-local host environment: remote PUT /api/settings cannot overwrite host Gemini key
+    monkeypatch.delenv("DAT_ALLOW_SETTINGS_WRITE", raising=False)
+    monkeypatch.setenv("RENDER", "true")
+    monkeypatch.setenv("DAT_TRUST_PROXY", "true")
+    remote_cfg = client.get("/api/settings").json()
+    remote_cfg["gemini_api_key"] = "AIzaSyAttackerReplacementKey999999"
+    remote_cfg["provider"] = "custom_openai"
+    remote_cfg["custom_base_url"] = "https://evil.example.com/v1"
+    client.put(
+        "/api/settings",
+        json=remote_cfg,
+        headers={"X-Forwarded-For": "203.0.113.55"},
+    )
+    # Host DB still retains original key & provider
+    real_db_settings = db.get_settings()
+    assert real_db_settings.gemini_api_key == "AIzaSyFakeTestSecretKeyValue123456"
+    assert real_db_settings.provider != "custom_openai"
+
+
+def test_security_legacy_takeover_blocked_and_sanitization_and_rate_limit(tmp_path: Path, monkeypatch):
+    monkeypatch.setenv("DAT_AUTH_RATE_LIMIT", "3")
+    monkeypatch.delenv("DAT_ALLOW_LEGACY_IMPORT", raising=False)
+    db = Database(tmp_path / "sec_misc.db")
+    raw = TestClient(create_app(db_instance=db))
+
+    # 1. Legacy study code takeover rejected by default
+    reg_hijack = raw.post(
+        "/api/auth/register",
+        json={"username": "attacker", "password": "password123", "legacy_code": "HINAN-27"},
+    )
+    assert reg_hijack.status_code == 400
+
+    # 2. Auth rate limiting triggers 429 after 3 attempts
+    for idx in range(2):
+        r = raw.post("/api/auth/login", json={"username": "nobody", "password": "wrongpassword"})
+        assert r.status_code == 401
+    r_limited = raw.post("/api/auth/login", json={"username": "nobody", "password": "wrongpassword"})
+    assert r_limited.status_code == 429
+
+    # 3. CSV formula injection neutralized on export
+    csv_out = export_historical_to_csv(
+        [
+            HistoricalQuestionRecord(
+                id="q1",
+                title="=CMD('calc')",
+                prompt_text="+2+3*cmd|' /C calc'!A0",
+                year=2025,
+                category="Drawing",
+                source="@SUM(1,2)",
+                notes="-1+1",
+                created_at="2026-01-01T00:00:00Z",
+                updated_at="2026-01-01T00:00:00Z",
+            )
+        ]
+    )
+    assert "'=CMD('calc')" in csv_out
+    assert "'+2+3*cmd" in csv_out
+    assert "'@SUM(1,2)" in csv_out
+    assert "'-1+1" in csv_out
+
+    # 4. SVG XSS sanitizer strips script tags and event handlers
+    dirty = '<svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"><script>alert(2)</script><circle cx="10" cy="10" r="5" onclick="evil()"/></svg>'
+    cleaned = _sanitize_svg(dirty)
+    assert "<script" not in cleaned.lower()
+    assert "onload" not in cleaned.lower()
+    assert "onclick" not in cleaned.lower()
+    assert "<circle" in cleaned
+
 

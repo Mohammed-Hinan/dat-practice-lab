@@ -238,6 +238,16 @@ def parse_json_import(content: str, default_source: Optional[str] = None) -> Bul
     return BulkParseResponse(drafts=drafts, errors=errors)
 
 
+def _csv_safe(value: Any) -> Any:
+    """Prevent CSV formula injection in Excel / Sheets by prefixing trigger chars."""
+    if value is None or isinstance(value, (int, float)):
+        return "" if value is None else value
+    s = str(value)
+    if s and s[0] in ("=", "+", "-", "@", "\t", "\r"):
+        return f"'{s}"
+    return s
+
+
 def export_historical_to_csv(records: List[HistoricalQuestionRecord]) -> str:
     buf = io.StringIO()
     fieldnames = [
@@ -258,17 +268,17 @@ def export_historical_to_csv(records: List[HistoricalQuestionRecord]) -> str:
     for r in records:
         writer.writerow(
             {
-                "title": r.title or "",
-                "prompt_text": r.prompt_text,
+                "title": _csv_safe(r.title or ""),
+                "prompt_text": _csv_safe(r.prompt_text),
                 "year": "" if r.year is None else r.year,
-                "category": r.category,
-                "programme_tags": "; ".join(r.programme_tags),
-                "archetypes": "; ".join(r.archetypes),
-                "competencies": "; ".join(r.competencies),
+                "category": _csv_safe(r.category),
+                "programme_tags": _csv_safe("; ".join(r.programme_tags)),
+                "archetypes": _csv_safe("; ".join(r.archetypes)),
+                "competencies": _csv_safe("; ".join(r.competencies)),
                 "marks": "" if r.marks is None else r.marks,
                 "time_minutes": "" if r.time_minutes is None else r.time_minutes,
-                "source": r.source or "",
-                "notes": r.notes or "",
+                "source": _csv_safe(r.source or ""),
+                "notes": _csv_safe(r.notes or ""),
             }
         )
     return buf.getvalue()

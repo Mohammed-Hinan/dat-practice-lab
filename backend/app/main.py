@@ -2,10 +2,16 @@
 
 from __future__ import annotations
 
-from collections import Counter
+from collections import Counter, defaultdict, deque
+import html
+import logging
+import os
+import re
+import threading
+import time
 from typing import Any, Dict, List, Optional
 
-from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi import APIRouter, Depends, FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, PlainTextResponse
 from pydantic import BaseModel, Field
@@ -13,7 +19,7 @@ from pydantic import BaseModel, Field
 from .database import Database, normalize_profile_code
 from .drawthings_service import DrawThingsService
 from .historical_analyser import classify_question_text
-from .llm_service import LLMService
+from .llm_service import LLMService, sanitize_secret_text
 from .ollama_provider import LLMProviderError
 from .prediction_engine import compute_analytics_and_predictions
 from .question_bank import (
@@ -83,6 +89,56 @@ from .taxonomy import (
 )
 
 
+logger = logging.getLogger("dat_practice_lab")
+
+_DEFAULT_ALLOWED_ORIGINS = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "http://localhost:4173",
+    "http://127.0.0.1:4173",
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+    "https://dat-practice-lab-frontend.vercel.app",
+]
+
+
+class _SlidingWindowRateLimiter:
+    """Thread-safe in-memory sliding-window rate limiter per client IP and bucket."""
+
+    def __init__(self) -> None:
+        self._lock = threading.Lock()
+        self._buckets: Dict[tuple[str, str], deque[float]] = defaultdict(deque)
+
+    def check(self, key: str, bucket: str, max_requests: int, window_seconds: int = 60) -> None:
+        now = time.monotonic()
+        cutoff = now - window_seconds
+        with self._lock:
+            q = self._buckets[(key, bucket)]
+            while q and q[0] < cutoff:
+                q.popleft()
+            if len(q) >= max_requests:
+                raise HTTPException(
+                    status_code=429,
+                    detail="Too many requests. Please wait a minute before trying again.",
+                )
+            q.append(now)
+
+
+def _sanitize_svg(raw_svg: str) -> str:
+    """Strip executable tags, event handlers, and dangerous URIs from AI-generated SVG."""
+    svg = (raw_svg or "").strip()
+    if not svg.startswith("<svg") or "</svg>" not in svg:
+        return ""
+    svg = re.sub(r"<\s*(script|foreignObject|iframe|object|embed)\b[^>]*>[\s\S]*?<\s*/\s*\1\s*>", "", svg, flags=re.IGNORECASE)
+    svg = re.sub(r"<\s*(script|foreignObject|iframe|object|embed)\b[^>]*/>", "", svg, flags=re.IGNORECASE)
+    svg = re.sub(r"\son[a-z]+\s*=\s*(['\"]).*?\1", "", svg, flags=re.IGNORECASE | re.DOTALL)
+    svg = re.sub(r"\son[a-z]+\s*=\s*[^\s>]+", "", svg, flags=re.IGNORECASE)
+    svg = re.sub(r"(?i)(?:javascript|vbscript|data\s*:\s*text/html)\s*:", "", svg)
+    if "<svg" not in svg or "</svg>" not in svg:
+        return ""
+    return svg
+
+
 class RegisterRequest(BaseModel):
     username: str = Field(..., min_length=3, max_length=24)
     password: str = Field(..., min_length=6, max_length=128)
@@ -109,20 +165,79 @@ class ExamPaperPatch(BaseModel):
     elapsed_seconds: Optional[int] = None
 
 
+class PartAGenerateRequest(BaseModel):
+    category: Optional[str] = Field(default=None, max_length=120)
+    exam: str = Field(default="ALL", max_length=16)
+    count: int = Field(default=5, ge=1, le=8)
+
+
+class PartASprintRequest(BaseModel):
+    exam: str = Field(default="CEED", max_length=16)
+
+
 def create_app(db_instance: Optional[Database] = None) -> FastAPI:
     app = FastAPI(
         title="DAT Practice Lab API",
         version="1.0.0",
-        description="Local AI-powered NID M.Des DAT Prelims examination preparation backend.",
+        description="AI-powered NID/CEED/NIFT DAT examination preparation backend.",
     )
+
+    env_origins = [
+        o.strip()
+        for o in (os.environ.get("DAT_CORS_ORIGINS") or "").split(",")
+        if o.strip()
+    ]
+    allowed_origins = list(dict.fromkeys([*_DEFAULT_ALLOWED_ORIGINS, *env_origins]))
 
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=["*"],
+        allow_origins=allowed_origins,
+        allow_origin_regex=r"^https://dat-practice-lab-frontend(?:-[a-z0-9-]+)?\.vercel\.app$",
         allow_credentials=False,
-        allow_methods=["*"],
-        allow_headers=["*"],
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+        allow_headers=["Authorization", "Content-Type", "X-Profile-Code"],
     )
+
+    @app.middleware("http")
+    async def add_security_headers(request: Request, call_next):
+        response = await call_next(request)
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["X-Frame-Options"] = "DENY"
+        response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+        response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+        if request.url.path.startswith("/api/settings") or request.url.path.startswith("/api/auth/"):
+            response.headers["Cache-Control"] = "no-store"
+        return response
+
+    limiter = _SlidingWindowRateLimiter()
+    auth_rate_limit = int(os.environ.get("DAT_AUTH_RATE_LIMIT", "30"))
+    ai_rate_limit = int(os.environ.get("DAT_AI_RATE_LIMIT", "25"))
+
+    def _client_ip(request: Request) -> str:
+        trust_proxy = os.environ.get("DAT_TRUST_PROXY") == "true" or os.environ.get("RENDER") == "true"
+        if trust_proxy:
+            xff = request.headers.get("x-forwarded-for") or ""
+            if xff.strip():
+                return xff.split(",")[0].strip()
+        return request.client.host if request.client else "unknown"
+
+    def _is_local_caller(request: Request) -> bool:
+        host = _client_ip(request)
+        return host in ("127.0.0.1", "::1", "localhost", "testclient")
+
+    def _allow_remote_settings_write(request: Request) -> bool:
+        if os.environ.get("DAT_ALLOW_SETTINGS_WRITE") == "true":
+            return True
+        return _is_local_caller(request)
+
+    def _safe_error_detail(exc: Exception, settings: AppSettings) -> str:
+        secrets = [
+            settings.gemini_api_key,
+            settings.groq_api_key,
+            settings.custom_api_key,
+            settings.openai_api_key,
+        ]
+        return sanitize_secret_text(str(exc), extra_secrets=secrets)
 
     db = db_instance or Database()
     from .curated_papers import ensure_curated_papers
@@ -141,22 +256,35 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
     app.state.generator = generator
     app.state.forecast_2027 = forecast_2027
 
-    def _profile_code(request: Request) -> str:
+    def require_auth(request: Request) -> Dict[str, Any]:
         from .auth import verify_access_token
 
         auth_hdr = request.headers.get("authorization") or ""
-        if auth_hdr.lower().startswith("bearer "):
-            tok = auth_hdr[7:].strip()
-            claims = verify_access_token(tok)
-            if claims and claims.get("profile_code"):
-                return normalize_profile_code(str(claims["profile_code"]))
-        raw = request.headers.get("x-profile-code") or request.query_params.get("profile_code")
-        return normalize_profile_code(raw)
+        if not auth_hdr.lower().startswith("bearer "):
+            raise HTTPException(status_code=401, detail="Authentication required.")
+        tok = auth_hdr[7:].strip()
+        claims = verify_access_token(tok)
+        if not claims:
+            raise HTTPException(status_code=401, detail="Session expired or invalid.")
+        user = db.get_user_by_id(str(claims["uid"]))
+        if not user:
+            raise HTTPException(status_code=401, detail="Session expired or invalid.")
+        request.state.user = user
+        return user
+
+    def _profile_code(request: Request) -> str:
+        user = getattr(request.state, "user", None)
+        if user is None:
+            user = require_auth(request)
+        return normalize_profile_code(str(user["profile_code"]))
+
+    protected = APIRouter(dependencies=[Depends(require_auth)])
 
     @app.post("/api/auth/register")
-    def auth_register(body: RegisterRequest) -> Dict[str, Any]:
+    def auth_register(body: RegisterRequest, request: Request) -> Dict[str, Any]:
         from .auth import create_access_token
 
+        limiter.check(_client_ip(request), "auth", max_requests=auth_rate_limit, window_seconds=60)
         try:
             user = db.create_user_account(
                 username=body.username,
@@ -171,9 +299,10 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
         return {"token": create_access_token(user), "user": user}
 
     @app.post("/api/auth/login")
-    def auth_login(body: LoginRequest) -> Dict[str, Any]:
+    def auth_login(body: LoginRequest, request: Request) -> Dict[str, Any]:
         from .auth import create_access_token
 
+        limiter.check(_client_ip(request), "auth", max_requests=auth_rate_limit, window_seconds=60)
         user = db.authenticate_user(body.username, body.password)
         if not user:
             raise HTTPException(status_code=401, detail="Invalid username or password.")
@@ -181,22 +310,7 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
 
     @app.get("/api/auth/me")
     def auth_me(request: Request) -> Dict[str, Any]:
-        from .auth import verify_access_token
-
-        auth_hdr = request.headers.get("authorization") or ""
-        if not auth_hdr.lower().startswith("bearer "):
-            raise HTTPException(status_code=401, detail="Missing session token.")
-        claims = verify_access_token(auth_hdr[7:].strip())
-        if not claims:
-            raise HTTPException(status_code=401, detail="Session expired or invalid.")
-        user = db.get_user_by_id(str(claims["uid"]))
-        if not user:
-            user = {
-                "id": claims["uid"],
-                "username": claims["username"],
-                "display_name": claims["display_name"],
-                "profile_code": claims["profile_code"],
-            }
+        user = require_auth(request)
         return {"user": user}
 
     # ------------------------------------------------------------------
@@ -205,7 +319,7 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
 
     @app.get("/api/health")
     def health() -> Dict[str, Any]:
-        return {"status": "ok", "db_path": str(db.db_path)}
+        return {"status": "ok"}
 
     @app.get("/api/taxonomy")
     def get_taxonomy() -> Dict[str, Any]:
@@ -230,46 +344,89 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
         masked.has_groq_key = bool(settings.groq_api_key)
         masked.has_custom_key = bool(settings.custom_api_key)
         masked.has_openai_key = bool(settings.openai_api_key)
-        if masked.gemini_api_key:
-            masked.gemini_api_key = "••••••••"
-        if masked.groq_api_key:
-            masked.groq_api_key = "••••••••"
-        if masked.custom_api_key:
-            masked.custom_api_key = "••••••••"
-        if masked.openai_api_key:
-            masked.openai_api_key = "••••••••"
+        masked.gemini_api_key = ""
+        masked.groq_api_key = ""
+        masked.custom_api_key = ""
+        masked.openai_api_key = ""
         return masked
 
-    @app.get("/api/settings", response_model=AppSettings)
+    @protected.get("/api/settings", response_model=AppSettings)
     def get_settings() -> AppSettings:
         return _mask_sensitive_settings(db.get_settings())
 
-    @app.put("/api/settings", response_model=AppSettings)
-    def update_settings(payload: AppSettings) -> AppSettings:
+    @protected.put("/api/settings", response_model=AppSettings)
+    def update_settings(payload: AppSettings, request: Request) -> AppSettings:
+        if not _allow_remote_settings_write(request):
+            # Remote users can update student study preferences (profiles, weights),
+            # while host API keys and provider URLs remain protected.
+            current = db.get_settings()
+            guarded = payload.model_copy(
+                update={
+                    "provider": current.provider,
+                    "ollama_base_url": current.ollama_base_url,
+                    "lmstudio_base_url": current.lmstudio_base_url,
+                    "custom_base_url": current.custom_base_url,
+                    "gemini_api_key": current.gemini_api_key,
+                    "groq_api_key": current.groq_api_key,
+                    "custom_api_key": current.custom_api_key,
+                    "openai_api_key": current.openai_api_key,
+                    "drawthings_base_url": current.drawthings_base_url,
+                    "drawthings_enabled": current.drawthings_enabled,
+                    "model": current.model,
+                    "gemini_text_model": current.gemini_text_model,
+                    "groq_model": current.groq_model,
+                    "sketch_provider": current.sketch_provider,
+                }
+            )
+            saved = db.save_settings(guarded)
+            return _mask_sensitive_settings(saved)
         saved = db.save_settings(payload)
         return _mask_sensitive_settings(saved)
 
-    @app.get("/api/llm/status", response_model=LLMConnectionStatus)
+    @protected.get("/api/llm/status", response_model=LLMConnectionStatus)
     async def llm_status() -> LLMConnectionStatus:
         settings = db.get_settings()
         return await llm_service.test_connection(settings)
 
-    @app.post("/api/llm/test", response_model=LLMConnectionStatus)
-    async def test_llm_connection(req: LLMTestRequest) -> LLMConnectionStatus:
+    @protected.post("/api/llm/test", response_model=LLMConnectionStatus)
+    async def test_llm_connection(req: LLMTestRequest, request: Request) -> LLMConnectionStatus:
+        limiter.check(_client_ip(request), "ai", max_requests=ai_rate_limit, window_seconds=60)
         settings = db.get_settings()
+        raw_url = (req.base_url or "").strip()
         api_key = req.api_key or ""
-        # If the client sent a masked or empty key, fall back to the actual saved secret
-        if api_key.startswith("••••") or not api_key:
-            if req.provider == "gemini":
+        is_masked_or_empty = api_key.startswith("••••") or not api_key
+
+        # Never forward saved API keys to an arbitrary caller-supplied URL
+        if req.provider == "gemini":
+            canonical = "https://generativelanguage.googleapis.com/v1beta/openai"
+            if raw_url and raw_url.rstrip("/") != canonical:
+                raise HTTPException(status_code=400, detail="Custom base_url is not allowed for Gemini provider.")
+            effective_url = canonical
+            if is_masked_or_empty:
                 api_key = settings.gemini_api_key
-            elif req.provider == "groq":
+        elif req.provider == "groq":
+            canonical = "https://api.groq.com/openai/v1"
+            if raw_url and raw_url.rstrip("/") != canonical:
+                raise HTTPException(status_code=400, detail="Custom base_url is not allowed for Groq provider.")
+            effective_url = canonical
+            if is_masked_or_empty:
                 api_key = settings.groq_api_key
-            elif req.provider == "custom_openai":
-                api_key = settings.custom_api_key
+        elif req.provider == "custom_openai":
+            effective_url = raw_url or settings.custom_base_url
+            if is_masked_or_empty:
+                if effective_url.rstrip("/") != settings.custom_base_url.rstrip("/"):
+                    api_key = ""
+                else:
+                    api_key = settings.custom_api_key
+        else:
+            effective_url = raw_url or None
+            if is_masked_or_empty:
+                api_key = ""
+
         return await llm_service.test_connection(
             settings=settings,
             provider=req.provider,
-            override_url=req.base_url,
+            override_url=effective_url,
             override_api_key=api_key,
             override_model=req.model,
         )
@@ -278,24 +435,29 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
     # Local Draw Things Sketch Reference Engine
     # ------------------------------------------------------------------
 
-    @app.get("/api/drawthings/status", response_model=DrawThingsStatus)
+    @protected.get("/api/drawthings/status", response_model=DrawThingsStatus)
     async def drawthings_status() -> DrawThingsStatus:
         settings = db.get_settings()
         return await drawthings_service.test_connection(settings)
 
-    @app.post("/api/drawthings/test", response_model=DrawThingsStatus)
-    async def test_drawthings(body: DrawThingsTestBody) -> DrawThingsStatus:
+    @protected.post("/api/drawthings/test", response_model=DrawThingsStatus)
+    async def test_drawthings(body: DrawThingsTestBody, request: Request) -> DrawThingsStatus:
+        limiter.check(_client_ip(request), "ai", max_requests=ai_rate_limit, window_seconds=60)
         settings = db.get_settings()
+        if body.base_url and not _allow_remote_settings_write(request):
+            raise HTTPException(status_code=403, detail="Changing local image endpoint is restricted on hosted deployments.")
         return await drawthings_service.test_connection(settings, override_url=body.base_url)
 
-    @app.get("/api/drawthings/essence", response_model=DrawThingsEssenceResponse)
+    @protected.get("/api/drawthings/essence", response_model=DrawThingsEssenceResponse)
     def get_drawthings_essence() -> DrawThingsEssenceResponse:
         return drawthings_service.get_essence_metadata()
 
-    @app.post("/api/drawthings/craft-prompt", response_model=CraftSketchPromptResponse)
+    @protected.post("/api/drawthings/craft-prompt", response_model=CraftSketchPromptResponse)
     async def craft_drawthings_prompt(
         req: CraftSketchPromptRequest,
+        request: Request,
     ) -> CraftSketchPromptResponse:
+        limiter.check(_client_ip(request), "ai", max_requests=ai_rate_limit, window_seconds=60)
         settings = db.get_settings()
         return await drawthings_service.craft_visual_prompt(
             settings=settings,
@@ -304,10 +466,12 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
             db=db,
         )
 
-    @app.post("/api/drawthings/generate", response_model=DrawThingsGenerateResponse)
+    @protected.post("/api/drawthings/generate", response_model=DrawThingsGenerateResponse)
     async def generate_drawthings_sketch(
         req: DrawThingsGenerateRequest,
+        request: Request,
     ) -> DrawThingsGenerateResponse:
+        limiter.check(_client_ip(request), "ai", max_requests=ai_rate_limit, window_seconds=60)
         settings = db.get_settings()
         try:
             return await drawthings_service.generate_reference_sketch(
@@ -317,34 +481,33 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
                 llm_service=llm_service,
             )
         except LLMProviderError as exc:
-            import traceback
-            print(f"GENERATION ERROR: {exc}", flush=True)
-            traceback.print_exc()
-            raise HTTPException(status_code=503, detail=str(exc)) from exc
+            logger.warning("DrawThings/image generation error: %s", _safe_error_detail(exc, settings))
+            raise HTTPException(status_code=503, detail=_safe_error_detail(exc, settings)) from exc
 
-    @app.get("/api/drawthings/learned-rules", response_model=List[VisualLearningRecord])
+    @protected.get("/api/drawthings/learned-rules", response_model=List[VisualLearningRecord])
     def list_learned_rules(
         category: Optional[str] = None,
         limit: int = Query(default=30, ge=1, le=100),
     ) -> List[VisualLearningRecord]:
         return db.list_visual_learning(category=category, limit=limit)
 
-    @app.delete("/api/drawthings/learned-rules/{rule_id}")
+    @protected.delete("/api/drawthings/learned-rules/{rule_id}")
     def delete_learned_rule(rule_id: str) -> Dict[str, bool]:
         ok = db.delete_visual_learning(rule_id)
         if not ok:
             raise HTTPException(status_code=404, detail="Learned rule not found.")
         return {"deleted": True}
 
-    @app.get("/api/sketches/{filename}")
+    @protected.get("/api/sketches/{filename}")
     def get_saved_sketch(filename: str):
         if "/" in filename or "\\" in filename or ".." in filename:
             raise HTTPException(status_code=400, detail="Invalid sketch filename.")
         ext = filename.rsplit(".", 1)[-1].lower() if "." in filename else ""
         if ext not in ("png", "jpg", "jpeg", "webp"):
             raise HTTPException(status_code=400, detail="Invalid sketch filename extension.")
-        path = drawthings_service.sketches_dir / filename
-        if not path.is_file():
+        base_dir = drawthings_service.sketches_dir.resolve()
+        path = (base_dir / filename).resolve()
+        if not path.is_relative_to(base_dir) or not path.is_file():
             raise HTTPException(status_code=404, detail="Sketch not found.")
         media_type = "image/jpeg" if ext in ("jpg", "jpeg") else f"image/{ext}"
         return FileResponse(path, media_type=media_type)
@@ -353,7 +516,7 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
     # Dashboard
     # ------------------------------------------------------------------
 
-    @app.get("/api/dashboard")
+    @protected.get("/api/dashboard")
     def get_dashboard(request: Request) -> Dict[str, Any]:
         settings = db.get_settings()
         historical = db.list_historical_questions()
@@ -361,7 +524,7 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
         weak_areas = db.list_weak_areas(profile_code=_profile_code(request))
         recent_questions = db.list_generated_questions(limit=8, profile_code=_profile_code(request))
         saved_questions_count = len(db.list_generated_questions(saved_only=True, limit=500, profile_code=_profile_code(request)))
-        exam_papers_count = len(db.list_exam_papers(limit=100))
+        exam_papers_count = len(db.list_exam_papers(limit=100, profile_code=_profile_code(request)))
 
         analytics = compute_analytics_and_predictions(
             historical_records=historical,
@@ -437,17 +600,17 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
     # Question Generation & Saved Questions
     # ------------------------------------------------------------------
 
-    @app.post("/api/questions/generate", response_model=GenerateQuestionsResponse)
-    async def generate_questions(req: GenerateQuestionsRequest) -> GenerateQuestionsResponse:
+    @protected.post("/api/questions/generate", response_model=GenerateQuestionsResponse)
+    async def generate_questions(req: GenerateQuestionsRequest, request: Request) -> GenerateQuestionsResponse:
+        limiter.check(_client_ip(request), "ai", max_requests=ai_rate_limit, window_seconds=60)
+        settings = db.get_settings()
         try:
             return await generator.generate_questions(req)
         except LLMProviderError as exc:
-            import traceback
-            print(f"GENERATION ERROR: {exc}", flush=True)
-            traceback.print_exc()
-            raise HTTPException(status_code=503, detail=str(exc)) from exc
+            logger.warning("Question generation error: %s", _safe_error_detail(exc, settings))
+            raise HTTPException(status_code=503, detail=_safe_error_detail(exc, settings)) from exc
 
-    @app.get("/api/questions/track-info")
+    @protected.get("/api/questions/track-info")
     def get_track_info() -> Dict[str, Any]:
         from .part_b_tracks import CEED_SKILLS, NIFT_SKILLS, load_part_b_past_papers
 
@@ -467,7 +630,7 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
             "total_past_nift": sum(nift_counts.values()),
         }
 
-    @app.get("/api/questions", response_model=List[StoredGeneratedQuestion])
+    @protected.get("/api/questions", response_model=List[StoredGeneratedQuestion])
     def list_generated_questions(
         request: Request,
         saved_only: bool = False,
@@ -481,14 +644,14 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
             profile_code=_profile_code(request),
         )
 
-    @app.get("/api/questions/{question_id}", response_model=StoredGeneratedQuestion)
+    @protected.get("/api/questions/{question_id}", response_model=StoredGeneratedQuestion)
     def get_generated_question(question_id: str, request: Request) -> StoredGeneratedQuestion:
         q = db.get_generated_question(question_id, profile_code=_profile_code(request))
         if not q:
             raise HTTPException(status_code=404, detail="Generated question not found.")
         return q
 
-    @app.patch("/api/questions/{question_id}/save", response_model=StoredGeneratedQuestion)
+    @protected.patch("/api/questions/{question_id}/save", response_model=StoredGeneratedQuestion)
     def toggle_save_question(
         question_id: str, body: SaveToggleBody, request: Request
     ) -> StoredGeneratedQuestion:
@@ -502,7 +665,7 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
             raise HTTPException(status_code=404, detail="Generated question not found.")
         return q
 
-    @app.delete("/api/questions/{question_id}")
+    @protected.delete("/api/questions/{question_id}")
     def delete_generated_question(question_id: str, request: Request) -> Dict[str, bool]:
         ok = db.delete_generated_question(question_id, profile_code=_profile_code(request))
         if not ok:
@@ -513,7 +676,7 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
     # NID M.Des 2027 Forecast (Grounded on 2026 Q1-Q5 + AIR-2 Answers)
     # ------------------------------------------------------------------
 
-    @app.get("/api/forecast-2027/patterns")
+    @protected.get("/api/forecast-2027/patterns")
     def get_forecast_2027_patterns() -> Dict[str, Any]:
         patterns_summary = [
             {
@@ -531,27 +694,28 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
             "patterns": patterns_summary,
         }
 
-    @app.get("/api/forecast-2027/questions", response_model=List[StoredGeneratedQuestion])
+    @protected.get("/api/forecast-2027/questions", response_model=List[StoredGeneratedQuestion])
     def list_forecast_2027_questions(
         limit: int = Query(default=100, ge=1, le=500),
     ) -> List[StoredGeneratedQuestion]:
         return db.list_generated_questions(generation_mode="forecast_2027", limit=limit)
 
-    @app.post("/api/forecast-2027/generate", response_model=Forecast2027GenerateResponse)
+    @protected.post("/api/forecast-2027/generate", response_model=Forecast2027GenerateResponse)
     async def generate_forecast_2027_questions(
         req: Forecast2027GenerateRequest,
+        request: Request,
     ) -> Forecast2027GenerateResponse:
+        limiter.check(_client_ip(request), "ai", max_requests=ai_rate_limit, window_seconds=60)
+        settings = db.get_settings()
         try:
             return await forecast_2027.generate(req)
         except LLMProviderError as exc:
-            import traceback
-            print(f"FORECAST 2027 ERROR: {exc}", flush=True)
-            traceback.print_exc()
-            raise HTTPException(status_code=503, detail=str(exc)) from exc
+            logger.warning("Forecast 2027 error: %s", _safe_error_detail(exc, settings))
+            raise HTTPException(status_code=503, detail=_safe_error_detail(exc, settings)) from exc
 
-    @app.delete("/api/forecast-2027/questions/{question_id}")
-    def delete_forecast_2027_question(question_id: str) -> Dict[str, bool]:
-        ok = db.delete_generated_question(question_id)
+    @protected.delete("/api/forecast-2027/questions/{question_id}")
+    def delete_forecast_2027_question(question_id: str, request: Request) -> Dict[str, bool]:
+        ok = db.delete_generated_question(question_id, profile_code=_profile_code(request))
         if not ok:
             raise HTTPException(status_code=404, detail="Forecast question not found.")
         return {"deleted": True}
@@ -560,37 +724,42 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
     # Mode D — Exam Simulator
     # ------------------------------------------------------------------
 
-    @app.post("/api/exams/generate", response_model=ExamPaperRecord)
-    async def generate_exam_paper(req: ExamPaperCreateRequest) -> ExamPaperRecord:
+    @protected.post("/api/exams/generate", response_model=ExamPaperRecord)
+    async def generate_exam_paper(req: ExamPaperCreateRequest, request: Request) -> ExamPaperRecord:
+        limiter.check(_client_ip(request), "ai", max_requests=ai_rate_limit, window_seconds=60)
+        settings = db.get_settings()
         try:
-            return await generator.generate_exam_paper(req)
+            return await generator.generate_exam_paper(req, profile_code=_profile_code(request))
         except LLMProviderError as exc:
-            import traceback
-            print(f"GENERATION ERROR: {exc}", flush=True)
-            traceback.print_exc()
-            raise HTTPException(status_code=503, detail=str(exc)) from exc
+            logger.warning("Exam paper generation error: %s", _safe_error_detail(exc, settings))
+            raise HTTPException(status_code=503, detail=_safe_error_detail(exc, settings)) from exc
 
-    @app.get("/api/exams", response_model=List[ExamPaperRecord])
+    @protected.get("/api/exams", response_model=List[ExamPaperRecord])
     def list_exam_papers(request: Request) -> List[ExamPaperRecord]:
         return db.list_exam_papers(profile_code=_profile_code(request))
 
-    @app.get("/api/exams/{paper_id}", response_model=ExamPaperRecord)
+    @protected.get("/api/exams/{paper_id}", response_model=ExamPaperRecord)
     def get_exam_paper(paper_id: str, request: Request) -> ExamPaperRecord:
         paper = db.get_exam_paper(paper_id, profile_code=_profile_code(request))
         if not paper:
             raise HTTPException(status_code=404, detail="Exam paper not found.")
         return paper
 
-    @app.patch("/api/exams/{paper_id}", response_model=ExamPaperRecord)
-    def patch_exam_paper(paper_id: str, body: ExamPaperPatch) -> ExamPaperRecord:
-        paper = db.update_exam_paper_state(paper_id, status=body.status, elapsed_seconds=body.elapsed_seconds)
+    @protected.patch("/api/exams/{paper_id}", response_model=ExamPaperRecord)
+    def patch_exam_paper(paper_id: str, body: ExamPaperPatch, request: Request) -> ExamPaperRecord:
+        paper = db.update_exam_paper_state(
+            paper_id,
+            status=body.status,
+            elapsed_seconds=body.elapsed_seconds,
+            profile_code=_profile_code(request),
+        )
         if not paper:
             raise HTTPException(status_code=404, detail="Exam paper not found.")
         return paper
 
-    @app.delete("/api/exams/{paper_id}")
-    def delete_exam_paper(paper_id: str) -> Dict[str, bool]:
-        ok = db.delete_exam_paper(paper_id)
+    @protected.delete("/api/exams/{paper_id}")
+    def delete_exam_paper(paper_id: str, request: Request) -> Dict[str, bool]:
+        ok = db.delete_exam_paper(paper_id, profile_code=_profile_code(request))
         if not ok:
             raise HTTPException(status_code=404, detail="Exam paper not found.")
         return {"deleted": True}
@@ -599,7 +768,7 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
     # Historical Question Bank
     # ------------------------------------------------------------------
 
-    @app.get("/api/historical", response_model=List[HistoricalQuestionRecord])
+    @protected.get("/api/historical", response_model=List[HistoricalQuestionRecord])
     def list_historical(
         category: Optional[str] = None,
         programme: Optional[str] = None,
@@ -608,7 +777,7 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
     ) -> List[HistoricalQuestionRecord]:
         return db.list_historical_questions(category=category, programme=programme, year=year, search=search)
 
-    @app.post("/api/historical", response_model=HistoricalQuestionRecord)
+    @protected.post("/api/historical", response_model=HistoricalQuestionRecord)
     def create_historical(item: HistoricalQuestionCreate) -> HistoricalQuestionRecord:
         # Enrich archetypes/themes/competencies if left empty by manual entry
         cls = classify_question_text(item.prompt_text, explicit_category=item.category)
@@ -622,21 +791,21 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
         )
         return db.create_historical_question(enriched)
 
-    @app.put("/api/historical/{question_id}", response_model=HistoricalQuestionRecord)
+    @protected.put("/api/historical/{question_id}", response_model=HistoricalQuestionRecord)
     def update_historical(question_id: str, patch: HistoricalQuestionUpdate) -> HistoricalQuestionRecord:
         updated = db.update_historical_question(question_id, patch)
         if not updated:
             raise HTTPException(status_code=404, detail="Historical question not found.")
         return updated
 
-    @app.delete("/api/historical/{question_id}")
+    @protected.delete("/api/historical/{question_id}")
     def delete_historical(question_id: str) -> Dict[str, bool]:
         ok = db.delete_historical_question(question_id)
         if not ok:
             raise HTTPException(status_code=404, detail="Historical question not found.")
         return {"deleted": True}
 
-    @app.post("/api/historical/parse", response_model=BulkParseResponse)
+    @protected.post("/api/historical/parse", response_model=BulkParseResponse)
     def parse_historical_bulk(req: BulkParseRequest) -> BulkParseResponse:
         if req.format == "csv":
             return parse_csv_import(req.content, default_source=req.default_source)
@@ -644,7 +813,7 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
             return parse_json_import(req.content, default_source=req.default_source)
         return parse_bulk_text(req.content, default_source=req.default_source)
 
-    @app.post("/api/historical/import", response_model=List[HistoricalQuestionRecord])
+    @protected.post("/api/historical/import", response_model=List[HistoricalQuestionRecord])
     def commit_historical_import(req: BulkImportCommitRequest) -> List[HistoricalQuestionRecord]:
         created: List[HistoricalQuestionRecord] = []
         for item in req.questions:
@@ -660,7 +829,7 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
             created.append(db.create_historical_question(enriched))
         return created
 
-    @app.get("/api/historical/export")
+    @protected.get("/api/historical/export")
     def export_historical(format: str = Query(default="json", pattern="^(json|csv)$")):
         records = db.list_historical_questions()
         if format == "csv":
@@ -675,7 +844,7 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
     # Trends & Predictions Analytics
     # ------------------------------------------------------------------
 
-    @app.get("/api/analytics/overview", response_model=AnalyticsOverviewResponse)
+    @protected.get("/api/analytics/overview", response_model=AnalyticsOverviewResponse)
     def analytics_overview(request: Request) -> AnalyticsOverviewResponse:
         settings = db.get_settings()
         return compute_analytics_and_predictions(
@@ -689,7 +858,7 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
     # Practice History & Weak Areas
     # ------------------------------------------------------------------
 
-    @app.get("/api/attempts", response_model=List[PracticeAttemptRecord])
+    @protected.get("/api/attempts", response_model=List[PracticeAttemptRecord])
     def list_attempts(
         request: Request,
         category: Optional[str] = None,
@@ -697,11 +866,11 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
     ) -> List[PracticeAttemptRecord]:
         return db.list_practice_attempts(category=category, status=status, profile_code=_profile_code(request))
 
-    @app.post("/api/attempts", response_model=PracticeAttemptRecord)
+    @protected.post("/api/attempts", response_model=PracticeAttemptRecord)
     def create_attempt(item: PracticeAttemptCreate, request: Request) -> PracticeAttemptRecord:
         return db.create_practice_attempt(item, profile_code=_profile_code(request))
 
-    @app.patch("/api/attempts/{attempt_id}", response_model=PracticeAttemptRecord)
+    @protected.patch("/api/attempts/{attempt_id}", response_model=PracticeAttemptRecord)
     def update_attempt(
         attempt_id: str, patch: PracticeAttemptUpdate, request: Request
     ) -> PracticeAttemptRecord:
@@ -710,22 +879,22 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
             raise HTTPException(status_code=404, detail="Practice attempt not found.")
         return updated
 
-    @app.delete("/api/attempts/{attempt_id}")
+    @protected.delete("/api/attempts/{attempt_id}")
     def delete_attempt(attempt_id: str, request: Request) -> Dict[str, bool]:
         ok = db.delete_practice_attempt(attempt_id, profile_code=_profile_code(request))
         if not ok:
             raise HTTPException(status_code=404, detail="Practice attempt not found.")
         return {"deleted": True}
 
-    @app.get("/api/weak-areas", response_model=List[WeakAreaRecord])
+    @protected.get("/api/weak-areas", response_model=List[WeakAreaRecord])
     def list_weak_areas(request: Request) -> List[WeakAreaRecord]:
         return db.list_weak_areas(profile_code=_profile_code(request))
 
-    @app.post("/api/weak-areas", response_model=WeakAreaRecord)
+    @protected.post("/api/weak-areas", response_model=WeakAreaRecord)
     def create_weak_area(item: WeakAreaCreate, request: Request) -> WeakAreaRecord:
         return db.create_weak_area(item, profile_code=_profile_code(request))
 
-    @app.delete("/api/weak-areas/{weak_id}")
+    @protected.delete("/api/weak-areas/{weak_id}")
     def delete_weak_area(weak_id: str, request: Request) -> Dict[str, bool]:
         ok = db.delete_weak_area(weak_id, profile_code=_profile_code(request))
         if not ok:
@@ -767,7 +936,7 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
             tasks=tasks,
         )
 
-    @app.get("/api/study-plan/today", response_model=StudyPlanTodayResponse)
+    @protected.get("/api/study-plan/today", response_model=StudyPlanTodayResponse)
     def get_study_plan_today(
         request: Request,
         date_str: Optional[str] = Query(default=None, alias="date"),
@@ -777,13 +946,13 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
         pdate = (date_str or _date.today().isoformat())[:10]
         return _compute_today_payload(_profile_code(request), pdate, auto_populate=True)
 
-    @app.put("/api/study-plan/profile", response_model=StudyPlanProfile)
+    @protected.put("/api/study-plan/profile", response_model=StudyPlanProfile)
     def update_study_plan_profile(
         patch: StudyPlanProfileUpdate, request: Request
     ) -> StudyPlanProfile:
         return db.upsert_study_plan_profile(patch, profile_code=_profile_code(request))
 
-    @app.post("/api/study-plan/regenerate", response_model=StudyPlanTodayResponse)
+    @protected.post("/api/study-plan/regenerate", response_model=StudyPlanTodayResponse)
     def regenerate_study_plan(
         req: StudyPlanRegenerateRequest, request: Request
     ) -> StudyPlanTodayResponse:
@@ -827,7 +996,7 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
         db.save_study_plan_tasks_batch(new_tasks)
         return _compute_today_payload(pcode, pdate, auto_populate=False)
 
-    @app.post("/api/study-plan/tasks", response_model=StudyPlanTask)
+    @protected.post("/api/study-plan/tasks", response_model=StudyPlanTask)
     def create_study_plan_task(
         item: StudyPlanTaskCreate, request: Request
     ) -> StudyPlanTask:
@@ -839,7 +1008,7 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
             profile_code=_profile_code(request),
         )
 
-    @app.patch("/api/study-plan/tasks/{task_id}", response_model=StudyPlanTask)
+    @protected.patch("/api/study-plan/tasks/{task_id}", response_model=StudyPlanTask)
     def update_study_plan_task(
         task_id: str, patch: StudyPlanTaskUpdate, request: Request
     ) -> StudyPlanTask:
@@ -848,14 +1017,14 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
             raise HTTPException(status_code=404, detail="Study task not found.")
         return updated
 
-    @app.delete("/api/study-plan/tasks/{task_id}")
+    @protected.delete("/api/study-plan/tasks/{task_id}")
     def delete_study_plan_task(task_id: str, request: Request) -> Dict[str, bool]:
         ok = db.delete_study_plan_task(task_id, profile_code=_profile_code(request))
         if not ok:
             raise HTTPException(status_code=404, detail="Study task not found.")
         return {"deleted": True}
 
-    @app.post("/api/study-plan/sync", response_model=StudyPlanTodayResponse)
+    @protected.post("/api/study-plan/sync", response_model=StudyPlanTodayResponse)
     def sync_study_plan(req: StudyPlanSyncRequest, request: Request) -> StudyPlanTodayResponse:
         from datetime import date as _date
 
@@ -877,7 +1046,7 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
             db.save_study_plan_tasks_batch(fixed)
         return _compute_today_payload(pcode, pdate, auto_populate=True)
 
-    @app.get("/api/study-plan/daily-receipt", response_model=DailyReceiptResponse)
+    @protected.get("/api/study-plan/daily-receipt", response_model=DailyReceiptResponse)
     def get_daily_receipt(
         request: Request,
         date_str: Optional[str] = Query(default=None, alias="date"),
@@ -893,7 +1062,7 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
         )
         return DailyReceiptResponse(**summary)
 
-    @app.get("/api/study-plan/calendar-month", response_model=CalendarMonthResponse)
+    @protected.get("/api/study-plan/calendar-month", response_model=CalendarMonthResponse)
     def get_calendar_month(
         request: Request,
         year: Optional[int] = Query(default=None),
@@ -917,11 +1086,11 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
     # Per-User Saved Part A, Historical & DNA Bookmarks
     # ------------------------------------------------------------------
 
-    @app.get("/api/saved-items", response_model=SavedItemsResponse)
+    @protected.get("/api/saved-items", response_model=SavedItemsResponse)
     def get_saved_items(request: Request) -> Dict[str, Any]:
         return db.get_saved_items(profile_code=_profile_code(request))
 
-    @app.put("/api/saved-items", response_model=SavedItemsResponse)
+    @protected.put("/api/saved-items", response_model=SavedItemsResponse)
     def toggle_saved_item(body: SavedItemToggleRequest, request: Request) -> Dict[str, Any]:
         return db.set_saved_item(
             item_type=body.item_type,
@@ -930,7 +1099,7 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
             profile_code=_profile_code(request),
         )
 
-    @app.post("/api/saved-items/sync", response_model=SavedItemsResponse)
+    @protected.post("/api/saved-items/sync", response_model=SavedItemsResponse)
     def sync_saved_items(body: SavedItemsSyncRequest, request: Request) -> Dict[str, Any]:
         return db.sync_saved_items(
             part_a_ids=body.part_a_ids,
@@ -942,11 +1111,11 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
     # ------------------------------------------------------------------
     # Visual Library System
     # ------------------------------------------------------------------
-    @app.get("/api/visual-library/catalogue")
+    @protected.get("/api/visual-library/catalogue")
     def get_visual_library_catalogue() -> Dict[str, Any]:
         return db.get_visual_library_catalogue()
 
-    @app.post("/api/visual-library/progress")
+    @protected.post("/api/visual-library/progress")
     def update_visual_library_progress(req: VisualLibraryProgressUpdate) -> Dict[str, Any]:
         return db.update_visual_library_progress(
             subject_name=req.subject_name,
@@ -962,7 +1131,7 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
     # Part A (CEED Part A & NIFT GAT) CBT Exam & Prep Lab
     # ------------------------------------------------------------------
 
-    @app.get("/api/part-a/questions")
+    @protected.get("/api/part-a/questions")
     def list_part_a_questions(
         exam: Optional[str] = None,
         section: Optional[str] = None,
@@ -980,23 +1149,24 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
             generated_questions=db.list_part_a_generated_questions(),
         )
 
-    @app.get("/api/part-a/categories")
+    @protected.get("/api/part-a/categories")
     def list_part_a_categories() -> List[Dict[str, Any]]:
         from .part_a_store import build_part_a_category_summary
         return build_part_a_category_summary(
             generated_questions=db.list_part_a_generated_questions()
         )
 
-    @app.post("/api/part-a/generate")
-    async def generate_part_a_questions(payload: Dict[str, Any]) -> List[Dict[str, Any]]:
+    @protected.post("/api/part-a/generate")
+    async def generate_part_a_questions(payload: PartAGenerateRequest, request: Request) -> List[Dict[str, Any]]:
         from .part_a_store import (
             PART_A_BATCH_JSON_SCHEMA,
             build_part_a_generation_prompts,
         )
 
-        category = payload.get("category")
-        exam = str(payload.get("exam") or "ALL").upper()
-        count = max(1, min(8, int(payload.get("count") or 5)))
+        limiter.check(_client_ip(request), "ai", max_requests=ai_rate_limit, window_seconds=60)
+        category = payload.category
+        exam = str(payload.exam or "ALL").upper()
+        count = max(1, min(8, int(payload.count or 5)))
 
         settings = db.get_settings()
         sys_p, usr_p, resolved_cat = build_part_a_generation_prompts(
@@ -1013,7 +1183,7 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
                 max_tokens=2800,
             )
         except LLMProviderError as exc:
-            raise HTTPException(status_code=503, detail=str(exc)) from exc
+            raise HTTPException(status_code=503, detail=_safe_error_detail(exc, settings)) from exc
 
         import json as _json
         raw_qs = data.get("questions") if isinstance(data, dict) else None
@@ -1048,16 +1218,13 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
             if qt == "NAT":
                 opts = []
             else:
-                import re as _re
-                opts = [_re.sub(r"^\s*\(?[A-Da-d]\)?[\.\)\:]\s*", "", str(o)).strip() for o in opts]
+                opts = [re.sub(r"^\s*\(?[A-Da-d]\)?[\.\)\:]\s*", "", str(o)).strip() for o in opts]
             q_txt = str(q.get("question_text") or q.get("question") or "").strip()
             if not q_txt:
                 continue
             from urllib.parse import quote as _url_quote
-            raw_svg = str(q.get("diagram_svg") or "").strip()
-            img_url = ""
-            if raw_svg.startswith("<svg") and "</svg>" in raw_svg:
-                img_url = f"data:image/svg+xml;utf8,{_url_quote(raw_svg)}"
+            safe_svg = _sanitize_svg(str(q.get("diagram_svg") or ""))
+            img_url = f"data:image/svg+xml;utf8,{_url_quote(safe_svg)}" if safe_svg else ""
             normalized.append({
                 "exam": ex,
                 "year": 2027,
@@ -1076,7 +1243,7 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
 
         return db.save_part_a_generated_questions(normalized)
 
-    @app.get("/api/part-a/predicted-mock")
+    @protected.get("/api/part-a/predicted-mock")
     def get_predicted_part_a_mock(exam: str = "CEED") -> Dict[str, Any]:
         from .part_a_store import build_predicted_part_a_mock
         return build_predicted_part_a_mock(
@@ -1084,18 +1251,18 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
             generated_questions=db.list_part_a_generated_questions(),
         )
 
-    @app.post("/api/part-a/predicted-mock/generate")
-    async def generate_predicted_part_a_sprint(payload: Dict[str, Any]) -> Dict[str, Any]:
+    @protected.post("/api/part-a/predicted-mock/generate")
+    async def generate_predicted_part_a_sprint(payload: PartASprintRequest, request: Request) -> Dict[str, Any]:
         import asyncio as _asyncio
         import json as _json
-        import re as _re
         from urllib.parse import quote as _url_quote
         from .part_a_store import (
             PART_A_BATCH_JSON_SCHEMA,
             build_predicted_sprint_prompts,
         )
 
-        exam = "NIFT" if str(payload.get("exam") or "CEED").upper() == "NIFT" else "CEED"
+        limiter.check(_client_ip(request), "ai", max_requests=ai_rate_limit, window_seconds=60)
+        exam = "NIFT" if str(payload.exam or "CEED").upper() == "NIFT" else "CEED"
         settings = db.get_settings()
         batches = build_predicted_sprint_prompts(exam=exam)
 
@@ -1124,12 +1291,12 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
                             qt = b["qtype"]
                         marks = 4 if (exam == "CEED" and qt in ("NAT", "MSQ")) else (3 if exam == "CEED" else 1)
                         neg = 1 if (exam == "CEED" and qt == "MSQ") else (0.5 if (exam == "CEED" and qt == "MCQ") else (0.25 if exam == "NIFT" else 0))
-                        opts = [] if qt == "NAT" else [_re.sub(r"^\s*\(?[A-Da-d]\)?[\.\)\:]\s*", "", str(o)).strip() for o in (q.get("options") or [])]
+                        opts = [] if qt == "NAT" else [re.sub(r"^\s*\(?[A-Da-d]\)?[\.\)\:]\s*", "", str(o)).strip() for o in (q.get("options") or [])]
                         q_txt = str(q.get("question_text") or q.get("question") or "").strip()
                         if not q_txt:
                             continue
-                        raw_svg = str(q.get("diagram_svg") or "").strip()
-                        img_url = f"data:image/svg+xml;utf8,{_url_quote(raw_svg)}" if (raw_svg.startswith("<svg") and "</svg>" in raw_svg) else ""
+                        safe_svg = _sanitize_svg(str(q.get("diagram_svg") or ""))
+                        img_url = f"data:image/svg+xml;utf8,{_url_quote(safe_svg)}" if safe_svg else ""
                         sec_val = str(q.get("section") or b["section"])
                         if exam == "NIFT" and b["label"] == "Communication & GK":
                             sub_l = str(q.get("subtopic") or "").lower()
@@ -1199,46 +1366,46 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
             "total_marks": sum(q["marks"] for q in saved),
         }
 
-    @app.get("/api/part-a/papers")
+    @protected.get("/api/part-a/papers")
     def list_part_a_papers() -> List[Dict[str, Any]]:
         from .part_a_store import build_part_a_cbt_papers
         return build_part_a_cbt_papers()
 
-    @app.get("/api/part-a/study-notes")
+    @protected.get("/api/part-a/study-notes")
     def list_part_a_study_notes() -> List[Dict[str, Any]]:
         from .part_a_store import STUDY_PREP_GUIDES
         return STUDY_PREP_GUIDES
 
-    @app.get("/api/part-a/attempts")
+    @protected.get("/api/part-a/attempts")
     def list_part_a_attempts(request: Request) -> List[Dict[str, Any]]:
         return db.list_part_a_attempts(profile_code=_profile_code(request))
 
-    @app.post("/api/part-a/attempts")
+    @protected.post("/api/part-a/attempts")
     def create_part_a_attempt(payload: Dict[str, Any], request: Request) -> Dict[str, Any]:
         return db.save_part_a_attempt(payload, profile_code=_profile_code(request))
 
-    @app.get("/api/part-a/progress")
+    @protected.get("/api/part-a/progress")
     def get_part_a_progress(request: Request) -> Dict[str, Any]:
         return db.list_part_a_progress(profile_code=_profile_code(request))
 
-    @app.post("/api/part-a/progress")
+    @protected.post("/api/part-a/progress")
     def save_part_a_progress(payload: Dict[str, Any], request: Request) -> Dict[str, Any]:
         items = payload.get("items") if isinstance(payload, dict) else None
         if not isinstance(items, list):
             items = [payload] if isinstance(payload, dict) and payload.get("question_id") else []
         return db.upsert_part_a_progress(items, profile_code=_profile_code(request))
 
-    @app.post("/api/part-a/progress/sync")
+    @protected.post("/api/part-a/progress/sync")
     def sync_part_a_progress(payload: Dict[str, Any], request: Request) -> Dict[str, Any]:
         p_items = payload.get("progress_items") if isinstance(payload.get("progress_items"), list) else []
         attempts = payload.get("attempts") if isinstance(payload.get("attempts"), list) else []
         return db.sync_profile_data(_profile_code(request), p_items, attempts)
 
-    @app.get("/api/visual-library/daily-workout")
+    @protected.get("/api/visual-library/daily-workout")
     def get_visual_library_daily_workout() -> List[Dict[str, Any]]:
         return db.get_visual_library_daily_workout()
 
-    @app.post("/api/visual-library/reset-progress")
+    @protected.post("/api/visual-library/reset-progress")
     def reset_visual_library_progress() -> Dict[str, bool]:
         ok = db.reset_visual_library_progress()
         return {"reset": ok}
@@ -1248,9 +1415,8 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
     # ------------------------------------------------------------------
     _active_clients: Dict[str, float] = {}
 
-    @app.post("/api/presence/ping")
+    @protected.post("/api/presence/ping")
     async def presence_ping(request: Request) -> Dict[str, Any]:
-        import time
         now = time.time()
         client_id = None
         try:
@@ -1260,12 +1426,10 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
         except Exception:
             pass
 
-        if not client_id and request.client:
-            client_id = request.client.host
         if not client_id:
-            client_id = "anon_session"
+            client_id = _profile_code(request) or _client_ip(request)
 
-        _active_clients[str(client_id)] = now
+        _active_clients[str(client_id)[:64]] = now
 
         # Prune inactive sessions older than 75s (heartbeat is every 20s)
         cutoff = now - 75
@@ -1281,9 +1445,11 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
             "timestamp": now,
         }
 
-    @app.get("/api/presence")
+    @protected.get("/api/presence")
     async def get_presence(request: Request) -> Dict[str, Any]:
         return await presence_ping(request)
+
+    app.include_router(protected)
 
     return app
 

@@ -44,11 +44,17 @@ export const API_BASE =
     ? 'http://127.0.0.1:8000/api'
     : `${cleanUrl.replace(/\/$/, '')}/api`;
 
-export const DEFAULT_PROFILE_CODE = 'HINAN-27';
+export const DEFAULT_PROFILE_CODE = 'ANONYMOUS';
 const PROFILE_SESSION_KEY = 'dat_session_profile_code';
 const AUTH_TOKEN_KEY = 'dat_auth_token';
 const AUTH_USER_KEY = 'dat_auth_user';
 const HAD_ACCOUNT_KEY = 'dat_had_account';
+
+let unauthorizedHandler: (() => void) | null = null;
+
+export function setUnauthorizedHandler(fn: (() => void) | null): void {
+  unauthorizedHandler = fn;
+}
 
 export function normalizeProfileCode(raw?: string | null): string {
   const cleaned = String(raw || '')
@@ -206,12 +212,10 @@ export function saveLocalProfileCache(
 }
 
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
-  const profileCode = getActiveProfileCode();
   const token = getStoredAuthToken();
   const resp = await fetch(`${API_BASE}${path}`, {
     headers: {
       'Content-Type': 'application/json',
-      'X-Profile-Code': profileCode,
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...(options?.headers || {}),
     },
@@ -219,6 +223,10 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
   });
 
   if (!resp.ok) {
+    if (resp.status === 401 && token && !path.startsWith('/auth/login') && !path.startsWith('/auth/register')) {
+      clearAuthSession();
+      unauthorizedHandler?.();
+    }
     let message = `Request failed (${resp.status})`;
     try {
       const data = await resp.json();
@@ -392,6 +400,28 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ questions }),
     }),
+  exportHistoricalCsv: async (): Promise<void> => {
+    const token = getStoredAuthToken();
+    const resp = await fetch(`${API_BASE}/historical/export?format=csv`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    });
+    if (!resp.ok) {
+      if (resp.status === 401 && token) {
+        clearAuthSession();
+        unauthorizedHandler?.();
+      }
+      throw new Error(`Export failed (${resp.status})`);
+    }
+    const blob = await resp.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'nid_historical_questions.csv';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  },
 
   getAnalyticsOverview: () => request<AnalyticsOverview>('/analytics/overview'),
 

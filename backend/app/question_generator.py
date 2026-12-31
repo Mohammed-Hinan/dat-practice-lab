@@ -1122,7 +1122,9 @@ class QuestionGenerator:
             distribution_summary=distribution,
         )
 
-    async def generate_exam_paper(self, req: ExamPaperCreateRequest) -> ExamPaperRecord:
+    async def generate_exam_paper(
+        self, req: ExamPaperCreateRequest, profile_code: Optional[str] = None
+    ) -> ExamPaperRecord:
         """Mode D — Exam Simulator: generates a multi-question mock paper with diverse skills."""
         settings = self.db.get_settings()
         # When no optional programme focus is picked, strictly lock to the authentic 2026 NID M.Des Common Paper model ("general_nid_mdes")
@@ -1252,7 +1254,7 @@ class QuestionGenerator:
             questions=[],
             warnings=warnings,
         )
-        self.db.create_exam_paper(paper)
+        self.db.create_exam_paper(paper, profile_code=profile_code)
 
         is_cloud = settings.provider in ("gemini", "groq", "openai", "custom")
         sem = asyncio.Semaphore(8 if is_cloud else 1)

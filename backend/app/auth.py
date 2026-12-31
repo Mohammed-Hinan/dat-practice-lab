@@ -8,11 +8,16 @@ import hmac
 import json
 import os
 import re
+import secrets
 import time
+from pathlib import Path
 from typing import Any, Dict, Optional, Tuple
 
 
 USERNAME_RE = re.compile(r"^[a-z0-9._-]{3,24}$")
+_PBKDF2_ITERATIONS_NEW = 600_000
+_PBKDF2_ITERATIONS_LEGACY = 120_000
+_CACHED_SECRET: Optional[bytes] = None
 
 
 def normalize_username(raw: str) -> str:
@@ -30,24 +35,67 @@ def validate_username(raw: str) -> str:
 
 def hash_password(password: str, salt_hex: Optional[str] = None) -> Tuple[str, str]:
     salt = bytes.fromhex(salt_hex) if salt_hex else os.urandom(16)
-    digest = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt, 120_000)
-    return salt.hex(), digest.hex()
+    digest = hashlib.pbkdf2_hmac(
+        "sha256", password.encode("utf-8"), salt, _PBKDF2_ITERATIONS_NEW
+    )
+    return salt.hex(), f"pbkdf2${_PBKDF2_ITERATIONS_NEW}${digest.hex()}"
 
 
 def verify_password(password: str, salt_hex: str, expected_hash_hex: str) -> bool:
     try:
-        _, actual_hex = hash_password(password, salt_hex=salt_hex)
+        salt = bytes.fromhex(salt_hex)
+        if expected_hash_hex.startswith("pbkdf2$"):
+            parts = expected_hash_hex.split("$", 2)
+            if len(parts) != 3:
+                return False
+            iters = max(100_000, min(2_000_000, int(parts[1])))
+            expected_hex = parts[2]
+            actual_hex = hashlib.pbkdf2_hmac(
+                "sha256", password.encode("utf-8"), salt, iters
+            ).hex()
+            return hmac.compare_digest(actual_hex, expected_hex)
+
+        # Backwards-compatible check for legacy 120k-iteration accounts
+        actual_hex = hashlib.pbkdf2_hmac(
+            "sha256", password.encode("utf-8"), salt, _PBKDF2_ITERATIONS_LEGACY
+        ).hex()
         return hmac.compare_digest(actual_hex, expected_hash_hex)
     except Exception:
         return False
 
 
 def _signing_secret() -> bytes:
+    global _CACHED_SECRET
     env_sec = os.environ.get("DAT_AUTH_SECRET", "").strip()
     if env_sec:
-        return env_sec.encode("utf-8")
-    seed = os.environ.get("GEMINI_API_KEY", "").strip() or "dat-practice-lab-studio-local"
-    return hashlib.sha256(f"dat-lab-auth:{seed}".encode("utf-8")).digest()
+        return hashlib.sha256(f"dat-auth-v2:{env_sec}".encode("utf-8")).digest()
+
+    if _CACHED_SECRET is not None:
+        return _CACHED_SECRET
+
+    # Persist an independent random 256-bit+ secret locally so tokens never reuse GEMINI_API_KEY
+    # or fall back to a public hardcoded string.
+    repo_root = Path(__file__).resolve().parent.parent.parent
+    secret_file = repo_root / "data" / ".auth_secret"
+    try:
+        secret_file.parent.mkdir(parents=True, exist_ok=True)
+        if secret_file.is_file():
+            stored = secret_file.read_text(encoding="utf-8").strip()
+            if len(stored) >= 32:
+                _CACHED_SECRET = hashlib.sha256(stored.encode("utf-8")).digest()
+                return _CACHED_SECRET
+        generated = secrets.token_urlsafe(48)
+        secret_file.write_text(generated, encoding="utf-8")
+        try:
+            os.chmod(secret_file, 0o600)
+        except OSError:
+            pass
+        _CACHED_SECRET = hashlib.sha256(generated.encode("utf-8")).digest()
+        return _CACHED_SECRET
+    except OSError:
+        # Ephemeral per-process CSPRNG secret as last resort if filesystem is read-only
+        _CACHED_SECRET = secrets.token_bytes(32)
+        return _CACHED_SECRET
 
 
 def _b64url_encode(data: bytes) -> str:
@@ -59,7 +107,9 @@ def _b64url_decode(s: str) -> bytes:
     return base64.urlsafe_b64decode(s + pad)
 
 
-def create_access_token(user: Dict[str, Any], ttl_seconds: int = 60 * 60 * 24 * 60) -> str:
+def create_access_token(
+    user: Dict[str, Any], ttl_seconds: int = 60 * 60 * 24 * 14
+) -> str:
     payload = {
         "uid": user["id"],
         "username": user["username"],

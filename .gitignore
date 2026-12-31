@@ -19,6 +19,8 @@ test_*.json
 *.env.local
 .env
 *.env
+.auth_secret
+data/.auth_secret
 
 # Keep the pre-seeded SQLite database so historical past papers are deployed!
 !data/dat_practice_lab.db

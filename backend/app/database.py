@@ -390,6 +390,13 @@ class Database:
                 conn.execute(
                     "ALTER TABLE weak_areas ADD COLUMN profile_code TEXT NOT NULL DEFAULT 'HINAN-27'"
                 )
+            ep_cols = {
+                r["name"] for r in conn.execute("PRAGMA table_info(exam_papers)").fetchall()
+            }
+            if "profile_code" not in ep_cols:
+                conn.execute(
+                    "ALTER TABLE exam_papers ADD COLUMN profile_code TEXT NOT NULL DEFAULT 'SHARED'"
+                )
             conn.execute(
                 "UPDATE study_plan_profiles SET nift_date = '2027-01-10' WHERE nift_date = '2027-02-07'"
             )
@@ -923,15 +930,18 @@ class Database:
     # Exam Papers
     # ------------------------------------------------------------------
 
-    def create_exam_paper(self, paper: ExamPaperRecord) -> ExamPaperRecord:
+    def create_exam_paper(
+        self, paper: ExamPaperRecord, profile_code: Optional[str] = None
+    ) -> ExamPaperRecord:
+        pcode = normalize_profile_code(profile_code) if profile_code else "SHARED"
         with self.connect() as conn:
             conn.execute(
                 """
                 INSERT INTO exam_papers (
                     id, title, num_questions, total_time_minutes, difficulty,
                     paper_strategy, historical_relevance, programme_focus,
-                    status, elapsed_seconds, warnings, created_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    status, elapsed_seconds, warnings, created_at, profile_code
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     paper.id,
@@ -946,6 +956,7 @@ class Database:
                     paper.elapsed_seconds,
                     json.dumps(paper.warnings),
                     paper.created_at,
+                    pcode,
                 ),
             )
         return paper
@@ -955,9 +966,16 @@ class Database:
     ) -> List[ExamPaperRecord]:
         with self.connect() as conn:
             saved_ids = self._saved_ids_for_profile(conn, profile_code)
-            rows = conn.execute(
-                "SELECT * FROM exam_papers ORDER BY created_at DESC LIMIT ?", (limit,)
-            ).fetchall()
+            if profile_code:
+                pcode = normalize_profile_code(profile_code)
+                rows = conn.execute(
+                    "SELECT * FROM exam_papers WHERE profile_code IN (?, 'SHARED') ORDER BY created_at DESC LIMIT ?",
+                    (pcode, limit),
+                ).fetchall()
+            else:
+                rows = conn.execute(
+                    "SELECT * FROM exam_papers ORDER BY created_at DESC LIMIT ?", (limit,)
+                ).fetchall()
             papers: List[ExamPaperRecord] = []
             for r in rows:
                 q_rows = conn.execute(
@@ -988,7 +1006,14 @@ class Database:
     ) -> Optional[ExamPaperRecord]:
         with self.connect() as conn:
             saved_ids = self._saved_ids_for_profile(conn, profile_code)
-            r = conn.execute("SELECT * FROM exam_papers WHERE id = ?", (paper_id,)).fetchone()
+            if profile_code:
+                pcode = normalize_profile_code(profile_code)
+                r = conn.execute(
+                    "SELECT * FROM exam_papers WHERE id = ? AND profile_code IN (?, 'SHARED')",
+                    (paper_id, pcode),
+                ).fetchone()
+            else:
+                r = conn.execute("SELECT * FROM exam_papers WHERE id = ?", (paper_id,)).fetchone()
             if not r:
                 return None
             q_rows = conn.execute(
@@ -1016,9 +1041,17 @@ class Database:
         paper_id: str,
         status: Optional[str] = None,
         elapsed_seconds: Optional[int] = None,
+        profile_code: Optional[str] = None,
     ) -> Optional[ExamPaperRecord]:
         with self.connect() as conn:
-            r = conn.execute("SELECT * FROM exam_papers WHERE id = ?", (paper_id,)).fetchone()
+            if profile_code:
+                pcode = normalize_profile_code(profile_code)
+                r = conn.execute(
+                    "SELECT * FROM exam_papers WHERE id = ? AND profile_code IN (?, 'SHARED')",
+                    (paper_id, pcode),
+                ).fetchone()
+            else:
+                r = conn.execute("SELECT * FROM exam_papers WHERE id = ?", (paper_id,)).fetchone()
             if not r:
                 return None
             new_status = status if status is not None else r["status"]
@@ -1027,10 +1060,18 @@ class Database:
                 "UPDATE exam_papers SET status = ?, elapsed_seconds = ? WHERE id = ?",
                 (new_status, new_elapsed, paper_id),
             )
-        return self.get_exam_paper(paper_id)
+        return self.get_exam_paper(paper_id, profile_code=profile_code)
 
-    def delete_exam_paper(self, paper_id: str) -> bool:
+    def delete_exam_paper(self, paper_id: str, profile_code: Optional[str] = None) -> bool:
         with self.connect() as conn:
+            if profile_code:
+                pcode = normalize_profile_code(profile_code)
+                row = conn.execute(
+                    "SELECT id FROM exam_papers WHERE id = ? AND profile_code = ?",
+                    (paper_id, pcode),
+                ).fetchone()
+                if not row:
+                    return False
             conn.execute("DELETE FROM generated_questions WHERE exam_paper_id = ?", (paper_id,))
             cur = conn.execute("DELETE FROM exam_papers WHERE id = ?", (paper_id,))
             return cur.rowcount > 0
@@ -2477,6 +2518,10 @@ class Database:
 
             desired_code = ""
             if legacy_code and legacy_code.strip():
+                if os.environ.get("DAT_ALLOW_LEGACY_IMPORT", "").strip().lower() != "true":
+                    raise ValueError(
+                        "Legacy study code import is disabled on public signup for account security."
+                    )
                 desired_code = normalize_profile_code(legacy_code)
                 taken = conn.execute(
                     "SELECT id FROM users WHERE profile_code = ?", (desired_code,)
