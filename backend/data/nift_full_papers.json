@@ -15891,7 +15891,7 @@
         "category": "Analytical & Logical Reasoning",
         "subtopic": "NIFT B.Des 2021 GAT",
         "question_type": "MCQ",
-        "question_text": "Who among the following plays cricket and is interested in painting?",
+        "question_text": "Directions: Read the following information carefully and answer the question:\nArun, Bharat, Chandu and Dharma are four friends. Two of them play Hockey and two play Cricket. Two are Painters, one is a Singer, and one is a Dancer. Each person plays one outdoor sport and has one fine art hobby. Arun is not a Painter nor does he play Hockey. Bharat does not Dance. The Dancer plays Hockey. Bharat and Dharma do not play Cricket.\n\nWho among the following plays cricket and is interested in painting?",
         "options": [
           "Arun",
           "Bharat",
@@ -15911,7 +15911,7 @@
         "category": "Analytical & Logical Reasoning",
         "subtopic": "NIFT B.Des 2021 GAT",
         "question_type": "MCQ",
-        "question_text": "Who among the following is a singer?",
+        "question_text": "Directions: Read the following information carefully and answer the question:\nArun, Bharat, Chandu and Dharma are four friends. Two of them play Hockey and two play Cricket. Two are Painters, one is a Singer, and one is a Dancer. Each person plays one outdoor sport and has one fine art hobby. Arun is not a Painter nor does he play Hockey. Bharat does not Dance. The Dancer plays Hockey. Bharat and Dharma do not play Cricket.\n\nWho among the following is a singer?",
         "options": [
           "Dharma",
           "Arun",
@@ -15931,7 +15931,7 @@
         "category": "Analytical & Logical Reasoning",
         "subtopic": "NIFT B.Des 2021 GAT",
         "question_type": "MCQ",
-        "question_text": "Which pair shows the correct relationship of the game and hobby of Dharma?",
+        "question_text": "Directions: Read the following information carefully and answer the question:\nArun, Bharat, Chandu and Dharma are four friends. Two of them play Hockey and two play Cricket. Two are Painters, one is a Singer, and one is a Dancer. Each person plays one outdoor sport and has one fine art hobby. Arun is not a Painter nor does he play Hockey. Bharat does not Dance. The Dancer plays Hockey. Bharat and Dharma do not play Cricket.\n\nWhich pair shows the correct relationship of the game and hobby of Dharma?",
         "options": [
           "Cricket and Singing",
           "Cricket and Painting",
@@ -17471,7 +17471,7 @@
         "category": "Analytical & Logical Reasoning",
         "subtopic": "NIFT B.Des 2020 GAT",
         "question_type": "MCQ",
-        "question_text": "Which word is used for 'they' in this code?",
+        "question_text": "Directions: Use the following statements along with the target phrase `'tim na tok'` meaning `'they are bad'`:\n(i) `'pit dar na'` means `'you are good'`\n(ii) `'dar tok pa'` means `'good and bad'`\n\nWhich word is used for 'they' in this code?",
         "options": [
           "na",
           "tok",
@@ -17491,7 +17491,7 @@
         "category": "Analytical & Logical Reasoning",
         "subtopic": "NIFT B.Des 2020 GAT",
         "question_type": "MCQ",
-        "question_text": "For the above question which statement is surplus?",
+        "question_text": "Directions: Use the following statements along with the target phrase `'tim na tok'` meaning `'they are bad'`:\n(i) `'pit dar na'` means `'you are good'`\n(ii) `'dar tok pa'` means `'good and bad'`\n\nTo determine which word is used for 'they' in this code, which statement is surplus?",
         "options": [
           "only (i)",
           "only (ii)",
@@ -18971,7 +18971,7 @@
         "category": "Analytical & Logical Reasoning",
         "subtopic": "NIFT B.Des 2018 GAT",
         "question_type": "MCQ",
-        "question_text": "Which of the following is definitely a couple?",
+        "question_text": "Directions: Read the following information carefully and answer the question:\nThere are 6 persons in a family and 2 married couples. The head of the family is a Lawyer and has two sons — Mukesh and Rakesh — both of whom are Teachers. Mrs. Reena and her mother-in-law are both Lawyers. Mukesh's wife is a Doctor, and they have a son named Ajay.\n\nWhich of the following is definitely a couple?",
         "options": [
           "Lawyer-Teacher",
           "Doctor-Lawyer",
@@ -18991,7 +18991,7 @@
         "category": "Analytical & Logical Reasoning",
         "subtopic": "NIFT B.Des 2018 GAT",
         "question_type": "MCQ",
-        "question_text": "What is the profession of Rakesh's wife?",
+        "question_text": "Directions: Read the following information carefully and answer the question:\nThere are 6 persons in a family and 2 married couples. The head of the family is a Lawyer and has two sons — Mukesh and Rakesh — both of whom are Teachers. Mrs. Reena and her mother-in-law are both Lawyers. Mukesh's wife is a Doctor, and they have a son named Ajay.\n\nWhat is the profession of Rakesh's wife?",
         "options": [
           "Teacher",
           "Doctor",
@@ -19011,7 +19011,7 @@
         "category": "Analytical & Logical Reasoning",
         "subtopic": "NIFT B.Des 2018 GAT",
         "question_type": "MCQ",
-        "question_text": "How many male members are there in the family?",
+        "question_text": "Directions: Read the following information carefully and answer the question:\nThere are 6 persons in a family and 2 married couples. The head of the family is a Lawyer and has two sons — Mukesh and Rakesh — both of whom are Teachers. Mrs. Reena and her mother-in-law are both Lawyers. Mukesh's wife is a Doctor, and they have a son named Ajay.\n\nHow many male members are there in the family?",
         "options": [
           "Two",
           "Three",
@@ -20704,66 +20704,6 @@
         "explanation": "Official NIFT B.Des 2017 GAT Answer Key: Option B (deviation)."
       },
       {
-        "id": "nift-2017-bdes-050",
-        "exam": "NIFT",
-        "year": 2017,
-        "section": "Communication & English",
-        "category": "Language, Verbal & Comprehension",
-        "subtopic": "NIFT B.Des 2017 GAT",
-        "question_type": "MCQ",
-        "question_text": "Which of the following should be the first sentence?",
-        "options": [
-          "A",
-          "B",
-          "C",
-          "D"
-        ],
-        "correct_answer": "B",
-        "marks": 1,
-        "negative_marks": 0.25,
-        "explanation": "Official NIFT B.Des 2017 GAT Answer Key: Option B (B)."
-      },
-      {
-        "id": "nift-2017-bdes-051",
-        "exam": "NIFT",
-        "year": 2017,
-        "section": "Communication & English",
-        "category": "Language, Verbal & Comprehension",
-        "subtopic": "NIFT B.Des 2017 GAT",
-        "question_type": "MCQ",
-        "question_text": "Which of the following should be the third statement",
-        "options": [
-          "A",
-          "B",
-          "C",
-          "D"
-        ],
-        "correct_answer": "D",
-        "marks": 1,
-        "negative_marks": 0.25,
-        "explanation": "Official NIFT B.Des 2017 GAT Answer Key: Option D (D)."
-      },
-      {
-        "id": "nift-2017-bdes-052",
-        "exam": "NIFT",
-        "year": 2017,
-        "section": "Communication & English",
-        "category": "Language, Verbal & Comprehension",
-        "subtopic": "NIFT B.Des 2017 GAT",
-        "question_type": "MCQ",
-        "question_text": "Which of the following should be the last statement",
-        "options": [
-          "A",
-          "B",
-          "C",
-          "D"
-        ],
-        "correct_answer": "A",
-        "marks": 1,
-        "negative_marks": 0.25,
-        "explanation": "Official NIFT B.Des 2017 GAT Answer Key: Option A (A)."
-      },
-      {
         "id": "nift-2017-bdes-056",
         "exam": "NIFT",
         "year": 2017,
@@ -21171,7 +21111,7 @@
         "category": "Language, Verbal & Comprehension",
         "subtopic": "NIFT B.Des 2017 GAT",
         "question_type": "MCQ",
-        "question_text": "Evaluation of news would imply",
+        "question_text": "[Passage] The casual horrors and real disasters are thrown at newspaper reader without discrimination. In the contemporary arrangements for circulating the news, an important element, evaluation is always weak and often wanting entirely. There is no point anywhere along the line somewhere someone put his foot down for certain and says, \"This is important and that does not amount to row of beans; deserves no ones attention, and should travel the wires no farther\". The junk is dressed up to look as meaningful as the real news.\n\nEvaluation of news would imply",
         "options": [
           "less dependence on modern systems of communication",
           "more careful analysis of each news story and its value",
@@ -21211,7 +21151,7 @@
         "category": "Language, Verbal & Comprehension",
         "subtopic": "NIFT B.Des 2017 GAT",
         "question_type": "MCQ",
-        "question_text": "[Passage] a) seems to be happy with the contemporary arrangements for circulating news b) is shocked by the casual stories about horrors and disasters reported in the newspapers c) wants better evaluation of news before publication d) wants to put his foot down on news stories\n\nIn the above passage, the phrase \"amounts to a row of beans\" means that the news",
+        "question_text": "[Passage] The casual horrors and real disasters are thrown at newspaper reader without discrimination. In the contemporary arrangements for circulating the news, an important element, evaluation is always weak and often wanting entirely. There is no point anywhere along the line somewhere someone put his foot down for certain and says, \"This is important and that does not amount to row of beans; deserves no ones attention, and should travel the wires no farther\". The junk is dressed up to look as meaningful as the real news.\n\nIn the above passage, the phrase \"amounts to a row of beans\" means that the news",
         "options": [
           "is weak and often wanting entirely",
           "deserves no one's attention",
@@ -21231,7 +21171,7 @@
         "category": "Language, Verbal & Comprehension",
         "subtopic": "NIFT B.Des 2017 GAT",
         "question_type": "MCQ",
-        "question_text": "Newspapers lack a sense of discrimination because",
+        "question_text": "[Passage] The casual horrors and real disasters are thrown at newspaper reader without discrimination. In the contemporary arrangements for circulating the news, an important element, evaluation is always weak and often wanting entirely. There is no point anywhere along the line somewhere someone put his foot down for certain and says, \"This is important and that does not amount to row of beans; deserves no ones attention, and should travel the wires no farther\". The junk is dressed up to look as meaningful as the real news.\n\nNewspapers lack a sense of discrimination because",
         "options": [
           "they do not separate the real news from mere sensationalism",
           "they have to accept whatever is received on the wires",
@@ -21251,7 +21191,7 @@
         "category": "Language, Verbal & Comprehension",
         "subtopic": "NIFT B.Des 2017 GAT",
         "question_type": "MCQ",
-        "question_text": "[Passage] a) seems to be happy with the contemporary arrangements for circulating news b) is shocked by the casual stories about horrors and disasters reported in the newspapers c) wants better evaluation of news before publication d) wants to put his foot down on news stories\n\nThe passage implies that",
+        "question_text": "[Passage] The casual horrors and real disasters are thrown at newspaper reader without discrimination. In the contemporary arrangements for circulating the news, an important element, evaluation is always weak and often wanting entirely. There is no point anywhere along the line somewhere someone put his foot down for certain and says, \"This is important and that does not amount to row of beans; deserves no ones attention, and should travel the wires no farther\". The junk is dressed up to look as meaningful as the real news.\n\nThe passage implies that",
         "options": [
           "there has to be censorship on newspapers",
           "there is no point in having censorship",
@@ -21291,7 +21231,7 @@
         "category": "Language, Verbal & Comprehension",
         "subtopic": "NIFT B.Des 2017 GAT",
         "question_type": "MCQ",
-        "question_text": "The need for a greater understanding between nations",
+        "question_text": "[Passage] At this stage of civilisation, when many nations are brought in to close and vital contact for good and evil, it is essential, as never before, that their gross ignorance of one another should be diminished, that they should begin to understand a little of one another's historical experience and resulting mentality. It is the fault of the English to expect the people of other countries to react as they do, to political and international situations. Our genuine goodwill and good intentions are often brought to nothing, because we expect other people to be like us. This would be corrected if we knew the history, not necessarily in detail but in broad outlines, of the social and political conditions which have given to each nation its present character.\n\nThe need for a greater understanding between nations",
         "options": [
           "was always there",
           "is no longer there",
@@ -21311,7 +21251,7 @@
         "category": "Language, Verbal & Comprehension",
         "subtopic": "NIFT B.Des 2017 GAT",
         "question_type": "MCQ",
-        "question_text": "The character of a nation is the result of its",
+        "question_text": "[Passage] At this stage of civilisation, when many nations are brought in to close and vital contact for good and evil, it is essential, as never before, that their gross ignorance of one another should be diminished, that they should begin to understand a little of one another's historical experience and resulting mentality. It is the fault of the English to expect the people of other countries to react as they do, to political and international situations. Our genuine goodwill and good intentions are often brought to nothing, because we expect other people to be like us. This would be corrected if we knew the history, not necessarily in detail but in broad outlines, of the social and political conditions which have given to each nation its present character.\n\nThe character of a nation is the result of its",
         "options": [
           "mentality",
           "cultural heritage",
@@ -21351,7 +21291,7 @@
         "category": "Language, Verbal & Comprehension",
         "subtopic": "NIFT B.Des 2017 GAT",
         "question_type": "MCQ",
-        "question_text": "Englishmen like others to react to political situations like",
+        "question_text": "[Passage] At this stage of civilisation, when many nations are brought in to close and vital contact for good and evil, it is essential, as never before, that their gross ignorance of one another should be diminished, that they should begin to understand a little of one another's historical experience and resulting mentality. It is the fault of the English to expect the people of other countries to react as they do, to political and international situations. Our genuine goodwill and good intentions are often brought to nothing, because we expect other people to be like us. This would be corrected if we knew the history, not necessarily in detail but in broad outlines, of the social and political conditions which have given to each nation its present character.\n\nEnglishmen like others to react to political situations like",
         "options": [
           "us",
           "themselves",
@@ -21371,7 +21311,7 @@
         "category": "Language, Verbal & Comprehension",
         "subtopic": "NIFT B.Des 2017 GAT",
         "question_type": "MCQ",
-        "question_text": "The meaning of 'glittering prizes that the 20th century so temptingly offers is",
+        "question_text": "[Passage] Mahatma Gandhi believed that industrialisation was no answer to the problems that plague the mass of India's poor and that villagers should be taught to be self-sufficient in food, weave their own cloth from cotton and eschew the glittering prizes that the 20th century so temptingly offers. Such an idyllic and rural paradise did not appear to those who inherited the reins of political power.\n\nThe meaning of 'glittering prizes that the 20th century so temptingly offers is",
         "options": [
           "pursuit of a commercialised material culture",
           "replacement of rural by urban interests",
@@ -21391,7 +21331,7 @@
         "category": "Language, Verbal & Comprehension",
         "subtopic": "NIFT B.Des 2017 GAT",
         "question_type": "MCQ",
-        "question_text": "The basis of 'an idyllic and rural paradise' is",
+        "question_text": "[Passage] Mahatma Gandhi believed that industrialisation was no answer to the problems that plague the mass of India's poor and that villagers should be taught to be self-sufficient in food, weave their own cloth from cotton and eschew the glittering prizes that the 20th century so temptingly offers. Such an idyllic and rural paradise did not appear to those who inherited the reins of political power.\n\nThe basis of 'an idyllic and rural paradise' is",
         "options": [
           "rapid industrialisation of villages",
           "self sufficiency in food clothes and simplicity of the lifestyle",
@@ -21411,7 +21351,7 @@
         "category": "Language, Verbal & Comprehension",
         "subtopic": "NIFT B.Des 2017 GAT",
         "question_type": "MCQ",
-        "question_text": "Which one of the following best illustrates the relationship between the phrases: i. 'eschew the glittering prizes' and ii. 'idyllic and rural paradise'?",
+        "question_text": "[Passage] Mahatma Gandhi believed that industrialisation was no answer to the problems that plague the mass of India's poor and that villagers should be taught to be self-sufficient in food, weave their own cloth from cotton and eschew the glittering prizes that the 20th century so temptingly offers. Such an idyllic and rural paradise did not appear to those who inherited the reins of political power.\n\nWhich one of the following best illustrates the relationship between the phrases: i. 'eschew the glittering prizes' and ii. 'idyllic and rural paradise'?",
         "options": [
           "unless you do (i), you cannot have (ii)",
           "(i) and (ii) are identical in meaning",
@@ -21431,7 +21371,7 @@
         "category": "Language, Verbal & Comprehension",
         "subtopic": "NIFT B.Des 2017 GAT",
         "question_type": "MCQ",
-        "question_text": "Mahatma Gandhi's views opposed industrialisation of villages because",
+        "question_text": "[Passage] Mahatma Gandhi believed that industrialisation was no answer to the problems that plague the mass of India's poor and that villagers should be taught to be self-sufficient in food, weave their own cloth from cotton and eschew the glittering prizes that the 20th century so temptingly offers. Such an idyllic and rural paradise did not appear to those who inherited the reins of political power.\n\nMahatma Gandhi's views opposed industrialisation of villages because",
         "options": [
           "it would help the poor and not the rich",
           "it would take away the skill of the villagers",
@@ -21451,7 +21391,7 @@
         "category": "Language, Verbal & Comprehension",
         "subtopic": "NIFT B.Des 2017 GAT",
         "question_type": "MCQ",
-        "question_text": "Mahatma Gandhi's dream of 'an idyllic and rural paradise' was not shared by",
+        "question_text": "[Passage] Mahatma Gandhi believed that industrialisation was no answer to the problems that plague the mass of India's poor and that villagers should be taught to be self-sufficient in food, weave their own cloth from cotton and eschew the glittering prizes that the 20th century so temptingly offers. Such an idyllic and rural paradise did not appear to those who inherited the reins of political power.\n\nMahatma Gandhi's dream of 'an idyllic and rural paradise' was not shared by",
         "options": [
           "those who did not believe in the industrialisation of the country",
           "those who called him the Father of Nation",
@@ -21471,7 +21411,7 @@
         "category": "Language, Verbal & Comprehension",
         "subtopic": "NIFT B.Des 2017 GAT",
         "question_type": "MCQ",
-        "question_text": "The widespread use of insecticides has",
+        "question_text": "[Passage] The assault on the purity of the environment is the price that we pay for many of the benefits of modern technology. For the advantage of automotive transportation we pay a price in smog-induced diseases; for the powerful effects of new insecticides, we pay a price in dwindling wildlife and disturbances in the relation of living things and their surroundings; for nuclear power, we risk the biological hazards of radiation. By increasing agricultural production with fertilizers, we worsen water population. The highly developed nations of the world are not only the immediate beneficiaries of the good that technology can do, that are also the first victims of environmental diseases that technology breeds. In the past, the environmental effects which accompanied technological progress were restricted to a small ans relatively short time. the new hazards neither local nor brief. Modern air pollutions covers vast areas of continents: Radioactive fallout from the nuclear explosion is worldwide. Radioactive pollutants now on the earth surface will be found there for generations, and in case of Carbon-14, for thousands of years.\n\nThe widespread use of insecticides has",
         "options": [
           "reduced the number of wild animals",
           "caused imbalance in the relationship between living beings and their environment",
@@ -21531,7 +21471,7 @@
         "category": "Language, Verbal & Comprehension",
         "subtopic": "NIFT B.Des 2017 GAT",
         "question_type": "MCQ",
-        "question_text": "The harmful effects of modern technology are",
+        "question_text": "[Passage] The assault on the purity of the environment is the price that we pay for many of the benefits of modern technology. For the advantage of automotive transportation we pay a price in smog-induced diseases; for the powerful effects of new insecticides, we pay a price in dwindling wildlife and disturbances in the relation of living things and their surroundings; for nuclear power, we risk the biological hazards of radiation. By increasing agricultural production with fertilizers, we worsen water population. The highly developed nations of the world are not only the immediate beneficiaries of the good that technology can do, that are also the first victims of environmental diseases that technology breeds. In the past, the environmental effects which accompanied technological progress were restricted to a small ans relatively short time. the new hazards neither local nor brief. Modern air pollutions covers vast areas of continents: Radioactive fallout from the nuclear explosion is worldwide. Radioactive pollutants now on the earth surface will be found there for generations, and in case of Carbon-14, for thousands of years.\n\nThe harmful effects of modern technology are",
         "options": [
           "widespread but short-lived",
           "widespread and long-lasting",
@@ -21551,7 +21491,7 @@
         "category": "Language, Verbal & Comprehension",
         "subtopic": "NIFT B.Des 2017 GAT",
         "question_type": "MCQ",
-        "question_text": "Radioactive pollutants",
+        "question_text": "[Passage] The assault on the purity of the environment is the price that we pay for many of the benefits of modern technology. For the advantage of automotive transportation we pay a price in smog-induced diseases; for the powerful effects of new insecticides, we pay a price in dwindling wildlife and disturbances in the relation of living things and their surroundings; for nuclear power, we risk the biological hazards of radiation. By increasing agricultural production with fertilizers, we worsen water population. The highly developed nations of the world are not only the immediate beneficiaries of the good that technology can do, that are also the first victims of environmental diseases that technology breeds. In the past, the environmental effects which accompanied technological progress were restricted to a small ans relatively short time. the new hazards neither local nor brief. Modern air pollutions covers vast areas of continents: Radioactive fallout from the nuclear explosion is worldwide. Radioactive pollutants now on the earth surface will be found there for generations, and in case of Carbon-14, for thousands of years.\n\nRadioactive pollutants",
         "options": [
           "are limited in their effect",
           "will infect the atmosphere for thousands of years",
@@ -22431,7 +22371,7 @@
         "category": "Language, Verbal & Comprehension",
         "subtopic": "NIFT B.Des 2016 GAT",
         "question_type": "MCQ",
-        "question_text": "'Frozen ruts' means",
+        "question_text": "[Passage] Sometimes we went off the road and on a path through the pine forest. The floor of the forest was soft to walk on; the frost did not harden it as it did the road. But we did not mind the hardness of the road because we had nails in the soles and heels. Nails bit on the frozen ruts and with nailed boots it was good walking on the road and invigorating. It was lovely walking in the woods.\n\n'Frozen ruts' means",
         "options": [
           "very cold roads",
           "wheel marks in which frost had become hard",
@@ -22451,7 +22391,7 @@
         "category": "Language, Verbal & Comprehension",
         "subtopic": "NIFT B.Des 2016 GAT",
         "question_type": "MCQ",
-        "question_text": "The floor of the forest was soft because",
+        "question_text": "[Passage] Sometimes we went off the road and on a path through the pine forest. The floor of the forest was soft to walk on; the frost did not harden it as it did the road. But we did not mind the hardness of the road because we had nails in the soles and heels. Nails bit on the frozen ruts and with nailed boots it was good walking on the road and invigorating. It was lovely walking in the woods.\n\nThe floor of the forest was soft because",
         "options": [
           "the forest did not harden it on account of trees",
           "the travellers were wearing boots",
@@ -22471,7 +22411,7 @@
         "category": "Language, Verbal & Comprehension",
         "subtopic": "NIFT B.Des 2016 GAT",
         "question_type": "MCQ",
-        "question_text": "We did not mind the hardness of road because",
+        "question_text": "[Passage] Sometimes we went off the road and on a path through the pine forest. The floor of the forest was soft to walk on; the frost did not harden it as it did the road. But we did not mind the hardness of the road because we had nails in the soles and heels. Nails bit on the frozen ruts and with nailed boots it was good walking on the road and invigorating. It was lovely walking in the woods.\n\nWe did not mind the hardness of road because",
         "options": [
           "we had nailed boots on",
           "it was good walking on the road",
@@ -22491,7 +22431,7 @@
         "category": "Language, Verbal & Comprehension",
         "subtopic": "NIFT B.Des 2016 GAT",
         "question_type": "MCQ",
-        "question_text": "We found great joy on account of",
+        "question_text": "[Passage] Sometimes we went off the road and on a path through the pine forest. The floor of the forest was soft to walk on; the frost did not harden it as it did the road. But we did not mind the hardness of the road because we had nails in the soles and heels. Nails bit on the frozen ruts and with nailed boots it was good walking on the road and invigorating. It was lovely walking in the woods.\n\nWe found great joy on account of",
         "options": [
           "wearing nailed boots",
           "the good long walk on the road",
@@ -22511,7 +22451,7 @@
         "category": "Language, Verbal & Comprehension",
         "subtopic": "NIFT B.Des 2016 GAT",
         "question_type": "MCQ",
-        "question_text": "The best way to win a friend is to avoid",
+        "question_text": "[Passage] Speech is a great blessing but it can also be a great curse, for while it helps us to make our intentions and desires known to our fellows, it can also, if we use it carelessly, make our attitude completely misunderstood. A slip of the tongue, the use of an unusual word, or of an ambiguous word, and so on, may create an enemy where we had hoped to win a friend. Again, different classes of people use different vocabularies, and the ordinary speech of an educated man may strike an uneducated listener as pompous. Unwittingly, we may use a word that bears a different meaning to our listener from what it does to men of our own class. Thus speech is not a gift to use lightly without thought, but one which demands careful handling. Only a fool will express himself alike to all kinds and conditions of men.\n\nThe best way to win a friend is to avoid",
         "options": [
           "irony in speech",
           "pomposity in speech",
@@ -22531,7 +22471,7 @@
         "category": "Language, Verbal & Comprehension",
         "subtopic": "NIFT B.Des 2016 GAT",
         "question_type": "MCQ",
-        "question_text": "While talking to an uneducated person, we should use",
+        "question_text": "[Passage] Speech is a great blessing but it can also be a great curse, for while it helps us to make our intentions and desires known to our fellows, it can also, if we use it carelessly, make our attitude completely misunderstood. A slip of the tongue, the use of an unusual word, or of an ambiguous word, and so on, may create an enemy where we had hoped to win a friend. Again, different classes of people use different vocabularies, and the ordinary speech of an educated man may strike an uneducated listener as pompous. Unwittingly, we may use a word that bears a different meaning to our listener from what it does to men of our own class. Thus speech is not a gift to use lightly without thought, but one which demands careful handling. Only a fool will express himself alike to all kinds and conditions of men.\n\nWhile talking to an uneducated person, we should use",
         "options": [
           "ordinary speech",
           "his vocabulary",
@@ -22551,7 +22491,7 @@
         "category": "Language, Verbal & Comprehension",
         "subtopic": "NIFT B.Des 2016 GAT",
         "question_type": "MCQ",
-        "question_text": "If one used the same style of language with everyone, one would sound",
+        "question_text": "[Passage] Speech is a great blessing but it can also be a great curse, for while it helps us to make our intentions and desires known to our fellows, it can also, if we use it carelessly, make our attitude completely misunderstood. A slip of the tongue, the use of an unusual word, or of an ambiguous word, and so on, may create an enemy where we had hoped to win a friend. Again, different classes of people use different vocabularies, and the ordinary speech of an educated man may strike an uneducated listener as pompous. Unwittingly, we may use a word that bears a different meaning to our listener from what it does to men of our own class. Thus speech is not a gift to use lightly without thought, but one which demands careful handling. Only a fool will express himself alike to all kinds and conditions of men.\n\nIf one used the same style of language with everyone, one would sound",
         "options": [
           "flat",
           "boring",
@@ -22571,7 +22511,7 @@
         "category": "Language, Verbal & Comprehension",
         "subtopic": "NIFT B.Des 2016 GAT",
         "question_type": "MCQ",
-        "question_text": "A 'slip of the tongue' means something said",
+        "question_text": "[Passage] Speech is a great blessing but it can also be a great curse, for while it helps us to make our intentions and desires known to our fellows, it can also, if we use it carelessly, make our attitude completely misunderstood. A slip of the tongue, the use of an unusual word, or of an ambiguous word, and so on, may create an enemy where we had hoped to win a friend. Again, different classes of people use different vocabularies, and the ordinary speech of an educated man may strike an uneducated listener as pompous. Unwittingly, we may use a word that bears a different meaning to our listener from what it does to men of our own class. Thus speech is not a gift to use lightly without thought, but one which demands careful handling. Only a fool will express himself alike to all kinds and conditions of men.\n\nA 'slip of the tongue' means something said",
         "options": [
           "wrongly by choice",
           "unintentionally",
@@ -22651,7 +22591,7 @@
         "category": "Language, Verbal & Comprehension",
         "subtopic": "NIFT B.Des 2016 GAT",
         "question_type": "MCQ",
-        "question_text": "In the phrase \"the birth of Man in the consciousness of men\", Man stands for",
+        "question_text": "[Passage] The greatest thing this age can be proud of is the birth of man in the conciousness of men. In his drunken orgies of power and national pride man may flout and jeer at it. When organised national selfishness, racial antipathy and commercial self seeking begin to display their ugly deformities in all their nakedness, then comes the time for man to know that his salvation is not in political organisations and extended trade relations, not in any mechanical re-arrangement of social system but in a deeper transformation of life, in the liberation of consciousness, in love, in the realisation of God in man.\n\nIn the phrase \"the birth of Man in the consciousness of men\", Man stands for",
         "options": [
           "power and arrogance",
           "egocentricity",
@@ -22671,7 +22611,7 @@
         "category": "Language, Verbal & Comprehension",
         "subtopic": "NIFT B.Des 2016 GAT",
         "question_type": "MCQ",
-        "question_text": "People jeer at the 'birth of Man' in the human consciousness when they",
+        "question_text": "[Passage] The greatest thing this age can be proud of is the birth of man in the conciousness of men. In his drunken orgies of power and national pride man may flout and jeer at it. When organised national selfishness, racial antipathy and commercial self seeking begin to display their ugly deformities in all their nakedness, then comes the time for man to know that his salvation is not in political organisations and extended trade relations, not in any mechanical re-arrangement of social system but in a deeper transformation of life, in the liberation of consciousness, in love, in the realisation of God in man.\n\nPeople jeer at the 'birth of Man' in the human consciousness when they",
         "options": [
           "begin to think of themselves as God",
           "become power hungry",
@@ -22691,7 +22631,7 @@
         "category": "Language, Verbal & Comprehension",
         "subtopic": "NIFT B.Des 2016 GAT",
         "question_type": "MCQ",
-        "question_text": "If a piece of matter violates nature's law, it is not punished because",
+        "question_text": "[Passage] Laws of nature are not commands but statements of facts. The use of the word \"law\" in this context is rather unfortunate. It would be better to speak of uniformities in nature. This would do away with the elementary fallacy that a law implies a law giver. If a piece of matter does not obey a law of nature it is punished. On the contrary, we say that the law has been incorrectly stated.\n\nIf a piece of matter violates nature's law, it is not punished because",
         "options": [
           "it is not binding to obey it",
           "there is no superior being to enforce the law of nature",
@@ -22711,7 +22651,7 @@
         "category": "Language, Verbal & Comprehension",
         "subtopic": "NIFT B.Des 2016 GAT",
         "question_type": "MCQ",
-        "question_text": "Laws of nature differ from man-made laws because",
+        "question_text": "[Passage] Laws of nature are not commands but statements of facts. The use of the word \"law\" in this context is rather unfortunate. It would be better to speak of uniformities in nature. This would do away with the elementary fallacy that a law implies a law giver. If a piece of matter does not obey a law of nature it is punished. On the contrary, we say that the law has been incorrectly stated.\n\nLaws of nature differ from man-made laws because",
         "options": [
           "the former state facts of Nature",
           "they must be obeyed",
@@ -22731,7 +22671,7 @@
         "category": "Analytical & Logical Reasoning",
         "subtopic": "NIFT B.Des 2016 GAT",
         "question_type": "MCQ",
-        "question_text": "The laws of nature based on observation are",
+        "question_text": "[Passage] Laws of nature are not commands but statements of facts. The use of the word \"law\" in this context is rather unfortunate. It would be better to speak of uniformities in nature. This would do away with the elementary fallacy that a law implies a law giver. If a piece of matter does not obey a law of nature it is punished. On the contrary, we say that the law has been incorrectly stated.\n\nThe laws of nature based on observation are",
         "options": [
           "conclusion about the nature of the universe.",
           "true and unfalsifiable.",
@@ -22791,7 +22731,7 @@
         "category": "Analytical & Logical Reasoning",
         "subtopic": "NIFT B.Des 2016 GAT",
         "question_type": "MCQ",
-        "question_text": "Which one of the following reasons would one consider as more as possible for the warning lights to be on?",
+        "question_text": "[Passage] I felt the wall of the tunnel shiver. The master alarm squealed through my earphones. Almost simultaneously, Jack yelled down to me that there was a warning light on. Fleeting but spectacular sights snapped into ans out of view, the snow, the shower of debris, the moon, looming close and big, the dazzling sunshine for once unfiltered by layers of air. The last twelve hours before re-entry were particular bone-chilling. During this period, I had to go up in to command module. Even after the fiery re-entry splashing down in 81o water in south pacific, we could still see our frosty breath inside the command module.\n\nWhich one of the following reasons would one consider as more as possible for the warning lights to be on?",
         "options": [
           "There was a shower of debris.",
           "Jack was yelling.",
@@ -22811,7 +22751,7 @@
         "category": "Analytical & Logical Reasoning",
         "subtopic": "NIFT B.Des 2016 GAT",
         "question_type": "MCQ",
-        "question_text": "The statement that the dazzling sunshine was \"for once unfiltered by layers of air\" means",
+        "question_text": "[Passage] I felt the wall of the tunnel shiver. The master alarm squealed through my earphones. Almost simultaneously, Jack yelled down to me that there was a warning light on. Fleeting but spectacular sights snapped into ans out of view, the snow, the shower of debris, the moon, looming close and big, the dazzling sunshine for once unfiltered by layers of air. The last twelve hours before re-entry were particular bone-chilling. During this period, I had to go up in to command module. Even after the fiery re-entry splashing down in 81o water in south pacific, we could still see our frosty breath inside the command module.\n\nThe statement that the dazzling sunshine was \"for once unfiltered by layers of air\" means",
         "options": [
           "that the sun was very hot",
           "that there was no strong wind",
@@ -22911,17 +22851,17 @@
         "category": "Analytical & Logical Reasoning",
         "subtopic": "NIFT B.Des 2016 GAT",
         "question_type": "MCQ",
-        "question_text": "What is true about J and K ?",
+        "question_text": "Each of these questions is based on the information given below:\n8 persons E, F, G, H, I, J, K and L are seated around a square table — two on each side. There are 3 ladies who are not seated next to each other. H, a lady member, is second to the left of J. F, a male member, is seated opposite to E, a lady member. There is a lady member between F and I.\n\nWhat is true about J and K?",
         "options": [
-          "J is male, K is female c) Both are female A, B, C and D are standing on the four corners of a square field as shown in the Now read the statement in each of the questions 75 – 76 carefully and select the correct alternative from amongst the five given under statement and indicate this by choosing the appropriate alternative From the positions given above A and D go along the sides in the clockwise direction while B clockwise direction. If all of them move with the same speed and stop after moving a distance of 1 ½ side each, then",
-          "B is east of A d) A is north of D Q 75, C and A move along the sides in anti-clockwise direction distances of 1 ½ sides and one side respectively while D goes right across to the other side, then b) B is south-west of A d) A is north of D Answer Each of these questions are based on the information given below : 8 persons E, F, G, H, I, J, K and L are seated around a square table - two on each side. There are 3 ladies who are not seated next to each other. H, a lady member is second to the left of J. F, a male member is seated opposite to E, a lady member. There is a lady member between F and I. Who among the following is to the immediate left of F ?",
-          "J",
-          "H What is true about J and K ? b) J is female, K is male d) Both are male A, B, C and D are standing on the four corners of a square field as shown in the carefully and select the correct alternative from amongst the five given under statement and indicate this by choosing the appropriate alternative From the positions given above A and D go along the sides in the clockwise direction while B and clockwise direction. If all of them move with the same speed and stop after clockwise direction distances of 1 ½ sides and one side respectively while D goes right across to the other side, then Answer Each of these questions are based on the information given below : two on each side."
+          "J is male, K is female",
+          "J is female, K is male",
+          "Both are female",
+          "Both are male"
         ],
         "correct_answer": "D",
         "marks": 1,
         "negative_marks": 0.25,
-        "explanation": "Official NIFT B.Des 2016 GAT Answer Key: Option D (H What is true about J and K ? b) J is female, K is male d) Both are male A, B, C and D are standing on the four corners of a square field as shown in the carefully and select the correct alternative from amongst the five given under statement and indicate this by choosing the appropriate alternative From the positions given above A and D go along the sides in the clockwise direction while B and clockwise direction. If all of them move with the same speed and stop after clockwise direction distances of 1 ½ sides and one side respectively while D goes right across to the other side, then Answer Each of these questions are based on the information given below : two on each side.)."
+        "explanation": "Official NIFT B.Des 2016 GAT Answer Key: Option D (Both are male)."
       },
       {
         "id": "nift-2016-bdes-081",

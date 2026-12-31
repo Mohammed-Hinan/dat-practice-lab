@@ -1345,5 +1345,29 @@ def test_postgres_sql_translator_and_auth_roundtrip(tmp_path: Path, monkeypatch)
     assert authed is not None and authed["id"] == user["id"]
 
 
+def test_all_comprehension_and_passage_questions_have_passages():
+    from app.part_a_store import filter_part_a_questions
+
+    all_qs = filter_part_a_questions(include_visual=True, authentic_only=True)
+    # No non-image question may carry broken option-leaking "[Passage] a) seems to be happy..."
+    # or short (<300 chars) passage/comprehension prompt missing its actual passage text.
+    missing_passages = []
+    for q in all_qs:
+        qt = (q.get("question_text") or "").strip()
+        img = (q.get("image_url") or "").strip()
+        sub = (q.get("subtopic") or "").lower()
+        qtl = qt.lower()
+
+        assert "[Passage] a) seems to be happy" not in qt, f"Corrupted passage stub in {q['id']}"
+        if img:
+            continue
+        is_explicit_rc = "comprehension" in sub or "reading comprehension passage" in qtl or "in the above passage" in qtl or "the passage implies" in qtl
+        if is_explicit_rc and len(qt) < 250:
+            missing_passages.append((q["id"], qt))
+
+    assert not missing_passages, f"Missing passage texts found: {missing_passages}"
+
+
+
 
 

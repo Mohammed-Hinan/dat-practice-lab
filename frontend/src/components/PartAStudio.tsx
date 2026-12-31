@@ -45,6 +45,7 @@ import {
 } from '../api';
 import { FrostedDigitalClock } from './ui/frosted-digital-clock';
 import { CalibrationAnalysisReport } from './CalibrationAnalysisReport';
+import { QuestionPromptText } from './QuestionPromptText';
 import { useActiveTimer } from '../context/ActiveTimerContext';
 import type {
   PartAAttemptRecord,
@@ -1694,9 +1695,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
           </div>
 
           {showPromptText && (
-            <p className="text-[15px] leading-relaxed text-[#111111] whitespace-pre-line">
-              {q.question_text}
-            </p>
+            <QuestionPromptText text={q.question_text} />
           )}
 
           {q.image_url && (
@@ -2252,9 +2251,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
           )}
 
           {showPromptText && (
-            <p className="text-[15px] leading-relaxed text-[#111111] whitespace-pre-line">
-              {q.question_text}
-            </p>
+            <QuestionPromptText text={q.question_text} />
           )}
 
           {q.image_url && (
@@ -2748,9 +2745,10 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
 
                     {/* Question Text (always shown for text Qs, AI SVGs, and NIFT diagram PNGs; hidden for CEED PDF crops where text is already inside the image) */}
                     {(!currentQ.image_url || currentQ.is_ai_generated || currentQ.image_url.endsWith('.svg') || currentQ.image_url.startsWith('data:image/svg+xml') || currentQ.image_url.includes('/nift_')) && (
-                      <p className="text-[14.5px] leading-[1.65] text-[#111111] whitespace-pre-line">
-                        {currentQ.question_text}
-                      </p>
+                      <QuestionPromptText
+                        text={currentQ.question_text}
+                        stemClassName="text-[14.5px] leading-[1.65] text-[#111111] whitespace-pre-line"
+                      />
                     )}
 
                     {/* Diagram Image */}
@@ -3269,7 +3267,11 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
                         className="max-w-full max-h-[360px] object-contain border border-[#e3e3e3] cursor-zoom-in"
                       />
                     ) : (
-                      <p className="text-[13px] text-[#111] whitespace-pre-line">{q.question_text}</p>
+                      <QuestionPromptText
+                        text={q.question_text}
+                        compact
+                        stemClassName="text-[13px] text-[#111] whitespace-pre-line"
+                      />
                     )}
                   </div>
                 ))}
@@ -3663,7 +3665,11 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
                   </span>
                 </div>
               ) : (
-                <p className="text-sm text-[#111111] whitespace-pre-line leading-relaxed">{q.question_text}</p>
+                <QuestionPromptText
+                  text={q.question_text}
+                  compact
+                  stemClassName="text-sm text-[#111111] whitespace-pre-line leading-relaxed"
+                />
               )}
 
               {!q.image_url && q.options.length > 0 && (
@@ -4665,9 +4671,11 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
                   </div>
 
                   {(!q.image_url || q.is_ai_generated || q.image_url.endsWith('.svg') || q.image_url.startsWith('data:image/svg+xml') || q.image_url.includes('/nift_')) && (
-                    <p className="text-sm text-[#111111] whitespace-pre-line leading-relaxed font-medium">
-                      {q.question_text}
-                    </p>
+                    <QuestionPromptText
+                      text={q.question_text}
+                      compact
+                      stemClassName="text-sm text-[#111111] whitespace-pre-line leading-relaxed font-medium"
+                    />
                   )}
 
                   {q.image_url && (

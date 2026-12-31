@@ -17,6 +17,7 @@ import { EvilBarChart } from '@/components/evilcharts/charts/recharts-bar-chart'
 import { EvilPieChart } from '@/components/evilcharts/charts/recharts-pie-chart';
 import { EvilRadialChart } from '@/components/evilcharts/charts/recharts-radial-chart';
 import { type ChartConfig } from '@/components/evilcharts/ui/recharts-chart';
+import { QuestionPromptText } from './QuestionPromptText';
 import type { PartAQuestion } from '../types';
 
 export interface CalibrationAnalysisReportProps {
@@ -1084,9 +1085,11 @@ export const CalibrationAnalysisReport: React.FC<CalibrationAnalysisReportProps>
                   </div>
 
                   {showPromptText && (
-                    <p className="text-[14px] leading-relaxed text-[#111111] whitespace-pre-line">
-                      {q.question_text}
-                    </p>
+                    <QuestionPromptText
+                      text={q.question_text}
+                      compact
+                      stemClassName="text-[14px] leading-relaxed text-[#111111] whitespace-pre-line"
+                    />
                   )}
 
                   {q.image_url && (
