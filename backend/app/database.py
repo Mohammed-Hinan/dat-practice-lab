@@ -662,6 +662,40 @@ class Database:
             records = [r for r in records if programme in r.programme_tags]
         return records
 
+    def create_historical_questions_batch(self, items: List[HistoricalQuestionCreate]) -> int:
+        if not items:
+            return 0
+        now = utc_now_iso()
+        with self.connect() as conn:
+            for item in items:
+                conn.execute(
+                    """
+                    INSERT INTO historical_questions (
+                        id, title, prompt_text, year, category, programme_tags,
+                        archetypes, competencies, themes, marks, time_minutes,
+                        source, notes, created_at, updated_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        str(uuid.uuid4()),
+                        item.title,
+                        item.prompt_text.strip(),
+                        item.year,
+                        item.category,
+                        json.dumps(item.programme_tags),
+                        json.dumps(item.archetypes),
+                        json.dumps(item.competencies),
+                        json.dumps(item.themes),
+                        item.marks,
+                        item.time_minutes,
+                        item.source,
+                        item.notes,
+                        now,
+                        now,
+                    ),
+                )
+        return len(items)
+
     def create_historical_question(self, item: HistoricalQuestionCreate) -> HistoricalQuestionRecord:
         qid = str(uuid.uuid4())
         now = utc_now_iso()

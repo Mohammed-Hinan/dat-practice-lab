@@ -2,6 +2,7 @@ services:
   - type: web
     name: dat-practice-lab-backend
     env: python
+    plan: free
     rootDir: backend
     buildCommand: pip install -r requirements.txt
     startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
@@ -13,4 +14,10 @@ services:
       - key: DAT_AUTH_SECRET
         generateValue: true
       - key: DATABASE_URL
-        sync: false
+        fromDatabase:
+          name: dat-practice-lab-db
+          property: connectionString
+
+databases:
+  - name: dat-practice-lab-db
+    plan: free

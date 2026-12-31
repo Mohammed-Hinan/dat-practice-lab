@@ -257,12 +257,13 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
                 if seed_file.is_file():
                     raw = _json.loads(seed_file.read_text(encoding="utf-8"))
                     items = raw.get("questions", []) if isinstance(raw, dict) else []
+                    batch: List[HistoricalQuestionCreate] = []
                     for it in items:
                         prompt_txt = str(it.get("prompt_text") or "").strip()
                         if len(prompt_txt) < 10:
                             continue
                         cls = classify_question_text(prompt_txt, explicit_category=it.get("category"))
-                        db.create_historical_question(
+                        batch.append(
                             HistoricalQuestionCreate(
                                 title=it.get("title") or prompt_txt.splitlines()[0][:88],
                                 prompt_text=prompt_txt,
@@ -278,6 +279,7 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
                                 notes=it.get("notes"),
                             )
                         )
+                    db.create_historical_questions_batch(batch)
         except Exception as exc:
             logger.warning(f"Failed to seed historical questions on Postgres: {exc}")
     llm_service = LLMService()
