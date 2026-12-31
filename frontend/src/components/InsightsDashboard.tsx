@@ -26,6 +26,7 @@ import type { InsightsAreaItem, NavSection, ReadinessInsightsResponse } from '..
 interface InsightsDashboardProps {
   profileCode?: string;
   refreshTrigger?: number;
+  isVisible?: boolean;
   onCalibratePartA: (category: string) => void;
   onDrillPartA: (category: string) => void;
   onPracticeSketch: (category: string) => void;
@@ -84,6 +85,7 @@ const COMPETENCE_RADIAL_CONFIG = {
 export const InsightsDashboard: React.FC<InsightsDashboardProps> = ({
   profileCode,
   refreshTrigger = 0,
+  isVisible = true,
   onCalibratePartA,
   onDrillPartA,
   onPracticeSketch,
@@ -111,6 +113,13 @@ export const InsightsDashboard: React.FC<InsightsDashboardProps> = ({
   useEffect(() => {
     void loadInsights();
   }, [activeProfileCode, refreshTrigger]);
+
+  useEffect(() => {
+    if (isVisible) {
+      void loadInsights();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isVisible]);
 
   const derived = useMemo(() => {
     if (!data) return null;
@@ -452,9 +461,9 @@ export const InsightsDashboard: React.FC<InsightsDashboardProps> = ({
         <section className="lg:col-span-7 juice-card p-5 space-y-3">
           <div className="flex items-center justify-between gap-2">
             <div>
-              <h2 className="text-sm font-bold text-[#111111]">CBT &amp; Calibration Score Trajectory</h2>
+              <h2 className="text-sm font-bold text-[#111111]">All Practice, Mock Test &amp; CBT Reflection Chart</h2>
               <p className="text-xs text-[#666666]">
-                Chronological Net Score % vs Accuracy % across submitted Part A sessions
+                Chronological Net Score % vs Accuracy % across Part A Drills, Current GK, CBT Mocks &amp; CAT Sketches
               </p>
             </div>
             <TrendingUp className="w-4 h-4 text-[#111111]" />
@@ -462,9 +471,9 @@ export const InsightsDashboard: React.FC<InsightsDashboardProps> = ({
 
           {data.attempt_trend.length === 0 ? (
             <div className="h-[230px] border border-dashed border-[#dddddd] rounded-xl flex flex-col items-center justify-center text-center p-6 space-y-2">
-              <div className="text-xs font-semibold text-[#111111]">No submitted CBT or Calibration sessions yet</div>
+              <div className="text-xs font-semibold text-[#111111]">No question attempts recorded yet</div>
               <p className="text-xs text-[#666666] max-w-sm">
-                Finish a 10-min Diagnostic Calibration or 1-Hr Part A Mock to unlock your trajectory curve.
+                Practice any topic question, Current GK sprint, Calibration, or Mock Test to populate your reflection curve.
               </p>
             </div>
           ) : (
@@ -491,13 +500,13 @@ export const InsightsDashboard: React.FC<InsightsDashboardProps> = ({
           <div>
             <h2 className="text-sm font-bold text-[#111111]">Marks Left Unrealized by Section</h2>
             <p className="text-xs text-[#666666]">
-              Gap between max section marks and your scored marks (wrong + skipped Qs)
+              Negative penalties &amp; missed marks across CBT mocks, Topic Drills &amp; Current GK
             </p>
           </div>
 
           {derived.marksLostRows.length === 0 ? (
             <div className="h-[230px] border border-dashed border-[#dddddd] rounded-xl flex items-center justify-center text-xs text-[#666666] p-6 text-center">
-              Zero CBT marks-lost data recorded yet. Submit a timed CBT paper to map negative-mark leakage.
+              Zero unrealized marks recorded yet. Wrong or skipped answers in any Part A drill or Mock Test appear here.
             </div>
           ) : (
             <div className="h-[230px]">

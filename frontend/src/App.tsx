@@ -105,7 +105,7 @@ const PRIMARY_NAV_ITEMS: { id: NavSection; label: string; icon: React.ComponentT
   { id: 'insights', label: 'Readiness & Insights', icon: BarChart3 },
   { id: 'calendar', label: 'Study Calendar', icon: Calendar },
   { id: 'generate', label: 'Practice', icon: PenTool },
-  { id: 'simulator', label: '1-Hr Mocks', icon: Zap },
+  { id: 'simulator', label: 'Mock Test', icon: Zap },
   { id: 'part_a', label: 'Part A CBT', icon: MonitorCheck },
   { id: 'current_gk', label: 'Current GK (2026–27)', icon: Globe },
   { id: 'history', label: 'My Log & Sketchbook', icon: History },
@@ -157,10 +157,11 @@ function AppShell() {
     targetExam?: 'CEED' | 'NIFT';
   } | null>(null);
   const [partACbtTrigger, setPartACbtTrigger] = useState<{
-    exam: 'CEED' | 'NIFT';
+    exam: 'CEED' | 'NIFT' | 'UCEED';
     nonce: number;
     taskId?: string;
     targetMinutes?: number;
+    paperId?: string;
   } | null>(null);
   const [autoSketchPreset, setAutoSketchPreset] = useState<{
     examTrack: 'nid' | 'ceed' | 'nift' | 'both';
@@ -468,6 +469,18 @@ function AppShell() {
       exam,
       taskId,
       targetMinutes,
+      nonce: (prev?.nonce || 0) + 1,
+    }));
+    handleNavigate('part_a');
+  };
+
+  const handleLaunchPartACbtFromMocks = (
+    paperId: string,
+    exam: 'CEED' | 'NIFT' | 'UCEED'
+  ) => {
+    setPartACbtTrigger((prev) => ({
+      exam,
+      paperId,
       nonce: (prev?.nonce || 0) + 1,
     }));
     handleNavigate('part_a');
@@ -1131,6 +1144,7 @@ function AppShell() {
                   key={`insights-${authUser.profile_code}`}
                   profileCode={authUser.profile_code}
                   refreshTrigger={plannerRefreshCounter}
+                  isVisible={!isNotFound && section === 'insights'}
                   onCalibratePartA={(cat) => handleLaunchPartADrillFromToday(cat, undefined, true, 10)}
                   onDrillPartA={(cat) => handleLaunchPartADrillFromToday(cat, undefined, false, 15)}
                   onPracticeSketch={(cat) =>
@@ -1225,6 +1239,7 @@ function AppShell() {
                   settings={settings}
                   llmConnected={Boolean(llmStatus?.connected)}
                   onAttemptLogged={() => setPlannerRefreshCounter((n) => n + 1)}
+                  onLaunchPartACbtPaper={handleLaunchPartACbtFromMocks}
                 />
               </div>
             )}

@@ -1037,3 +1037,35 @@ export interface ReadinessInsightsResponse {
   daily_roadmap: InsightsRoadmapDay[];
 }
 
+export interface PartAYearPaperMeta {
+  paper_id: string;
+  exam: 'NIFT' | 'CEED' | 'UCEED';
+  year: number;
+  title: string;
+  duration_minutes: number;
+  question_count: number;
+  total_marks: number;
+  has_diagrams: boolean;
+  marking_summary: string;
+}
+
+export interface PartBYearPaperMeta {
+  exam: 'CEED' | 'NIFT';
+  year: number;
+  title: string;
+  question_count: number;
+  duration_minutes: number;
+  total_marks: number;
+  categories: string[];
+}
+
+export interface ExamYearCatalogResponse {
+  exams: {
+    id: 'NIFT' | 'CEED' | 'UCEED' | 'NID';
+    label: string;
+    years: number[];
+  }[];
+  part_a_year_papers: PartAYearPaperMeta[];
+  part_b_year_papers: PartBYearPaperMeta[];
+}
+

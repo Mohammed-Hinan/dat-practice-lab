@@ -361,6 +361,13 @@ export const api = {
   deleteForecast2027Question: (id: string) =>
     request<{ deleted: boolean }>(`/forecast-2027/questions/${id}`, { method: 'DELETE' }),
 
+  getExamYearCatalog: () =>
+    request<import('./types').ExamYearCatalogResponse>('/exams/year-catalog'),
+  openYearExamPaper: (exam: 'CEED' | 'NIFT', year: number) =>
+    request<ExamPaperRecord>('/exams/open-year-paper', {
+      method: 'POST',
+      body: JSON.stringify({ exam, year }),
+    }),
   generateExamPaper: (payload: ExamPaperCreateRequest) =>
     request<ExamPaperRecord>('/exams/generate', {
       method: 'POST',

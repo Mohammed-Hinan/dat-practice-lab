@@ -10,7 +10,13 @@ from functools import lru_cache
 from typing import Any, Dict, List, Optional, Tuple
 
 from .database import utc_now_iso
-from .schemas import RubricItem, StoredGeneratedQuestion, SubQuestion, TimeSplitItem
+from .schemas import (
+    ExamPaperRecord,
+    RubricItem,
+    StoredGeneratedQuestion,
+    SubQuestion,
+    TimeSplitItem,
+)
 
 DATA_PATH = pathlib.Path(__file__).resolve().parents[1] / "data" / "part_b_past_papers.json"
 
@@ -637,3 +643,119 @@ JSON KEYS RULES:
         "historical_evidence": [a["paper_ref"] for a in anchor_samples],
     }
     return user_prompt, hydration_defaults
+
+
+def list_part_b_year_papers_meta() -> List[Dict[str, Any]]:
+    """Summarize authentic year-wise Part B (CEED) and CAT (NIFT) sketching papers."""
+    all_past = load_part_b_past_papers()
+    grouped: Dict[Tuple[str, int], List[Dict[str, Any]]] = {}
+    for q in all_past:
+        ex = str(q.get("exam") or "").upper()
+        yr = q.get("year")
+        if ex in ("CEED", "NIFT") and isinstance(yr, int):
+            grouped.setdefault((ex, yr), []).append(q)
+
+    out: List[Dict[str, Any]] = []
+    for (ex, yr), items in sorted(grouped.items(), key=lambda x: (x[0][0], -x[0][1])):
+        total_mins = sum(int(i.get("time_minutes") or 25) for i in items)
+        total_marks = sum(int(i.get("total_marks") or 20) for i in items)
+        paper_label = "Part B (Drawing & Sketching)" if ex == "CEED" else "CAT (Creative Ability Test)"
+        out.append(
+            {
+                "exam": ex,
+                "year": yr,
+                "title": f"{ex} {yr} — Official {paper_label}",
+                "question_count": len(items),
+                "duration_minutes": max(30, total_mins),
+                "total_marks": total_marks,
+                "categories": [str(i.get("category") or "Drawing") for i in items],
+            }
+        )
+    return out
+
+
+def build_part_b_year_paper_record(
+    exam: str, year: int, paper_id: str
+) -> Optional[ExamPaperRecord]:
+    """Assemble a complete timed ExamPaperRecord from an authentic (exam, year) Part B/CAT paper."""
+    ex = str(exam or "").upper()
+    items = [
+        q
+        for q in load_part_b_past_papers()
+        if str(q.get("exam") or "").upper() == ex and int(q.get("year") or 0) == int(year)
+    ]
+    if not items:
+        return None
+
+    now = utc_now_iso()
+    questions: List[StoredGeneratedQuestion] = []
+    total_mins = 0
+    for idx, chosen in enumerate(items, start=1):
+        q_mins = max(10, int(chosen.get("time_minutes") or 25))
+        total_mins += q_mins
+        split_a = max(2, round(q_mins * 0.2))
+        split_b = max(4, round(q_mins * 0.55))
+        split_c = max(2, q_mins - split_a - split_b)
+        questions.append(
+            StoredGeneratedQuestion(
+                id=f"{paper_id}-q{idx}",
+                title=chosen["title"],
+                category=chosen["category"],
+                programme_tags=chosen.get("programme_tags", ["Product Design"]),
+                archetypes=chosen.get("archetypes", [chosen.get("skill", "Drawing")]),
+                competencies=chosen.get("competencies", ["Visual communication"]),
+                difficulty=chosen.get("difficulty", "Medium"),
+                time_minutes=q_mins,
+                total_marks=int(chosen.get("total_marks") or 20),
+                scenario=chosen["scenario"],
+                subquestions=[SubQuestion(**sq) for sq in chosen.get("subquestions", [])],
+                constraints=chosen.get("constraints", []),
+                sketching_requirements=chosen.get("sketching_requirements", []),
+                visual_sketch_prompt=chosen.get("visual_sketch_prompt", ""),
+                visual_negative_prompt=chosen.get("visual_negative_prompt", ""),
+                evaluation_rubric=[RubricItem(**r) for r in chosen.get("evaluation_rubric", [])],
+                practice_priority=int(chosen.get("practice_priority") or 5),
+                priority_reason=chosen.get("priority_reason", f"Official {ex} {year} past paper prompt."),
+                prediction_confidence="High",
+                historical_pattern_references=chosen.get("historical_pattern_references", [chosen.get("paper_ref", f"{ex} {year}")]),
+                suggested_time_split=[
+                    TimeSplitItem(activity="Analyse prompt & thumbnail layout", minutes=split_a),
+                    TimeSplitItem(activity="Primary perspective & human scale sketch", minutes=split_b),
+                    TimeSplitItem(activity="Contrast shading, callouts & clean-up", minutes=split_c),
+                ],
+                generation_mode="category",
+                exam_paper_id=paper_id,
+                question_order=idx,
+                is_saved=False,
+                model_used="official-past-archive",
+                provider_used="archive",
+                practice_priority_score=95.0,
+                historical_evidence=[chosen.get("paper_ref", f"{ex} {year}")],
+                model_interpretation=f"Verbatim authentic prompt from {chosen.get('paper_ref', f'{ex} {year}')}.",
+                low_confidence_warning=None,
+                forecast_meta=None,
+                image_url=chosen.get("image_url", ""),
+                exam_tag=chosen.get("paper_ref", f"{ex} {year}"),
+                source_type="past_paper",
+                essence_note=f"Authentic Past Paper • {ex} {year} ({chosen.get('skill', 'Sketch')})",
+                raw_llm_response="",
+                created_at=now,
+            )
+        )
+
+    paper_label = "Official Part B Paper" if ex == "CEED" else "Official CAT Paper"
+    return ExamPaperRecord(
+        id=paper_id,
+        title=f"{ex} {year} — {paper_label}",
+        num_questions=len(questions),
+        total_time_minutes=max(30, total_mins),
+        difficulty="Mixed",
+        paper_strategy="authentic_cat_paper",
+        historical_relevance="high",
+        programme_focus=["Product Design"] if ex == "CEED" else ["Fashion & Communication"],
+        questions=questions,
+        status="not_started",
+        elapsed_seconds=0,
+        warnings=[],
+        created_at=now,
+    )

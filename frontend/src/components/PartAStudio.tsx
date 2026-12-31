@@ -253,10 +253,11 @@ interface PartAStudioProps {
     targetExam?: 'CEED' | 'NIFT';
   } | null;
   cbtTrigger?: {
-    exam: 'CEED' | 'NIFT';
+    exam: 'CEED' | 'NIFT' | 'UCEED';
     nonce: number;
     taskId?: string;
     targetMinutes?: number;
+    paperId?: string;
   } | null;
   onBackToToday?: () => void;
   onProgressUpdated?: (meta?: {
@@ -1473,10 +1474,18 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
   useEffect(() => {
     if (cbtTrigger && cbtTrigger.nonce !== handledCbtNonceRef.current && !loading) {
       handledCbtNonceRef.current = cbtTrigger.nonce;
-      void launchInstantPredictedMock(cbtTrigger.exam, cbtTrigger.targetMinutes);
+      if (cbtTrigger.paperId) {
+        const match = papers.find((p) => p.id === cbtTrigger.paperId);
+        if (match) {
+          startCBTExam(match);
+          return;
+        }
+      }
+      const fallbackExam = cbtTrigger.exam === 'NIFT' ? 'NIFT' : 'CEED';
+      void launchInstantPredictedMock(fallbackExam, cbtTrigger.targetMinutes);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cbtTrigger, loading]);
+  }, [cbtTrigger, loading, papers]);
 
   const openImageZoom = (src: string, title: string) => {
     setZoomedImage({ src, title });

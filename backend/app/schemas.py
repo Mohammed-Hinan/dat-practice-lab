@@ -805,3 +805,8 @@ class SavedItemsSyncRequest(BaseModel):
     historical_ids: List[str] = Field(default_factory=list)
     dna_ids: List[str] = Field(default_factory=list)
 
+
+class YearPaperOpenRequest(BaseModel):
+    exam: Literal["CEED", "NIFT"]
+    year: int = Field(..., ge=2015, le=2027)
+

@@ -38,6 +38,7 @@ interface ExamSimulatorProps {
   settings: AppSettings;
   llmConnected: boolean;
   onAttemptLogged?: () => void;
+  onLaunchPartACbtPaper?: (paperId: string, exam: 'CEED' | 'NIFT' | 'UCEED') => void;
 }
 
 export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
@@ -45,6 +46,7 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
   settings,
   llmConnected,
   onAttemptLogged,
+  onLaunchPartACbtPaper,
 }) => {
   // Paper configuration (defaults to authentic 5-hour CAT test preset)
   const [title, setTitle] = useState('');
@@ -80,6 +82,10 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
 
   const [papers, setPapers] = useState<ExamPaperRecord[]>([]);
   const [loadingPapers, setLoadingPapers] = useState(true);
+  const [yearCatalog, setYearCatalog] = useState<import('../types').ExamYearCatalogResponse | null>(null);
+  const [selectedExam, setSelectedExam] = useState<'NIFT' | 'CEED' | 'UCEED' | 'NID'>('NIFT');
+  const [selectedYear, setSelectedYear] = useState<number | 'ALL'>('ALL');
+  const [openingYearPaperKey, setOpeningYearPaperKey] = useState<string | null>(null);
 
   // Active exam runner state
   const [activePaper, setActivePaper] = useState<ExamPaperRecord | null>(null);
@@ -107,8 +113,12 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
   const loadPapers = async () => {
     setLoadingPapers(true);
     try {
-      const list = await api.listExamPapers();
+      const [list, cat] = await Promise.all([
+        api.listExamPapers(),
+        api.getExamYearCatalog().catch(() => null),
+      ]);
       setPapers(list);
+      if (cat) setYearCatalog(cat);
     } catch {
       // ignore
     } finally {
@@ -119,6 +129,21 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
   useEffect(() => {
     loadPapers();
   }, []);
+
+  const handleOpenPartBYearPaper = async (exam: 'CEED' | 'NIFT', year: number) => {
+    const key = `${exam}-${year}`;
+    setOpeningYearPaperKey(key);
+    setError(null);
+    try {
+      const paper = await api.openYearExamPaper(exam, year);
+      await loadPapers();
+      openPaper(paper);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : `Could not open ${exam} ${year} paper.`);
+    } finally {
+      setOpeningYearPaperKey(null);
+    }
+  };
 
   // Keep active question label synchronized in background sidebar clock
   useEffect(() => {
@@ -281,7 +306,7 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#111111] hover:underline cursor-pointer"
           >
             <ChevronLeft className="w-4 h-4" />
-            Back to Exam Simulator
+            Back to Mock Test
           </button>
 
           <div className="flex items-center gap-2">
@@ -639,10 +664,18 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
   }
 
   // ============================================================================
-  // Exam Simulator Dashboard View (1-Hr Mocks First + Collapsible 3h/5h)
+  // Mock Test Dashboard View (Exam & Year Paper Selector + Quick & Custom Mocks)
   // ============================================================================
   const oneHourPapers = papers.filter((p) => p.total_time_minutes <= 60);
   const fullPapers = papers.filter((p) => p.total_time_minutes > 60);
+  const activeExamMeta = yearCatalog?.exams.find((e) => e.id === selectedExam);
+  const availableYears = activeExamMeta?.years || [];
+  const filteredPartAYears = (yearCatalog?.part_a_year_papers || []).filter(
+    (p) => p.exam === selectedExam && (selectedYear === 'ALL' || p.year === selectedYear)
+  );
+  const filteredPartBYears = (yearCatalog?.part_b_year_papers || []).filter(
+    (p) => p.exam === selectedExam && (selectedYear === 'ALL' || p.year === selectedYear)
+  );
 
   const handleQuick1HrGenerate = async () => {
     setGenerating(true);
@@ -662,7 +695,7 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
       await loadPapers();
       openPaper(paper);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to generate 1-hour mock paper.');
+      setError(err instanceof Error ? err.message : 'Failed to generate mock test paper.');
     } finally {
       setGenerating(false);
     }
@@ -674,10 +707,10 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
       <header className="border-b border-[#dddddd] pb-5 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="font-serif-editorial text-3xl font-medium text-[#111111]">
-            1-Hour Mock Exams
+            Mock Test
           </h1>
           <p className="text-sm text-[#666666] mt-1">
-            Short, focused 60-minute drawing mocks — 3 questions at 20 minutes each.
+            Choose the exam you are appearing and pick a past year paper or timed mock simulation — all attempts reflect in Insights.
           </p>
         </div>
 
@@ -690,12 +723,12 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
           {generating ? (
             <>
               <Loader2 className="w-3.5 h-3.5 animate-spin" />
-              Drafting 1-Hr Mock… {genElapsedSec}s
+              Drafting Mock Test… {genElapsedSec}s
             </>
           ) : (
             <>
               <Sparkles className="w-3.5 h-3.5" />
-              New 1-Hr Mock (AI)
+              New Quick Mock (AI)
             </>
           )}
         </button>
@@ -708,16 +741,234 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
         </div>
       )}
 
-      {/* Featured 1-Hour Mini-Mocks */}
+      {/* Exam & Year Question Paper Picker */}
+      <section className="juice-card p-5 sm:p-6 space-y-5">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+          {/* Step 1: Select Exam Appearing */}
+          <div className="md:col-span-7 space-y-2">
+            <label className="text-xs font-bold uppercase tracking-[0.1em] text-[#111111] block">
+              1. Which Exam Are You Appearing?
+            </label>
+            <div className="flex flex-wrap gap-2">
+              {(
+                [
+                  { id: 'NIFT', label: 'NIFT (GAT + CAT)' },
+                  { id: 'CEED', label: 'CEED (Part A + Part B)' },
+                  { id: 'UCEED', label: 'UCEED (Part A CBT)' },
+                  { id: 'NID', label: 'NID DAT / CAT' },
+                ] as const
+              ).map((ex) => {
+                const active = selectedExam === ex.id;
+                return (
+                  <button
+                    key={ex.id}
+                    type="button"
+                    onClick={() => {
+                      setSelectedExam(ex.id);
+                      setSelectedYear('ALL');
+                    }}
+                    className={`juice-chip !px-3.5 !py-2 text-xs font-semibold ${active ? 'active' : ''}`}
+                  >
+                    {ex.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Step 2: Select Question Paper Year */}
+          <div className="md:col-span-5 space-y-2">
+            <label htmlFor="mock-year-select" className="text-xs font-bold uppercase tracking-[0.1em] text-[#111111] block">
+              2. Which Year Question Paper?
+            </label>
+            {selectedExam === 'NID' ? (
+              <div className="h-10 px-3 rounded-[10px] border border-[#dddddd] bg-[#faf9f7] flex items-center text-xs text-[#666666]">
+                Curated NID / CAT 1-Hr, 3-Hr &amp; 5-Hr Papers
+              </div>
+            ) : (
+              <select
+                id="mock-year-select"
+                value={String(selectedYear)}
+                onChange={(e) =>
+                  setSelectedYear(e.target.value === 'ALL' ? 'ALL' : Number(e.target.value))
+                }
+                className="w-full h-10 px-3 rounded-[10px] border-[1.5px] border-[#dddddd] bg-white text-xs font-semibold text-[#111111]"
+              >
+                <option value="ALL">All Available Years ({availableYears.length})</option>
+                {availableYears.map((yr) => (
+                  <option key={yr} value={yr}>
+                    {selectedExam} {yr} Question Paper
+                  </option>
+                ))}
+              </select>
+            )}
+          </div>
+        </div>
+
+        {/* Year Filter Pills */}
+        {selectedExam !== 'NID' && availableYears.length > 0 && (
+          <div className="flex flex-wrap items-center gap-1.5 pt-1">
+            <button
+              type="button"
+              onClick={() => setSelectedYear('ALL')}
+              className={`px-2.5 py-1 rounded-md text-[11px] font-mono-exam font-semibold border cursor-pointer ${
+                selectedYear === 'ALL'
+                  ? 'bg-[#111111] text-white border-[#111111]'
+                  : 'bg-[#faf9f7] text-[#555555] border-[#dddddd] hover:border-[#111111]'
+              }`}
+            >
+              All Years
+            </button>
+            {availableYears.map((yr) => (
+              <button
+                key={yr}
+                type="button"
+                onClick={() => setSelectedYear(yr)}
+                className={`px-2.5 py-1 rounded-md text-[11px] font-mono-exam font-semibold border cursor-pointer ${
+                  selectedYear === yr
+                    ? 'bg-[#111111] text-white border-[#111111]'
+                    : 'bg-[#faf9f7] text-[#555555] border-[#dddddd] hover:border-[#111111]'
+                }`}
+              >
+                {yr}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {/* Matching Question Papers Grid */}
+        {selectedExam === 'NID' ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+            {papers.map((paper) => (
+              <div
+                key={paper.id}
+                className="bg-[#faf9f7] border border-[#dddddd] hover:border-[#111111] rounded-xl p-5 flex flex-col justify-between gap-4 transition-all"
+              >
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between text-xs text-[#777777]">
+                    <span className="font-mono-exam font-semibold text-[#111111]">
+                      {paper.total_time_minutes} min • {paper.questions.length} Qs
+                    </span>
+                    <span className="capitalize">{paper.status.replace('_', ' ')}</span>
+                  </div>
+                  <h3 className="text-base font-bold text-[#111111]">{paper.title}</h3>
+                  <p className="text-xs text-[#666666] line-clamp-2">
+                    {paper.questions.map((q) => q.category).join(' • ')}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => openPaper(paper)}
+                  className="juice-btn juice-btn-primary !h-9 !text-xs w-full"
+                >
+                  <Play className="w-3.5 h-3.5" />
+                  Start NID CAT Mock Test
+                </button>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="space-y-5 pt-2">
+            {filteredPartAYears.length > 0 && (
+              <div className="space-y-2.5">
+                <div className="text-xs font-bold uppercase tracking-wider text-[#666666]">
+                  {selectedExam} Part A / GAT Official CBT Papers ({filteredPartAYears.length})
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                  {filteredPartAYears.map((p) => (
+                    <div
+                      key={p.paper_id}
+                      className="bg-[#faf9f7] border border-[#dddddd] hover:border-[#111111] rounded-xl p-4 flex flex-col justify-between gap-3 transition-all"
+                    >
+                      <div className="space-y-1">
+                        <div className="flex items-center justify-between text-[11px] font-mono-exam">
+                          <span className="px-2 py-0.5 rounded bg-[#111111] text-white font-bold">
+                            {p.exam} {p.year} • Part A / GAT
+                          </span>
+                          <span className="text-[#555555]">
+                            {p.duration_minutes}m • {p.question_count} Qs
+                          </span>
+                        </div>
+                        <h3 className="text-sm font-bold text-[#111111] pt-1">{p.title}</h3>
+                        <p className="text-[11px] text-[#666666]">
+                          {p.total_marks} marks{p.has_diagrams ? ' • Official Diagrams' : ''}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => onLaunchPartACbtPaper?.(p.paper_id, p.exam)}
+                        className="juice-btn juice-btn-primary !h-9 !text-xs w-full"
+                      >
+                        <Play className="w-3.5 h-3.5" />
+                        Start {p.exam} {p.year} CBT
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {filteredPartBYears.length > 0 && (
+              <div className="space-y-2.5">
+                <div className="text-xs font-bold uppercase tracking-wider text-[#666666]">
+                  {selectedExam} Part B / CAT Official Sketch Papers ({filteredPartBYears.length})
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                  {filteredPartBYears.map((pb) => {
+                    const key = `${pb.exam}-${pb.year}`;
+                    const opening = openingYearPaperKey === key;
+                    return (
+                      <div
+                        key={key}
+                        className="bg-white border border-[#dddddd] hover:border-[#111111] rounded-xl p-4 flex flex-col justify-between gap-3 transition-all"
+                      >
+                        <div className="space-y-1">
+                          <div className="flex items-center justify-between text-[11px] font-mono-exam">
+                            <span className="px-2 py-0.5 rounded bg-rose-50 border border-rose-200 text-[#df2924] font-bold">
+                              {pb.exam} {pb.year} • {pb.exam === 'CEED' ? 'Part B' : 'CAT'}
+                            </span>
+                            <span className="text-[#555555]">
+                              {pb.duration_minutes}m • {pb.question_count} Qs
+                            </span>
+                          </div>
+                          <h3 className="text-sm font-bold text-[#111111] pt-1">{pb.title}</h3>
+                          <p className="text-[11px] text-[#666666] line-clamp-1">
+                            {pb.total_marks} marks • {pb.categories.join(' • ')}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          disabled={opening}
+                          onClick={() => handleOpenPartBYearPaper(pb.exam, pb.year)}
+                          className="juice-btn juice-btn-white !h-9 !text-xs w-full"
+                        >
+                          {opening ? (
+                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          ) : (
+                            <Play className="w-3.5 h-3.5" />
+                          )}
+                          Start {pb.exam} {pb.year} Drawing Paper
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+      </section>
+
+      {/* Quick Mock Tests */}
       <section className="space-y-3">
         <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-[#777777]">
-          Ready-to-Start 1-Hour Mocks
+          Quick Focused Mock Tests
         </h2>
         {loadingPapers ? (
           <div className="py-10 text-center text-xs text-[#777777]">Loading mock papers...</div>
         ) : oneHourPapers.length === 0 ? (
           <div className="bg-white border border-[#dddddd] rounded-xl p-8 text-center text-sm text-[#666666]">
-            Click &ldquo;New 1-Hr Mock (AI)&rdquo; above to start your first 60-minute drawing mock.
+            Click &ldquo;New Quick Mock (AI)&rdquo; above to draft a focused 60-minute drawing mock test.
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -748,7 +999,7 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
                     className="juice-btn juice-btn-white !h-10 !px-4 !text-xs"
                   >
                     <Play className="w-3.5 h-3.5" />
-                    Start 1-Hr Mock
+                    Start Mock Test
                   </button>
                   {paper.id !== 'cat-1hr-mini-mock-001' && paper.id !== 'cat-1hr-mini-mock-002' && (
                     <button

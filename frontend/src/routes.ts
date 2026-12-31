@@ -32,7 +32,7 @@ export const APP_ROUTES: RouteMeta[] = [
   {
     section: 'simulator',
     path: '/mocks',
-    title: '1-Hr Mocks · DAT Practice Lab',
+    title: 'Mock Test · DAT Practice Lab',
   },
   {
     section: 'part_a',

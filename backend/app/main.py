@@ -76,6 +76,7 @@ from .schemas import (
     VisualLibraryProgressUpdate,
     WeakAreaCreate,
     WeakAreaRecord,
+    YearPaperOpenRequest,
 )
 from .taxonomy import (
     ARCHETYPES,
@@ -770,6 +771,103 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
         except LLMProviderError as exc:
             logger.warning("Exam paper generation error: %s", _safe_error_detail(exc, settings))
             raise HTTPException(status_code=503, detail=_safe_error_detail(exc, settings)) from exc
+
+    @protected.get("/api/exams/year-catalog")
+    def get_exam_year_catalog() -> Dict[str, Any]:
+        import re as _re
+        from .part_a_store import build_part_a_cbt_papers
+        from .part_b_tracks import list_part_b_year_papers_meta
+
+        part_a_papers = build_part_a_cbt_papers()
+        part_b_papers = list_part_b_year_papers_meta()
+
+        # Index year-wise Part A CBT papers
+        part_a_items: List[Dict[str, Any]] = []
+        for p in part_a_papers:
+            qs = p.get("questions") or []
+            yrs = sorted({int(q.get("year")) for q in qs if isinstance(q.get("year"), int)})
+            if len(yrs) == 1:
+                yr = yrs[0]
+            else:
+                m = _re.search(r"\b(20\d{2})\b", str(p.get("title") or ""))
+                yr = int(m.group(1)) if m else None
+            if yr is None:
+                continue
+            part_a_items.append(
+                {
+                    "paper_id": p["id"],
+                    "exam": str(p.get("exam") or "CEED").upper(),
+                    "year": yr,
+                    "title": p["title"],
+                    "duration_minutes": int(p.get("duration_minutes") or 60),
+                    "question_count": len(qs),
+                    "total_marks": int(p.get("total_marks") or len(qs)),
+                    "has_diagrams": bool(p.get("has_diagrams")),
+                    "marking_summary": str(p.get("marking_summary") or ""),
+                }
+            )
+
+        years_by_exam: Dict[str, set[int]] = {
+            "NIFT": set(),
+            "CEED": set(),
+            "UCEED": set(),
+        }
+        for item in part_a_items:
+            years_by_exam.setdefault(item["exam"], set()).add(item["year"])
+        for item in part_b_papers:
+            years_by_exam.setdefault(item["exam"], set()).add(item["year"])
+
+        return {
+            "exams": [
+                {
+                    "id": "NIFT",
+                    "label": "NIFT (GAT + CAT)",
+                    "years": sorted(years_by_exam.get("NIFT", set()), reverse=True),
+                },
+                {
+                    "id": "CEED",
+                    "label": "CEED (Part A + Part B)",
+                    "years": sorted(years_by_exam.get("CEED", set()), reverse=True),
+                },
+                {
+                    "id": "UCEED",
+                    "label": "UCEED (Part A CBT)",
+                    "years": sorted(years_by_exam.get("UCEED", set()), reverse=True),
+                },
+                {
+                    "id": "NID",
+                    "label": "NID DAT / Custom CAT",
+                    "years": [],
+                },
+            ],
+            "part_a_year_papers": sorted(
+                part_a_items, key=lambda x: (x["exam"], -x["year"], x["title"])
+            ),
+            "part_b_year_papers": part_b_papers,
+        }
+
+    @protected.post("/api/exams/open-year-paper", response_model=ExamPaperRecord)
+    def open_year_exam_paper(
+        req: YearPaperOpenRequest, request: Request
+    ) -> ExamPaperRecord:
+        from .part_b_tracks import build_part_b_year_paper_record
+
+        pcode = _profile_code(request)
+        pid = f"year-{pcode.lower()}-{req.exam.lower()}-{req.year}"
+        existing = db.get_exam_paper(pid, profile_code=pcode)
+        if existing:
+            return existing
+
+        assembled = build_part_b_year_paper_record(req.exam, req.year, pid)
+        if not assembled:
+            raise HTTPException(
+                status_code=404,
+                detail=f"No {req.exam} {req.year} Part B / CAT paper questions available.",
+            )
+        db.create_exam_paper(assembled, profile_code=pcode)
+        for q in assembled.questions:
+            db.save_generated_question(q)
+        return db.get_exam_paper(pid, profile_code=pcode) or assembled
 
     @protected.get("/api/exams", response_model=List[ExamPaperRecord])
     def list_exam_papers(request: Request) -> List[ExamPaperRecord]:

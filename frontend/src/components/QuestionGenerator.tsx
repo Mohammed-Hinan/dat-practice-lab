@@ -6,7 +6,6 @@ import {
   BookmarkCheck,
   Check,
   ChevronDown,
-  Clock,
   Eye,
   Loader2,
   PenTool,
@@ -860,125 +859,6 @@ export const QuestionGenerator: React.FC<QuestionGeneratorProps> = ({
               </div>
             </div>
           )}
-
-          {/* Primary Action Cards */}
-          <section
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 anim-in delay-1"
-            aria-label="Quick start sessions"
-          >
-            {/* Card 1: Featured Grid-Paper Sketch Sprint */}
-            <article className="juice-featured-grid p-[24px_22px_22px] flex flex-col">
-              <div className="flex items-center justify-between gap-2.5 mb-3.5">
-                <span className="inline-flex items-center gap-1.5 text-[12.5px] text-[#777777] font-medium bg-white px-2 py-0.5 rounded-[6px] border border-[#dddddd]">
-                  <Clock className="w-[13px] h-[13px]" />
-                  15 min · 1 Q
-                </span>
-              </div>
-              <h2 className="text-[22px] leading-[1.24] font-medium tracking-[-0.015em] text-[#111111] mb-2">
-                15-Min Sketch Sprint
-              </h2>
-              <p className="text-[14.5px] leading-[1.45] text-[#777777] mb-[18px]">
-                Warm-up drawing prompt from past papers &amp; 2027 trends to keep linework sharp.
-              </p>
-
-              <div
-                className="inline-flex bg-white border border-[#dddddd] rounded-[8px] p-[3px] gap-0.5 mb-5 self-start"
-                role="group"
-                aria-label="Sprint exam track"
-              >
-                {(
-                  [
-                    { id: 'nift', label: 'NIFT' },
-                    { id: 'ceed', label: 'CEED' },
-                    { id: 'both', label: 'Both' },
-                  ] as const
-                ).map((t) => (
-                  <button
-                    key={t.id}
-                    type="button"
-                    onClick={() => handleSelectExamTrack(t.id)}
-                    className={`border-0 px-2.5 py-1 rounded-[6px] text-[12.5px] font-medium cursor-pointer transition-colors ${
-                      examTrack === t.id
-                        ? 'bg-[#111111] text-white'
-                        : 'bg-transparent text-[#777777] hover:text-[#111111]'
-                    }`}
-                  >
-                    {t.label}
-                  </button>
-                ))}
-              </div>
-
-              <div className="flex-1" />
-              <button
-                type="button"
-                disabled={generating}
-                onClick={() => handleGenerate([], 1, 15)}
-                className="juice-btn juice-btn-primary w-full"
-              >
-                {generating ? (
-                  <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                    Preparing… {genElapsedSec}s
-                  </>
-                ) : (
-                  <>
-                    Start Sprint
-                    <ArrowRight className="w-[15px] h-[15px] juice-arrow" />
-                  </>
-                )}
-              </button>
-            </article>
-
-            {/* Card 2: 1-Hr CAT Mini-Mock */}
-            <article className="juice-card p-[24px_22px_22px] flex flex-col">
-              <div className="flex items-center justify-between gap-2.5 mb-3.5">
-                <span className="inline-flex items-center gap-1.5 text-[12.5px] text-[#777777] font-medium bg-white px-2 py-0.5 rounded-[6px] border border-[#dddddd]">
-                  <Clock className="w-[13px] h-[13px]" />
-                  Drawing Mock · 60 min · 3 Qs
-                </span>
-              </div>
-              <h2 className="text-[22px] leading-[1.24] font-medium tracking-[-0.015em] text-[#111111] mb-2">
-                1-Hr CAT Mini-Mock
-              </h2>
-              <p className="text-[14.5px] leading-[1.45] text-[#777777] mb-[18px]">
-                Three balanced drawing prompts timed like the real CAT sketch section.
-              </p>
-              <div className="flex-1" />
-              <button
-                type="button"
-                onClick={() => onNavigate?.('simulator')}
-                className="juice-btn juice-btn-white w-full"
-              >
-                Start Mock
-                <ArrowRight className="w-[15px] h-[15px] juice-arrow" />
-              </button>
-            </article>
-
-            {/* Card 3: 1-Hr Part A CBT */}
-            <article className="juice-card p-[24px_22px_22px] flex flex-col">
-              <div className="flex items-center justify-between gap-2.5 mb-3.5">
-                <span className="inline-flex items-center gap-1.5 text-[12.5px] text-[#777777] font-medium bg-white px-2 py-0.5 rounded-[6px] border border-[#dddddd]">
-                  <Clock className="w-[13px] h-[13px]" />
-                  60 min CBT
-                </span>
-              </div>
-              <h2 className="text-[22px] leading-[1.24] font-medium tracking-[-0.015em] text-[#111111] mb-2">
-                1-Hr Part A CBT
-              </h2>
-              <p className="text-[14.5px] leading-[1.45] text-[#777777] mb-[18px]">
-                Timed official Part A &amp; GAT papers across CEED, UCEED &amp; NIFT.
-              </p>
-              <div className="flex-1" />
-              <button
-                type="button"
-                onClick={() => onNavigate?.('part_a')}
-                className="juice-btn juice-btn-neutral w-full"
-              >
-                Start Mock
-                <ArrowRight className="w-[15px] h-[15px] juice-arrow" />
-              </button>
-            </article>
-          </section>
 
           {/* Quick Part A Topic Drills */}
           {partACategories.length > 0 && (

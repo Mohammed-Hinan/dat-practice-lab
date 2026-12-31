@@ -1472,6 +1472,73 @@ def test_today_plan_dynamically_adapts_to_insights_and_preserves_custom_edits(tm
         assert all(t["id"] != del_id for t in t3["tasks"])
 
 
+def test_year_paper_catalog_open_year_paper_and_all_attempts_on_reflection_charts(tmp_path: Path):
+    db = Database(tmp_path / "year_catalog.db")
+    client = _make_authed_client(create_app(db_instance=db))
+
+    # 1. Year catalog returns all 4 exam options + year-wise Part A & Part B papers
+    cat_res = client.get("/api/exams/year-catalog")
+    assert cat_res.status_code == 200
+    cat = cat_res.json()
+    exam_ids = [e["id"] for e in cat["exams"]]
+    assert exam_ids == ["NIFT", "CEED", "UCEED", "NID"]
+    assert len(cat["part_a_year_papers"]) >= 20
+    assert len(cat["part_b_year_papers"]) >= 12
+
+    # 2. Opening a specific exam + year paper opens cleanly and persists per profile
+    open_res = client.post("/api/exams/open-year-paper", json={"exam": "CEED", "year": 2025})
+    assert open_res.status_code == 200
+    paper = open_res.json()
+    assert "CEED 2025" in paper["title"]
+    assert len(paper["questions"]) >= 4
+
+    # 3. Standalone Part A wrong answer + Current GK + completed Mock Test sketch ALL reflect in Insights charts
+    assert client.post(
+        "/api/part-a/progress",
+        json={
+            "items": [
+                {
+                    "question_id": "nift-2023-bdes-001",
+                    "category": "Language, Verbal & Comprehension",
+                    "status": "wrong",
+                    "last_answer": "A",
+                },
+                {
+                    "question_id": "gk-2026-001",
+                    "category": "GK, Culture, Textiles & Current Affairs",
+                    "status": "correct",
+                    "last_answer": "B",
+                },
+            ]
+        },
+    ).status_code == 200
+
+    assert client.post(
+        "/api/attempts",
+        json={
+            "question_id": paper["questions"][0]["id"],
+            "question_title": paper["questions"][0]["title"],
+            "category": paper["questions"][0]["category"],
+            "programme_tags": ["Product Design"],
+            "exam_paper_id": paper["id"],
+            "time_allocated_minutes": 30,
+            "time_spent_seconds": 900,
+            "self_difficulty": "Medium",
+            "status": "completed",
+        },
+    ).status_code == 200
+
+    ins = client.get("/api/insights/readiness?date=2026-12-31").json()
+    # Marks lost reflects non-CBT wrong answer on Language, Verbal & Comprehension
+    verbal_row = next(r for r in ins["part_a_chart"] if r["category"] == "Language, Verbal & Comprehension")
+    assert verbal_row["marks_lost"] > 0
+    # Attempt trend / reflection chart includes BOTH the Drills session and the CAT Mock session
+    exams_in_trend = {pt["exam"] for pt in ins["attempt_trend"]}
+    assert "DRILL" in exams_in_trend
+    assert "CAT" in exams_in_trend
+
+
+
 
 
 

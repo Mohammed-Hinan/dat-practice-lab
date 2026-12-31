@@ -5,10 +5,37 @@ from __future__ import annotations
 from datetime import date, datetime, timedelta
 import hashlib
 import json
+from functools import lru_cache
 from typing import Any, Dict, List, Optional, Set
 import uuid
 
-from .part_a_store import PART_A_CATEGORIES, build_present_gk_overview
+from .part_a_store import (
+    PART_A_CATEGORIES,
+    build_part_a_cbt_papers,
+    build_present_gk_overview,
+    load_part_a_questions,
+    load_present_context_gk,
+)
+
+
+@lru_cache(maxsize=1)
+def _part_a_mark_lookup() -> Dict[str, tuple[float, float]]:
+    """Map every known Part A & Present GK question id to (marks, negative_marks)."""
+    out: Dict[str, tuple[float, float]] = {}
+    for q in load_part_a_questions() + load_present_context_gk():
+        out[str(q.get("id") or "")] = (
+            float(q.get("marks") or 1.0),
+            float(q.get("negative_marks") or 0.25),
+        )
+    for p in build_part_a_cbt_papers():
+        for q in p.get("questions") or []:
+            qid = str(q.get("id") or "")
+            if qid and qid not in out:
+                out[qid] = (
+                    float(q.get("marks") or 1.0),
+                    float(q.get("negative_marks") or 0.25),
+                )
+    return out
 from .schemas import (
     PracticeAttemptRecord,
     ReadinessSummary,
@@ -151,6 +178,7 @@ def compute_section_readiness(
 
     # Aggregate marks lost & CBT question results per Part A category
     marks_lost_by_cat: Dict[str, float] = {cat: 0.0 for cat in PART_A_CATEGORIES}
+    cbt_qids: Set[str] = set()
     for att in part_a_attempts or []:
         tb = att.get("topic_breakdown") or {}
         for cat, st in tb.items():
@@ -158,6 +186,10 @@ def compute_section_readiness(
                 marks_lost_by_cat[cat] = round(
                     marks_lost_by_cat[cat] + float(st.get("marks_lost") or 0.0), 2
                 )
+        for qr in att.get("question_results") or []:
+            qid = str(qr.get("question_id") or "")
+            if qid:
+                cbt_qids.add(qid)
 
     present_gk = build_present_gk_overview(part_a_progress or {})
 
@@ -167,6 +199,7 @@ def compute_section_readiness(
         merged_q[qid] = {
             "category": str(item.get("category") or ""),
             "status": str(item.get("status") or ""),
+            "updated_at": str(item.get("updated_at") or ""),
         }
     for att in part_a_attempts or []:
         for qr in att.get("question_results") or []:
@@ -176,12 +209,14 @@ def compute_section_readiness(
                 merged_q[qid] = {
                     "category": str(qr.get("category") or ""),
                     "status": st,
+                    "updated_at": str(att.get("created_at") or ""),
                 }
 
+    mark_lookup = _part_a_mark_lookup()
     part_a_stats: Dict[str, Dict[str, int]] = {
         cat: {"correct": 0, "wrong": 0, "revealed": 0} for cat in PART_A_CATEGORIES
     }
-    for item in merged_q.values():
+    for qid, item in merged_q.items():
         cat = item.get("category", "")
         st = item.get("status", "")
         if cat in part_a_stats:
@@ -189,6 +224,10 @@ def compute_section_readiness(
                 part_a_stats[cat]["correct"] += 1
             elif st == "wrong":
                 part_a_stats[cat]["wrong"] += 1
+                # Include missed/negative impact from standalone drills & Current GK in marks_lost
+                if qid not in cbt_qids:
+                    m, neg = mark_lookup.get(qid, (1.0, 0.25))
+                    marks_lost_by_cat[cat] = round(marks_lost_by_cat[cat] + m + neg, 2)
             elif st == "revealed":
                 part_a_stats[cat]["revealed"] += 1
 
@@ -928,16 +967,8 @@ def compute_readiness_insights(
     summary: ReadinessSummary = readiness["summary"]
     part_a_topics: List[TopicReadinessItem] = readiness["part_a_topics"]
     part_b_topics: List[TopicReadinessItem] = readiness["part_b_topics"]
-
-    # Aggregate marks lost per Part A category across past CBT attempts
-    marks_lost_by_cat: Dict[str, float] = {cat: 0.0 for cat in PART_A_CATEGORIES}
-    for att in part_a_attempts or []:
-        tb = att.get("topic_breakdown") or {}
-        for cat, st in tb.items():
-            if cat in marks_lost_by_cat:
-                marks_lost_by_cat[cat] = round(marks_lost_by_cat[cat] + float(st.get("marks_lost") or 0.0), 2)
-
-    present_gk = build_present_gk_overview(part_a_progress)
+    marks_lost_by_cat: Dict[str, float] = readiness["marks_lost_by_cat"]
+    present_gk: Dict[str, Any] = readiness["present_gk"]
 
     # Chart rows for Part A & Part B
     part_a_chart = []
@@ -1018,9 +1049,17 @@ def compute_readiness_insights(
         {"status": "unassessed", "label": "Uncalibrated", "count": len(unassessed_areas), "fill": "#64748b"},
     ]
 
-    # Chronological CBT + Mock trend
-    attempt_trend = []
-    for att in sorted(part_a_attempts or [], key=lambda x: str(x.get("created_at") or ""))[-12:]:
+    # Chronological unified reflection trajectory across ALL practice modes:
+    # 1) Submitted CBT & Calibration sessions (part_a_attempts)
+    # 2) Standalone Part A Topic Prep, 80s Sprints & Current GK answers grouped by day
+    # 3) Completed Part B / CAT Mock Tests & Sketching sessions
+    raw_trend: List[Dict[str, Any]] = []
+    cbt_qids_for_trend: Set[str] = set()
+    for att in part_a_attempts or []:
+        for qr in att.get("question_results") or []:
+            qid = str(qr.get("question_id") or "")
+            if qid:
+                cbt_qids_for_trend.add(qid)
         tot_q = max(1, int(att.get("total_questions") or 1))
         att_q = max(1, int(att.get("attempted_count") or 0))
         corr_q = int(att.get("correct_count") or 0)
@@ -1029,9 +1068,10 @@ def compute_readiness_insights(
         score_pct = round(max(0.0, min(100.0, (sc / max_sc) * 100.0)), 1)
         acc_pct = round((corr_q / att_q) * 100.0, 1) if att.get("attempted_count") else 0.0
         dt = str(att.get("created_at") or "")[:10]
-        attempt_trend.append(
+        raw_trend.append(
             {
-                "label": f"{att.get('exam', 'Part A')} • {dt[5:]}" if dt else str(att.get("exam") or "Mock"),
+                "_sort": str(att.get("created_at") or ""),
+                "label": f"{att.get('exam', 'CBT')} • {dt[5:]}" if dt else str(att.get("exam") or "CBT"),
                 "date": dt,
                 "paper_title": str(att.get("paper_title") or ""),
                 "score_pct": score_pct,
@@ -1040,6 +1080,68 @@ def compute_readiness_insights(
                 "exam": str(att.get("exam") or "PART_A"),
             }
         )
+
+    daily_drills: Dict[str, Dict[str, int]] = {}
+    for qid, item in (part_a_progress or {}).items():
+        if qid in cbt_qids_for_trend:
+            continue
+        st = str(item.get("status") or "")
+        if st not in ("correct", "wrong"):
+            continue
+        dt = str(item.get("updated_at") or "")[:10] or ref_day.isoformat()
+        bucket = daily_drills.setdefault(dt, {"correct": 0, "total": 0})
+        bucket["total"] += 1
+        if st == "correct":
+            bucket["correct"] += 1
+
+    for dt, b in daily_drills.items():
+        acc_pct = round((b["correct"] / max(1, b["total"])) * 100.0, 1)
+        raw_trend.append(
+            {
+                "_sort": f"{dt}T12:00:00Z",
+                "label": f"Drills ({b['total']}Q) • {dt[5:]}",
+                "date": dt,
+                "paper_title": f"Topic Drills & Current GK ({b['correct']}/{b['total']})",
+                "score_pct": acc_pct,
+                "accuracy_pct": acc_pct,
+                "attempted_pct": 100.0,
+                "exam": "DRILL",
+            }
+        )
+
+    pb_diff_pct = {"Easy": 90.0, "Medium": 76.0, "Hard": 58.0, "Very Hard": 44.0}
+    pb_grouped: Dict[str, List[PracticeAttemptRecord]] = {}
+    for pb_att in part_b_attempts:
+        if pb_att.status != "completed":
+            continue
+        dt = str(pb_att.attempted_at or "")[:10] or ref_day.isoformat()
+        grp_key = f"paper:{pb_att.exam_paper_id}" if pb_att.exam_paper_id else f"day:{dt}"
+        pb_grouped.setdefault(grp_key, []).append(pb_att)
+
+    for grp_key, rows in pb_grouped.items():
+        dt = str(rows[0].attempted_at or "")[:10] or ref_day.isoformat()
+        avg_sc = round(
+            sum(pb_diff_pct.get(r.self_difficulty, 72.0) for r in rows) / max(1, len(rows)), 1
+        )
+        is_mock = grp_key.startswith("paper:")
+        tag = f"CAT Mock ({len(rows)}Q)" if is_mock else f"Sketch ({len(rows)}Q)"
+        raw_trend.append(
+            {
+                "_sort": max(str(r.attempted_at or "") for r in rows),
+                "label": f"{tag} • {dt[5:]}",
+                "date": dt,
+                "paper_title": rows[0].question_title,
+                "score_pct": avg_sc,
+                "accuracy_pct": avg_sc,
+                "attempted_pct": 100.0,
+                "exam": "CAT" if is_mock else "SKETCH",
+            }
+        )
+
+    attempt_trend = [
+        {k: v for k, v in row.items() if k != "_sort"}
+        for row in sorted(raw_trend, key=lambda r: r["_sort"])[-14:]
+    ]
 
     # Overall competence score & tier
     total_pa_graded = sum(t.attempted_count for t in part_a_topics)
