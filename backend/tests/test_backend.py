@@ -1325,4 +1325,25 @@ def test_calibration_pool_excludes_2027_and_tasks_are_10_minutes(tmp_path: Path)
         assert t.target_questions == 10
 
 
+def test_postgres_sql_translator_and_auth_roundtrip(tmp_path: Path, monkeypatch):
+    from app.database import _normalize_pg_url, _split_sql_statements, _translate_sql_for_pg
+
+    assert _normalize_pg_url("postgres://u:p@host:5432/db") == "postgresql://u:p@host:5432/db"
+    assert _translate_sql_for_pg("SELECT * FROM users WHERE username = ? AND note != '?'") == (
+        "SELECT * FROM users WHERE username = %s AND note != '?'"
+    )
+    stmts = _split_sql_statements("CREATE TABLE a (x TEXT DEFAULT 'a;b'); CREATE INDEX b ON a(x);")
+    assert len(stmts) == 2
+    assert "'a;b'" in stmts[0]
+
+    # Explicit db_path stays isolated SQLite even when DATABASE_URL is set in env
+    monkeypatch.setenv("DATABASE_URL", "postgres://user:pass@localhost:5432/datlab")
+    local_db = Database(tmp_path / "explicit.db")
+    assert local_db.is_postgres is False
+    user = local_db.create_user_account("cloud.test", "StrongPass1!", "Cloud Test")
+    authed = local_db.authenticate_user("cloud.test", "StrongPass1!")
+    assert authed is not None and authed["id"] == user["id"]
+
+
+
 

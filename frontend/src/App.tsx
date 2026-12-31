@@ -692,7 +692,26 @@ function AppShell() {
               </div>
             )}
 
-            {authError && <p className="text-xs text-[#df2924] font-medium">{authError}</p>}
+            {authError && (
+              <div className="space-y-1">
+                <p className="text-xs text-[#df2924] font-medium">{authError}</p>
+                {authMode === 'login' && authError.toLowerCase().includes('invalid') && (
+                  <p className="text-[11px] text-[#666666]">
+                    Haven&apos;t registered on this server yet?{' '}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAuthMode('register');
+                        setAuthError(null);
+                      }}
+                      className="font-semibold text-[#111111] underline hover:text-[#df2924] cursor-pointer"
+                    >
+                      Create Account instead
+                    </button>
+                  </p>
+                )}
+              </div>
+            )}
           </div>
 
           <button

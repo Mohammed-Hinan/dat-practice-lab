@@ -245,6 +245,41 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
         ensure_curated_papers(db)
     except Exception as exc:
         logger.warning(f"Failed to ensure curated papers: {exc}")
+    if db.is_postgres:
+        try:
+            existing_hist = db.list_historical_questions()
+            if not existing_hist:
+                from pathlib import Path as _Path
+                import json as _json
+
+                repo_root = _Path(__file__).resolve().parent.parent.parent
+                seed_file = repo_root / "data" / "dnerd_nid_mdes_235.json"
+                if seed_file.is_file():
+                    raw = _json.loads(seed_file.read_text(encoding="utf-8"))
+                    items = raw.get("questions", []) if isinstance(raw, dict) else []
+                    for it in items:
+                        prompt_txt = str(it.get("prompt_text") or "").strip()
+                        if len(prompt_txt) < 10:
+                            continue
+                        cls = classify_question_text(prompt_txt, explicit_category=it.get("category"))
+                        db.create_historical_question(
+                            HistoricalQuestionCreate(
+                                title=it.get("title") or prompt_txt.splitlines()[0][:88],
+                                prompt_text=prompt_txt,
+                                year=it.get("year"),
+                                category=it.get("category") or "Design aptitude",
+                                programme_tags=it.get("programme_tags") or [],
+                                archetypes=it.get("archetypes") or cls["archetypes"],
+                                competencies=it.get("competencies") or cls["competencies"],
+                                themes=it.get("themes") or cls["themes"],
+                                marks=it.get("marks"),
+                                time_minutes=it.get("time_minutes"),
+                                source=it.get("source"),
+                                notes=it.get("notes"),
+                            )
+                        )
+        except Exception as exc:
+            logger.warning(f"Failed to seed historical questions on Postgres: {exc}")
     llm_service = LLMService()
     drawthings_service = DrawThingsService()
     generator = QuestionGenerator(db=db, llm_service=llm_service)

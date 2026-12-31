@@ -78,19 +78,131 @@ def utc_now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
-class Database:
-    """Thin, synchronous SQLite repository with strict schema management."""
+def _normalize_pg_url(url: str) -> str:
+    clean = url.strip()
+    if clean.startswith("postgres://"):
+        return "postgresql://" + clean[len("postgres://") :]
+    return clean
 
-    def __init__(self, db_path: Optional[Path] = None) -> None:
+
+def _translate_sql_for_pg(sql: str) -> str:
+    """Translate SQLite `?` placeholders (outside quotes) to psycopg `%s`."""
+    out: List[str] = []
+    in_single = False
+    i = 0
+    n = len(sql)
+    while i < n:
+        ch = sql[i]
+        if ch == "'":
+            out.append(ch)
+            if in_single and i + 1 < n and sql[i + 1] == "'":
+                out.append("'")
+                i += 2
+                continue
+            in_single = not in_single
+        elif ch == "?" and not in_single:
+            out.append("%s")
+        else:
+            out.append(ch)
+        i += 1
+    return "".join(out)
+
+
+def _split_sql_statements(script: str) -> List[str]:
+    stmts: List[str] = []
+    buf: List[str] = []
+    in_single = False
+    i = 0
+    n = len(script)
+    while i < n:
+        ch = script[i]
+        if ch == "'":
+            buf.append(ch)
+            if in_single and i + 1 < n and script[i + 1] == "'":
+                buf.append("'")
+                i += 2
+                continue
+            in_single = not in_single
+        elif ch == ";" and not in_single:
+            stmt = "".join(buf).strip()
+            if stmt:
+                stmts.append(stmt)
+            buf = []
+        else:
+            buf.append(ch)
+        i += 1
+    tail = "".join(buf).strip()
+    if tail:
+        stmts.append(tail)
+    return stmts
+
+
+class _PgCompatConnection:
+    """Thin wrapper giving psycopg3 Connections the same interface as sqlite3.Connection."""
+
+    def __init__(self, raw_conn: Any) -> None:
+        self._conn = raw_conn
+
+    def execute(self, sql: str, params: Any = ()) -> Any:
+        pg_sql = _translate_sql_for_pg(sql)
+        cur = self._conn.cursor()
+        if params is None or params == ():
+            cur.execute(pg_sql)
+        else:
+            cur.execute(pg_sql, tuple(params) if isinstance(params, list) else params)
+        return cur
+
+    def commit(self) -> None:
+        self._conn.commit()
+
+    def rollback(self) -> None:
+        self._conn.rollback()
+
+    def close(self) -> None:
+        self._conn.close()
+
+
+class Database:
+    """Thin, synchronous repository supporting both local SQLite and cloud PostgreSQL."""
+
+    def __init__(
+        self,
+        db_path: Optional[Path] = None,
+        database_url: Optional[str] = None,
+    ) -> None:
+        env_db_url = (
+            os.environ.get("DATABASE_URL") or os.environ.get("DAT_DATABASE_URL") or ""
+        ).strip()
+        resolved_url = (
+            database_url.strip()
+            if database_url is not None
+            else ("" if db_path is not None else env_db_url)
+        )
+        self.database_url: Optional[str] = (
+            _normalize_pg_url(resolved_url) if resolved_url else None
+        )
+        self.is_postgres: bool = bool(self.database_url)
         self.db_path = Path(db_path) if db_path else _default_db_path()
-        self.db_path.parent.mkdir(parents=True, exist_ok=True)
+        if not self.is_postgres:
+            self.db_path.parent.mkdir(parents=True, exist_ok=True)
         self.init_db()
 
     @contextmanager
-    def connect(self) -> Iterator[sqlite3.Connection]:
-        conn = sqlite3.connect(str(self.db_path), timeout=15.0)
-        conn.row_factory = sqlite3.Row
-        conn.execute("PRAGMA foreign_keys = ON;")
+    def connect(self) -> Iterator[Any]:
+        if self.is_postgres:
+            import psycopg
+            from psycopg.rows import dict_row
+
+            raw_conn = psycopg.connect(
+                self.database_url,
+                row_factory=dict_row,
+                connect_timeout=15,
+            )
+            conn: Any = _PgCompatConnection(raw_conn)
+        else:
+            conn = sqlite3.connect(str(self.db_path), timeout=15.0)
+            conn.row_factory = sqlite3.Row
+            conn.execute("PRAGMA foreign_keys = ON;")
         try:
             yield conn
             conn.commit()
@@ -100,10 +212,22 @@ class Database:
         finally:
             conn.close()
 
-    def init_db(self) -> None:
-        with self.connect() as conn:
-            conn.executescript(
+    def _table_columns(self, conn: Any, table_name: str) -> set[str]:
+        if self.is_postgres:
+            rows = conn.execute(
                 """
+                SELECT column_name AS name
+                FROM information_schema.columns
+                WHERE table_schema = current_schema() AND table_name = ?
+                """,
+                (table_name,),
+            ).fetchall()
+            return {str(r["name"]) for r in rows}
+        rows = conn.execute(f"PRAGMA table_info({table_name})").fetchall()
+        return {str(r["name"]) for r in rows}
+
+    def init_db(self) -> None:
+        schema_sql = """
                 CREATE TABLE IF NOT EXISTS settings (
                     id INTEGER PRIMARY KEY CHECK (id = 1),
                     payload TEXT NOT NULL,
@@ -349,18 +473,17 @@ class Database:
                 CREATE INDEX IF NOT EXISTS idx_users_username ON users(username);
                 CREATE INDEX IF NOT EXISTS idx_part_a_gen_created ON part_a_generated_questions(created_at DESC);
                 """
-            )
-            # Safe additive migration for existing SQLite databases
-            part_a_cols = {
-                r["name"] for r in conn.execute("PRAGMA table_info(part_a_generated_questions)").fetchall()
-            }
+        with self.connect() as conn:
+            for stmt in _split_sql_statements(schema_sql):
+                conn.execute(stmt)
+
+            # Safe additive migration for existing SQLite or PostgreSQL databases
+            part_a_cols = self._table_columns(conn, "part_a_generated_questions")
             if "image_url" not in part_a_cols:
                 conn.execute(
                     "ALTER TABLE part_a_generated_questions ADD COLUMN image_url TEXT NOT NULL DEFAULT ''"
                 )
-            attempt_cols = {
-                r["name"] for r in conn.execute("PRAGMA table_info(part_a_attempts)").fetchall()
-            }
+            attempt_cols = self._table_columns(conn, "part_a_attempts")
             if "topic_breakdown" not in attempt_cols:
                 conn.execute(
                     "ALTER TABLE part_a_attempts ADD COLUMN topic_breakdown TEXT NOT NULL DEFAULT '{}'"
@@ -376,23 +499,17 @@ class Database:
             conn.execute(
                 "CREATE INDEX IF NOT EXISTS idx_part_a_attempts_profile ON part_a_attempts(profile_code, created_at DESC)"
             )
-            pa_cols = {
-                r["name"] for r in conn.execute("PRAGMA table_info(practice_attempts)").fetchall()
-            }
+            pa_cols = self._table_columns(conn, "practice_attempts")
             if "profile_code" not in pa_cols:
                 conn.execute(
                     "ALTER TABLE practice_attempts ADD COLUMN profile_code TEXT NOT NULL DEFAULT 'HINAN-27'"
                 )
-            wa_cols = {
-                r["name"] for r in conn.execute("PRAGMA table_info(weak_areas)").fetchall()
-            }
+            wa_cols = self._table_columns(conn, "weak_areas")
             if "profile_code" not in wa_cols:
                 conn.execute(
                     "ALTER TABLE weak_areas ADD COLUMN profile_code TEXT NOT NULL DEFAULT 'HINAN-27'"
                 )
-            ep_cols = {
-                r["name"] for r in conn.execute("PRAGMA table_info(exam_papers)").fetchall()
-            }
+            ep_cols = self._table_columns(conn, "exam_papers")
             if "profile_code" not in ep_cols:
                 conn.execute(
                     "ALTER TABLE exam_papers ADD COLUMN profile_code TEXT NOT NULL DEFAULT 'SHARED'"
@@ -400,9 +517,7 @@ class Database:
             conn.execute(
                 "UPDATE study_plan_profiles SET nift_date = '2027-01-10' WHERE nift_date = '2027-02-07'"
             )
-            cols = {
-                r["name"] for r in conn.execute("PRAGMA table_info(generated_questions)").fetchall()
-            }
+            cols = self._table_columns(conn, "generated_questions")
             if "visual_sketch_prompt" not in cols:
                 conn.execute(
                     "ALTER TABLE generated_questions ADD COLUMN visual_sketch_prompt TEXT NOT NULL DEFAULT ''"
@@ -813,7 +928,7 @@ class Database:
                     stored = StoredGeneratedQuestion(**data)
                     conn.execute(
                         """
-                        INSERT OR IGNORE INTO generated_questions (
+                        INSERT INTO generated_questions (
                             id, title, category, programme_tags, archetypes, competencies,
                             difficulty, time_minutes, total_marks, scenario, subquestions,
                             constraints, sketching_requirements, visual_sketch_prompt, visual_negative_prompt,
@@ -825,6 +940,7 @@ class Database:
                             forecast_meta, image_url, exam_tag, source_type, essence_note,
                             raw_llm_response, created_at
                         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        ON CONFLICT(id) DO NOTHING
                         """,
                         (
                             stored.id,
@@ -879,8 +995,9 @@ class Database:
             if saved:
                 conn.execute(
                     """
-                    INSERT OR REPLACE INTO profile_saved_questions (profile_code, question_id, saved_at)
+                    INSERT INTO profile_saved_questions (profile_code, question_id, saved_at)
                     VALUES (?, ?, ?)
+                    ON CONFLICT(profile_code, question_id) DO UPDATE SET saved_at = excluded.saved_at
                     """,
                     (code, qid, now),
                 )
@@ -1356,11 +1473,27 @@ class Database:
             for t in tasks:
                 conn.execute(
                     """
-                    INSERT OR REPLACE INTO study_plan_tasks (
+                    INSERT INTO study_plan_tasks (
                         id, profile_code, plan_date, title, track, exam, category,
                         target_minutes, target_questions, action_type, is_diagnostic,
                         status, source, sort_order, notes, created_at, updated_at
                     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    ON CONFLICT(id) DO UPDATE SET
+                        profile_code = excluded.profile_code,
+                        plan_date = excluded.plan_date,
+                        title = excluded.title,
+                        track = excluded.track,
+                        exam = excluded.exam,
+                        category = excluded.category,
+                        target_minutes = excluded.target_minutes,
+                        target_questions = excluded.target_questions,
+                        action_type = excluded.action_type,
+                        is_diagnostic = excluded.is_diagnostic,
+                        status = excluded.status,
+                        source = excluded.source,
+                        sort_order = excluded.sort_order,
+                        notes = excluded.notes,
+                        updated_at = excluded.updated_at
                     """,
                     (
                         t.id,
@@ -1927,8 +2060,9 @@ class Database:
             if saved:
                 conn.execute(
                     """
-                    INSERT OR REPLACE INTO profile_saved_items (profile_code, item_type, item_id, saved_at)
+                    INSERT INTO profile_saved_items (profile_code, item_type, item_id, saved_at)
                     VALUES (?, ?, ?, ?)
+                    ON CONFLICT(profile_code, item_type, item_id) DO UPDATE SET saved_at = excluded.saved_at
                     """,
                     (code, item_type, item_id, now),
                 )
@@ -1963,8 +2097,9 @@ class Database:
                         continue
                     conn.execute(
                         """
-                        INSERT OR IGNORE INTO profile_saved_items (profile_code, item_type, item_id, saved_at)
+                        INSERT INTO profile_saved_items (profile_code, item_type, item_id, saved_at)
                         VALUES (?, ?, ?, ?)
+                        ON CONFLICT(profile_code, item_type, item_id) DO NOTHING
                         """,
                         (code, item_type, clean, now),
                     )
@@ -2342,12 +2477,13 @@ class Database:
         with self.connect() as conn:
             conn.execute(
                 """
-                INSERT OR IGNORE INTO part_a_attempts (
+                INSERT INTO part_a_attempts (
                     id, profile_code, paper_id, paper_title, exam, total_questions,
                     attempted_count, correct_count, wrong_count,
                     score, max_score, time_spent_seconds, section_breakdown,
                     topic_breakdown, question_results, created_at
                 ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(id) DO NOTHING
                 """,
                 (
                     attempt_id,
@@ -2439,11 +2575,25 @@ class Database:
                 created_at = q.get("created_at") or utc_now_iso()
                 conn.execute(
                     """
-                    INSERT OR REPLACE INTO part_a_generated_questions (
+                    INSERT INTO part_a_generated_questions (
                         id, exam, year, section, category, subtopic, question_type,
                         question_text, image_url, options, correct_answer, marks, negative_marks,
                         explanation, created_at
                     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    ON CONFLICT(id) DO UPDATE SET
+                        exam = excluded.exam,
+                        year = excluded.year,
+                        section = excluded.section,
+                        category = excluded.category,
+                        subtopic = excluded.subtopic,
+                        question_type = excluded.question_type,
+                        question_text = excluded.question_text,
+                        image_url = excluded.image_url,
+                        options = excluded.options,
+                        correct_answer = excluded.correct_answer,
+                        marks = excluded.marks,
+                        negative_marks = excluded.negative_marks,
+                        explanation = excluded.explanation
                     """,
                     (
                         qid,
