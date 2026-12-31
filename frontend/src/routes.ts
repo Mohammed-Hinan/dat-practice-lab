@@ -14,6 +14,12 @@ export const APP_ROUTES: RouteMeta[] = [
     title: "Today's Plan · DAT Practice Lab",
   },
   {
+    section: 'insights',
+    path: '/insights',
+    title: 'Readiness & Insights · DAT Practice Lab',
+    aliases: ['/analytics'],
+  },
+  {
     section: 'calendar',
     path: '/calendar',
     title: 'Study Calendar · DAT Practice Lab',
@@ -32,6 +38,11 @@ export const APP_ROUTES: RouteMeta[] = [
     section: 'part_a',
     path: '/part-a',
     title: 'Part A CBT · DAT Practice Lab',
+  },
+  {
+    section: 'current_gk',
+    path: '/current-gk',
+    title: 'Current GK 2026–27 · DAT Practice Lab',
   },
   {
     section: 'history',

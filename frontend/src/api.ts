@@ -615,6 +615,11 @@ export const api = {
       body: JSON.stringify(payload),
     }),
   getPartAProgress: () => request<import('./types').PartAProgressResponse>('/part-a/progress'),
+  getPresentGkOverview: () => request<import('./types').PresentGkOverview>('/part-a/present-gk'),
+  getReadinessInsights: (dateStr?: string) => {
+    const q = dateStr ? `?date=${encodeURIComponent(dateStr)}` : '';
+    return request<import('./types').ReadinessInsightsResponse>(`/insights/readiness${q}`);
+  },
   savePartAProgress: (items: import('./types').PartAQuestionProgressItem[]) =>
     request<import('./types').PartAProgressResponse>('/part-a/progress', {
       method: 'POST',

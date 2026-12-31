@@ -12,6 +12,7 @@ VISUAL_PAPERS_PATH = Path(__file__).resolve().parents[1] / "data" / "ceed_visual
 UCEED_PAPERS_PATH = Path(__file__).resolve().parents[1] / "data" / "uceed_visual_papers.json"
 SEED_GEN_PATH = Path(__file__).resolve().parents[1] / "data" / "part_a_generated_seed.json"
 NIFT_FULL_PAPERS_PATH = Path(__file__).resolve().parents[1] / "data" / "nift_full_papers.json"
+PRESENT_GK_PATH = Path(__file__).resolve().parents[1] / "data" / "present_context_gk.json"
 
 PART_A_CATEGORIES: List[str] = [
     "Visualization & Spatial Ability",
@@ -76,6 +77,16 @@ def load_part_a_generated_seed() -> List[Dict[str, Any]]:
     return items
 
 
+def load_present_context_gk() -> List[Dict[str, Any]]:
+    if not PRESENT_GK_PATH.exists():
+        return []
+    with open(PRESENT_GK_PATH, "r", encoding="utf-8") as f:
+        items = json.load(f)
+    for item in items:
+        item.setdefault("is_present_context", True)
+    return items
+
+
 def filter_part_a_questions(
     exam: Optional[str] = None,
     section: Optional[str] = None,
@@ -90,6 +101,7 @@ def filter_part_a_questions(
     if not authentic_only:
         if generated_questions:
             qs.extend(generated_questions)
+        qs.extend(load_present_context_gk())
         qs.extend(load_part_a_generated_seed())
     if include_visual:
         for paper in load_ceed_visual_papers():
@@ -655,3 +667,76 @@ STUDY_PREP_GUIDES: List[Dict[str, Any]] = [
         ],
     },
 ]
+
+
+def _classify_past_gk_dna(text: str) -> str:
+    t = text.lower()
+    if any(k in t for k in ("silk", "cotton", "fabric", "textile", "embroid", "handloom", "visionnxt", "weave", "ikat", "malmal", "zardozi", "fibre", "loom", "gi tag", "saree")):
+        return "Crafts, Textiles & GI Tags"
+    if any(k in t for k in ("unesco", "temple", "cave", "monument", "sculpture", "painting", "dance", "museum", "bhimbetka", "khajuraho", "statue", "vijaynagara", "vedic", "tripitaka")):
+        return "Indian Heritage, Art & Monuments"
+    if any(k in t for k in ("award", "prize", "booker", "nobel", "magsaysay", "jnanpith", "oscar", "phalke", "padma", "author", "novel", "film")):
+        return "Awards, Literature & Cinema"
+    if any(k in t for k in ("brand", "logo", "company", "fashion", "colour", "color", "font", "typography", "furniture", "ajio", "arvind")):
+        return "Brands, Design & Visual Culture"
+    if any(k in t for k in ("constitution", "article", "g20", "un ", "cop", "president", "governor", "olympic", "world cup", "championship", "hockey", "cricket", "chess", "rbi")):
+        return "Governance, Sports & Global Affairs"
+    return "Science, Environment & Geography"
+
+
+def build_present_gk_overview(progress_by_qid: Optional[Dict[str, Dict[str, Any]]] = None) -> Dict[str, Any]:
+    """Analyze historical GK DNA (189 past Qs) and bundle 2025-2026 Present-Context GK questions."""
+    past_gk = filter_part_a_questions(
+        category="GK, Culture, Textiles & Current Affairs",
+        include_visual=True,
+        authentic_only=True,
+    )
+    dna_counts: Dict[str, int] = {}
+    for q in past_gk:
+        blob = f"{q.get('question_text') or ''} {q.get('explanation') or ''} {q.get('subtopic') or ''}"
+        bucket = _classify_past_gk_dna(blob)
+        dna_counts[bucket] = dna_counts.get(bucket, 0) + 1
+
+    past_gk_dna = [
+        {
+            "theme": theme,
+            "past_count": cnt,
+            "share_pct": round((cnt / max(1, len(past_gk))) * 100.0, 1),
+        }
+        for theme, cnt in sorted(dna_counts.items(), key=lambda x: -x[1])
+    ]
+
+    present_qs = load_present_context_gk()
+    prog = progress_by_qid or {}
+    cluster_map: Dict[str, Dict[str, int]] = {}
+    for q in present_qs:
+        cl = q.get("gk_cluster") or "General Context"
+        st = cluster_map.setdefault(cl, {"total": 0, "practiced": 0, "correct": 0})
+        st["total"] += 1
+        p_item = prog.get(q["id"])
+        if p_item:
+            st["practiced"] += 1
+            if p_item.get("status") == "correct":
+                st["correct"] += 1
+
+    clusters = [
+        {
+            "cluster": cl,
+            "total": st["total"],
+            "practiced": st["practiced"],
+            "correct": st["correct"],
+        }
+        for cl, st in cluster_map.items()
+    ]
+
+    total_practiced = sum(c["practiced"] for c in clusters)
+    total_correct = sum(c["correct"] for c in clusters)
+    return {
+        "total_past_gk": len(past_gk),
+        "total_present_gk": len(present_qs),
+        "practiced_count": total_practiced,
+        "correct_count": total_correct,
+        "past_gk_dna": past_gk_dna,
+        "clusters": clusters,
+        "questions": present_qs,
+    }

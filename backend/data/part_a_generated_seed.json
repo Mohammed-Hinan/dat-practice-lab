@@ -674,7 +674,8 @@
     "negative_marks": 0.5,
     "explanation": "Clustering frames at extremes creates Slow In & Slow Out (gravity deceleration at apex), while elongating before impact demonstrates Squash & Stretch (volume preservation under speed).",
     "is_ai_generated": true,
-    "created_at": "2026-12-22T05:39:56.647148+00:00"
+    "created_at": "2026-12-22T05:39:56.647148+00:00",
+    "image_url": "/part_a_images/pred_pred-art-03.svg"
   },
   {
     "id": "pred-art-04",

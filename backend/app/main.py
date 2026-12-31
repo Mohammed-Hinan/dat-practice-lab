@@ -1164,9 +1164,41 @@ def create_app(db_instance: Optional[Database] = None) -> FastAPI:
             notes=req.notes,
         )
 
+    @protected.get("/api/insights/readiness")
+    def get_readiness_insights(
+        request: Request,
+        date_str: Optional[str] = Query(default=None, alias="date"),
+    ) -> Dict[str, Any]:
+        from datetime import date as _date
+        from .study_planner import compute_readiness_insights
+
+        pcode = _profile_code(request)
+        pdate = (date_str or _date.today().isoformat())[:10]
+        prof = db.get_study_plan_profile(pcode)
+        prog = db.list_part_a_progress(profile_code=pcode)
+        pa_attempts = db.list_part_a_attempts(profile_code=pcode)
+        pb_attempts = db.list_practice_attempts(limit=400, profile_code=pcode)
+        w_areas = db.list_weak_areas(profile_code=pcode)
+        return compute_readiness_insights(
+            profile=prof,
+            part_a_progress=prog.get("by_question") or {},
+            part_a_attempts=pa_attempts,
+            part_b_attempts=pb_attempts,
+            weak_areas=w_areas,
+            today_iso=pdate,
+        )
+
     # ------------------------------------------------------------------
     # Part A (CEED Part A & NIFT GAT) CBT Exam & Prep Lab
     # ------------------------------------------------------------------
+
+    @protected.get("/api/part-a/present-gk")
+    def get_present_gk_overview(request: Request) -> Dict[str, Any]:
+        from .part_a_store import build_present_gk_overview
+
+        pcode = _profile_code(request)
+        prog = db.list_part_a_progress(profile_code=pcode)
+        return build_present_gk_overview(prog.get("by_question") or {})
 
     @protected.get("/api/part-a/questions")
     def list_part_a_questions(

@@ -18,12 +18,14 @@ export interface PresenceData {
 
 export type NavSection =
   | 'today'
+  | 'insights'
   | 'calendar'
   | 'generate'
   | 'forecast_2027'
   | 'visual_library'
   | 'simulator'
   | 'part_a'
+  | 'current_gk'
   | 'bank'
   | 'dashboard'
   | 'trends'
@@ -893,5 +895,140 @@ export interface CalendarMonthResponse {
   month: number;
   profile: StudyPlanProfile;
   days: Record<string, CalendarDaySummary>;
+}
+
+export interface PresentGkDnaItem {
+  theme: string;
+  past_count: number;
+  share_pct: number;
+}
+
+export interface PresentGkClusterSummary {
+  cluster: string;
+  total: number;
+  practiced: number;
+  correct: number;
+}
+
+export interface PresentGkQuestion extends PartAQuestion {
+  gk_cluster?: string;
+  is_present_context?: boolean;
+}
+
+export interface PresentGkOverview {
+  total_past_gk: number;
+  total_present_gk: number;
+  practiced_count: number;
+  correct_count: number;
+  past_gk_dna: PresentGkDnaItem[];
+  clusters: PresentGkClusterSummary[];
+  questions: PresentGkQuestion[];
+}
+
+export interface InsightsAreaItem {
+  track: 'part_a' | 'part_b';
+  category: string;
+  exam_relevance: 'CEED' | 'NIFT' | 'BOTH';
+  level: ReadinessLevel;
+  attempted_count: number;
+  correct_count: number;
+  wrong_count: number;
+  accuracy: number | null;
+  marks_lost: number;
+  relevant_to_target: boolean;
+  note: string;
+}
+
+export interface InsightsPartAChartItem {
+  category: string;
+  short_label: string;
+  accuracy: number;
+  target_accuracy: number;
+  gap: number;
+  attempted: number;
+  correct: number;
+  wrong: number;
+  marks_lost: number;
+  level: ReadinessLevel;
+  exam_relevance: string;
+  relevant_to_target: boolean;
+  note: string;
+}
+
+export interface InsightsPartBChartItem {
+  category: string;
+  short_label: string;
+  sketches: number;
+  competence_pct: number;
+  level: ReadinessLevel;
+  exam_relevance: string;
+  relevant_to_target: boolean;
+  note: string;
+}
+
+export interface InsightsTrendPoint {
+  label: string;
+  date: string;
+  paper_title: string;
+  score_pct: number;
+  accuracy_pct: number;
+  attempted_pct: number;
+  exam: string;
+}
+
+export interface InsightsRoadmapBlock {
+  track: 'part_a' | 'part_b' | 'cbt' | 'gk' | 'custom';
+  exam: string;
+  category: string;
+  title: string;
+  minutes: number;
+  action_hint: string;
+}
+
+export interface InsightsRoadmapDay {
+  date_iso: string;
+  day_label: string;
+  days_to_nift: number | null;
+  days_to_ceed: number | null;
+  active_exam: string;
+  phase: string;
+  headline: string;
+  competence_goal: string;
+  allocated_minutes: number;
+  blocks: InsightsRoadmapBlock[];
+}
+
+export interface ReadinessInsightsResponse {
+  overview: {
+    overall_competence_score: number;
+    competence_tier: string;
+    strong_count: number;
+    needs_work_count: number;
+    weak_count: number;
+    unassessed_count: number;
+    days_to_nift: number | null;
+    days_to_ceed: number | null;
+    target_exams: TargetExamsFocus;
+    daily_hours: number;
+    total_part_a_graded: number;
+    overall_part_a_accuracy: number;
+    total_part_b_sketches: number;
+    present_gk_practiced: number;
+    present_gk_total: number;
+  };
+  executive_insights: {
+    severity: 'critical' | 'warning' | 'info' | 'positive';
+    title: string;
+    detail: string;
+  }[];
+  strong_areas: InsightsAreaItem[];
+  needs_work_areas: InsightsAreaItem[];
+  weak_areas: InsightsAreaItem[];
+  unassessed_areas: InsightsAreaItem[];
+  part_a_chart: InsightsPartAChartItem[];
+  part_b_chart: InsightsPartBChartItem[];
+  level_distribution: { status: string; label: string; count: number; fill: string }[];
+  attempt_trend: InsightsTrendPoint[];
+  daily_roadmap: InsightsRoadmapDay[];
 }
 

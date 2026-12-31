@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from typing import Any, Dict, List, Optional
 import uuid
 
-from .part_a_store import PART_A_CATEGORIES
+from .part_a_store import PART_A_CATEGORIES, build_present_gk_overview
 from .schemas import (
     PracticeAttemptRecord,
     ReadinessSummary,
@@ -555,3 +555,548 @@ def generate_daily_tasks(
         )
 
     return tasks
+
+
+_PART_A_SHORT: Dict[str, str] = {
+    "Visualization & Spatial Ability": "Spatial 3D",
+    "Observation, Patterns & Visual Counting": "Observation",
+    "Analytical & Logical Reasoning": "Analytical",
+    "Quantitative & Mathematical Ability": "Quant & Math",
+    "Physics, Mechanics & Ergonomics": "Mechanics",
+    "Materials, Manufacturing & Processes": "Materials",
+    "Art, Design, Color & Typography": "Art & Type",
+    "Language, Verbal & Comprehension": "Verbal & RC",
+    "GK, Culture, Textiles & Current Affairs": "GK & Textiles",
+    "Environment, Society & Design Thinking": "Design & UX",
+}
+
+_PART_B_SHORT: Dict[str, str] = {
+    "Product sketch": "Product",
+    "Drawing": "Drawing",
+    "Creativity": "Creativity",
+    "Problem identification": "Problem ID",
+    "Logos, Symbols & Signs": "Logos & Signs",
+    "Composition": "Composition",
+    "Storyboard": "Storyboard",
+    "Design aptitude": "Aptitude",
+}
+
+
+def compute_readiness_insights(
+    profile: StudyPlanProfile,
+    part_a_progress: Dict[str, Dict[str, Any]],
+    part_a_attempts: List[Dict[str, Any]],
+    part_b_attempts: List[PracticeAttemptRecord],
+    weak_areas: List[WeakAreaRecord],
+    today_iso: Optional[str] = None,
+) -> Dict[str, Any]:
+    """Compute deep analytics + EvilCharts datasets + day-by-day competence roadmap until exam dates."""
+    ref_day = date.fromisoformat(today_iso[:10]) if today_iso else date.today()
+    readiness = compute_section_readiness(
+        part_a_progress=part_a_progress,
+        part_a_attempts=part_a_attempts,
+        part_b_attempts=part_b_attempts,
+        weak_areas=weak_areas,
+        target_exams=profile.target_exams or "both",
+        ceed_date=profile.ceed_date or "",
+        nift_date=profile.nift_date or "",
+        today_iso=ref_day.isoformat(),
+    )
+
+    summary: ReadinessSummary = readiness["summary"]
+    part_a_topics: List[TopicReadinessItem] = readiness["part_a_topics"]
+    part_b_topics: List[TopicReadinessItem] = readiness["part_b_topics"]
+
+    # Aggregate marks lost per Part A category across past CBT attempts
+    marks_lost_by_cat: Dict[str, float] = {cat: 0.0 for cat in PART_A_CATEGORIES}
+    for att in part_a_attempts or []:
+        tb = att.get("topic_breakdown") or {}
+        for cat, st in tb.items():
+            if cat in marks_lost_by_cat:
+                marks_lost_by_cat[cat] = round(marks_lost_by_cat[cat] + float(st.get("marks_lost") or 0.0), 2)
+
+    present_gk = build_present_gk_overview(part_a_progress)
+
+    # Chart rows for Part A & Part B
+    part_a_chart = []
+    for t in part_a_topics:
+        acc_val = round(t.accuracy, 1) if t.accuracy is not None else 0.0
+        part_a_chart.append(
+            {
+                "category": t.category,
+                "short_label": _PART_A_SHORT.get(t.category, t.category[:12]),
+                "accuracy": acc_val,
+                "target_accuracy": 75.0,
+                "gap": round(max(0.0, 75.0 - acc_val), 1),
+                "attempted": t.attempted_count,
+                "correct": t.correct_count,
+                "wrong": t.wrong_count,
+                "marks_lost": marks_lost_by_cat.get(t.category, 0.0),
+                "level": t.level,
+                "exam_relevance": t.exam_relevance,
+                "relevant_to_target": t.relevant_to_target,
+                "note": t.note,
+            }
+        )
+
+    part_b_chart = []
+    for t in part_b_topics:
+        if t.level == "strong":
+            comp_pct = 90
+        elif t.level == "moderate":
+            comp_pct = 65
+        elif t.level == "weak":
+            comp_pct = 40
+        else:
+            comp_pct = 0
+        part_b_chart.append(
+            {
+                "category": t.category,
+                "short_label": _PART_B_SHORT.get(t.category, t.category[:12]),
+                "sketches": t.attempted_count,
+                "competence_pct": comp_pct,
+                "level": t.level,
+                "exam_relevance": t.exam_relevance,
+                "relevant_to_target": t.relevant_to_target,
+                "note": t.note,
+            }
+        )
+
+    # Strong, Needs Work, Weak, Unassessed area cards (focused on relevant tracks first)
+    all_areas = [
+        {
+            "track": t.track,
+            "category": t.category,
+            "exam_relevance": t.exam_relevance,
+            "level": t.level,
+            "attempted_count": t.attempted_count,
+            "correct_count": t.correct_count,
+            "wrong_count": t.wrong_count,
+            "accuracy": t.accuracy,
+            "marks_lost": marks_lost_by_cat.get(t.category, 0.0) if t.track == "part_a" else 0.0,
+            "relevant_to_target": t.relevant_to_target,
+            "note": t.note,
+        }
+        for t in (part_a_topics + part_b_topics)
+        if t.relevant_to_target
+    ]
+
+    strong_areas = [a for a in all_areas if a["level"] == "strong"]
+    needs_work_areas = [a for a in all_areas if a["level"] == "moderate"]
+    weak_areas_list = sorted(
+        [a for a in all_areas if a["level"] == "weak"],
+        key=lambda x: (x["accuracy"] if x["accuracy"] is not None else 25.0, -x["marks_lost"]),
+    )
+    unassessed_areas = [a for a in all_areas if a["level"] == "unassessed"]
+
+    level_distribution = [
+        {"status": "strong", "label": "Strong Areas", "count": len(strong_areas), "fill": "#16a34a"},
+        {"status": "moderate", "label": "Needs Work", "count": len(needs_work_areas), "fill": "#d97706"},
+        {"status": "weak", "label": "Weak Areas", "count": len(weak_areas_list), "fill": "#df2924"},
+        {"status": "unassessed", "label": "Uncalibrated", "count": len(unassessed_areas), "fill": "#64748b"},
+    ]
+
+    # Chronological CBT + Mock trend
+    attempt_trend = []
+    for att in sorted(part_a_attempts or [], key=lambda x: str(x.get("created_at") or ""))[-12:]:
+        tot_q = max(1, int(att.get("total_questions") or 1))
+        att_q = max(1, int(att.get("attempted_count") or 0))
+        corr_q = int(att.get("correct_count") or 0)
+        max_sc = max(1.0, float(att.get("max_score") or 1.0))
+        sc = float(att.get("score") or 0.0)
+        score_pct = round(max(0.0, min(100.0, (sc / max_sc) * 100.0)), 1)
+        acc_pct = round((corr_q / att_q) * 100.0, 1) if att.get("attempted_count") else 0.0
+        dt = str(att.get("created_at") or "")[:10]
+        attempt_trend.append(
+            {
+                "label": f"{att.get('exam', 'Part A')} • {dt[5:]}" if dt else str(att.get("exam") or "Mock"),
+                "date": dt,
+                "paper_title": str(att.get("paper_title") or ""),
+                "score_pct": score_pct,
+                "accuracy_pct": acc_pct,
+                "attempted_pct": round((int(att.get("attempted_count") or 0) / tot_q) * 100.0, 1),
+                "exam": str(att.get("exam") or "PART_A"),
+            }
+        )
+
+    # Overall competence score & tier
+    total_pa_graded = sum(t.attempted_count for t in part_a_topics)
+    total_pa_correct = sum(t.correct_count for t in part_a_topics)
+    overall_pa_acc = round((total_pa_correct / total_pa_graded) * 100.0, 1) if total_pa_graded > 0 else 0.0
+    total_pb_sketches = sum(t.attempted_count for t in part_b_topics)
+
+    rel_pa = [t for t in part_a_topics if t.relevant_to_target]
+    rel_pb = [t for t in part_b_topics if t.relevant_to_target]
+    pa_readiness_avg = (
+        sum((t.accuracy if t.accuracy is not None else 0.0) for t in rel_pa) / max(1, len(rel_pa))
+    )
+    pb_readiness_avg = (
+        sum(
+            (90.0 if t.level == "strong" else 65.0 if t.level == "moderate" else 40.0 if t.level == "weak" else 0.0)
+            for t in rel_pb
+        )
+        / max(1, len(rel_pb))
+    )
+    gk_pct = (present_gk["practiced_count"] / max(1, present_gk["total_present_gk"])) * 100.0
+    overall_competence_score = round(pa_readiness_avg * 0.55 + pb_readiness_avg * 0.30 + gk_pct * 0.15, 1)
+
+    if len(unassessed_areas) >= max(4, len(all_areas) // 2):
+        competence_tier = "Needs Calibration"
+    elif overall_competence_score >= 75.0 and len(weak_areas_list) == 0:
+        competence_tier = "Exam-Ready"
+    elif overall_competence_score >= 55.0:
+        competence_tier = "Competitive"
+    else:
+        competence_tier = "Building Momentum"
+
+    # Determine horizon up to latest upcoming exam (capped 3..21 days)
+    days_nift = _days_until(profile.nift_date or "", ref_day)
+    days_ceed = _days_until(profile.ceed_date or "", ref_day)
+    target_ex = (profile.target_exams or "both").lower()
+
+    candidate_days: List[int] = []
+    if target_ex in ("nift", "both") and days_nift is not None and days_nift >= 0:
+        candidate_days.append(days_nift)
+    if target_ex in ("ceed", "both") and days_ceed is not None and days_ceed >= 0:
+        candidate_days.append(days_ceed)
+    horizon_days = max(candidate_days) + 1 if candidate_days else 10
+    horizon_days = max(5, min(21, horizon_days))
+
+    closer_exam = "NIFT" if (
+        target_ex == "nift" or (target_ex == "both" and days_nift is not None and days_nift >= 0 and (days_ceed is None or days_ceed < 0 or days_nift <= days_ceed))
+    ) else "CEED"
+
+    # Build Executive Insights (clear, quantitative diagnoses)
+    executive_insights: List[Dict[str, str]] = []
+    if weak_areas_list:
+        top_weak = weak_areas_list[0]
+        acc_str = f"{top_weak['accuracy']:.0f}% accuracy" if top_weak["accuracy"] is not None else "flagged weak"
+        executive_insights.append(
+            {
+                "severity": "critical",
+                "title": f"Top Priority Fix: {top_weak['category']}",
+                "detail": f"Currently {acc_str}" + (f" with -{top_weak['marks_lost']} marks lost in CBT." if top_weak["marks_lost"] > 0 else ".") + " Run two 10-question targeted remediation sets in the next 48 hours.",
+            }
+        )
+    if unassessed_areas:
+        names = ", ".join(u["category"] for u in unassessed_areas[:3])
+        extra = f" (+{len(unassessed_areas) - 3} more)" if len(unassessed_areas) > 3 else ""
+        executive_insights.append(
+            {
+                "severity": "warning",
+                "title": f"{len(unassessed_areas)} Uncalibrated Area{'s' if len(unassessed_areas) != 1 else ''}",
+                "detail": f"Complete 10-min calibration checks on {names}{extra} first so the daily roadmap doesn't leave hidden exam blind spots.",
+            }
+        )
+    if present_gk["practiced_count"] < present_gk["total_present_gk"]:
+        rem_gk = present_gk["total_present_gk"] - present_gk["practiced_count"]
+        executive_insights.append(
+            {
+                "severity": "info",
+                "title": f"Present-Context GK Gap ({rem_gk} / {present_gk['total_present_gk']} Left)",
+                "detail": "NIFT GAT tests GI-tagged weaves, recent UNESCO sites, Booker/Magsaysay/Jnanpith awards & sports milestones. Dedicate 15 mins/day in the new Current GK (2026–27) section.",
+            }
+        )
+    if total_pb_sketches < 4:
+        executive_insights.append(
+            {
+                "severity": "warning",
+                "title": "Sketch Volume Needs Daily Output",
+                "detail": f"You have {total_pb_sketches} logged sketch(es). Aim for at least 1 timed 30-min sheet + photo upload every day to lock Part B speed & callouts.",
+            }
+        )
+    elif strong_areas:
+        executive_insights.append(
+            {
+                "severity": "positive",
+                "title": f"Strength Leverage: {strong_areas[0]['category']}",
+                "detail": "Keep your strong topics warm with light 10-min timed speed drills rather than spending core study hours on them.",
+            }
+        )
+
+    # Intelligent Day-by-Day Roadmap Until Exam Date
+    budget_mins = max(45, int(round((profile.daily_hours or 3.0) * 60)))
+    pa_cal_queue = [a["category"] for a in unassessed_areas if a["track"] == "part_a"]
+    pa_weak_queue = [a["category"] for a in weak_areas_list if a["track"] == "part_a"]
+    pa_mod_queue = [a["category"] for a in needs_work_areas if a["track"] == "part_a"]
+    pa_strong_queue = [a["category"] for a in strong_areas if a["track"] == "part_a"]
+    pb_queue = (
+        [a["category"] for a in weak_areas_list if a["track"] == "part_b"]
+        + [a["category"] for a in unassessed_areas if a["track"] == "part_b"]
+        + [a["category"] for a in needs_work_areas if a["track"] == "part_b"]
+        + [a["category"] for a in strong_areas if a["track"] == "part_b"]
+    ) or ["Product sketch", "Drawing", "Composition", "Creativity"]
+    gk_clusters = [c["cluster"] for c in present_gk["clusters"]] or ["Crafts & GI Tags", "Awards & Culture"]
+
+    roadmap: List[Dict[str, Any]] = []
+    cal_cursor = 0
+    weak_cursor = 0
+    mod_cursor = 0
+    pb_cursor = 0
+    gk_cursor = 0
+
+    for d_idx in range(horizon_days):
+        cur_day = ref_day + timedelta(days=d_idx)
+        d_nift = (date.fromisoformat(profile.nift_date[:10]) - cur_day).days if profile.nift_date else None
+        d_ceed = (date.fromisoformat(profile.ceed_date[:10]) - cur_day).days if profile.ceed_date else None
+
+        active_exam = closer_exam
+        if target_ex == "both":
+            if d_nift is not None and d_nift < 0 and d_ceed is not None and d_ceed >= 0:
+                active_exam = "CEED"
+            elif d_nift is not None and d_nift >= 0 and (d_ceed is None or d_nift <= d_ceed):
+                active_exam = "NIFT"
+
+        is_nift_day = d_nift == 0 and target_ex in ("nift", "both")
+        is_ceed_day = d_ceed == 0 and target_ex in ("ceed", "both")
+        is_nift_eve = d_nift == 1 and target_ex in ("nift", "both")
+        is_ceed_eve = d_ceed == 1 and target_ex in ("ceed", "both")
+
+        blocks: List[Dict[str, Any]] = []
+        rem = budget_mins
+
+        if is_nift_day or is_ceed_day:
+            ex_name = "NIFT" if is_nift_day else "CEED"
+            phase = f"{ex_name} Exam Day"
+            headline = f"Execute Calmly: {ex_name} Test Day"
+            goal = "Zero cramming — trust your calibrated pacing & skip negative-mark traps cleanly."
+            blocks.append(
+                {
+                    "track": "custom",
+                    "exam": ex_name,
+                    "category": "Exam Readiness",
+                    "title": f"10-Min Light Visual & Formula Warm-Up before {ex_name}",
+                    "minutes": 15,
+                    "action_hint": "Skim saved bookmarks only; keep hands loose & check negative-marking rules.",
+                }
+            )
+        elif is_nift_eve or is_ceed_eve:
+            ex_name = "NIFT" if is_nift_eve else "CEED"
+            phase = "Final Revision & Taper"
+            headline = f"{ex_name} Exam Eve — Saved Mistakes & Light Polish"
+            goal = f"Lock confidence for {ex_name}: zero heavy mocks, sleep on time."
+            blocks.append(
+                {
+                    "track": "part_a",
+                    "exam": ex_name,
+                    "category": "Saved Questions",
+                    "title": "Review Saved Wrong Questions & Key Formulas",
+                    "minutes": min(30, rem),
+                    "action_hint": "Open Saved tab -> verify patterns behind your past mistakes.",
+                }
+            )
+            rem = max(0, rem - 30)
+            if ex_name == "NIFT" and rem >= 15:
+                blocks.append(
+                    {
+                        "track": "gk",
+                        "exam": "NIFT",
+                        "category": "GK, Culture, Textiles & Current Affairs",
+                        "title": "Rapid Present-Context GK Flash Scan (2025–26 Highlights)",
+                        "minutes": 20,
+                        "action_hint": "Quick scan of GI tags, UNESCO sites & major awards.",
+                    }
+                )
+            elif rem >= 25:
+                blocks.append(
+                    {
+                        "track": "part_b",
+                        "exam": ex_name,
+                        "category": pb_queue[0],
+                        "title": f"Confidence Sketch ({ex_name}): Light Linework Warmup",
+                        "minutes": 25,
+                        "action_hint": "1 relaxed neat sheet, clean callouts — finish early & rest.",
+                    }
+                )
+        else:
+            # Normal prep day: prioritize Calibrate -> Weak Fix -> GK/Moderate -> Mock/Sketch
+            if cal_cursor < len(pa_cal_queue) and rem >= 10:
+                cat = pa_cal_queue[cal_cursor]
+                cal_cursor += 1
+                phase = "Calibrate & Baseline"
+                blocks.append(
+                    {
+                        "track": "part_a",
+                        "exam": active_exam,
+                        "category": cat,
+                        "title": f"10m Diagnostic Calibration: {cat}",
+                        "minutes": 10,
+                        "action_hint": "10 authentic past Qs under 10 mins to map your baseline.",
+                    }
+                )
+                rem -= 10
+            elif weak_cursor < len(pa_weak_queue) and rem >= 25:
+                cat = pa_weak_queue[weak_cursor % len(pa_weak_queue)]
+                weak_cursor += 1
+                phase = "Weak-Area Remediation"
+                blocks.append(
+                    {
+                        "track": "part_a",
+                        "exam": active_exam,
+                        "category": cat,
+                        "title": f"Targeted Remediation (20 Qs): {cat}",
+                        "minutes": 25,
+                        "action_hint": "Solve untimed/80s drill reading every explanation to clear misconceptions.",
+                    }
+                )
+                rem -= 25
+            else:
+                phase = "Competence & Speed"
+
+            # Second slot: Current GK focus (especially strong before NIFT) or Weak/Moderate second drill
+            if rem >= 20:
+                if (active_exam == "NIFT" or d_idx % 2 == 0) and present_gk["practiced_count"] < present_gk["total_present_gk"]:
+                    cl = gk_clusters[gk_cursor % len(gk_clusters)]
+                    gk_cursor += 1
+                    blocks.append(
+                        {
+                            "track": "gk",
+                            "exam": "NIFT",
+                            "category": "GK, Culture, Textiles & Current Affairs",
+                            "title": f"Current GK (2026–27): {cl}",
+                            "minutes": 20,
+                            "action_hint": f"Master {cl} updates modeled on recurring NIFT/CEED GK patterns.",
+                        }
+                    )
+                    rem -= 20
+                elif pa_mod_queue or pa_weak_queue:
+                    pool = pa_weak_queue if pa_weak_queue else (pa_mod_queue or pa_strong_queue or list(PART_A_CATEGORIES))
+                    cat = pool[mod_cursor % len(pool)]
+                    mod_cursor += 1
+                    blocks.append(
+                        {
+                            "track": "part_a",
+                            "exam": active_exam,
+                            "category": cat,
+                            "title": f"80s Speed Drill: {cat}",
+                            "minutes": 20,
+                            "action_hint": "Target >= 75% accuracy under strict 80s-per-question pacing.",
+                        }
+                    )
+                    rem -= 20
+
+            # Third slot: Timed CBT Mock every 2nd day or when budget allows >= 60m
+            if rem >= 60 and d_idx % 2 == 1:
+                blocks.append(
+                    {
+                        "track": "cbt",
+                        "exam": active_exam,
+                        "category": "Full Mock",
+                        "title": f"1-Hr {active_exam} Part A Timed CBT Simulation",
+                        "minutes": 60,
+                        "action_hint": "Track negative marks & time spent per section.",
+                    }
+                )
+                rem -= 60
+
+            # Fourth slot: Daily Part B / CAT Sketching sheet
+            if rem >= 25:
+                sk_cat = pb_queue[pb_cursor % len(pb_queue)]
+                pb_cursor += 1
+                s_min = min(45, max(25, rem if rem < 50 else 35))
+                blocks.append(
+                    {
+                        "track": "part_b",
+                        "exam": active_exam,
+                        "category": sk_cat,
+                        "title": f"Timed Sketch ({active_exam}): {sk_cat} + Photo Upload",
+                        "minutes": s_min,
+                        "action_hint": "Focus on proportions, perspective lineweight & clear 3-callout annotations.",
+                    }
+                )
+                rem -= s_min
+
+            # Fifth slot: utilize remaining study hours cleanly with 1-Hr Mock / Extra Calibration / Second Sketch
+            if rem >= 60 and not any(b["track"] == "cbt" for b in blocks):
+                blocks.append(
+                    {
+                        "track": "cbt",
+                        "exam": active_exam,
+                        "category": "Full Mock",
+                        "title": f"1-Hr {active_exam} Timed Mock Simulation",
+                        "minutes": 60,
+                        "action_hint": "Build speed under full exam conditions and track section timing.",
+                    }
+                )
+                rem -= 60
+            elif cal_cursor < len(pa_cal_queue) and rem >= 25:
+                extra_cal = pa_cal_queue[cal_cursor]
+                cal_cursor += 1
+                blocks.append(
+                    {
+                        "track": "part_a",
+                        "exam": active_exam,
+                        "category": extra_cal,
+                        "title": f"10m Diagnostic Calibration: {extra_cal}",
+                        "minutes": 10,
+                        "action_hint": "Uncover another baseline topic so your readiness radar fills out fast.",
+                    }
+                )
+                rem -= 10
+
+            if rem >= 20:
+                top_cat = (pa_weak_queue + pa_mod_queue + pa_strong_queue or list(PART_A_CATEGORIES))[
+                    (weak_cursor + mod_cursor) % max(1, len(pa_weak_queue + pa_mod_queue + pa_strong_queue) or 1)
+                ]
+                blocks.append(
+                    {
+                        "track": "part_a",
+                        "exam": active_exam,
+                        "category": top_cat,
+                        "title": f"Accuracy Lock Set (10 Qs): {top_cat}",
+                        "minutes": min(25, rem),
+                        "action_hint": "Review flagged errors and push category mastery above 75%.",
+                    }
+                )
+
+            headline = (
+                f"Focus: {', '.join(b['category'] for b in blocks[:2])}"
+                if blocks
+                else f"Balanced {active_exam} Prep"
+            )
+            goal = f"Complete {len(blocks)} focused blocks ({sum(b['minutes'] for b in blocks)}m) toward 75%+ Part A competence."
+
+        roadmap.append(
+            {
+                "date_iso": cur_day.isoformat(),
+                "day_label": "Today" if d_idx == 0 else ("Tomorrow" if d_idx == 1 else cur_day.strftime("%a, %d %b")),
+                "days_to_nift": d_nift,
+                "days_to_ceed": d_ceed,
+                "active_exam": active_exam,
+                "phase": phase,
+                "headline": headline,
+                "competence_goal": goal,
+                "allocated_minutes": sum(b["minutes"] for b in blocks),
+                "blocks": blocks,
+            }
+        )
+
+    return {
+        "overview": {
+            "overall_competence_score": overall_competence_score,
+            "competence_tier": competence_tier,
+            "strong_count": len(strong_areas),
+            "needs_work_count": len(needs_work_areas),
+            "weak_count": len(weak_areas_list),
+            "unassessed_count": len(unassessed_areas),
+            "days_to_nift": days_nift,
+            "days_to_ceed": days_ceed,
+            "target_exams": profile.target_exams or "both",
+            "daily_hours": profile.daily_hours or 3.0,
+            "total_part_a_graded": total_pa_graded,
+            "overall_part_a_accuracy": overall_pa_acc,
+            "total_part_b_sketches": total_pb_sketches,
+            "present_gk_practiced": present_gk["practiced_count"],
+            "present_gk_total": present_gk["total_present_gk"],
+        },
+        "executive_insights": executive_insights,
+        "strong_areas": strong_areas,
+        "needs_work_areas": needs_work_areas,
+        "weak_areas": weak_areas_list,
+        "unassessed_areas": unassessed_areas,
+        "part_a_chart": part_a_chart,
+        "part_b_chart": part_b_chart,
+        "level_distribution": level_distribution,
+        "attempt_trend": attempt_trend,
+        "daily_roadmap": roadmap,
+    }

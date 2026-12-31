@@ -1368,6 +1368,45 @@ def test_all_comprehension_and_passage_questions_have_passages():
     assert not missing_passages, f"Missing passage texts found: {missing_passages}"
 
 
+def test_no_hindi_no_missing_visuals_and_new_insights_and_present_gk_endpoints(tmp_path: Path):
+    import re
+    from app.part_a_store import filter_part_a_questions
+
+    db = Database(tmp_path / "insights_gk.db")
+    client = _make_authed_client(create_app(db_instance=db))
+
+    all_qs = filter_part_a_questions(include_visual=True, authentic_only=False)
+    visual_cues = re.compile(
+        r"\b(shown below|shown above|shown on the left|shown in the figure|in the figure|given figure|given image|given diagram|following figure|attached image|animated gif|picture below|diagram below|image below)\b",
+        re.I,
+    )
+    for q in all_qs:
+        blob = f"{q.get('question_text') or ''} {q.get('explanation') or ''}"
+        assert not re.search(r"[\u0900-\u097F]", blob), f"Devanagari Hindi left in {q['id']}"
+        if not (q.get("image_url") or "").strip() and not (q.get("diagram_svg") or "").strip():
+            assert not visual_cues.search(q.get("question_text") or ""), f"Missing image on visual ref {q['id']}"
+
+    # 1. Present-Context GK endpoint returns historical GK DNA + 30 verified 2026-27 Qs
+    gk_resp = client.get("/api/part-a/present-gk")
+    assert gk_resp.status_code == 200
+    gk_data = gk_resp.json()
+    assert gk_data["total_past_gk"] >= 150
+    assert gk_data["total_present_gk"] >= 30
+    assert len(gk_data["past_gk_dna"]) >= 4
+    assert len(gk_data["clusters"]) >= 4
+
+    # 2. Readiness & Insights endpoint returns strong/weak/needs-work/unassessed + daily roadmap
+    ins_resp = client.get("/api/insights/readiness?date=2026-12-31")
+    assert ins_resp.status_code == 200
+    ins_data = ins_resp.json()
+    assert len(ins_data["part_a_chart"]) == 10
+    assert len(ins_data["part_b_chart"]) == 8
+    assert len(ins_data["daily_roadmap"]) >= 5
+    assert ins_data["daily_roadmap"][0]["date_iso"] == "2026-12-31"
+    assert len(ins_data["executive_insights"]) >= 1
+
+
+
 
 
 

@@ -339,18 +339,18 @@
         "category": "Language, Verbal & Comprehension",
         "subtopic": "NIFT B.Des 2025 Official GAT",
         "question_type": "MCQ",
-        "question_text": "NIFT B.Des 2025 GAT — Question 16. Refer to the official NTA question & options image below and select A, B, C, or D.",
-        "image_url": "/part_a_images/nift-2025-bdes-016.png",
+        "question_text": "Choose the option which expresses the given sentence accurately in English Passive Voice (Present Perfect):\n\"The new owner has replaced all the furniture.\"",
+        "image_url": null,
         "options": [
-          "Option A (1 in image)",
-          "Option B (2 in image)",
-          "Option C (3 in image)",
-          "Option D (4 in image)"
+          "The new owner is bent on replacing all the furniture.",
+          "All the furniture will be replaced by the new owner.",
+          "The furniture has been replaced by the previous owner.",
+          "All the furniture has been replaced by the new owner."
         ],
         "correct_answer": "D",
         "marks": 1,
         "negative_marks": 0.25,
-        "explanation": "NIFT B.Des 2025 GAT — The Hindi sentence 'सारा फर्नीचर नए मालिक द्वारा बदल दिया गया है।' is in the present perfect passive tense. This translates accurately to 'All the furniture has been replaced by the new owner.'"
+        "explanation": "NIFT B.Des 2025 GAT (English Voice Equivalence) — Present perfect active ('has replaced') transforms cleanly into present perfect passive: 'All the furniture has been replaced by the new owner.' (Option D)."
       },
       {
         "id": "nift-2025-bdes-017",
@@ -381,18 +381,18 @@
         "category": "Language, Verbal & Comprehension",
         "subtopic": "NIFT B.Des 2025 Official GAT",
         "question_type": "MCQ",
-        "question_text": "NIFT B.Des 2025 GAT — Question 18. Refer to the official NTA question & options image below and select A, B, C, or D.",
-        "image_url": "/part_a_images/nift-2025-bdes-018.png",
+        "question_text": "Choose the option which accurately restates the given sentence in English Passive Voice:\n\"The father divided his property equally among his children before his death.\"",
+        "image_url": null,
         "options": [
-          "Option A (1 in image)",
-          "Option B (2 in image)",
-          "Option C (3 in image)",
-          "Option D (4 in image)"
+          "Brother and sister got equal rights to the father's property.",
+          "The father's property was divided equally among his children before his death.",
+          "The father's property is yet to be divided awaiting his death.",
+          "The siblings equally divided their father's property."
         ],
         "correct_answer": "B",
         "marks": 1,
         "negative_marks": 0.25,
-        "explanation": "NIFT B.Des 2025 GAT — The Hindi sentence translates directly to 'The father's property was divided equally among his children before his death.' Option (B) accurately captures the exact meaning of all parts of the source sentence."
+        "explanation": "NIFT B.Des 2025 GAT (English Voice Equivalence) — Simple past active ('divided') transforms accurately into simple past passive: 'The father's property was divided equally among his children before his death.' (Option B)."
       },
       {
         "id": "nift-2025-bdes-019",

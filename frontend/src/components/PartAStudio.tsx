@@ -970,17 +970,46 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
       bySub.set(key, arr);
     }
 
+    const normalizeStemFingerprint = (q: PartAQuestion): string => {
+      const cleaned = (q.question_text || '')
+        .toLowerCase()
+        .replace(/^\[passage\][\s\S]*?\n\n/, '')
+        .replace(/^q\.?\s*\d+\s*[\.\:\-]?\s*/, '')
+        .replace(/^directions\s*:\s*/i, '')
+        .replace(/[^a-z0-9]+/g, ' ')
+        .trim();
+      const optSig = (q.options || [])
+        .map((o) =>
+          o
+            .toLowerCase()
+            .replace(/^\(?[a-d]\)?[\.\)\:\-]\s*/i, '')
+            .replace(/[^a-z0-9]+/g, ' ')
+            .trim()
+        )
+        .filter(Boolean)
+        .sort()
+        .join('|');
+      return `${cleaned.slice(0, 90)}::${optSig}`;
+    };
+
     const picked: PartAQuestion[] = [];
     const seenIds = new Set<string>();
+    const seenFingerprints = new Set<string>();
     const queues = Array.from(bySub.values());
     while (picked.length < 10) {
       let progressed = false;
       for (const qList of queues) {
-        while (qList.length > 0 && seenIds.has(qList[0].id)) qList.shift();
+        while (
+          qList.length > 0 &&
+          (seenIds.has(qList[0].id) || seenFingerprints.has(normalizeStemFingerprint(qList[0])))
+        ) {
+          qList.shift();
+        }
         if (qList.length > 0) {
           const item = qList.shift()!;
           picked.push(item);
           seenIds.add(item.id);
+          seenFingerprints.add(normalizeStemFingerprint(item));
           progressed = true;
           if (picked.length >= 10) break;
         }

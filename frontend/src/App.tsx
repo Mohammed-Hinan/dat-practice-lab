@@ -1,12 +1,14 @@
 import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
+  BarChart3,
   BookOpen,
   Calendar,
   CalendarCheck,
   ChevronDown,
   Eye,
   EyeOff,
+  Globe,
   History,
   LogOut,
   Menu,
@@ -48,6 +50,12 @@ import type {
 
 const TodayPlanner = lazy(() =>
   import('./components/TodayPlanner').then((m) => ({ default: m.TodayPlanner }))
+);
+const InsightsDashboard = lazy(() =>
+  import('./components/InsightsDashboard').then((m) => ({ default: m.InsightsDashboard }))
+);
+const CurrentGkStudio = lazy(() =>
+  import('./components/CurrentGkStudio').then((m) => ({ default: m.CurrentGkStudio }))
 );
 const StudyCalendarView = lazy(() =>
   import('./components/StudyCalendarView').then((m) => ({ default: m.StudyCalendarView }))
@@ -94,10 +102,12 @@ const isLocalEnv =
 
 const PRIMARY_NAV_ITEMS: { id: NavSection; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { id: 'today', label: 'Today', icon: CalendarCheck },
+  { id: 'insights', label: 'Readiness & Insights', icon: BarChart3 },
   { id: 'calendar', label: 'Study Calendar', icon: Calendar },
   { id: 'generate', label: 'Practice', icon: PenTool },
   { id: 'simulator', label: '1-Hr Mocks', icon: Zap },
   { id: 'part_a', label: 'Part A CBT', icon: MonitorCheck },
+  { id: 'current_gk', label: 'Current GK (2026–27)', icon: Globe },
   { id: 'history', label: 'My Log & Sketchbook', icon: History },
 ];
 
@@ -1111,6 +1121,34 @@ function AppShell() {
                   onOpenCalendar={() => {
                     handleNavigate('calendar');
                   }}
+                />
+              </div>
+            )}
+            {visitedSections.has('insights') && (
+              <div className={!isNotFound && section === 'insights' ? 'block' : 'hidden'}>
+                <InsightsDashboard
+                  key={`insights-${authUser.profile_code}`}
+                  profileCode={authUser.profile_code}
+                  refreshTrigger={plannerRefreshCounter}
+                  onCalibratePartA={(cat) => handleLaunchPartADrillFromToday(cat, undefined, true, 10)}
+                  onDrillPartA={(cat) => handleLaunchPartADrillFromToday(cat, undefined, false, 15)}
+                  onPracticeSketch={(cat) =>
+                    handleLaunchSketchFromToday({
+                      categories: [cat],
+                      examTrack: 'both',
+                      timeMinutes: 30,
+                    })
+                  }
+                  onNavigate={handleNavigate}
+                />
+              </div>
+            )}
+            {visitedSections.has('current_gk') && (
+              <div className={!isNotFound && section === 'current_gk' ? 'block' : 'hidden'}>
+                <CurrentGkStudio
+                  key={`cgk-${authUser.profile_code}`}
+                  profileCode={authUser.profile_code}
+                  onDataChanged={() => setPlannerRefreshCounter((n) => n + 1)}
                 />
               </div>
             )}
