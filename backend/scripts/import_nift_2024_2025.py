@@ -51,6 +51,23 @@ def map_section(raw: str, q_num: int, programme: str) -> Tuple[str, str]:
         return "Analytical Ability", "Analytical & Logical Reasoning"
     if "general" in rl or "knowledge" in rl or "current" in rl:
         return "GK & Textile Affairs", "GK, Culture, Textiles & Current Affairs"
+    # Verified section boundaries from NTA NIFT 2024 B.Des (100 Qs) & M.Des (120 Qs) PDFs
+    if programme == "B.Des":
+        if q_num <= 40:
+            return "Communication & English", "Language, Verbal & Comprehension"
+        if q_num <= 60:
+            return "Quantitative Ability", "Quantitative & Mathematical Ability"
+        if q_num <= 75:
+            return "Analytical Ability", "Analytical & Logical Reasoning"
+        return "GK & Textile Affairs", "GK, Culture, Textiles & Current Affairs"
+    if programme == "M.Des":
+        if q_num <= 60:
+            return "Communication & English", "Language, Verbal & Comprehension"
+        if q_num <= 80:
+            return "Quantitative Ability", "Quantitative & Mathematical Ability"
+        if q_num <= 105:
+            return "Analytical Ability", "Analytical & Logical Reasoning"
+        return "GK & Textile Affairs", "GK, Culture, Textiles & Current Affairs"
     if q_num <= 35:
         return "Communication & English", "Language, Verbal & Comprehension"
     if q_num <= 75:
@@ -125,9 +142,16 @@ def extract_2024_nta(
     official_keys = load_official_2024_keys(nta_section)
 
     xref_counts: Counter[int] = Counter()
+    xref_sizes: Dict[int, Tuple[int, int]] = {}
     for p in doc:
         for info in p.get_image_info(xrefs=True):
-            xref_counts[info["xref"]] += 1
+            xr = info["xref"]
+            xref_counts[xr] += 1
+            xref_sizes[xr] = (info["width"], info["height"])
+    # Exclude only oversized repeated watermarks (Prepp banner ~1490x581), NEVER valid option images
+    watermarks = {
+        xr for xr, cnt in xref_counts.items() if cnt > 20 and xref_sizes[xr][0] >= 800
+    }
 
     # Build ordered stream of events across all pages
     events: List[Tuple[int, float, str, Any]] = []
@@ -138,7 +162,7 @@ def extract_2024_nta(
                 events.append((pno, round(b[1], 1), "TXT", txt))
         for info in page.get_image_info(xrefs=True):
             xr = info["xref"]
-            if xref_counts[xr] > 3 or info["width"] < 15 or info["height"] < 10:
+            if xr in watermarks or info["width"] < 8 or info["height"] < 8:
                 continue
             events.append((pno, round(info["bbox"][1], 1), "IMG", xr))
     events.sort(key=lambda e: (e[0], e[1]))
@@ -147,9 +171,22 @@ def extract_2024_nta(
     current_q: Optional[int] = None
     current_qid: Optional[str] = None
     in_comprehension = False
+    skip_comp_hindi = False
     passage_xref: Optional[int] = None
+    seen_comp_qids: set[str] = set()
+    comp_end_q: int = 0
     collected_imgs: Dict[int, Tuple[List[int], Optional[int], str, str]] = {}
     q_imgs: List[int] = []
+
+    def _flush_q() -> None:
+        if (
+            current_q is not None
+            and current_qid
+            and len(q_imgs) >= 5
+            and current_q not in collected_imgs
+        ):
+            p_for_q = passage_xref if (passage_xref and current_q <= comp_end_q) else None
+            collected_imgs[current_q] = (q_imgs[:5], p_for_q, current_sec, current_qid)
 
     for _, _, kind, val in events:
         if kind == "TXT":
@@ -157,40 +194,49 @@ def extract_2024_nta(
             if sec_m:
                 current_sec = sec_m.group(1).strip()
             if "Question Type : COMPREHENSION" in val:
-                in_comprehension = True
-                passage_xref = None
-                if current_q is not None and current_qid and len(q_imgs) >= 5:
-                    collected_imgs[current_q] = (q_imgs[:5], None, current_sec, current_qid)
+                _flush_q()
                 current_q = None
                 current_qid = None
                 q_imgs = []
+                in_comprehension = True
+                cm = re.search(r"Question Id\s*:\s*(\d+)", val)
+                cid = cm.group(1) if cm else ""
+                if cid and cid in seen_comp_qids:
+                    # Second occurrence of comprehension block is Hindi — skip overwriting English passage
+                    skip_comp_hindi = True
+                else:
+                    if cid:
+                        seen_comp_qids.add(cid)
+                    skip_comp_hindi = False
+                    passage_xref = None
                 continue
+            rng_m = re.search(r"Question Numbers\s*:\s*\(\s*(\d+)\s+to\s+(\d+)\s*\)", val)
+            if rng_m and in_comprehension and not skip_comp_hindi:
+                comp_end_q = int(rng_m.group(2))
             if "Sub questions" in val:
                 in_comprehension = False
+                skip_comp_hindi = False
                 continue
             qm = re.search(r"Question Number\s*:\s*(\d+)\s+Question Id\s*:\s*(\d+)", val)
             if qm:
-                if current_q is not None and current_qid and len(q_imgs) >= 5:
-                    collected_imgs[current_q] = (q_imgs[:5], passage_xref, current_sec, current_qid)
+                _flush_q()
                 current_q = int(qm.group(1))
                 current_qid = qm.group(2)
                 q_imgs = []
                 continue
         elif kind == "IMG":
             if in_comprehension and current_q is None:
-                passage_xref = val
-            elif current_q is not None:
+                if not skip_comp_hindi and passage_xref is None:
+                    passage_xref = val
+            elif current_q is not None and current_q not in collected_imgs:
                 if val not in q_imgs:
                     q_imgs.append(val)
 
-    if current_q is not None and current_qid and len(q_imgs) >= 5:
-        collected_imgs[current_q] = (q_imgs[:5], passage_xref, current_sec, current_qid)
+    _flush_q()
 
     questions: List[Dict[str, Any]] = []
     for q_num in sorted(collected_imgs.keys()):
         imgs, p_xr, raw_sec, qid = collected_imgs[q_num]
-        if q_num > 15:
-            p_xr = None
         raw_ans = official_keys.get(qid, "")
         if not raw_ans:
             continue
@@ -388,7 +434,6 @@ def extract_2025_bdes(pdf_path: Path, key_path: Path) -> Dict[str, Any]:
 
 def main() -> None:
     IMG_OUT.mkdir(parents=True, exist_ok=True)
-    p25 = extract_2025_bdes(PDF_DIR / "2025_bdes_gat.pdf", PDF_DIR / "2025_bdes_key.pdf")
     p24m = extract_2024_nta(
         PDF_DIR / "2024_mdes_gat.pdf",
         "MDES",
@@ -404,11 +449,14 @@ def main() -> None:
         "B.Des",
     )
 
-    print(f"2025 B.Des: {len(p25['questions'])} Qs")
     print(f"2024 M.Des: {len(p24m['questions'])} Qs")
     print(f"2024 B.Des: {len(p24b['questions'])} Qs")
 
     existing = json.loads(FULL_PAPERS_JSON.read_text(encoding="utf-8"))
+    existing_by_id = {p["id"]: p for p in existing}
+    p25 = existing_by_id.get("cbt-nift-2025-bdes-gat") or extract_2025_bdes(
+        PDF_DIR / "2025_bdes_gat.pdf", PDF_DIR / "2025_bdes_key.pdf"
+    )
     new_ids = {p25["id"], p24m["id"], p24b["id"]}
     filtered = [p for p in existing if p["id"] not in new_ids]
     merged = [p25, p24m, p24b] + filtered

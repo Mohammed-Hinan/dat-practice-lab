@@ -1405,6 +1405,20 @@ def test_no_hindi_no_missing_visuals_and_new_insights_and_present_gk_endpoints(t
     assert ins_data["daily_roadmap"][0]["date_iso"] == "2026-12-31"
     assert len(ins_data["executive_insights"]) >= 1
 
+    # 3. Verified full English NIFT 2024 B.Des (100 Qs) & M.Des (120 Qs) across all 4 sections
+    from app.part_a_store import load_nift_full_papers
+    by_id = {p["id"]: p for p in load_nift_full_papers()}
+    assert len(by_id["cbt-nift-2024-bdes-gat"]["questions"]) == 100
+    assert len(by_id["cbt-nift-2024-mdes-gat"]["questions"]) == 120
+    for pid in ("cbt-nift-2024-bdes-gat", "cbt-nift-2024-mdes-gat"):
+        secs = {q["section"] for q in by_id[pid]["questions"]}
+        assert secs == {
+            "Communication & English",
+            "Quantitative Ability",
+            "Analytical Ability",
+            "GK & Textile Affairs",
+        }
+
 
 def test_today_plan_dynamically_adapts_to_insights_and_preserves_custom_edits(tmp_path: Path):
     db = Database(tmp_path / "dynamic_today.db")
