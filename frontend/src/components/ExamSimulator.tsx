@@ -20,6 +20,7 @@ import {
   PenTool,
   Play,
   Printer,
+  RotateCcw,
   ShieldAlert,
   Sparkles,
   Target,
@@ -101,6 +102,7 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
     toggleTimer,
     pauseTimer,
     finishTimer,
+    resetTimer,
     seedTimerIfAbsent,
     updateTimerMeta,
   } = useActiveTimer();
@@ -459,13 +461,59 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
                   </button>
                 </>
               ) : (
-                <span className="inline-flex items-center gap-2 text-xs font-semibold px-4 py-2.5 rounded-lg bg-emerald-50 border border-emerald-300 text-emerald-800 shadow-xs">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                  Examination Completed • Rubrics Unlocked
-                </span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-2 text-xs font-semibold px-4 py-2.5 rounded-lg bg-emerald-50 border border-emerald-300 text-emerald-800 shadow-xs">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                    Attempt Logged • Rubrics Unlocked
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const key = `exam:${activePaper.id}`;
+                      const totalSec = activePaper.total_time_minutes * 60;
+                      resetTimer(key, totalSec);
+                      setActiveQIndex(0);
+                      setExamFinished(false);
+                      setCheckedSubtasks({});
+                      setActivePaper({ ...activePaper, status: 'not_started', elapsed_seconds: 0 });
+                      api.updateExamPaperState(activePaper.id, { status: 'not_started', elapsed_seconds: 0 }).catch(() => {});
+                    }}
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-2.5 rounded-lg bg-[#111111] text-white hover:bg-[#222222] cursor-pointer shadow-xs"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    Retake Mock
+                  </button>
+                </div>
               )}
             </div>
           </div>
+
+          {examFinished && (
+            <div className="rounded-xl bg-[#f7f6f4] border border-[#dddddd] p-4 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+              <div>
+                <div className="text-[#777777]">Attempt Status</div>
+                <div className="font-bold text-emerald-800 mt-0.5">Completed &amp; Saved</div>
+              </div>
+              <div>
+                <div className="text-[#777777]">Questions Attempted</div>
+                <div className="font-mono-exam font-bold text-[#111111] mt-0.5">
+                  {activePaper.questions.length} Qs
+                </div>
+              </div>
+              <div>
+                <div className="text-[#777777]">Total Paper Marks</div>
+                <div className="font-mono-exam font-bold text-[#111111] mt-0.5">
+                  {totalPaperMarks} marks
+                </div>
+              </div>
+              <div>
+                <div className="text-[#777777]">Time Spent</div>
+                <div className="font-mono-exam font-bold text-[#111111] mt-0.5">
+                  {formatDuration(elapsedSeconds)}
+                </div>
+              </div>
+            </div>
+          )}
 
           {activePaper.warnings.length > 0 && (
             <div className="rounded-lg bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-xs text-amber-950 flex items-start gap-2">

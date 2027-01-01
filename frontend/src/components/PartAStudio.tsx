@@ -324,6 +324,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
     category: string;
     offset: number;
     totalInCategory: number;
+    pool?: PartAQuestion[];
     questions: PartAQuestion[];
     currentIdx: number;
     answers: Record<string, string>;
@@ -340,6 +341,10 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
     submitted?: boolean;
     submittedReason?: 'manual' | 'timeout';
     totalElapsedSeconds?: number;
+    sessionStartedAtMs?: number;
+    sessionSubmitted?: boolean;
+    sessionElapsedSeconds?: number;
+    sessionReviewFilter?: 'all' | 'wrong' | 'correct' | 'unattempted';
   } | null>(null);
   const [confirmCalSubmitOpen, setConfirmCalSubmitOpen] = useState(false);
 
@@ -1145,12 +1150,43 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
       category: categoryName,
       offset: safeOffset,
       totalInCategory: basePool.length,
+      pool: basePool,
       questions: slice,
       currentIdx: 0,
       answers: {},
       checked: {},
       isDiagnostic: false,
+      sessionStartedAtMs: Date.now(),
+      sessionSubmitted: false,
+      sessionElapsedSeconds: 0,
+      sessionReviewFilter: 'all',
     });
+  };
+
+  const startWeakOrUnattemptedDrill = (mode: 'weak_and_unattempted' | 'wrong_only', categoryFilter = 'ALL', examFilter: 'ALL' | 'CEED' | 'UCEED' | 'NIFT' = 'ALL') => {
+    const filtered = allQuestions.filter((q) => {
+      if (categoryFilter !== 'ALL' && q.category !== categoryFilter) return false;
+      if (examFilter !== 'ALL' && q.exam !== examFilter) return false;
+      const st = questionProgress[q.id]?.status;
+      if (mode === 'wrong_only') return st === 'wrong';
+      return !st || st === 'wrong';
+    });
+    if (filtered.length === 0) return;
+    const sorted = [...filtered].sort((a, b) => {
+      const aWrong = questionProgress[a.id]?.status === 'wrong' ? 0 : 1;
+      const bWrong = questionProgress[b.id]?.status === 'wrong' ? 0 : 1;
+      if (aWrong !== bWrong) return aWrong - bWrong;
+      return (b.year ?? 0) - (a.year ?? 0);
+    });
+    const label =
+      mode === 'wrong_only'
+        ? categoryFilter === 'ALL'
+          ? 'Weak Area Retry (Wrong Answers)'
+          : `${categoryFilter} • Wrong Answers`
+        : categoryFilter === 'ALL'
+          ? 'Weak & Unattempted Prep'
+          : `${categoryFilter} • Weak & Unattempted`;
+    startStudyDrill(label, 0, false, undefined, undefined, undefined, undefined, sorted);
   };
 
   const persistCalibrationOutcome = async (params: {
@@ -2015,6 +2051,309 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
     const nextOffset =
       studyDrill.offset + 10 >= studyDrill.totalInCategory ? 0 : studyDrill.offset + 10;
 
+    const poolList = studyDrill.pool || studyDrill.questions;
+    const loadedCount = studyDrill.questions.length;
+    const remainingInPool = Math.max(0, poolList.length - (studyDrill.offset + loadedCount));
+
+    const loadMoreDrillQuestions = (advanceNext = false) => {
+      setStudyDrill((prev) => {
+        if (!prev) return null;
+        const pool = prev.pool || prev.questions;
+        const nextStart = prev.offset + prev.questions.length;
+        if (nextStart >= pool.length) return prev;
+        const more = pool.slice(nextStart, nextStart + 10);
+        const merged = [...prev.questions, ...more];
+        return {
+          ...prev,
+          questions: merged,
+          currentIdx: advanceNext ? Math.min(merged.length - 1, prev.currentIdx + 1) : prev.currentIdx,
+        };
+      });
+    };
+
+    const endStudySession = () => {
+      const nowMs = Date.now();
+      const elapsedSec = Math.max(
+        1,
+        Math.round((nowMs - (studyDrill.sessionStartedAtMs || nowMs)) / 1000)
+      );
+      const newlyChecked: Record<string, boolean> = { ...studyDrill.checked };
+      const toSync: PartAQuestionProgressItem[] = [];
+      for (const item of studyDrill.questions) {
+        const ans = (studyDrill.answers[item.id] || '').trim();
+        if (ans.length > 0 && !newlyChecked[item.id]) {
+          newlyChecked[item.id] = true;
+          const ok = isAnswerCorrect(item, ans);
+          toSync.push({
+            question_id: item.id,
+            category: item.category || studyDrill.category,
+            status: ok ? 'correct' : 'wrong',
+            last_answer: ans,
+          });
+        }
+      }
+      if (toSync.length > 0) {
+        const nextMap = { ...questionProgress };
+        for (const pi of toSync) nextMap[pi.question_id] = pi;
+        setQuestionProgress(nextMap);
+        saveLocalProfileCache(activeProfileCode, Object.values(nextMap), attempts);
+        void api.savePartAProgress(toSync).catch(() => {});
+        onProgressUpdated?.({ regenerateTodayPlan: true });
+      }
+      setStudyDrill((prev) =>
+        prev
+          ? {
+              ...prev,
+              checked: newlyChecked,
+              sessionSubmitted: true,
+              sessionElapsedSeconds: elapsedSec,
+              sessionReviewFilter: 'all',
+            }
+          : null
+      );
+    };
+
+    if (!isCal && studyDrill.sessionSubmitted) {
+      let sCorrect = 0;
+      let sWrong = 0;
+      let sUnattempted = 0;
+      let sScore = 0;
+      let sMax = 0;
+      const evaluatedItems = studyDrill.questions.map((item, idx) => {
+        const ua = (studyDrill.answers[item.id] || '').trim();
+        sMax = Math.round((sMax + item.marks) * 100) / 100;
+        let status: 'correct' | 'wrong' | 'unattempted' = 'unattempted';
+        let delta = 0;
+        if (item.is_dropped) {
+          status = 'correct';
+          sCorrect += 1;
+          delta = item.marks;
+          sScore = Math.round((sScore + delta) * 100) / 100;
+        } else if (!ua) {
+          sUnattempted += 1;
+        } else if (isAnswerCorrect(item, ua)) {
+          status = 'correct';
+          sCorrect += 1;
+          delta = item.marks;
+          sScore = Math.round((sScore + delta) * 100) / 100;
+        } else {
+          status = 'wrong';
+          sWrong += 1;
+          delta = -item.negative_marks;
+          sScore = Math.round((sScore + delta) * 100) / 100;
+        }
+        return { q: item, idx, userAns: ua, status, delta };
+      });
+      const sAttempted = sCorrect + sWrong;
+      const sAcc = sAttempted > 0 ? Math.round((sCorrect / sAttempted) * 100) : 0;
+      const activeFilter = studyDrill.sessionReviewFilter || 'all';
+      const visibleItems = evaluatedItems.filter(
+        (it) => activeFilter === 'all' || it.status === activeFilter
+      );
+      const missedPool = evaluatedItems
+        .filter((it) => it.status === 'wrong' || it.status === 'unattempted')
+        .map((it) => it.q);
+
+      return (
+        <div className="space-y-6 max-w-4xl mx-auto">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <button
+              type="button"
+              onClick={() => {
+                setStudyDrill(null);
+                setTab('prep');
+              }}
+              className="text-xs font-semibold text-[#111111] hover:underline cursor-pointer"
+            >
+              ← Back to Topic Prep
+            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              {missedPool.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    startStudyDrill(
+                      `${studyDrill.category} (Missed/Unattempted)`,
+                      0,
+                      false,
+                      undefined,
+                      undefined,
+                      undefined,
+                      undefined,
+                      missedPool
+                    )
+                  }
+                  className="juice-btn juice-btn-white text-xs px-3.5 py-2"
+                >
+                  <AlertTriangle className="w-3.5 h-3.5 text-[#df2924]" />
+                  Practice Weak &amp; Unattempted ({missedPool.length})
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() =>
+                  startStudyDrill(
+                    studyDrill.category,
+                    0,
+                    false,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    studyDrill.questions
+                  )
+                }
+                className="juice-btn juice-btn-primary text-xs px-3.5 py-2"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                Retake Session
+              </button>
+            </div>
+          </div>
+
+          <div className="bg-white border border-[#dddddd] rounded-xl p-6 space-y-4">
+            <div>
+              <span className="text-[11px] font-bold uppercase tracking-widest text-emerald-700">
+                Practice Session Result
+              </span>
+              <h1 className="font-serif-editorial text-2xl font-medium text-[#111111] mt-1">
+                {studyDrill.category}
+              </h1>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+              <div className="p-3.5 rounded-lg bg-[#111111]/5 border border-[#111111]/20">
+                <div className="text-[11px] text-[#666666]">Net Score</div>
+                <div className="font-mono-exam text-xl font-bold text-[#111111] mt-0.5">
+                  {sScore} <span className="text-xs font-normal text-[#777777]">/ {sMax}</span>
+                </div>
+              </div>
+              <div className="p-3.5 rounded-lg bg-[#f7f6f4] border border-[#dddddd]">
+                <div className="text-[11px] text-[#666666]">Accuracy</div>
+                <div className="font-mono-exam text-xl font-bold text-[#111111] mt-0.5">{sAcc}%</div>
+              </div>
+              <div className="p-3.5 rounded-lg bg-emerald-50 border border-emerald-200">
+                <div className="text-[11px] text-emerald-800">Correct</div>
+                <div className="font-mono-exam text-xl font-bold text-emerald-800 mt-0.5">{sCorrect}</div>
+              </div>
+              <div className="p-3.5 rounded-lg bg-rose-50 border border-rose-200">
+                <div className="text-[11px] text-rose-800">Wrong</div>
+                <div className="font-mono-exam text-xl font-bold text-rose-800 mt-0.5">{sWrong}</div>
+              </div>
+              <div className="p-3.5 rounded-lg bg-stone-100 border border-stone-200">
+                <div className="text-[11px] text-stone-700">Unattempted</div>
+                <div className="font-mono-exam text-xl font-bold text-stone-800 mt-0.5">{sUnattempted}</div>
+              </div>
+              <div className="p-3.5 rounded-lg bg-[#f7f6f4] border border-[#dddddd]">
+                <div className="text-[11px] text-[#666666]">Time Spent</div>
+                <div className="font-mono-exam text-xl font-bold text-[#111111] mt-0.5">
+                  {formatDuration(studyDrill.sessionElapsedSeconds || 0)}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="font-serif-editorial text-xl font-medium">
+              Session Question Review ({visibleItems.length})
+            </h2>
+            <div className="flex gap-1.5">
+              {(['all', 'wrong', 'correct', 'unattempted'] as const).map((f) => (
+                <button
+                  key={f}
+                  type="button"
+                  onClick={() =>
+                    setStudyDrill((prev) => (prev ? { ...prev, sessionReviewFilter: f } : null))
+                  }
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold capitalize cursor-pointer border ${
+                    activeFilter === f
+                      ? 'bg-[#111111] text-white border-[#111111]'
+                      : 'bg-white text-[#444444] border-[#dddddd]'
+                  }`}
+                >
+                  {f}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="space-y-4">
+            {visibleItems.map(({ q: item, idx, userAns: ua, status, delta }) => (
+              <div key={item.id} className="bg-white border border-[#dddddd] rounded-xl p-5 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-mono-exam text-xs font-bold px-2 py-0.5 rounded bg-stone-900 text-white">
+                      Q{idx + 1}
+                    </span>
+                    <span className="text-xs font-semibold px-2 py-0.5 rounded bg-stone-100 border border-stone-200">
+                      {item.exam} {item.year} • {item.question_type}
+                    </span>
+                    {item.subtopic && <span className="text-xs text-[#777777]">{item.subtopic}</span>}
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => toggleSavePartA(item.id)}
+                      className={`inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-[8px] border cursor-pointer transition-colors ${
+                        savedPartAIds.has(item.id)
+                          ? 'bg-[#111111] border-[#111111] text-white'
+                          : 'bg-white border-[#dddddd] text-[#111111] hover:border-[#111111]'
+                      }`}
+                    >
+                      {savedPartAIds.has(item.id) ? (
+                        <BookmarkCheck className="w-3.5 h-3.5" />
+                      ) : (
+                        <Bookmark className="w-3.5 h-3.5" />
+                      )}
+                      {savedPartAIds.has(item.id) ? 'Saved' : 'Save'}
+                    </button>
+                    <span
+                      className={`inline-flex items-center gap-1 text-xs font-bold px-2.5 py-0.5 rounded-full ${
+                        status === 'correct'
+                          ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                          : status === 'wrong'
+                            ? 'bg-rose-50 text-rose-800 border border-rose-200'
+                            : 'bg-stone-100 text-stone-700'
+                      }`}
+                    >
+                      {status === 'correct' ? `+${delta}` : status === 'wrong' ? `${delta}` : 'Unattempted'}
+                    </span>
+                  </div>
+                </div>
+
+                {(!item.image_url || item.is_ai_generated || item.image_url.endsWith('.svg') || item.image_url.startsWith('data:image/svg+xml') || item.image_url.includes('/nift_')) && (
+                  <QuestionPromptText text={item.question_text} />
+                )}
+                {item.image_url && (
+                  <img
+                    src={item.image_url}
+                    alt={`Question ${idx + 1}`}
+                    onClick={() => openImageZoom(item.image_url!, `Question ${idx + 1}`)}
+                    className="max-w-full max-h-[340px] object-contain border border-[#dddddd] rounded-md cursor-zoom-in bg-white"
+                  />
+                )}
+
+                <div className="bg-[#f7f6f4] border border-[#dddddd] rounded-lg p-3.5 text-xs space-y-1">
+                  <div className="flex flex-wrap gap-4 font-mono-exam">
+                    <span>
+                      Your Answer: <strong>{ua || '—'}</strong>
+                    </span>
+                    <span className="text-emerald-800">
+                      Official Key: <strong>{item.correct_answer}</strong>
+                    </span>
+                  </div>
+                  <p className="text-[#444444] leading-relaxed pt-1">
+                    {item.explanation || `Official Answer Key: ${item.correct_answer}`}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+          {ZoomLightbox}
+        </div>
+      );
+    }
+
     const switchDrillQuestion = (targetIdx: number) => {
       setStudyDrill((prev) => {
         if (!prev) return null;
@@ -2143,7 +2482,7 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
               <div className="text-[11px] text-[#777777]">
                 {isCal
                   ? `10-Min Diagnostic Calibration • ${studyDrill.questions.length} Authentic Past Qs (No 2027 Predictions)`
-                  : `Set ${setNum} of ${totalSets} • Questions ${studyDrill.offset + 1}–${studyDrill.offset + studyDrill.questions.length} of ${studyDrill.totalInCategory}`}
+                  : `Loaded ${studyDrill.questions.length} of ${poolList.length} Qs • ${answeredCount} answered`}
               </div>
             </div>
           </div>
@@ -2204,15 +2543,23 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
                 <span className="text-xs font-mono-exam px-2.5 py-1 rounded-md bg-[#f7f6f4] border border-[#dddddd] text-[#111111]">
                   Score: <strong className="text-[#111111]">{correctCount}</strong>/{checkedCount} checked
                 </span>
-                {hasNextSet && (
+                {remainingInPool > 0 && (
                   <button
                     type="button"
-                    onClick={() => startStudyDrill(studyDrill.category, nextOffset)}
-                    className="juice-btn juice-btn-primary text-xs px-3.5 py-2"
+                    onClick={() => loadMoreDrillQuestions(false)}
+                    className="juice-btn juice-btn-white text-xs px-3 py-1.5"
+                    title="Append 10 more questions into this continuous session"
                   >
-                    {nextOffset === 0 ? 'Restart Set 1' : 'Next 10 Qs →'}
+                    + Load 10 More Qs ({remainingInPool} left)
                   </button>
                 )}
+                <button
+                  type="button"
+                  onClick={endStudySession}
+                  className="juice-btn juice-btn-primary text-xs px-3.5 py-2"
+                >
+                  End Session
+                </button>
               </>
             )}
           </div>
@@ -2532,15 +2879,25 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
                   Submit &amp; View Analysis
                 </button>
               ) : (
-                hasNextSet && (
+                <div className="flex items-center gap-2">
+                  {remainingInPool > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => loadMoreDrillQuestions(true)}
+                      className="juice-btn juice-btn-white text-xs px-4 py-2"
+                    >
+                      Next (+Load 10 More)
+                      <ChevronRight className="w-3.5 h-3.5" />
+                    </button>
+                  )}
                   <button
                     type="button"
-                    onClick={() => startStudyDrill(studyDrill.category, nextOffset)}
+                    onClick={endStudySession}
                     className="juice-btn juice-btn-primary text-xs px-4 py-2"
                   >
-                    {nextOffset === 0 ? 'Restart Set 1' : 'Next 10 Qs →'}
+                    End Session &amp; View Result
                   </button>
-                )
+                </div>
               )}
             </div>
           </div>
@@ -3530,14 +3887,40 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
           >
             ← Back to Part A CBT Lobby
           </button>
-          <button
-            type="button"
-            onClick={() => startCBTExam(activePaper)}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-2 rounded-lg bg-[#111111] text-white hover:bg-[#222222] cursor-pointer"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-            Retake Exam
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            {evaluated.some((it) => it.status === 'wrong' || it.status === 'unattempted') && (
+              <button
+                type="button"
+                onClick={() => {
+                  const missed = evaluated
+                    .filter((it) => it.status === 'wrong' || it.status === 'unattempted')
+                    .map((it) => it.q);
+                  startStudyDrill(
+                    `${activePaper.title} • Weak & Unattempted`,
+                    0,
+                    false,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    missed
+                  );
+                }}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-2 rounded-lg border border-[#dddddd] bg-white text-[#111111] hover:bg-stone-50 cursor-pointer"
+              >
+                <AlertTriangle className="w-3.5 h-3.5 text-[#df2924]" />
+                Prep Weak &amp; Missed ({wrong + unattempted})
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => startCBTExam(activePaper)}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-2 rounded-lg bg-[#111111] text-white hover:bg-[#222222] cursor-pointer"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              Retake Exam
+            </button>
+          </div>
         </div>
 
         {/* Score Summary Card */}
@@ -4256,6 +4639,28 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
                                       {a.score} / {a.max_score}
                                     </span>
                                     <span className="text-[#777777]">{formatDuration(a.time_spent_seconds)}</span>
+                                    {papers.some((p) => p.id === a.paper_id) && (
+                                      <span
+                                        role="button"
+                                        tabIndex={0}
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          const match = papers.find((p) => p.id === a.paper_id);
+                                          if (match) startCBTExam(match);
+                                        }}
+                                        onKeyDown={(e) => {
+                                          if (e.key === 'Enter' || e.key === ' ') {
+                                            e.preventDefault();
+                                            e.stopPropagation();
+                                            const match = papers.find((p) => p.id === a.paper_id);
+                                            if (match) startCBTExam(match);
+                                          }
+                                        }}
+                                        className="font-sans text-[11px] font-semibold px-2 py-0.5 rounded border border-[#dddddd] bg-white hover:border-[#111111] text-[#111111] cursor-pointer"
+                                      >
+                                        Retake
+                                      </span>
+                                    )}
                                     {isExp ? (
                                       <ChevronDown className="w-3.5 h-3.5 text-[#777777]" />
                                     ) : (
@@ -4342,6 +4747,80 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
               </div>
             )}
           </div>
+
+          {/* Dedicated Weak Areas & Unattempted Questions Prep Section */}
+          {(() => {
+            const scoped = allQuestions.filter((q) => {
+              if (prepExam !== 'ALL' && q.exam !== prepExam) return false;
+              if (prepCategory !== 'ALL' && q.category !== prepCategory) return false;
+              return true;
+            });
+            const wrongList = scoped.filter((q) => questionProgress[q.id]?.status === 'wrong');
+            const unattemptedList = scoped.filter((q) => !questionProgress[q.id]);
+            const weakAndLeftCount = wrongList.length + unattemptedList.length;
+            const scopeLabel =
+              prepCategory !== 'ALL'
+                ? prepCategory
+                : prepExam !== 'ALL'
+                  ? `${prepExam} All Topics`
+                  : 'All Topics & Exams';
+
+            return (
+              <section className="juice-featured-grid p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div className="space-y-1.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-[#df2924]">
+                      <AlertTriangle className="w-3.5 h-3.5" />
+                      Weak &amp; Unattempted Focus
+                    </span>
+                    <span className="text-[11px] font-mono-exam px-2 py-0.5 rounded bg-white border border-[#dddddd] text-[#111111]">
+                      Scope: {scopeLabel}
+                    </span>
+                  </div>
+                  <h2 className="text-lg font-semibold text-[#111111]">
+                    Prep Only Wrong or Unattempted Questions
+                  </h2>
+                  <p className="text-xs text-[#555555]">
+                    Continuous drill with instant solutions, <strong className="text-[#111111]">+ Load 10 More Qs</strong>, and an <strong className="text-[#111111]">End Session</strong> result report.
+                  </p>
+                  <div className="flex flex-wrap items-center gap-2 pt-1 font-mono-exam text-[11px]">
+                    <span className="px-2.5 py-1 rounded-md bg-rose-50 border border-rose-200 text-rose-900 font-semibold">
+                      {wrongList.length} Wrong (Weak)
+                    </span>
+                    <span className="px-2.5 py-1 rounded-md bg-white border border-[#dddddd] text-[#111111] font-semibold">
+                      {unattemptedList.length} Unattempted
+                    </span>
+                    <span className="px-2.5 py-1 rounded-md bg-[#111111] text-white font-semibold">
+                      {weakAndLeftCount} Remaining to Master
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                  <button
+                    type="button"
+                    disabled={weakAndLeftCount === 0}
+                    onClick={() =>
+                      startWeakOrUnattemptedDrill('weak_and_unattempted', prepCategory, prepExam)
+                    }
+                    className="juice-btn juice-btn-primary !h-10 !px-4 !text-xs disabled:opacity-45"
+                  >
+                    <Play className="w-3.5 h-3.5" />
+                    Prep Weak &amp; Unattempted ({weakAndLeftCount})
+                  </button>
+                  <button
+                    type="button"
+                    disabled={wrongList.length === 0}
+                    onClick={() => startWeakOrUnattemptedDrill('wrong_only', prepCategory, prepExam)}
+                    className="juice-btn juice-btn-white !h-10 !px-3.5 !text-xs disabled:opacity-45"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    Retry Wrong Only ({wrongList.length})
+                  </button>
+                </div>
+              </section>
+            );
+          })()}
 
           {/* Category Segregation Overview Cards */}
           {categorySummaries.length > 0 && (
@@ -4449,11 +4928,23 @@ export const PartAStudio: React.FC<PartAStudioProps> = ({
                           type="button"
                           onClick={() => startStudyDrill(cs.category, 0)}
                           className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1.5 rounded-md bg-[#111111] text-white hover:bg-[#222222] whitespace-nowrap cursor-pointer"
-                          title="Practice 10 questions with instant step-by-step solutions"
+                          title="Practice continuously with step-by-step solutions and End Session result"
                         >
                           <BookOpen className="w-3 h-3" />
-                          Practice 10 Qs
+                          Practice Qs
                         </button>
+                        {catWrong + catUnattempted > 0 && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              startWeakOrUnattemptedDrill('weak_and_unattempted', cs.category, 'ALL')
+                            }
+                            className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-1 rounded-md bg-rose-50 border border-rose-200 text-rose-900 hover:bg-rose-100 whitespace-nowrap cursor-pointer"
+                            title="Drill only wrong and unattempted questions in this category"
+                          >
+                            Weak &amp; Left ({catWrong + catUnattempted})
+                          </button>
+                        )}
                         <button
                           type="button"
                           onClick={() => startStudyDrill(cs.category, 0, true, 10)}
